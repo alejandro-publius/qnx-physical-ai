@@ -1,4 +1,6 @@
-# QNX OS 8 adapter design (not implemented or verified)
+# QNX OS 8 adapter design and guest gate
+
+See the [opt-in native relay](../target-watchdog/README.md) for the implemented source and portable relay tests. No licensed QNX build or guest receipt has been verified.
 
 Keep the watchdog and observation state owned by the existing single receive loop. Do not make a timeout thread write those structs. Use a server-local monotonic timestamp and treat sender-provided ticks purely as payload data.
 

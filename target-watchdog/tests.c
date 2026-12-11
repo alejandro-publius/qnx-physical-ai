@@ -137,9 +137,9 @@ static void legacy_receipts_are_unchanged_without_expiry(void) {
     struct observer prior;
     observer_init(&prior);
     for (size_t i = 0; i < N; ++i) {
-        char legacy[RECEIPT_BYTES];
+        char legacy[RECEIPT_BYTES] = {0};
         format_receipt(&prior, rows[i], legacy);
-        CHECK(!strcmp(legacy, f.reply[i]));
+        CHECK(!memcmp(legacy, f.reply[i], RECEIPT_BYTES));
     }
     CHECK(f.log[7].receipt.epoch == 2 && !strcmp(f.reply[7], "8,1,9,HOLD,wrong_epoch"));
 }
