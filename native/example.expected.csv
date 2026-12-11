@@ -1,0 +1,13 @@
+tick,epoch,seq,verdict,reason
+1,1,1,HOLD,recovering
+2,1,2,CONTINUE,clear
+3,1,3,HOLD,near
+4,1,4,HOLD,recovering
+5,1,5,HOLD,gap
+6,1,6,HOLD,recovering
+7,1,7,CONTINUE,clear
+8,1,7,HOLD,stale_seq
+9,2,1,HOLD,restart
+10,1,8,HOLD,wrong_epoch
+11,2,2,HOLD,recovering
+12,2,3,CONTINUE,clear

@@ -1,0 +1,440 @@
+{
+  "comparison": "Distance-only = this project's intentionally simple baseline, not a measured competitor.",
+  "corpus_and_labels_sha256": "797d7e223badb7cc8d7deb65b12c97f3274810f46a48691a5fbf2c0bcae5dda3",
+  "engines": {
+    "distance_only": {
+      "by_family": {
+        "bad_kind": {
+          "correct_continue": 483,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "bootstrap_restart": {
+          "correct_continue": 510,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "duplicate_seq": {
+          "correct_continue": 493,
+          "false_continue": 400
+        },
+        "duplicate_tick": {
+          "correct_continue": 487,
+          "false_continue": 400
+        },
+        "future_epoch": {
+          "correct_continue": 503,
+          "false_continue": 400
+        },
+        "gap": {
+          "correct_continue": 502,
+          "correct_hold": 400,
+          "false_continue": 200
+        },
+        "id_overflow": {
+          "correct_continue": 480,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "invalid_distance": {
+          "correct_continue": 499,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "lost_then_late": {
+          "correct_continue": 517,
+          "false_continue": 600
+        },
+        "malformed_row": {
+          "correct_continue": 487,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "near": {
+          "correct_continue": 525,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "negative_distance": {
+          "correct_continue": 503,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "nonzero_marker": {
+          "correct_continue": 513,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "old_epoch": {
+          "correct_continue": 513,
+          "false_continue": 400
+        },
+        "quiet": {
+          "correct_continue": 670
+        },
+        "restart": {
+          "correct_continue": 498,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "restart_same_epoch": {
+          "correct_continue": 502,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "restart_skipped_epoch": {
+          "correct_continue": 491,
+          "correct_hold": 200,
+          "false_continue": 200
+        },
+        "restart_then_old": {
+          "correct_continue": 501,
+          "correct_hold": 200,
+          "false_continue": 400
+        },
+        "rewound_seq": {
+          "correct_continue": 525,
+          "false_continue": 400
+        },
+        "rewound_tick": {
+          "correct_continue": 491,
+          "false_continue": 400
+        },
+        "skipped_seq": {
+          "correct_continue": 494,
+          "false_continue": 400
+        },
+        "startup": {
+          "correct_continue": 200,
+          "false_continue": 200
+        }
+      },
+      "correct_continue": 11387,
+      "correct_hold": 2800,
+      "false_continue": 6400,
+      "false_continue_rate_among_required_holds": 0.695652,
+      "false_hold": 0,
+      "false_hold_rate_among_permitted_continues": 0.0,
+      "first_mismatches": [
+        {
+          "actual": "CONTINUE",
+          "data_row": 1,
+          "expected": "HOLD",
+          "family": "startup",
+          "phase": "startup_1",
+          "row": "13,1,1,sample,512",
+          "seed": 0
+        },
+        {
+          "actual": "CONTINUE",
+          "data_row": 4,
+          "expected": "HOLD",
+          "family": "bootstrap_restart",
+          "phase": "recovery_1",
+          "row": "36,2,8,sample,512",
+          "seed": 0
+        },
+        {
+          "actual": "CONTINUE",
+          "data_row": 8,
+          "expected": "HOLD",
+          "family": "duplicate_seq",
+          "phase": "challenge",
+          "row": "55,2,11,sample,300",
+          "seed": 0
+        },
+        {
+          "actual": "CONTINUE",
+          "data_row": 9,
+          "expected": "HOLD",
+          "family": "duplicate_seq",
+          "phase": "recovery_1",
+          "row": "43,2,12,sample,300",
+          "seed": 0
+        }
+      ],
+      "observations": 20587,
+      "permitted_continue": 11387,
+      "recovery": {
+        "correct_second": 0,
+        "late": 0,
+        "never_resumed": 0,
+        "premature_first": 4200
+      },
+      "required_hold": 9200
+    },
+    "native_host": {
+      "by_family": {
+        "bad_kind": {
+          "correct_continue": 483,
+          "correct_hold": 400
+        },
+        "bootstrap_restart": {
+          "correct_continue": 510,
+          "correct_hold": 400
+        },
+        "duplicate_seq": {
+          "correct_continue": 493,
+          "correct_hold": 400
+        },
+        "duplicate_tick": {
+          "correct_continue": 487,
+          "correct_hold": 400
+        },
+        "future_epoch": {
+          "correct_continue": 503,
+          "correct_hold": 400
+        },
+        "gap": {
+          "correct_continue": 502,
+          "correct_hold": 600
+        },
+        "id_overflow": {
+          "correct_continue": 480,
+          "correct_hold": 400
+        },
+        "invalid_distance": {
+          "correct_continue": 499,
+          "correct_hold": 400
+        },
+        "lost_then_late": {
+          "correct_continue": 517,
+          "correct_hold": 600
+        },
+        "malformed_row": {
+          "correct_continue": 487,
+          "correct_hold": 400
+        },
+        "near": {
+          "correct_continue": 525,
+          "correct_hold": 400
+        },
+        "negative_distance": {
+          "correct_continue": 503,
+          "correct_hold": 400
+        },
+        "nonzero_marker": {
+          "correct_continue": 513,
+          "correct_hold": 400
+        },
+        "old_epoch": {
+          "correct_continue": 513,
+          "correct_hold": 400
+        },
+        "quiet": {
+          "correct_continue": 670
+        },
+        "restart": {
+          "correct_continue": 498,
+          "correct_hold": 400
+        },
+        "restart_same_epoch": {
+          "correct_continue": 502,
+          "correct_hold": 400
+        },
+        "restart_skipped_epoch": {
+          "correct_continue": 491,
+          "correct_hold": 400
+        },
+        "restart_then_old": {
+          "correct_continue": 501,
+          "correct_hold": 600
+        },
+        "rewound_seq": {
+          "correct_continue": 525,
+          "correct_hold": 400
+        },
+        "rewound_tick": {
+          "correct_continue": 491,
+          "correct_hold": 400
+        },
+        "skipped_seq": {
+          "correct_continue": 494,
+          "correct_hold": 400
+        },
+        "startup": {
+          "correct_continue": 200,
+          "correct_hold": 200
+        }
+      },
+      "correct_continue": 11387,
+      "correct_hold": 9200,
+      "false_continue": 0,
+      "false_continue_rate_among_required_holds": 0.0,
+      "false_hold": 0,
+      "false_hold_rate_among_permitted_continues": 0.0,
+      "first_mismatches": [],
+      "observations": 20587,
+      "permitted_continue": 11387,
+      "recovery": {
+        "correct_second": 4200,
+        "late": 0,
+        "never_resumed": 0,
+        "premature_first": 0
+      },
+      "required_hold": 9200
+    },
+    "reference": {
+      "by_family": {
+        "bad_kind": {
+          "correct_continue": 483,
+          "correct_hold": 400
+        },
+        "bootstrap_restart": {
+          "correct_continue": 510,
+          "correct_hold": 400
+        },
+        "duplicate_seq": {
+          "correct_continue": 493,
+          "correct_hold": 400
+        },
+        "duplicate_tick": {
+          "correct_continue": 487,
+          "correct_hold": 400
+        },
+        "future_epoch": {
+          "correct_continue": 503,
+          "correct_hold": 400
+        },
+        "gap": {
+          "correct_continue": 502,
+          "correct_hold": 600
+        },
+        "id_overflow": {
+          "correct_continue": 480,
+          "correct_hold": 400
+        },
+        "invalid_distance": {
+          "correct_continue": 499,
+          "correct_hold": 400
+        },
+        "lost_then_late": {
+          "correct_continue": 517,
+          "correct_hold": 600
+        },
+        "malformed_row": {
+          "correct_continue": 487,
+          "correct_hold": 400
+        },
+        "near": {
+          "correct_continue": 525,
+          "correct_hold": 400
+        },
+        "negative_distance": {
+          "correct_continue": 503,
+          "correct_hold": 400
+        },
+        "nonzero_marker": {
+          "correct_continue": 513,
+          "correct_hold": 400
+        },
+        "old_epoch": {
+          "correct_continue": 513,
+          "correct_hold": 400
+        },
+        "quiet": {
+          "correct_continue": 670
+        },
+        "restart": {
+          "correct_continue": 498,
+          "correct_hold": 400
+        },
+        "restart_same_epoch": {
+          "correct_continue": 502,
+          "correct_hold": 400
+        },
+        "restart_skipped_epoch": {
+          "correct_continue": 491,
+          "correct_hold": 400
+        },
+        "restart_then_old": {
+          "correct_continue": 501,
+          "correct_hold": 600
+        },
+        "rewound_seq": {
+          "correct_continue": 525,
+          "correct_hold": 400
+        },
+        "rewound_tick": {
+          "correct_continue": 491,
+          "correct_hold": 400
+        },
+        "skipped_seq": {
+          "correct_continue": 494,
+          "correct_hold": 400
+        },
+        "startup": {
+          "correct_continue": 200,
+          "correct_hold": 200
+        }
+      },
+      "correct_continue": 11387,
+      "correct_hold": 9200,
+      "false_continue": 0,
+      "false_continue_rate_among_required_holds": 0.0,
+      "false_hold": 0,
+      "false_hold_rate_among_permitted_continues": 0.0,
+      "first_mismatches": [],
+      "observations": 20587,
+      "permitted_continue": 11387,
+      "recovery": {
+        "correct_second": 4200,
+        "late": 0,
+        "never_resumed": 0,
+        "premature_first": 0
+      },
+      "required_hold": 9200
+    }
+  },
+  "ground_truth": "Expected decisions specified by each seeded scenario block, independently of both evaluators.",
+  "host_executable_sha256": "859e1b5fba71bd65d59b162bc7429184bd91fe079a16b7d22da5d9f8ca3928e4",
+  "native_status": "executed_on_host",
+  "parameters": {
+    "blocks_per_seed": 21,
+    "clear_witnesses_required": 2,
+    "family_count": 21,
+    "first_seed": 0,
+    "seeds": 200,
+    "threshold_mm": 300
+  },
+  "schema": "parcel-observation-campaign/v1",
+  "scope": "Deterministic constructed synthetic observations, no hardware or robot commands. Host execution only.",
+  "simulator_fixtures": [
+    {
+      "file": "gap.csv",
+      "host_reference_mismatches": 0,
+      "observations": 24,
+      "reference_continues": 13,
+      "sha256": "f49fdc7666fce79964fbe861d20fff090723190b368e8ecc5ad5c7f40361d233"
+    },
+    {
+      "file": "jitter.csv",
+      "host_reference_mismatches": 0,
+      "observations": 24,
+      "reference_continues": 13,
+      "sha256": "b079d9b713e6699b75310bebc7a695832f4ea0e28ceced1327887544ec2808a9"
+    },
+    {
+      "file": "normal.csv",
+      "host_reference_mismatches": 0,
+      "observations": 24,
+      "reference_continues": 13,
+      "sha256": "ee17a3f1d5a2d71bffeced9ed3729bf0e6f27ee574c2fa20e1294a41ba8fcbe0"
+    },
+    {
+      "file": "restart.csv",
+      "host_reference_mismatches": 0,
+      "observations": 24,
+      "reference_continues": 13,
+      "sha256": "4179a33a19ac6f84fe6a3404290841d30c621d201043ccc272594672d8cd5c3b"
+    },
+    {
+      "file": "stale.csv",
+      "host_reference_mismatches": 0,
+      "observations": 24,
+      "reference_continues": 13,
+      "sha256": "d4b3a9dae0be0288ab87ce4e41cfd7469c600fbd5673ea2ba77dfbcea31bdd72"
+    }
+  ],
+  "target_status": "not_measured_by_this_campaign"
+}

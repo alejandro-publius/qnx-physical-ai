@@ -1,0 +1,13 @@
+tick,epoch,seq,kind,value
+1,1,1,sample,500
+2,1,2,sample,300
+3,1,3,sample,299
+4,1,4,sample,301
+5,1,5,gap,0
+6,1,6,sample,450
+7,1,7,sample,450
+8,1,7,sample,450
+9,2,1,restart,0
+10,1,8,sample,500
+11,2,2,sample,500
+12,2,3,sample,500

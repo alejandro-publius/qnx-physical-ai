@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#151e22">
+  <meta name="description" content="An offline, interactive parcel-station simulation. Compare identical sensor traces, interrupt the feed, and watch two advisory policies diverge.">
+  <title>Parcel Sentinel · Tabletop replay</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="model.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#controls">Skip to replay controls</a>
+<header class="mast"><div class="mast-inner">
+  <span class="logotype"><svg viewBox="0 0 27 25" aria-hidden="true"><path d="M1 7 13.5 1 26 7 13.5 13zM1 12l12.5 6L26 12M1 17l12.5 6L26 17"/></svg>Parcel Sentinel</span>
+  <span class="folio"><span class="dot"></span> Field exhibit <b>01</b></span>
+</div></header>
+<main>
+  <div class="intro">
+    <div><p class="eyebrow"><span>01</span> &nbsp;/&nbsp; Instrumented parcel transfer</p><h1>The last good reading.</h1></div>
+    <p class="lede">A parcel is moving. The sensor goes quiet. Should the station still say <strong>continue</strong>?</p>
+  </div>
+  <noscript>This interactive exhibit requires JavaScript. No network connection is needed.</noscript>
+  <section id="exhibit" class="instrument" aria-label="Two-lane parcel station simulation">
+    <div class="plate"><span><i></i> TABLETOP REPLAY</span><span id="frame-counter">TICK 02</span></div>
+    <div id="lanes" class="lanes"></div>
+    <div id="receipt-note" hidden></div>
+    <div class="scale" aria-hidden="true"><span>◇ INFEED</span><span>VIRTUAL TABLE · NOT TO SCALE</span><span>TRANSFER END ◇</span></div>
+  </section>
+  <section id="controls" class="console" aria-labelledby="stepTitle">
+    <div class="state-top"><span class="eyebrow" id="source">OBSERVATION</span><span id="fresh-meter" aria-label="Fresh clear samples"></span></div>
+    <div role="status" aria-live="polite" aria-atomic="true" class="explanation"><h2 id="stepTitle">Waiting for script</h2><p id="stepCopy"></p></div>
+    <div class="control-row">
+      <div class="playback"><button id="play" type="button" class="primary"><span class="glyph" aria-hidden="true">▶</span><span id="play-label">Play incident</span></button><button id="step" type="button" class="step"><span aria-hidden="true">▸│</span> Step</button></div>
+      <div class="faults"><button id="stall" type="button">Stall feed</button><button id="restart" type="button">Restart sensor</button><button id="reset" type="button" class="reset"><span aria-hidden="true">↶</span> Reset replay</button></div>
+    </div>
+    <div class="progress" aria-hidden="true"><b></b></div>
+  </section>
+  <div class="lower">
+    <details><summary>Inspect the observation trace <span aria-hidden="true">＋</span></summary>
+    <div class="trace-inner"><p>Logical ticks, not milliseconds. The table shows the last eight events. Export includes the entire current run.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Recent observation records"><table><thead><tr><th>Tick</th><th>Epoch</th><th>Seq</th><th>Input</th><th>Distance</th><th>A · distance</th><th>B · freshness</th></tr></thead><tbody id="trace"></tbody></table></div>
+    <button id="download" type="button">Export trace (.csv) ↓</button>
+    <div class="receipt-loader">
+      <h3>Open a run receipt</h3>
+      <p>Render reported verdicts from a local runner. Select just the verdict CSV for the bundled replay, or also choose its matching observation CSV for a different trace. Files stay in this browser.</p>
+      <label>Observation CSV <small>(optional)</small><input id="observation-file" type="file" accept=".csv,text/csv"></label>
+      <label>Verdict CSV<input id="receipt-file" type="file" accept=".csv,text/csv"></label>
+      <button id="load-receipt" type="button">Open run receipt</button>
+      <p id="receipt-feedback" role="status"></p>
+    </div></div></details>
+    <footer><span class="seal">SIM</span><p><strong>Browser simulation only.</strong> Both lanes receive the same synthetic input. Parcel motion illustrates advisories; nothing here drives equipment or proves execution on QNX.</p></footer>
+  </div>
+</main>
+</body>
+</html>

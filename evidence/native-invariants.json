@@ -1,0 +1,142 @@
+{
+  "provenance": "host validation of authored synthetic traces; not a QNX guest run",
+  "passed": 7,
+  "total": 7,
+  "cases": [
+    {
+      "scenario": "startup_and_threshold",
+      "expected": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "actual": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "passed": true,
+      "error": ""
+    },
+    {
+      "scenario": "transport_gap_breaks_clear_streak",
+      "expected": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "actual": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "passed": true,
+      "error": ""
+    },
+    {
+      "scenario": "duplicate_cannot_clear",
+      "expected": [
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "actual": [
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "passed": true,
+      "error": ""
+    },
+    {
+      "scenario": "restart_rejects_old_epoch",
+      "expected": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "actual": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "passed": true,
+      "error": ""
+    },
+    {
+      "scenario": "stale_tick_rejected",
+      "expected": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "actual": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "passed": true,
+      "error": ""
+    },
+    {
+      "scenario": "skipped_sequence_holds_then_recovers",
+      "expected": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "actual": [
+        "HOLD",
+        "CONTINUE",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "passed": true,
+      "error": ""
+    },
+    {
+      "scenario": "clear_streak_resets_after_every_bad_reading",
+      "expected": [
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "actual": [
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "HOLD",
+        "CONTINUE"
+      ],
+      "passed": true,
+      "error": ""
+    }
+  ]
+}

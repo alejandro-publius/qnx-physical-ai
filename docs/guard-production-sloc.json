@@ -1,0 +1,217 @@
+{
+  "repo": "Tauwho/GUARD",
+  "commit": "cf727079cb0668e6aed1b554b37af2320a744abf",
+  "rules": "core/ and qnx/ handwritten C/C++ and headers excluding tests, duplicate files, and noncode. Reads via public GitHub file API without cloning or forking. No upstream file written locally.",
+  "file_count": 52,
+  "total": 6148,
+  "files": [
+    {
+      "path": "core/include/guard/buffer_json.hpp",
+      "lines": 260
+    },
+    {
+      "path": "core/include/guard/codec.hpp",
+      "lines": 126
+    },
+    {
+      "path": "core/include/guard/config.hpp",
+      "lines": 40
+    },
+    {
+      "path": "core/include/guard/gate_fsm.hpp",
+      "lines": 62
+    },
+    {
+      "path": "core/include/guard/planner.hpp",
+      "lines": 32
+    },
+    {
+      "path": "core/include/guard/plant.hpp",
+      "lines": 56
+    },
+    {
+      "path": "core/include/guard/route.hpp",
+      "lines": 17
+    },
+    {
+      "path": "core/include/guard/scenario.hpp",
+      "lines": 84
+    },
+    {
+      "path": "core/include/guard/supervisor.hpp",
+      "lines": 57
+    },
+    {
+      "path": "core/include/guard/types.hpp",
+      "lines": 173
+    },
+    {
+      "path": "core/src/codec/validation.cpp",
+      "lines": 86
+    },
+    {
+      "path": "core/src/config/config.cpp",
+      "lines": 26
+    },
+    {
+      "path": "core/src/config/loader.cpp",
+      "lines": 123
+    },
+    {
+      "path": "core/src/fsm/gate_fsm.cpp",
+      "lines": 233
+    },
+    {
+      "path": "core/src/planner/planner.cpp",
+      "lines": 150
+    },
+    {
+      "path": "core/src/planner/route.cpp",
+      "lines": 130
+    },
+    {
+      "path": "core/src/plant/geometry.cpp",
+      "lines": 91
+    },
+    {
+      "path": "core/src/plant/plant.cpp",
+      "lines": 80
+    },
+    {
+      "path": "core/src/safety/recheck.cpp",
+      "lines": 53
+    },
+    {
+      "path": "core/src/safety/stopping.cpp",
+      "lines": 54
+    },
+    {
+      "path": "core/src/safety/supervisor.cpp",
+      "lines": 167
+    },
+    {
+      "path": "core/src/scenario/json_fields.hpp",
+      "lines": 67
+    },
+    {
+      "path": "core/src/scenario/map.cpp",
+      "lines": 89
+    },
+    {
+      "path": "core/src/scenario/scenario.cpp",
+      "lines": 130
+    },
+    {
+      "path": "core/src/scenario/world.cpp",
+      "lines": 121
+    },
+    {
+      "path": "qnx/bridge/src/main.cpp",
+      "lines": 263
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/dcmd.hpp",
+      "lines": 41
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/inputs.hpp",
+      "lines": 52
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/ipc.hpp",
+      "lines": 24
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/kv.hpp",
+      "lines": 27
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/priv.hpp",
+      "lines": 8
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/resmgr.hpp",
+      "lines": 94
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/sched.hpp",
+      "lines": 8
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/timer.hpp",
+      "lines": 20
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/tlm.hpp",
+      "lines": 52
+    },
+    {
+      "path": "qnx/common/include/guard/qnx/world_status.hpp",
+      "lines": 70
+    },
+    {
+      "path": "qnx/common/src/ipc.cpp",
+      "lines": 61
+    },
+    {
+      "path": "qnx/common/src/priv.cpp",
+      "lines": 76
+    },
+    {
+      "path": "qnx/common/src/resmgr.cpp",
+      "lines": 85
+    },
+    {
+      "path": "qnx/common/src/sched.cpp",
+      "lines": 14
+    },
+    {
+      "path": "qnx/common/src/timer.cpp",
+      "lines": 51
+    },
+    {
+      "path": "qnx/common/src/tlm.cpp",
+      "lines": 158
+    },
+    {
+      "path": "qnx/gate/src/main.cpp",
+      "lines": 320
+    },
+    {
+      "path": "qnx/gate/src/status_text.cpp",
+      "lines": 45
+    },
+    {
+      "path": "qnx/gate/src/status_text.hpp",
+      "lines": 11
+    },
+    {
+      "path": "qnx/guardctl/src/main.cpp",
+      "lines": 535
+    },
+    {
+      "path": "qnx/hog/include/guard/hog.hpp",
+      "lines": 11
+    },
+    {
+      "path": "qnx/hog/src/hog.cpp",
+      "lines": 67
+    },
+    {
+      "path": "qnx/hog/src/main.cpp",
+      "lines": 17
+    },
+    {
+      "path": "qnx/planner/src/main.cpp",
+      "lines": 430
+    },
+    {
+      "path": "qnx/sim/src/main.cpp",
+      "lines": 665
+    },
+    {
+      "path": "qnx/supervisor/src/main.cpp",
+      "lines": 436
+    }
+  ]
+}

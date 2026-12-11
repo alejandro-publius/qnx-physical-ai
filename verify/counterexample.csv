@@ -1,0 +1,7 @@
+tick,epoch,seq,kind,value
+1,1,1,sample,300
+2,1,2,sample,301
+3,1,2,sample,999
+3,1,3,sample,300
+7,1,4,sample,300
+8,1,5,sample,299

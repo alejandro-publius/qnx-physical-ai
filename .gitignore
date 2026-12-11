@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.o
+*.d
+*.dSYM/
+build/
+native/bin/
+*.qcow*
+*.img
+*.iso
+*.run
+*.dmg
+*.pem
+.env
