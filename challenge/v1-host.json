@@ -1,0 +1,43 @@
+{
+  "categories": {
+    "edge": {
+      "passed": 6,
+      "receipts": 43,
+      "streams": 6
+    },
+    "equivalence": {
+      "passed": 35,
+      "receipts": 574,
+      "streams": 35
+    },
+    "framing": {
+      "passed": 39,
+      "receipts": 167,
+      "streams": 39
+    },
+    "lexical": {
+      "passed": 73,
+      "receipts": 365,
+      "streams": 73
+    },
+    "transition": {
+      "passed": 1000,
+      "receipts": 8000,
+      "streams": 1000
+    }
+  },
+  "executable_sha256": "a0a66677651f4a3b2d8d8dd1adb512edcc6b6207f6b25cbdf796ce1c27f1c3e9",
+  "expected_receipts": 9149,
+  "failure_count": 0,
+  "first_failures": [],
+  "inputs_and_expected_sha256": "5e93b77f205b284ba5c94acc4f18a664c0722c77266e2724a4aa19fdc3c56322",
+  "passed_streams": 1153,
+  "platform": {
+    "machine": "arm64",
+    "os": "Darwin",
+    "python": "3.9.13"
+  },
+  "schema": "parcel-host-contract-challenge/v1",
+  "scope": "Independent local host run only; not the original seeded campaign, QNX guest, hardware or timing.",
+  "streams": 1153
+}

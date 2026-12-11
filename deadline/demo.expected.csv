@@ -1,0 +1,14 @@
+at_ns,due_ns,last_tick,epoch,last_seq,verdict,reason
+10,,1,1,1,HOLD,recovering
+20,,2,1,2,CONTINUE,clear
+120,120,2,1,2,HOLD,silence
+150,,3,1,3,HOLD,recovering
+160,,4,1,4,CONTINUE,clear
+260,260,4,1,4,HOLD,silence
+260,,5,1,5,HOLD,recovering
+280,,6,1,6,CONTINUE,clear
+300,,7,2,4,HOLD,restart
+320,,7,2,4,HOLD,wrong_epoch
+330,,8,2,5,HOLD,recovering
+340,,9,2,6,CONTINUE,clear
+444,440,9,2,6,HOLD,silence

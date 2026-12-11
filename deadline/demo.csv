@@ -1,0 +1,17 @@
+at_ns,action,observation
+10,observe,1,1,1,sample,550
+20,observe,2,1,2,sample,540
+119,advance
+120,advance
+130,advance
+150,observe,3,1,3,sample,520
+160,observe,4,1,4,sample,520
+260,observe,5,1,5,sample,800
+280,observe,6,1,6,sample,800
+300,observe,7,2,4,restart,0
+320,observe,8,1,7,sample,800
+330,observe,8,2,5,sample,301
+340,observe,9,2,6,sample,300
+439,advance
+444,advance
+500,advance
