@@ -32,6 +32,8 @@ Freeze ours and the comparison revision before measuring. Report the sheet-nativ
 
 **Recount, separate from the CSV:** [GUARD production-path manifest](guard-production-sloc.json) records **6,148** nonblank, noncomment C/C++ and header lines across **52** unique files in its pinned `core/` and `qnx/` paths after removing tests and duplicates. The CSV’s broader native number is **10,044**, not the same denominator. Our initial workspace snapshot, under the [same counter](../integration/count_source.py), has **285** such lines in the target files `observation.c/.h`, `stream.c/.h`, and `parcel_qnx.c`, excluding the host-only CLI, Python and browser replay, build rules and tests. Against this specific **source-path** denominator that is **285 / 6,148 = 4.64% (5,863 fewer lines)**. This is not a compiled-build trace, proof of functional equivalence, or a frozen release count. Recount our target and record its commit when it is frozen. A user-facing code host or a new feature is not implicitly part of those five files.
 
+**Timed relay update:** The same count, taking the original five target files plus `deadline/watchdog.c/.h` and `target-watchdog/{parcel_qnx_watchdog.c,relay.c,relay.h}`, is **630 / 6,148 = 10.25% (5,518 fewer lines)**. These are the source files in the two QNX build entry points, counted once across both. The relay and watchdog have host tests; no QNX binary or guest run has been verified. Tests, host-only replayers, and Python evidence tooling are not in this numerator.
+
 On the evidence in this packet, a 1:1 active-production or whole-repo size match to any benchmark is **not established**. A thousand assertions over one event stream would still not establish it.
 
 ## Parcel Sentinel: outcomes that matter before scale

@@ -21,7 +21,7 @@ This builds the original C host adapter, runs fixed invariants and a 200-seed co
 
 ## Verified so far
 
-Our C host run matched the expected result in 20,587 synthetic observations across 200 seeds. It emitted no false CONTINUE or false HOLD classifications. The intentionally simple baseline emitted 6,400 false CONTINUE verdicts. See [host evidence](evidence/README.md) for denominators and why this is not QNX or real-world proof. The native-target source currently measures 285 comparable C lines versus 6,148 in the pinned GUARD source-path inventory.
+Our C host run matched the expected result in 20,587 synthetic observations across 200 seeds. It emitted no false CONTINUE or false HOLD classifications. The intentionally simple baseline emitted 6,400 false CONTINUE verdicts. See [host evidence](evidence/README.md) for denominators and why this is not QNX or real-world proof. The native-target source currently measures 630 comparable C lines versus 6,148 in the pinned GUARD source-path inventory.
 
 ## Replay and verify an episode
 
@@ -29,7 +29,7 @@ Our C host run matched the expected result in 20,587 synthetic observations acro
 sh integration/phase-two.sh
 ```
 
-This runs the [silence watchdog](deadline/README.md), the [episode evidence checker](episode/README.md), and the [independent host contract challenge](challenge/README.md). The watchdog can emit one HOLD even if the producer is completely silent and requires two fresh clear observations before recovery. The checker pins SHA-256 digests and identifies changed CSV records so a reviewer can reproduce a discrepancy. These are host-verified increments; the watchdog is not yet wired into the QNX service. The separate contract challenge matched all 9,149 expected receipts in 1,153 test streams.
+This runs the [silence watchdog](deadline/README.md), the [episode evidence checker](episode/README.md), and the [independent host contract challenge](challenge/README.md). The watchdog can emit one HOLD even if the producer is completely silent and requires two fresh clear observations before recovery. The checker pins SHA-256 digests and identifies changed CSV records so a reviewer can reproduce a discrepancy. The [opt-in QNX relay](target-watchdog/README.md) now wires that watchdog to a native receive timeout. Six host tests verify its portable relay against a scripted clock; the QNX adapter has not yet been built or exercised in a guest. The separate contract challenge matched all 9,149 expected receipts in 1,153 test streams.
 
 ## Contest status
 
