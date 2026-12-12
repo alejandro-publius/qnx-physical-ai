@@ -28,7 +28,7 @@ jobs:
           if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
             node scripts/review-packs.mjs . "$(git rev-parse HEAD^)" "$(git rev-parse HEAD)" --run >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Rebuild three change requests and check all 400 replay edits
+      - name: Rebuild six change requests and check all 400 replay edits
         run: |
           node scripts/fork-study.mjs
           node scripts/replay-sensitivity.mjs --host > "$RUNNER_TEMP/changes-sensitivity.json"

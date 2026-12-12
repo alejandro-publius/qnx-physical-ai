@@ -97,7 +97,7 @@ export async function mountForks({
   main.replaceChildren(root);
   const $ = (key) => root.querySelector('#fq-' + key);
   const templates = await examples(study.base);
-  for (const id of ['lost', 'kept', 'added']) checkedReport(templates[id], study[id]);
+  for (const id of exampleKeys) checkedReport(templates[id], study[id]);
   const shelf = await Promise.all(packs.map(verifyPack));
   const initial = {
     list: [],
@@ -174,6 +174,15 @@ export async function mountForks({
       if (alive(id)) await fn(val, id);
     });
   const currentKey = () => exampleKeys.find((key) => templates[key].sha256 === state.active.sha256);
+  const labelFor = (report) => {
+    const changes = report.changes.filter((c) => c.change !== 'unchanged');
+    if (
+      report.status === 'pass' &&
+      changes.every((c) => !['recipe', 'replay', 'cases'].includes(c.kind))
+    )
+      return 'Host checks unchanged · Review model';
+    return statusText[report.status];
+  };
   const result = () => state.reports.get(state.active.sha256) ?? study[currentKey()] ?? null;
   function choose(proposal) {
     state.active = proposal;
@@ -252,7 +261,7 @@ export async function mountForks({
     ${
       p
         ? `<div class="fq-context"><div>${key ? '<strong>Example</strong> · ' : ''}${h(p.base.title)} <code>${p.base.sha256.slice(0, 7)} → ${p.head.sha256.slice(0, 7)}</code></div>
-    <div>${report ? summary(statusText[report.status], report.status) : summary('Awaiting checks', 'open')}</div></div>
+    <div>${report ? summary(labelFor(report), report.status) : summary('Awaiting checks', 'open')}</div></div>
     <div class="fq-nav" role="group" aria-label="Review tools">${Object.entries(fields)
       .filter(([id]) => id !== 'stress' || p.base.sha256 === study.base.sha256)
       .map(([k, v]) => `<button data-fq="${k}" aria-pressed="${tab === k}">${v}</button>`)
@@ -317,12 +326,16 @@ export async function mountForks({
         jsonFile,
         create: async (data, label) => {
           const head = await replaceInput(study.base, 0, data);
-          const proposal = await propose({
-            base: study.base,
-            head,
-            summary: label,
-            author: 'Warehouse experiment',
-          });
+          // Open the published example when the selected edit matches exactly.
+          const example = Object.values(templates).find((p) => p.head.sha256 === head.sha256);
+          const proposal =
+            example ??
+            (await propose({
+              base: study.base,
+              head,
+              summary: label,
+              author: 'Warehouse experiment',
+            }));
           if (alive(id)) await choose(proposal);
         },
       });
@@ -520,7 +533,7 @@ export async function mountForks({
   function checks(panel, p, report) {
     const live = state.reports.has(p.sha256);
     const list = (rows) => rows.map((x) => '<li>' + h(x) + '</li>').join('');
-    const status = report ? statusText[report.status] : 'No matching host run';
+    const status = report ? labelFor(report) : 'No matching host run';
     const side = (key, title) =>
       `<div><h3>${title}</h3>${report[key].results
         .map(
@@ -615,7 +628,7 @@ export async function mountForks({
     const combined = pack.sha256 !== p.head.sha256;
     $('merged').innerHTML =
       `<h3>Clean merge · ${pack.items.length} inputs</h3><code>${pack.sha256}</code>
-    <p>${combined ? 'This combination has no recorded checks.' : report ? 'Check result for these inputs · ' + h(statusText[report.status]) : 'These inputs have no matching checks.'}</p>
+    <p>${combined ? 'This combination has no recorded checks.' : report ? 'Check result for these inputs · ' + h(labelFor(report)) : 'These inputs have no matching checks.'}</p>
     <div class="fq-buttons">${action('open-merged', 'Open in Exchange', 'arrow', 'blue')}${action('save-merged', 'Download candidate', 'download')}
     ${combined && pack.sha256 !== current.sha256 ? action('compare-merged', 'Review against current', 'branch') : ''}</div>`;
     on('open-merged', () => openPack(pack));

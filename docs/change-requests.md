@@ -14,7 +14,7 @@ A change request contains a starting [Exchange pack](exchange.md), a proposed re
 node scripts/demo.mjs --forks --out changes.html
 ```
 
-The three examples contain saved host C runs. The **400 edits** panel is available on requests based on the original warehouse pack. It recomputes model outputs in the browser. All four single-event deletions and all 396 substitutions of one count with another integer from 0 to 99 were also checked in host C. The results concern these two programs and this stream.
+All six examples include recorded host checks. The parcel and scheduling changes affect models and leave the C programs and replay unchanged. The **400 edits** panel is available on requests based on the original warehouse pack. It recomputes model outputs in the browser. All four single-event deletions and all 396 substitutions of one count with another integer from 0 to 99 were also checked in host C. The results concern these two programs and this stream.
 
 ## Fork your own input
 

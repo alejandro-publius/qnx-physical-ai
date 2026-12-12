@@ -16,9 +16,9 @@ import { verifyReplay } from '../replay/evidence.mjs';
 const data = JSON.parse(readFileSync(new URL('../web/fork-study.json', import.meta.url)));
 const all = await examples(data.base);
 
-test('three change requests bind each observed C result to its exact input and runtime', () => {
-  const gates = ['fail', 'fail', 'pass'];
-  for (const [i, name] of ['lost', 'kept', 'added'].entries()) {
+test('six change requests bind each observed C result to its exact input and runtime', () => {
+  const gates = ['fail', 'fail', 'pass', 'fail', 'pass', 'pass'];
+  for (const [i, name] of ['lost', 'kept', 'added', 'silent', 'route', 'deadline'].entries()) {
     const report = checkedReport(all[name], data[name]);
     assert.equal(report.status, gates[i]);
     for (const side of ['base', 'head']) {
@@ -28,7 +28,10 @@ test('three change requests bind each observed C result to its exact input and r
         if (!row.pairs) continue;
         for (const pair of Object.values(row.pairs)) {
           assert.equal(verifyReplay(pair.fixed).passed, true);
-          assert.equal(verifyReplay(pair.legacy).passed, side === 'head' && name === 'lost');
+          assert.equal(
+            verifyReplay(pair.legacy).passed,
+            side === 'head' && ['lost', 'silent'].includes(name),
+          );
         }
       }
     }

@@ -3,11 +3,12 @@ import { propose, verifyProposal, diffPacks } from './proposal.mjs';
 import { evaluate } from '../replay/model.mjs';
 
 export const warehouseSha = '1fbdde209a4a92f6cce9d5b82b95d2d8a28356ef18b65e2c1b3122d79b3db739';
-export const exampleKeys = ['lost', 'kept', 'added', 'route', 'deadline'];
+export const exampleKeys = ['lost', 'kept', 'added', 'silent', 'route', 'deadline'];
 export const exampleTitles = {
   lost: 'A passing test that lost the bug',
   kept: 'A smaller test that keeps the bug',
   added: 'Keep both restart tests',
+  silent: 'Same length, hidden failure',
   route: 'Track parcels by ID',
   deadline: 'One more millisecond for Encoder',
 };
@@ -38,6 +39,11 @@ export async function examples(base) {
       'Keep the original restart test and add the three-event failure as a separate regression.',
     ],
     [
+      0,
+      (r) => (r.events[2].value = 5),
+      'Make the stale count equal to the current count without removing an event.',
+    ],
+    [
       1,
       (t) => (t.policy = 'tracked'),
       'Use the parcel ID when a scan goes missing. Compare wrong destinations and holds.',
@@ -58,7 +64,8 @@ export async function examples(base) {
       data.id = 'minimal-stale-count';
       head = await buildPack({ title, author, notes, items: [...items, await makeItem(data)] });
     } else head = await replaceInput(pack, index, data);
-    out[exampleKeys[i]] = await propose({ base: pack, head, author: 'Hub example', summary });
+    const author = exampleKeys[i] === 'silent' ? 'QNX Hub contributors' : 'Hub example';
+    out[exampleKeys[i]] = await propose({ base: pack, head, author, summary });
   }
   return out;
 }

@@ -13,6 +13,9 @@ for (const [key, fault] of [
   ['lost', null],
   ['kept', 2],
   ['added', 3],
+  ['silent', null],
+  ['route', 3],
+  ['deadline', 3],
 ]) {
   const proposal = samples[key];
   const report = checkedReport(proposal, await reviewProposal(proposal, { run: true, base }));
@@ -33,13 +36,14 @@ for (const [key, fault] of [
       assert.equal(verifyReplay(pair.fixed).passed, true);
     }
   }
-  assert.equal(report.status, key === 'added' ? 'pass' : 'fail', JSON.stringify(report.blockers));
+  const isBlocked = ['lost', 'kept', 'silent'].includes(key);
+  assert.equal(report.status, isBlocked ? 'fail' : 'pass', JSON.stringify(report.blockers));
   study[key] = report;
 }
 if (process.argv[2] === '--record') console.log(JSON.stringify(study));
 else {
   assert.deepEqual(study, read('web/fork-study.json'));
   console.log(
-    'Three proposals · 28 host C runs · the third keeps the original and adds the smaller test.',
+    'Six proposals · 52 host C runs · three blocked edits · two additional model comparisons.',
   );
 }

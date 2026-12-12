@@ -420,6 +420,12 @@ async function exercise(offline, sourceZip, studioLanding) {
   tab('stress');
   await wait('warehouse sweep',()=>$('#sn-create')&&$('[data-sn-value="5"]'));
   fits('400 single edits');
+  $('#sn-create').click();
+  await wait('matched original recording',()=>$('#fq-selector')?.value==='silent' && $('.fq-fail'));
+  select('#fq-selector','deadline');
+  await wait('model review caveat',()=>$('.fq-context')?.textContent.includes('Review model')&&$('.pd-metrics')?.textContent.includes('Encoder'));
+  tab('stress');
+  await wait('reopen sweep',()=>$('#sn-create'));
   $('[data-sn-event="2"]').click();
   await wait('second event',()=>!$('[data-sn-value="9"]')?.disabled);
   $('[data-sn-value="9"]').click();
