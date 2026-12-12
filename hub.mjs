@@ -6,13 +6,17 @@ import { hubServer } from './lib/server.mjs';
 import { validateRecipe, STEPS } from './lib/registry.mjs';
 import { compileBundle, installBundle } from './lib/engine.mjs';
 import { zip } from './lib/archive.mjs';
-import { matchSources, composeMatch } from './web/match.mjs';
+import { matchSources, composeMatch, inspectCompatibility } from './web/match.mjs';
+import { replayBundle } from './lib/replay-export.mjs';
 
 const usage = `QNX Hub • workflow registry for QNX 8.0
   node hub.mjs serve [port]                    Start the loopback-only UI
   node hub.mjs list                            List latest recipes
   node hub.mjs show <id[@version]>             Show the canonical recipe
   node hub.mjs match <file.c> [more files]     Recommend checks from local code
+  node hub.mjs inspect <file.c> [more files]   Flag platform-specific lines for review
+  node hub.mjs fork <case.json> <app> <zip>    Export a replay for scoreboard or platform
+  node replay/cli.mjs --help                   Run and verify portable regression tests
   node hub.mjs suggest <file.c> [more files]   Emit a custom JSON recipe for all detected families
   node hub.mjs doctor                          Inspect local prerequisites
   node hub.mjs check                           Validate and compile every recipe
@@ -78,10 +82,18 @@ async function main() {
       console.log('Compiled ' + bundles + ' bundles. No target execution.');
       return;
     }
+    case 'fork': {
+      expect(3);
+      const bundle = replayBundle(load(a), b);
+      writeFileSync(c, zip(bundle.files), { flag: 'wx' });
+      return output({ digest: bundle.digest, zip: resolve(c) });
+    }
+    case 'inspect':
     case 'suggest':
     case 'match': {
       expect(1, 100);
       const files = args.map((file) => ({ path: basename(file), text: readSmall(file, 1048576) }));
+      if (command === 'inspect') return output(inspectCompatibility(files));
       const result = matchSources(files, hub.catalog().recipes);
       return output(command === 'match' ? result : validateRecipe(composeMatch(result)));
     }
@@ -110,7 +122,12 @@ async function main() {
     case 'verify': {
       expect(1, 2);
       const { report } = await hub.check(load(a), b ? load(b) : undefined);
-      output({ consistent: true, passed: report.passed, target: report.target, digest: report.digest });
+      output({
+        consistent: true,
+        passed: report.passed,
+        target: report.target,
+        digest: report.digest,
+      });
       if (!report.passed) process.exitCode = 1;
       return;
     }

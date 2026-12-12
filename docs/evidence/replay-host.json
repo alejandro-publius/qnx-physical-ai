@@ -1,0 +1,40 @@
+{
+  "target": "host",
+  "transport": "POSIX pipes",
+  "seed": 9020616,
+  "pairs": 50,
+  "cases": 100,
+  "casesSha256": "a0fd7d13d213e9842f42005aea978c9f0b59896bd6466f15ce65fd750dfd291e",
+  "sources": {
+    "validate.mjs": "9d8c8d6237320d6e575f2eeb337a964c8ce2a933004a0a6eb9d525afd1823cbd",
+    "model.mjs": "4b816dc8ea55176277479ba4bd0da43c2c6ea5ab23806fe8aee03998daf926fa",
+    "transport.h": "c44ac83a8bc5f9a2f40ca0d627580a28f0771916d9a0e8e5d8e29c1ce87fe005",
+    "scoreboard.c": "5f7ac33924a7d098f7990675d685177b44970f10ac8a4021d72b876e72b147f0",
+    "platform.c": "0b0973ac0619d25b99944567e077a01d3982d9810612d90717f86fba27836c32"
+  },
+  "runs": 400,
+  "consumers": {
+    "scoreboard": {
+      "legacy": {
+        "controlMismatches": 0,
+        "delayedMismatches": 50
+      },
+      "fixed": {
+        "controlMismatches": 0,
+        "delayedMismatches": 0
+      }
+    },
+    "platform": {
+      "legacy": {
+        "controlMismatches": 0,
+        "delayedMismatches": 50
+      },
+      "fixed": {
+        "controlMismatches": 0,
+        "delayedMismatches": 0
+      }
+    }
+  },
+  "unexpected": [],
+  "passed": true
+}

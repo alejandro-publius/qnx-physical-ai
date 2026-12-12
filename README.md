@@ -1,10 +1,22 @@
 # QNX Hub
 
-**Turn the QNX calls in a C or C++ project into a repeatable check of the operating system it will run on.** Select source files locally, review matched calls, choose a workflow or compose one, then install a self-contained GitHub Actions bundle.
+**Turn a failure in one project into a regression test another developer can run.** Replay ordered messages in two C applications, inspect QNX-specific source calls and export a self-contained GitHub Actions workflow.
+
+[**Fork a failure**](docs/replay.md) · [Review platform compatibility](docs/compatibility.md) · [Inspect the host experiment](docs/evidence/replay-host.json)
+
 
 [Try the codelab](docs/codelab.md) · [Inspect recorded runs](docs/evidence/README.md) · [Prepare a QNX runner](docs/runner.md) · [See real source matches](docs/field-check.md) · [Share a recipe](CONTRIBUTING.md)
 
-![QNX Hub workflow registry](docs/hub.svg)
+## One case, two displays
+
+After a reconnect, a delayed message tries to replace 12 with 9. At event 5 a scoreboard and a platform sign both accept the old value. The patch ignores it. The next valid update must still appear.
+
+| Local experiment | Result |
+| --- | --- |
+| [50 clean and 50 delayed streams](replay/validate.mjs) per C display | Each original failed all 50 delayed cases. Each patch passed all 100 cases. |
+| [Transfer to a new Git project](scripts/consumer-check.mjs) | An authored JavaScript example reproduced the mismatch and rejected truncated data. |
+
+These 400 C executions used POSIX pipes on the host. QNX message passing requires a prepared target and remains unverified. The inputs and defects were created for this exercise.
 
 ## Try it in a minute
 
@@ -18,6 +30,10 @@ node hub.mjs serve
 
 Open [127.0.0.1:4173](http://127.0.0.1:4173/). To change ports, pass a number after `serve`.
 
+Open [Replay](http://127.0.0.1:4173/#replay) and select **Run both versions**. Switch the display, edit the events with **Fork case**, or try the clean control. The browser labels modeled, measured and imported results separately. The [replay guide](docs/replay.md) explains how to test another application and use the native runner.
+
+## Build a workflow from source
+
 1. Select **Match my code → Try mailbox.c**. Inspect the five source matches. A pulse carries an update. A synchronous message asks for the current value. Choose **Build from code** to create an editable two-probe workflow.
 2. Select **Install**, switch between x86_64 and aarch64le, and inspect the digest and generated YAML. Download a ZIP or choose a clean project folder in a compatible browser. Review all seven files before committing them together.
 3. In **Codelab**, run the POSIX baseline twice. Compare the runs. Try the deliberately tight **1 ns** pipe limit. A correct transfer can fail its latency budget, and a failed run still produces a report.
@@ -27,7 +43,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173/). To change ports, pass a number af
 
 The [catalog](registry) contains nine workflows across ten versions. Five work on a POSIX host. Four require native QNX APIs. Choose a version, change probe order, set sample counts and add p99 limits. Each release is a data-only JSON document. The local registry rejects replacement versions and unrecognized fields, including shell commands.
 
-Contributors share recipes and version-specific reviews through Git. Local changes stay in your checkout until you share the JSON or commit them. Source matching runs in the browser. The local server accepts recipes and reports, never your C/C++ files. Reviews use self-reported handles. Browser bookmarks and local run history are private to the workstation.
+Contributors share recipes and version-specific reviews through Git. Local changes stay in your checkout until you share the JSON or commit them. Source matching runs in the browser. The local server accepts recipes, replay data and reports. Your C/C++ files stay in the browser. Reviews use self-reported handles. Browser bookmarks and local run history are private to the workstation.
 
 [Five public inputs](docs/field-check.md) exposed a gap in preset selection. Only two had an exact catalog match. The custom builder covers the full set of detected probe families, including combinations such as mutexes and pulses. These are static recommendations. Review them against the actual build and deployment.
 
@@ -50,6 +66,7 @@ The compiler writes one manual-dispatch workflow, a versioned recipe, a SHA-256 
 
 ```sh
 node hub.mjs doctor
+node hub.mjs inspect examples/mailbox.c
 node hub.mjs match examples/mailbox.c
 lab=$(mktemp -d)
 node hub.mjs suggest examples/mailbox.c > "$lab/recipe.json"

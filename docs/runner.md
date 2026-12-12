@@ -18,7 +18,7 @@ ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes "$QNXHUB_SSH" '
   uname -s
   uname -r
   uname -p
-  for tool in mktemp cat wc chmod rm
+  for tool in mktemp cat wc chmod rm dd
   do
     command -v "$tool" || exit 1
   done

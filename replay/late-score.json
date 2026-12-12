@@ -1,0 +1,14 @@
+{
+  "schema": "qnx-hub/replay-v1",
+  "id": "after-reconnect",
+  "events": [
+    { "generation": 1, "sequence": 1, "value": 7 },
+    { "generation": 1, "sequence": 2, "value": 8 },
+    { "generation": 2, "sequence": 1, "value": 10 },
+    { "generation": 2, "sequence": 2, "value": 12 },
+    { "generation": 1, "sequence": 3, "value": 9 },
+    { "generation": 2, "sequence": 3, "value": 13 },
+    { "generation": 2, "sequence": 3, "value": 15 },
+    { "generation": 2, "sequence": 4, "value": 14 }
+  ]
+}

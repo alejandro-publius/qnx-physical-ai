@@ -1,5 +1,6 @@
 import { icon as I } from './icons.mjs';
-import { matchSources, composeMatch, SOURCE_LIMITS } from './match.mjs';
+import { matchSources, composeMatch, SOURCE_LIMITS, inspectCompatibility } from './match.mjs';
+import { createReplayView } from './replay.mjs';
 import { installHere } from './install.mjs';
 
 const $ = (s) => document.querySelector(s);
@@ -29,6 +30,7 @@ const order = [
 ];
 const views = {
   registry: ['grid', 'Registry'],
+  replay: ['activity', 'Replay'],
   builder: ['builder', 'Builder'],
   runs: ['history', 'Runs'],
   codelab: ['book', 'Codelab'],
@@ -128,7 +130,7 @@ async function request(path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new Error((await res.json()).error);
-  return path === 'zip' ? res.blob() : res.json();
+  return path === 'zip' || path === 'replay/zip' ? res.blob() : res.json();
 }
 async function refresh() {
   [catalog, runs] = await Promise.all([request('catalog'), request('history')]);
@@ -140,7 +142,24 @@ function go(to) {
   if (location.hash === '#' + to) render();
   else location.hash = to;
 }
+const replay = createReplayView({
+  main,
+  dlg,
+  modal,
+  btn,
+  request,
+  h,
+  download,
+  jsonFile,
+  chooseFile,
+  readJSON,
+  fail,
+  notify,
+  go,
+});
 function render() {
+  ++compileId;
+  replay.stop();
   dlg.close();
   const fragment = location.hash.slice(1);
   current = Object.hasOwn(views, fragment) ? fragment : 'registry';
@@ -151,7 +170,9 @@ function render() {
     )
     .join('');
   document.title = views[current][1] + ' · QNX Hub';
-  ({ registry, builder, runs: historyPage, codelab })[current]();
+  ({ registry, replay: () => replay.open().catch(fail), builder, runs: historyPage, codelab })[
+    current
+  ]();
   window.scrollTo(0, 0);
 }
 function registry() {
@@ -159,7 +180,7 @@ function registry() {
    <div class="hero-text"><div class="eyebrow"><span></span> QNX 8.0 &nbsp;/&nbsp; Community tools</div>
    <h1>Workflow registry</h1>
    <p>Find, test and install reusable checks for QNX projects.</p>
-   <div class="row">${btn('match', 'Match my code', 'match', 'bright')}<a class="hero-link" href="#codelab">Start the codelab ${I('arrow', 16)}</a></div></div>
+   <div class="row">${btn('match', 'Match my code', 'match', 'bright')}<a class="hero-link" href="#replay">Fork a failure ${I('arrow', 16)}</a></div></div>
  </section>
  <section class="catalog" aria-label="Workflow catalog"><div class="catalog-head">
   <div class="row"><h2>Workflows</h2><span id="count"></span></div>
@@ -372,6 +393,9 @@ function builder() {
   );
 }
 
+function scanSources(files) {
+  return matchView({ ...matchSources(files, catalog.recipes), hints: inspectCompatibility(files) });
+}
 function matchView(result) {
   match = result;
   const matches = result?.matches ?? [];
@@ -397,7 +421,14 @@ function matchView(result) {
        (m) =>
          `<button class="result" data-id="${m.id}" data-act="details">${glyph(pick(m.id))}<span><b>${h(pick(m.id).name)}</b><small>${m.steps.map((i) => h(step(i).name)).join(' · ')}</small></span><span class="score">${m.score}% fit</span>${I('arrow')}</button>`,
      )
-     .join('') || '<p>No matching APIs found. Try the mailbox example or choose another file.</p>'
+     .join('') ||
+   '<p>No supported probe calls found. These checks cannot establish compatibility for this file.</p>'
+ }
+ ${
+   result.hints.length
+     ? `<details open><summary>Compatibility review · ${result.hints.length}</summary>
+ ${result.hints.map((x) => `<div class="checkline"><b>${h(x.label)}</b> · <code>${h(x.path)} L${x.line}</code><p>${h(x.detail)}</p></div>`).join('')}</details>`
+     : ''
  }
  <p class="tiny">Fit measures overlap between detected APIs and recipe probes. The probes test the environment independently of your application.</p>
  ${result.hits.length ? `<details open><summary>Source matches</summary>${result.hits.map((hit) => `<div class="row spread code-hit"><code>${h(hit.api)}</code><span>${h(hit.path)} · line ${hit.line}</span></div>`).join('')}</details>` : ''}`
@@ -435,7 +466,7 @@ async function scanFiles(files) {
   )
     throw new Error('Use up to 100 files, 1 MiB each and 4 MiB total.');
   const data = await Promise.all(files.map(async (f) => ({ path: f.name, text: await f.text() })));
-  matchView(matchSources(data, catalog.recipes));
+  scanSources(data);
 }
 async function readJSON(f) {
   if (f.size > 32768) throw new Error('Choose a JSON file smaller than 32 KiB.');
@@ -517,7 +548,7 @@ async function runRecipe(r) {
 
 function historyPage() {
   main.innerHTML = `<div class="page-title"><div><h1>Runs</h1><p>Compare the latest 100 reports. For a custom run, select both the report and its recipe JSON when importing.</p></div><div class="row">${btn('import-run', 'Import report', 'fileup')}${btn('run', 'Run baseline', 'play', 'blue', 'data-id="posix-baseline"')}</div></div>
- <section class="block run-list">${
+ <div id="replay-history"></div><section class="block run-list">${
    runs.length
      ? runs
          .map(
@@ -531,8 +562,9 @@ function historyPage() {
  <span class="run-date">${h(new Date(x.createdAt).toLocaleString())}</span><strong class="${x.passed ? 'good' : 'bad'}">${x.passed ? 'Passed' : 'Failed'}</strong>${I('arrow')}</button>`,
          )
          .join('')
-     : `<div class="empty">${I('activity', 30)}<h2>No runs yet</h2><p>Run the portable baseline to collect four local measurements, or import a QNX Hub report from your runner.</p></div>`
+     : `<div class="empty">${I('activity', 30)}<h2>No probe runs yet</h2><p>Run the portable baseline to collect four local measurements, or import a QNX Hub report from your runner.</p></div>`
  }</section>`;
+  replay.history($('#replay-history')).catch(fail);
 }
 function reportView(record) {
   preview = record;
@@ -580,6 +612,7 @@ function reportView(record) {
 function codelab() {
   main.innerHTML = `<section class="lab"><div class="kicker">Codelab · QNX 8.0</div>
  <h1>Catch a slow message before release</h1><p class="lead">Start with a portable check on your computer. Then build a workflow for the QNX message and pulse APIs used by a sample application.</p>
+ <a class="replay-link" href="#replay">${I('activity')} Try Replay · Catch a stale update in two C programs ${I('arrow')}</a>
  <div class="block"><div class="lab-step"><span>1</span><div><h2>Measure the host</h2>
  <p>Run the POSIX baseline. The host C compiler builds four probes, each with 500 samples. Compare the median with p99, the time at or below which 99% of samples finished. Repeating the run enables a comparison in Runs.</p>
  ${btn('run', 'Run baseline', 'play', 'blue', 'data-id="posix-baseline"')}</div></div>
@@ -602,6 +635,7 @@ node .qnxhub/run.mjs &gt; qnx-hub-report.json</pre>
 
 async function action(el) {
   const act = el.dataset.act;
+  if (act.startsWith('rp-')) return replay.action(el);
   const r = chooseRecipe(el);
   switch (act) {
     case 'env':
@@ -650,10 +684,12 @@ async function action(el) {
       draft = composeMatch(match);
       dlg.close();
       return go('builder');
+    case 'transport':
     case 'example': {
-      const res = await fetch('/mailbox.c');
+      const path = act === 'transport' ? 'replay/transport.h' : 'mailbox.c';
+      const res = await fetch('/' + path);
       if (!res.ok) throw new Error('Example unavailable.');
-      return matchView(matchSources([{ path: 'mailbox.c', text: await res.text() }], catalog.recipes));
+      return scanSources([{ path, text: await res.text() }]);
     }
     case 'select-code':
       return chooseFile('.c,.h,.cc,.cpp,.hpp,.hh,.cxx,.hxx', scanFiles, true);

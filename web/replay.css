@@ -1,0 +1,371 @@
+.replay .kicker {
+  color: #2551d8;
+  margin-bottom: 7px;
+}
+.replay-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border: 1px solid #d7e4fc;
+  background: #edf4ff;
+  border-radius: 12px;
+  color: #1645bc;
+  margin: 0 0 18px;
+  font-weight: 550;
+}
+.rp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(276px, 27%);
+  gap: 18px;
+}
+.rp-console {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 24px 28px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(116deg, #111f3a, #132c46);
+}
+#rp-name {
+  font: 600 14px var(--mono);
+  overflow-wrap: anywhere;
+}
+#rp-source,
+.rp-mark {
+  color: #b9d1ed;
+  font-size: 13px;
+}
+#rp-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.rp-screen {
+  --led: #70efd2;
+  color: var(--led);
+  padding: 16px 19px 13px;
+  background: #07182a;
+  border-radius: 11px;
+  box-shadow: 0 0 0 1px #adcfff2b;
+}
+.rp-screen.rp-bad {
+  --led: #ff9981;
+}
+.rp-screen > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.rp-screen strong {
+  color: #f0f7ff;
+  font-size: 15px;
+}
+.rp-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 15px 0 18px;
+}
+.rp-led {
+  width: 42%;
+  max-width: 117px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linecap: square;
+  filter: drop-shadow(0 0 7px #8addff25);
+}
+.rp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rp-name {
+  color: white;
+  font-size: clamp(16px, 1.8vw, 24px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.65px;
+}
+.rp-name small {
+  display: block;
+  font: 600 11px/2 var(--mono);
+  letter-spacing: 1.3px;
+  color: #9aafc7;
+}
+.rp-rule {
+  font-size: 12px;
+  color: #b2c6de;
+  border-top: 1px solid #91b4d42e;
+  padding-top: 11px;
+}
+.rp-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rp-console button {
+  background: #ffffff0b;
+  color: #e5f2ff;
+  border: 1px solid #9cb9db50;
+  min-height: 34px;
+  padding: 6px 9px;
+}
+.rp-console button:hover {
+  background: #ffffff20;
+}
+#rp-play {
+  min-width: 68px;
+  color: #102744;
+  background: #f3f8ff;
+}
+#rp-position {
+  font: 13px var(--mono);
+  margin-left: 6px;
+}
+.rp-mark {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rp-mark:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #ff9981;
+  border-radius: 3px;
+}
+#rp-track {
+  display: flex;
+  position: relative;
+  gap: 7px;
+  padding: 5px 4px 8px;
+  margin: -12px -4px -10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#rp-track button {
+  flex: 1;
+  min-width: 39px;
+  font: 550 13px var(--mono);
+  height: 38px;
+}
+#rp-track .rp-diff {
+  color: #ffc4b3;
+  background: #613739;
+  border-color: #e9796b;
+}
+#rp-track button[aria-pressed='true'] {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  background: #365591;
+}
+#rp-track .rp-diff[aria-pressed='true'] {
+  background: #ffad95;
+  color: #271e21;
+}
+#rp-track button:focus-visible {
+  box-shadow: inset 0 0 0 2px #ffdb98;
+}
+#rp-detail {
+  font-size: 14px;
+  color: #c7dbf1;
+  min-height: 61px;
+}
+#rp-detail strong {
+  display: block;
+  margin-bottom: 5px;
+  color: white;
+}
+.rp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+}
+.rp-panel dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 11px;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 2px 0 4px;
+}
+.rp-panel dd {
+  color: var(--ink);
+  font: 600 15px var(--mono);
+  margin: 0;
+  text-align: right;
+}
+.rp-panel :is(dt, dd):nth-last-child(-n + 2) {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+.rp-panel dt:last-of-type {
+  color: var(--ink);
+  font-weight: 600;
+}
+.rp-log {
+  margin-top: 18px;
+}
+.rp-log p {
+  margin: 10px 0 15px;
+  max-width: 760px;
+}
+.rp-log .scroll {
+  margin-top: 14px;
+}
+.rp-log td.bad {
+  background: #fff2ec;
+  font-weight: 600;
+}
+.rp-history {
+  margin-bottom: 18px;
+}
+.rp-history .result {
+  justify-content: space-between;
+}
+#rp-editor,
+#rp-values {
+  font: 14px/1.6 var(--mono);
+}
+#rp-observed p {
+  margin-top: 15px;
+}
+@media (max-width: 1150px) {
+  .top {
+    gap: 18px;
+  }
+  nav {
+    gap: 17px;
+  }
+  nav a svg {
+    display: none;
+  }
+  .rp-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .rp-led {
+    width: 86px;
+    align-self: center;
+  }
+  .rp-name {
+    font-size: 16px;
+  }
+  .rp-name small {
+    display: inline-block;
+    margin-right: 10px;
+  }
+}
+@media (max-width: 900px) {
+  .rp-grid {
+    grid-template-columns: 1fr;
+  }
+  .rp-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 26px;
+  }
+  .rp-panel dl {
+    grid-column: 2;
+    grid-row: 1/5;
+  }
+  .rp-console {
+    padding: 21px;
+  }
+  .rp-led {
+    width: 98px;
+  }
+}
+@media (max-width: 640px) {
+  .rp-panel {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .rp-console {
+    padding: 17px;
+    gap: 18px;
+  }
+  .rp-grid {
+    gap: 12px;
+  }
+  #rp-stage {
+    gap: 9px;
+  }
+  .rp-screen {
+    padding: 12px;
+  }
+  .rp-screen > div:first-child {
+    display: grid;
+    gap: 3px;
+  }
+  .rp-name small {
+    display: block;
+  }
+  .rp-led {
+    width: 75px;
+  }
+  .rp-rule {
+    font-size: 11px;
+    min-height: 40px;
+  }
+  .rp-log .row button,
+  .replay .page-title button {
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+  .rp-log .row,
+  .replay .page-title .row {
+    gap: 7px;
+  }
+  .rp-mark {
+    font-size: 11px;
+  }
+  .rp-console button {
+    min-height: 32px;
+    padding: 6px;
+  }
+  #rp-play {
+    min-width: 53px;
+  }
+  nav a {
+    font-size: 12px;
+  }
+  #rp-detail {
+    min-height: 76px;
+  }
+}
+@media (max-width: 380px) {
+  .rp-mark {
+    display: none;
+  }
+  .rp-name {
+    font-size: 14px;
+  }
+  .rp-screen {
+    padding: 10px;
+  }
+  .rp-console {
+    padding: 13px;
+  }
+  .rp-led {
+    width: 63px;
+  }
+}

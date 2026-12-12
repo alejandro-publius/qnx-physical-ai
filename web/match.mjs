@@ -5,6 +5,7 @@ export const SOURCE_LIMITS = Object.freeze({
   totalBytes: 4 * 1024 * 1024,
   pathLength: 1024,
   hitsPerStep: 5,
+  compatibilityHints: 24,
 });
 
 const withReentrant = (...apis) => apis.flatMap(api => [api, api + "_r"]);
@@ -132,6 +133,68 @@ function checkSources(files) {
     total += bytes;
     if (total > totalBytes) throw new RangeError("Selected source files exceed 4 MiB in total.");
   }
+}
+
+// A directive can identify target-specific code even when the file makes no
+// calls we can probe. Keep this evidence separate from the recipe scores.
+const qnxHeaders = new Set([
+  "sys/neutrino.h", "sys/dispatch.h", "sys/iofunc.h", "sys/iomsg.h",
+  "sys/resmgr.h", "sys/syspage.h", "sys/procmgr.h", "screen/screen.h",
+]);
+const linuxHeaders = new Set([
+  "sys/epoll.h", "sys/eventfd.h", "sys/inotify.h", "sys/signalfd.h",
+  "sys/timerfd.h", "linux/input.h", "linux/i2c-dev.h", "linux/videodev2.h",
+]);
+
+function maskDirectiveTrivia(token) {
+  if (token.startsWith("/")) return blank(token);
+  // Retain only recognized quoted includes. Arbitrary literal text and
+  // private include names must never appear in a finding.
+  const name = token.slice(1, -1);
+  if (token.startsWith('"') && token.endsWith('"') &&
+      (qnxHeaders.has(name) || linuxHeaders.has(name))) return "<" + name + ">";
+  return token.replace(/[^\n]+/g, "@");
+}
+
+function directiveHint(directive) {
+  const conditional = /^#\s*(?:if|elif)(?:n?def)?\b.*?(?<![\p{ID_Continue}$])(__QNXNTO__|__QNX__)(?![\p{ID_Continue}$])/u.exec(directive);
+  if (conditional) {
+    const macro = conditional[1];
+    return {
+      kind: "qnx-conditional", label: macro + " target check",
+      detail: macro === "__QNXNTO__"
+        ? "QNX SDP 8 marks this macro deprecated. Review the branch against __QNX__ and test the target build."
+        : "Compare the active QNX and host branches. Test the QNX build with the same inputs.",
+    };
+  }
+  const header = /^#\s*include\s*<([^>]+)>\s*$/.exec(directive)?.[1];
+  if (qnxHeaders.has(header)) return {
+    kind: "qnx-header", label: header,
+    detail: "Check the QNX SDK include path and compile this file for the intended target.",
+  };
+  if (linuxHeaders.has(header)) return {
+    kind: "linux-header", label: header,
+    detail: "Check whether this Linux header is active on QNX. Verify target support or review the platform-specific alternative.",
+  };
+}
+
+export function inspectCompatibility(files) {
+  checkSources(files);
+  const hints = [];
+  for (const { path, text } of files) {
+    const code = text.replace(/\r\n?/g, "\n").replace(trivia, maskDirectiveTrivia);
+    const seen = new Set();
+    let line = 1, cursor = 0;
+    for (const { 0: raw, index } of code.matchAll(/^[^\S\n]*#(?:\\\n|[^\n])*/gm)) {
+      const hint = directiveHint(raw.trimStart().replace(/\\\n/g, ""));
+      if (!hint || seen.has(hint.label)) continue;
+      seen.add(hint.label);
+      while (cursor < index) if (code[cursor++] === "\n") line++;
+      hints.push({ path, line, ...hint });
+      if (hints.length === SOURCE_LIMITS.compatibilityHints) return hints;
+    }
+  }
+  return hints;
 }
 
 export function matchSources(files, recipes) {

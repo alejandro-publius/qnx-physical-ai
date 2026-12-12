@@ -34,3 +34,10 @@ jobs:
           node "$RUNNER_TEMP/demo/.qnxhub/run.mjs" "$digest" > "$RUNNER_TEMP/host.json"
           node hub.mjs verify "$RUNNER_TEMP/host.json"
           cat "$RUNNER_TEMP/host.json"
+      - name: Check 100 replay scenarios on both host displays
+        run: node replay/validate.mjs
+      - name: Transfer the portable test into an isolated Git project
+        run: node scripts/consumer-check.mjs
+      - name: Exercise replay and registry navigation in Chrome
+        timeout-minutes: 3
+        run: node scripts/browser-smoke.mjs
