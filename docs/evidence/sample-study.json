@@ -1,0 +1,344 @@
+{
+  "upstream": "https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples",
+  "revision": "4d3db29046f3a732508f976bcb94970326838aba",
+  "manifestSha256": "b467b66cd928f61050d6549e7218c593ad4db164e2f14f5c9074c7f067112fd6",
+  "summary": {
+    "files": 44,
+    "withProbes": 15,
+    "withHints": 32,
+    "withEither": 35,
+    "withNeither": 9
+  },
+  "files": [
+    {
+      "path": "4-digit-7-segment-display/c/src/4-digit-7-segment-display.c",
+      "probes": [],
+      "hints": [
+        "rpi_gpio.h"
+      ]
+    },
+    {
+      "path": "7-segment-display/c/src/7-segment-display.c",
+      "probes": [],
+      "hints": [
+        "rpi_gpio.h"
+      ]
+    },
+    {
+      "path": "adafruit-dc-stepper-hat/c/lib/motor_kit.c",
+      "probes": [],
+      "hints": []
+    },
+    {
+      "path": "adafruit-dc-stepper-hat/c/motor/adafruit-dc-hat.c",
+      "probes": [],
+      "hints": []
+    },
+    {
+      "path": "adafruit-dc-stepper-hat/c/stepper/adafruit-stepper-hat.c",
+      "probes": [],
+      "hints": []
+    },
+    {
+      "path": "adafruit-imu-bno055/c/src/imu-bno055.c",
+      "probes": [],
+      "hints": [
+        "rpi_i2c.h"
+      ]
+    },
+    {
+      "path": "common/mini_fastled/colorpalettes.c",
+      "probes": [],
+      "hints": []
+    },
+    {
+      "path": "common/mini_fastled/colorutils.c",
+      "probes": [],
+      "hints": []
+    },
+    {
+      "path": "common/mini_fastled/hsv2rgb.c",
+      "probes": [],
+      "hints": []
+    },
+    {
+      "path": "common/mini_fastled/lib8tion.c",
+      "probes": [
+        "clock"
+      ],
+      "hints": []
+    },
+    {
+      "path": "common/mini_fastled/mini_fastled.c",
+      "probes": [],
+      "hints": [
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "common/mini_fastled/pixelset.c",
+      "probes": [],
+      "hints": []
+    },
+    {
+      "path": "common/mini_fastled/power_mgt.c",
+      "probes": [],
+      "hints": []
+    },
+    {
+      "path": "common/rpi_gpio/rpi_gpio.c",
+      "probes": [
+        "ipc",
+        "mutex",
+        "pulse"
+      ],
+      "hints": [
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "common/rpi_i2c/rpi_i2c.c",
+      "probes": [
+        "mutex"
+      ],
+      "hints": []
+    },
+    {
+      "path": "common/rpi_spi/rpi_spi.c",
+      "probes": [
+        "mutex"
+      ],
+      "hints": []
+    },
+    {
+      "path": "common/rpi_ws281x/rpi_ws281x.c",
+      "probes": [
+        "clock"
+      ],
+      "hints": [
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "eletromagnet-relay/c/src/eletromagnet-relay.c",
+      "probes": [
+        "clock",
+        "pulse"
+      ],
+      "hints": [
+        "rpi_gpio.h",
+        "sys/iomsg.h"
+      ]
+    },
+    {
+      "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+      "probes": [
+        "clock",
+        "pulse"
+      ],
+      "hints": [
+        "rpi_gpio.h",
+        "sys/iomsg.h",
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "imu-icm20948/c/src/imu-icm-20948.c",
+      "probes": [
+        "clock"
+      ],
+      "hints": [
+        "rpi_i2c.h"
+      ]
+    },
+    {
+      "path": "joystick-matrix-game/c/src/joystick-matrix-game.c",
+      "probes": [
+        "clock"
+      ],
+      "hints": [
+        "rpi_spi.h"
+      ]
+    },
+    {
+      "path": "keypad-numeric/c/src/keypad-numeric.c",
+      "probes": [],
+      "hints": [
+        "rpi_gpio.h"
+      ]
+    },
+    {
+      "path": "lcd-1602/c/src/lcd-1602.c",
+      "probes": [],
+      "hints": [
+        "rpi_i2c.h"
+      ]
+    },
+    {
+      "path": "led-blink/c/src/led-blink.c",
+      "probes": [],
+      "hints": [
+        "rpi_gpio.h"
+      ]
+    },
+    {
+      "path": "led-button/c/src/led-button.c",
+      "probes": [
+        "clock",
+        "pulse"
+      ],
+      "hints": [
+        "rpi_gpio.h",
+        "sys/iomsg.h"
+      ]
+    },
+    {
+      "path": "led-max7219-matrix-8x8/c/src/led-max7219-matrix-8x8.c",
+      "probes": [],
+      "hints": [
+        "rpi_spi.h"
+      ]
+    },
+    {
+      "path": "led-rgb-4-wire/c/src/led-rgb.c",
+      "probes": [],
+      "hints": [
+        "rpi_gpio.h"
+      ]
+    },
+    {
+      "path": "led-strip-matrix/mini_fastled/color-temperature/color-temperature.c",
+      "probes": [],
+      "hints": [
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "led-strip-matrix/mini_fastled/demo-reel-100/demo-reel-100.c",
+      "probes": [],
+      "hints": [
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "led-strip-matrix/mini_fastled/rgb-set-demo/rgb-set-demo.c",
+      "probes": [],
+      "hints": [
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "led-strip-matrix/rpi-ws281x-rainbow/rpi_ws281x_rainbow.c",
+      "probes": [],
+      "hints": [
+        "rpi_ws281x.h",
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "light-sensor-bh-1750/c/src/light-sensor-bh-1750.c",
+      "probes": [],
+      "hints": [
+        "rpi_i2c.h"
+      ]
+    },
+    {
+      "path": "mcp-3008-joystick/c/src/mcp-3008-joystick.c",
+      "probes": [],
+      "hints": [
+        "rpi_spi.h"
+      ]
+    },
+    {
+      "path": "motor-controller/c/src/drv8833-motor-driver.c",
+      "probes": [],
+      "hints": [
+        "rpi_gpio.h"
+      ]
+    },
+    {
+      "path": "pca9685-servo-controller/c/bin/pca9685-servo-controller.c",
+      "probes": [],
+      "hints": []
+    },
+    {
+      "path": "pca9685-servo-controller/c/lib/pca9685.c",
+      "probes": [],
+      "hints": [
+        "rpi_i2c.h"
+      ]
+    },
+    {
+      "path": "pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c",
+      "probes": [
+        "clock"
+      ],
+      "hints": [
+        "rpi_i2c.h",
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c",
+      "probes": [
+        "clock"
+      ],
+      "hints": [
+        "rpi_i2c.h",
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c",
+      "probes": [
+        "clock"
+      ],
+      "hints": [
+        "rpi_i2c.h",
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "pir-sensor/c/src/pir-sensor.c",
+      "probes": [],
+      "hints": [
+        "rpi_gpio.h"
+      ]
+    },
+    {
+      "path": "rotary-encoder/c/src/rotary-encoder.c",
+      "probes": [
+        "clock",
+        "pulse"
+      ],
+      "hints": [
+        "rpi_gpio.h",
+        "sys/iomsg.h"
+      ]
+    },
+    {
+      "path": "servo/c/src/servo.c",
+      "probes": [
+        "clock"
+      ],
+      "hints": [
+        "rpi_gpio.h",
+        "sys/neutrino.h"
+      ]
+    },
+    {
+      "path": "sn3218a-rgb-led/c/src/sn3218a-rgb-led.c",
+      "probes": [],
+      "hints": [
+        "rpi_i2c.h"
+      ]
+    },
+    {
+      "path": "temp-humidity-sht3x/c/src/temp-humidity-sht3x.c",
+      "probes": [],
+      "hints": [
+        "rpi_i2c.h"
+      ]
+    }
+  ]
+}

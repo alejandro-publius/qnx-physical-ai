@@ -221,6 +221,44 @@
 .rp-log {
   margin-top: 18px;
 }
+.rp-samples {
+  margin-top: 18px;
+  padding: 18px 22px;
+  background: #eaf2fb;
+  border: 1px solid #d4e3f4;
+  border-radius: 13px;
+  gap: 14px;
+}
+.rp-samples h2 {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+.rp-samples p {
+  color: #415978;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.rp-counter-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.rp-counter-pair .rp-led {
+  width: 100%;
+  max-width: none;
+  height: clamp(50px, 13vw, 78px);
+  margin: 18px auto;
+}
+#rp-sample p {
+  margin: 16px 0;
+  font-size: 14px;
+}
+.rp-record a {
+  color: #1645bc;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .rp-log p {
   margin: 10px 0 15px;
   max-width: 760px;

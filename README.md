@@ -2,12 +2,15 @@
 
 **Turn a failure in one project into a regression test another developer can run.** Replay ordered messages in two C applications, inspect QNX-specific source calls and export a self-contained GitHub Actions workflow.
 
-[**Fork a failure**](docs/replay.md) · [Review platform compatibility](docs/compatibility.md) · [Inspect the host experiment](docs/evidence/replay-host.json)
-
+[**Virtual displays**](docs/display-lab.md) · [Fork a failure](docs/replay.md) · [Review platform compatibility](docs/compatibility.md) · [Inspect the host experiment](docs/evidence/replay-host.json)
 
 [Try the codelab](docs/codelab.md) · [Inspect recorded runs](docs/evidence/README.md) · [Prepare a QNX runner](docs/runner.md) · [See real source matches](docs/field-check.md) · [Share a recipe](CONTRIBUTING.md)
 
-## One case, two displays
+## Does the display show what the app sent?
+
+Open **Replay → Virtual displays** to compare two unchanged C programs from the QNX Raspberry Pi samples. A host model records the segment pins. Across a full count on each display, all 10,010 clean values matched. Switch off one segment in the model for one count and the visible 8 becomes 0. The next 9 displays normally. [Reproduce the experiment](docs/display-lab.md) from the pinned sources.
+
+## Can a delayed message roll back an application?
 
 After a reconnect, a delayed message tries to replace 12 with 9. At event 5 a scoreboard and a platform sign both accept the old value. The patch ignores it. The next valid update must still appear.
 

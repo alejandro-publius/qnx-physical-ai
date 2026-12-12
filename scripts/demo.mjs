@@ -4,7 +4,7 @@ import { runReplay, verifyReplay } from '../replay/evidence.mjs';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const scenario = JSON.parse(read('replay/late-score.json'));
-const recordings = {};
+const recordings = { displayLab: JSON.parse(read('web/sample-report.json')) };
 for (const consumer of ['scoreboard', 'platform']) {
   const run = async (mode) => verifyReplay(await runReplay(scenario, consumer, mode, 'host'));
   const legacy = await run('legacy'),
@@ -31,7 +31,8 @@ const app = `
 const main = $('main'), dlg = $('dialog');
 const h = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const btn = (act,label,name,kind='',extra='')=>'<button type="button" data-act="'+act+'" class="'+kind+'" '+extra+'>'+(name?icon(name,16):'')+h(label)+'</button>';
-function modal(title,html){
+function modal(title,html,wide=false){
+  dlg.className=wide?'wide':'';
   dlg.innerHTML='<div class="modal-head"><h2 id="modal-title">'+h(title)+'</h2>'+btn('close','Close','x')+'</div><div class="modal-body"><div id="issue" role="alert"></div>'+html+'</div>';
   dlg.showModal();
 }

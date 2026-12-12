@@ -35,6 +35,9 @@ test('Offline demo embeds four verifiable host recordings that agree with the pr
   execFileSync(process.execPath, ['--input-type=module', '--check'], { input: code });
   const records = JSON.parse(code.match(/readJSON,recordings:(\{.+\})\}\);/)[1]);
   const expected = preview(fixture);
+  const lab = JSON.parse(readFileSync(new URL('../web/sample-report.json', import.meta.url)));
+  assert.deepEqual(records.displayLab, lab);
+  assert.equal(lab.displays[1].fault.observed, '0000');
   for (const consumer of ['scoreboard', 'platform']) {
     assert.equal(records[consumer].source, 'recording');
     for (const mode of ['legacy', 'fixed']) {

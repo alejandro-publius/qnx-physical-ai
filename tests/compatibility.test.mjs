@@ -47,6 +47,24 @@ test("review hints use the directive's first physical line and deduplicate per f
   ]);
 });
 
+test("Raspberry Pi includes suggest hardware checks without adding any probe hits", () => {
+  const headers = ["rpi_gpio.h", "rpi_i2c.h", "rpi_spi.h", "rpi_ws281x.h"];
+  const files = [
+    file(headers.map(name => "#include <" + name + ">").join("\n"), "system.c"),
+    file(headers.map(name => '#include "' + name + '"').join("\n"), "local.c"),
+  ];
+  const hints = inspectCompatibility(files);
+  assert.deepEqual(hints.map(h => h.label), [...headers, ...headers]);
+  for (const hint of hints) {
+    assert.equal(hint.kind, "hardware-header");
+    assert.match(hint.detail, /trace|virtual/);
+    assert.match(hint.detail, /board/);
+    assert.equal(hint.line, headers.indexOf(hint.label) + 1);
+  }
+  assert.deepEqual(matchSources(files, [{ id: "gpio", steps: ["ipc"] }]),
+    { files: 2, hits: [], matches: [] });
+});
+
 test("comments, strings, continued macros and similar identifiers give no target evidence", () => {
   const text = [
     "// #include <sys/neutrino.h> \\",
@@ -68,6 +86,10 @@ test("comments, strings, continued macros and similar identifiers give no target
     "#include <sys/neutrino.hpp>",
     '#include "private/sys/neutrino.h"',
     "#include <sys/mman.h>",
+    '#include "private/rpi_gpio.h"',
+    "#include <rpi_spi.hpp>",
+    "// #include <rpi_i2c.h>",
+    'const char *doc = "rpi_ws281x.h";',
     "int main(void) { return 0; }",
   ].join("\n");
   assert.deepEqual(inspectCompatibility([file(text)]), []);

@@ -15,6 +15,7 @@ The first command flags `sys/neutrino.h` on line 7. The second finds five calls 
 
 | Finding | What to check |
 | --- | --- |
+| `hardware-header` | Review the GPIO, I²C, SPI or LED interface in the QNX Raspberry Pi samples. A header gives a [device test idea](display-lab.md). It does not establish that a device is connected or add an OS probe. |
 | `qnx-conditional` | Compare the branches guarded by `__QNX__` or `__QNXNTO__` with the preprocessed output for your target. QNX SDP 8 [marks the second macro deprecated](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/manifests.html). |
 | `qnx-header` | Confirm the selected SDK includes the named header. Build the file with your project's target compiler flags. See the [QNX resource manager example](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/signals_Sample_interrupts.html). |
 | `linux-header` | Check which platform uses the header, such as [sys/epoll.h](https://man7.org/linux/man-pages/man2/epoll_create.2.html). It may be guarded or supplied by the project. Confirm availability in the target build before changing any code. |

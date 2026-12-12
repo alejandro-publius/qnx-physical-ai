@@ -145,6 +145,12 @@ const linuxHeaders = new Set([
   "sys/epoll.h", "sys/eventfd.h", "sys/inotify.h", "sys/signalfd.h",
   "sys/timerfd.h", "linux/input.h", "linux/i2c-dev.h", "linux/videodev2.h",
 ]);
+const hardwareHeaders = new Map([
+  ["rpi_gpio.h", "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board."],
+  ["rpi_i2c.h", "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board."],
+  ["rpi_spi.h", "Compare SPI requests and replies with a recorded trace. Check the selected bus and device on the Raspberry Pi board."],
+  ["rpi_ws281x.h", "Check the virtual LED colors and order against expected frames. Verify physical output on the Raspberry Pi board."],
+]);
 
 function maskDirectiveTrivia(token) {
   if (token.startsWith("/")) return blank(token);
@@ -152,7 +158,9 @@ function maskDirectiveTrivia(token) {
   // private include names must never appear in a finding.
   const name = token.slice(1, -1);
   if (token.startsWith('"') && token.endsWith('"') &&
-      (qnxHeaders.has(name) || linuxHeaders.has(name))) return "<" + name + ">";
+      (qnxHeaders.has(name) || linuxHeaders.has(name) || hardwareHeaders.has(name))) {
+    return "<" + name + ">";
+  }
   return token.replace(/[^\n]+/g, "@");
 }
 
@@ -168,6 +176,9 @@ function directiveHint(directive) {
     };
   }
   const header = /^#\s*include\s*<([^>]+)>\s*$/.exec(directive)?.[1];
+  if (hardwareHeaders.has(header)) return {
+    kind: "hardware-header", label: header, detail: hardwareHeaders.get(header),
+  };
   if (qnxHeaders.has(header)) return {
     kind: "qnx-header", label: header,
     detail: "Check the QNX SDK include path and compile this file for the intended target.",

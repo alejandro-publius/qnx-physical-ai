@@ -40,6 +40,14 @@ async function exercise() {
       return measured() && stage.includes('Mismatch') && stage.includes('12');
     });
   }
+  $('[data-act="rp-displays"]').click();
+  await wait('one-digit recording', () => $('#rp-sample .rp-bad .rp-sr')?.textContent === '0');
+  const digits = $('#rp-digits');
+  digits.value = '4';
+  digits.dispatchEvent(new Event('change', { bubbles: true }));
+  await wait('four-digit recording', () => $('#rp-sample .rp-bad .rp-sr')?.textContent === '0000'
+    && $('#rp-sample').textContent.includes('0008') && $('#rp-sample').textContent.includes('0009'));
+  $('#dialog [data-act="close"]').click();
   $('#nav a[href="#runs"]').click();
   await wait('two saved comparisons', () => document.querySelectorAll('[data-act="rp-open"]').length === 2);
   $('#nav a[href="#registry"]').click();

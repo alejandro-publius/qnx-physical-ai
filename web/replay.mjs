@@ -41,7 +41,7 @@ export function describeEvents({ events }) {
   });
 }
 
-// Seven-segment glyphs with one fixed viewBox keep both screens aligned.
+// The default pair uses two positions. GPIO recordings preserve leading zeroes.
 const digits = [
   'abcdef',
   'bc',
@@ -55,8 +55,9 @@ const digits = [
   'abcdfg',
 ];
 const segments = ['M7 4h26', 'M36 8v24', 'M36 40v24', 'M7 68h26', 'M4 40v24', 'M4 8v24', 'M7 36h26'];
-function led(value) {
-  return `<svg viewBox="-1 0 92 72" class="rp-led" aria-hidden="true">${[...String(value).padStart(2, '0')].map((x, i) => `<g transform="translate(${50 * i},0)">${segments.map((d, j) => `<path d="${d}" opacity="${digits[+x].includes('abcdefg'[j]) ? 1 : 0.075}"/>`).join('')}</g>`).join('')}</svg><span class="rp-sr">${value}</span>`;
+function led(value, width = 2) {
+  if (!/^\d{1,4}$/.test(String(value))) throw Error('Invalid display value.');
+  return `<svg viewBox="-1 0 ${50 * width - 8} 72" class="rp-led" aria-hidden="true">${[...String(value).padStart(width, '0')].map((x, i) => `<g transform="translate(${50 * i},0)">${segments.map((d, j) => `<path d="${d}" opacity="${digits[+x].includes('abcdefg'[j]) ? 1 : 0.075}"/>`).join('')}</g>`).join('')}</svg><span class="rp-sr">${value}</span>`;
 }
 
 export function createReplayView({
@@ -161,6 +162,64 @@ export function createReplayView({
     $('#rp-prev').disabled = index === 0;
     $('#rp-next').disabled = index === size() - 1;
   }
+  async function virtualDisplays(epoch) {
+    let report = recordings?.displayLab;
+    if (!report) {
+      const response = await fetch('/sample-report.json');
+      if (!response.ok) throw Error('The virtual display recording is unavailable.');
+      report = await response.json();
+    }
+    if (epoch !== generation || dlg.open) return;
+    const samples = [1, 4].map((width) => report.displays?.find((row) => row.digits === width));
+    if (
+      report.target !== 'host' ||
+      !samples.every(
+        (row) =>
+          row &&
+          row.control?.values === 10 ** row.digits &&
+          row.fault?.values === row.control.values &&
+          row.control.mismatches === 0 &&
+          row.fault.mismatches === 1 &&
+          [row.fault.expected, row.fault.observed, row.fault.next].every(
+            (n) => typeof n === 'string' && n.length === row.digits && /^\d+$/.test(n),
+          ),
+      )
+    )
+      throw Error('The recording does not contain both complete host experiments.');
+    modal(
+      'Virtual displays',
+      `<p>Two unchanged QNX Raspberry Pi counter samples ran on a Mac with simulated GPIO pins. These recordings are independent of your replay case. No QNX target or physical board was used.</p>
+      <label class="field">Counter program<select id="rp-digits"><option value="1">One digit · 0–9</option><option value="4">Four digits · 0000–9999</option></select></label>
+      <div id="rp-sample" aria-live="polite" aria-atomic="true"></div>
+      <div class="rp-record row wrap"><a id="rp-original" target="_blank" rel="noopener noreferrer">View original C source ↗</a>
+        <button type="button" id="rp-sample-save">Download host recording (JSON)</button></div>`,
+      true,
+    );
+    $('#rp-sample-save').onclick = () => jsonFile('sample-report.json', report);
+    const selector = $('#rp-digits');
+    function show() {
+      const { digits: width, control, fault } = samples[selector.selectedIndex];
+      const file = width === 1 ? '7-segment-display' : '4-digit-7-segment-display';
+      $('#rp-original').href =
+        'https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/blob/4d3db29046f3a732508f976bcb94970326838aba/' +
+        file +
+        '/c/src/' +
+        file +
+        '.c';
+      const card = (
+        name,
+        value,
+        run,
+      ) => `<section class="rp-screen ${run.mismatches ? 'rp-bad' : ''}">
+        <div><strong>${name}</strong></div>${led(value, width)}
+        <div class="rp-rule">${run.mismatches} ${run.mismatches === 1 ? 'mismatch' : 'mismatches'} in ${run.values.toLocaleString('en-US')} values</div></section>`;
+      $('#rp-sample').innerHTML = `<div class="rp-counter-pair">
+        ${card('Clean run', fault.expected, control)}${card('Injected fault', fault.observed, fault)}
+        </div><p>The virtual board briefly switched off the middle segment of the last digit. The display read <b>${h(fault.observed)}</b> instead of <b>${h(fault.expected)}</b>. The next value, <b>${h(fault.next)}</b>, displayed correctly.</p>`;
+    }
+    selector.onchange = show;
+    show();
+  }
   function mount() {
     pause();
     const verified = Boolean(pair.source);
@@ -173,7 +232,7 @@ export function createReplayView({
     main.innerHTML = `<section class="replay">
       <div class="page-title"><div><div class="kicker">QNX Hub &nbsp; / &nbsp; Replay</div><h1>Fork a failure</h1>
       <p>Can a delayed message roll back a display after reconnecting?</p></div>
-      <div class="row wrap">${button('import', 'Import case', 'fileup')}${button('fork', 'Fork case', 'branch')}${recordings ? '' : button('bundle', 'Export workflow', 'download', 'blue')}</div></div>
+      <div class="row wrap">${button('import', 'Import case', 'fileup')}${button('fork', 'Fork case', 'branch')}${recordings ? button('displays', 'Virtual displays', 'chip', 'blue') : button('bundle', 'Export workflow', 'download', 'blue')}</div></div>
       <div class="rp-grid"><div class="rp-console">
         <div class="row spread wrap"><strong id="rp-name">${h(scenario.id)}</strong><span id="rp-source">${h(source)}</span></div>
         <div id="rp-stage"></div>
@@ -208,6 +267,9 @@ export function createReplayView({
         <p class="tiny">${recordings ? 'The original case uses recorded host runs. Edited cases use a browser model.' : 'Compile the two versions locally. Use a prepared QNX 8 runner for native message passing.'}</p>
         ${verified ? button('report', 'Save paired report', 'file') : ''}
       </aside></div>
+      <section class="rp-samples row spread wrap">
+        <div><h2>Virtual displays</h2><p>See how one missing segment changes a counter in two Raspberry Pi samples.</p></div>
+        ${button('displays', 'View recordings', 'chip', '', 'aria-haspopup="dialog"')}</section>
       <section class="block rp-log"><div class="row spread wrap"><h2>Event log</h2><div class="row wrap">
         ${button('reset', 'Reset case', 'history')}${button('clean', 'Try clean stream', 'check')}
         ${recordings ? '' : button('case', 'Case JSON', 'download')}</div></div>
@@ -243,6 +305,8 @@ export function createReplayView({
       });
     if (el.dataset.act !== 'rp-play') pause();
     switch (el.dataset.act) {
+      case 'rp-displays':
+        return virtualDisplays(epoch);
       case 'rp-play':
         if (timer) return pause();
         if (startAtFirst || index === size() - 1) {

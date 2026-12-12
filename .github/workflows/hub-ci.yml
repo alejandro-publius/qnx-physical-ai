@@ -38,6 +38,19 @@ jobs:
         run: node replay/validate.mjs
       - name: Transfer the portable test into an isolated Git project
         run: node scripts/consumer-check.mjs
+      - name: Fetch pinned public QNX hardware samples
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: qnx/Raspberry-Pi-Hardware-Component-Samples
+          ref: 4d3db29046f3a732508f976bcb94970326838aba
+          path: sample-source
+          persist-credentials: false
+      - name: Check 44 source files and reproduce both virtual GPIO displays
+        run: |
+          node scripts/sample-study.mjs sample-source > "$RUNNER_TEMP/sample-study.json"
+          diff -u docs/evidence/sample-study.json "$RUNNER_TEMP/sample-study.json"
+          node lab/displays.mjs sample-source > "$RUNNER_TEMP/displays.json"
+          diff -u web/sample-report.json "$RUNNER_TEMP/displays.json"
       - name: Exercise replay and registry navigation in Chrome
         timeout-minutes: 3
         run: node scripts/browser-smoke.mjs
