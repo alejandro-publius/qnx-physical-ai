@@ -1,0 +1,1737 @@
+{
+  "title": "QNX Raspberry Pi samples",
+  "refs": [
+    "fb1f9dfeeee15b5e1fbc0b986a141633ebe44775",
+    "4d3db29046f3a732508f976bcb94970326838aba"
+  ],
+  "before": {
+    "schema": "qnx-hub.audit.v1",
+    "target": "QNX 8.0",
+    "evidence": "static",
+    "compatibility": "unknown",
+    "summary": {
+      "files": 89,
+      "sourceFiles": 55,
+      "buildFiles": 34,
+      "bytes": 647234,
+      "review": 0,
+      "verify": 30,
+      "info": 22,
+      "skipped": 0,
+      "truncated": false,
+      "probeFiles": 15,
+      "probeFilesByStep": {
+        "clock": 12,
+        "mutex": 3,
+        "ipc": 1,
+        "pulse": 5
+      }
+    },
+    "findings": [
+      {
+        "id": "[\"4-digit-7-segment-display/c/src/4-digit-7-segment-display.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "4-digit-7-segment-display/c/src/4-digit-7-segment-display.c",
+        "line": 22,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"7-segment-display/c/src/7-segment-display.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "7-segment-display/c/src/7-segment-display.c",
+        "line": 22,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"adafruit-imu-bno055/c/src/imu-bno055.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "adafruit-imu-bno055/c/src/imu-bno055.c",
+        "line": 59,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/config.mk\",\"compiler\",\"Compiler selected by name\",true]",
+        "rule": "compiler",
+        "category": "build",
+        "priority": "verify",
+        "path": "common/config.mk",
+        "line": 46,
+        "label": "Compiler selected by name",
+        "detail": "A compiler assignment may override the QNX toolchain.",
+        "action": "Check the resolved compiler, target architecture and sysroot in a verbose build.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/chsv.h\",\"hardware-header\",\"rpi_ws281x.h\",true]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "common/mini_fastled/public/chsv.h",
+        "line": 22,
+        "label": "rpi_ws281x.h",
+        "detail": "Check the virtual LED colors and order against expected frames. Verify physical output on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/colorutils.h\",\"hardware-header\",\"rpi_ws281x.h\",true]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "common/mini_fastled/public/colorutils.h",
+        "line": 22,
+        "label": "rpi_ws281x.h",
+        "detail": "Check the virtual LED colors and order against expected frames. Verify physical output on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/mini_fastled.h\",\"hardware-header\",\"rpi_ws281x.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "common/mini_fastled/public/mini_fastled.h",
+        "line": 20,
+        "label": "rpi_ws281x.h",
+        "detail": "Check the virtual LED colors and order against expected frames. Verify physical output on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/rpi_ws281x/public/rpi_ws281x.h\",\"hardware-header\",\"rpi_spi.h\",true]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "common/rpi_ws281x/public/rpi_ws281x.h",
+        "line": 53,
+        "label": "rpi_spi.h",
+        "detail": "Compare SPI requests and replies with a recorded trace. Check the selected bus and device on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": true
+      },
+      {
+        "id": "[\"eletromagnet-relay/c/src/eletromagnet-relay.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "eletromagnet-relay/c/src/eletromagnet-relay.c",
+        "line": 23,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 44,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"imu-icm20948/c/src/imu-icm-20948.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "imu-icm20948/c/src/imu-icm-20948.c",
+        "line": 44,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"joystick-matrix-game/c/src/joystick-matrix-game.c\",\"hardware-header\",\"rpi_spi.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "joystick-matrix-game/c/src/joystick-matrix-game.c",
+        "line": 21,
+        "label": "rpi_spi.h",
+        "detail": "Compare SPI requests and replies with a recorded trace. Check the selected bus and device on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"keypad-numeric/c/src/keypad-numeric.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "keypad-numeric/c/src/keypad-numeric.c",
+        "line": 22,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"lcd-1602/c/src/lcd-1602.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "lcd-1602/c/src/lcd-1602.c",
+        "line": 21,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-blink/c/src/led-blink.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-blink/c/src/led-blink.c",
+        "line": 25,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-button/c/src/led-button.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-button/c/src/led-button.c",
+        "line": 21,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-max7219-matrix-8x8/c/src/led-max7219-matrix-8x8.c\",\"hardware-header\",\"rpi_spi.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-max7219-matrix-8x8/c/src/led-max7219-matrix-8x8.c",
+        "line": 20,
+        "label": "rpi_spi.h",
+        "detail": "Compare SPI requests and replies with a recorded trace. Check the selected bus and device on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-rgb-4-wire/c/src/led-rgb.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-rgb-4-wire/c/src/led-rgb.c",
+        "line": 25,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/rpi-ws281x-rainbow/rpi_ws281x_rainbow.c\",\"hardware-header\",\"rpi_ws281x.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-strip-matrix/rpi-ws281x-rainbow/rpi_ws281x_rainbow.c",
+        "line": 24,
+        "label": "rpi_ws281x.h",
+        "detail": "Check the virtual LED colors and order against expected frames. Verify physical output on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"light-sensor-bh-1750/c/src/light-sensor-bh-1750.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "light-sensor-bh-1750/c/src/light-sensor-bh-1750.c",
+        "line": 21,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"mcp-3008-joystick/c/src/mcp-3008-joystick.c\",\"hardware-header\",\"rpi_spi.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "mcp-3008-joystick/c/src/mcp-3008-joystick.c",
+        "line": 22,
+        "label": "rpi_spi.h",
+        "detail": "Compare SPI requests and replies with a recorded trace. Check the selected bus and device on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"motor-controller/c/src/drv8833-motor-driver.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "motor-controller/c/src/drv8833-motor-driver.c",
+        "line": 39,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c",
+        "line": 22,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c",
+        "line": 22,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c",
+        "line": 22,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pir-sensor/c/src/pir-sensor.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "pir-sensor/c/src/pir-sensor.c",
+        "line": 26,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"rotary-encoder/c/src/rotary-encoder.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "rotary-encoder/c/src/rotary-encoder.c",
+        "line": 23,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"servo/c/src/servo.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "servo/c/src/servo.c",
+        "line": 24,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"sn3218a-rgb-led/c/src/sn3218a-rgb-led.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "sn3218a-rgb-led/c/src/sn3218a-rgb-led.c",
+        "line": 38,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"temp-humidity-sht3x/c/src/temp-humidity-sht3x.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "temp-humidity-sht3x/c/src/temp-humidity-sht3x.c",
+        "line": 21,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/mini_fastled/mini_fastled.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/mini_fastled.c",
+        "line": 24,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/mini_fastled/public/lib8tion.h\",\"qnx-header\",\"sys/neutrino.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/lib8tion.h",
+        "line": 22,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/lib8tion/random8.h\",\"qnx-header\",\"sys/neutrino.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/lib8tion/random8.h",
+        "line": 22,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/lib8tion/scale8.h\",\"qnx-header\",\"sys/neutrino.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/lib8tion/scale8.h",
+        "line": 22,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/lib8tion/types.h\",\"qnx-header\",\"sys/neutrino.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/lib8tion/types.h",
+        "line": 22,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/mini_fastled.h\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/mini_fastled.h",
+        "line": 19,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/rpi_gpio/rpi_gpio.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 21,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/rpi_ws281x/rpi_ws281x.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/rpi_ws281x/rpi_ws281x.c",
+        "line": 49,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/system/gpio/sys/rpi_gpio.h\",\"qnx-header\",\"sys/iomsg.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/system/gpio/sys/rpi_gpio.h",
+        "line": 26,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"eletromagnet-relay/c/src/eletromagnet-relay.c\",\"qnx-header\",\"sys/iomsg.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "eletromagnet-relay/c/src/eletromagnet-relay.c",
+        "line": 22,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c\",\"qnx-header\",\"sys/iomsg.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 41,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 43,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-button/c/src/led-button.c\",\"qnx-header\",\"sys/iomsg.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-button/c/src/led-button.c",
+        "line": 20,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/mini_fastled/color-temperature/color-temperature.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-strip-matrix/mini_fastled/color-temperature/color-temperature.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/mini_fastled/demo-reel-100/demo-reel-100.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-strip-matrix/mini_fastled/demo-reel-100/demo-reel-100.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/mini_fastled/rgb-set-demo/rgb-set-demo.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-strip-matrix/mini_fastled/rgb-set-demo/rgb-set-demo.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/rpi-ws281x-rainbow/rpi_ws281x_rainbow.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-strip-matrix/rpi-ws281x-rainbow/rpi_ws281x_rainbow.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c",
+        "line": 21,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c",
+        "line": 21,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c",
+        "line": 21,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"rotary-encoder/c/src/rotary-encoder.c\",\"qnx-header\",\"sys/iomsg.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "rotary-encoder/c/src/rotary-encoder.c",
+        "line": 22,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"servo/c/src/servo.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "servo/c/src/servo.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      }
+    ],
+    "dependencies": [],
+    "probes": [
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "common/mini_fastled/lib8tion.c",
+        "line": 374,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 36,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_unlock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 48,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 56,
+        "conditional": false
+      },
+      {
+        "step": "ipc",
+        "api": "MsgSend",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 58,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_unlock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 60,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 74,
+        "conditional": false
+      },
+      {
+        "step": "ipc",
+        "api": "MsgSend",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 76,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "SIGEV_PULSE_INIT",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 403,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_i2c/rpi_i2c.c",
+        "line": 44,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_unlock",
+        "path": "common/rpi_i2c/rpi_i2c.c",
+        "line": 58,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_i2c/rpi_i2c.c",
+        "line": 67,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_unlock",
+        "path": "common/rpi_i2c/rpi_i2c.c",
+        "line": 80,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_spi/rpi_spi.c",
+        "line": 49,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "common/rpi_ws281x/rpi_ws281x.c",
+        "line": 101,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "MsgReceivePulse",
+        "path": "eletromagnet-relay/c/src/eletromagnet-relay.c",
+        "line": 135,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "eletromagnet-relay/c/src/eletromagnet-relay.c",
+        "line": 152,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "nanosleep",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 127,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "MsgReceivePulse",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 297,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "imu-icm20948/c/src/imu-icm-20948.c",
+        "line": 366,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "joystick-matrix-game/c/src/joystick-matrix-game.c",
+        "line": 280,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "MsgReceivePulse",
+        "path": "led-button/c/src/led-button.c",
+        "line": 159,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "led-button/c/src/led-button.c",
+        "line": 175,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "nanosleep",
+        "path": "pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c",
+        "line": 80,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "nanosleep",
+        "path": "pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c",
+        "line": 71,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "nanosleep",
+        "path": "pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c",
+        "line": 124,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "MsgReceivePulse",
+        "path": "rotary-encoder/c/src/rotary-encoder.c",
+        "line": 168,
+        "conditional": false
+      }
+    ],
+    "recipe": {
+      "id": "matched-clock-mutex-ipc-pulse",
+      "name": "QNX source checks",
+      "version": "1.0.0",
+      "author": "Local author",
+      "description": "Measure the system operations matched to this source — clock, mutex, messages, pulses.",
+      "category": "IPC",
+      "steps": [
+        "clock",
+        "mutex",
+        "ipc",
+        "pulse"
+      ],
+      "samples": 500,
+      "budgetNs": {}
+    },
+    "skipped": []
+  },
+  "after": {
+    "schema": "qnx-hub.audit.v1",
+    "target": "QNX 8.0",
+    "evidence": "static",
+    "compatibility": "unknown",
+    "summary": {
+      "files": 103,
+      "sourceFiles": 64,
+      "buildFiles": 39,
+      "bytes": 701843,
+      "review": 0,
+      "verify": 31,
+      "info": 22,
+      "skipped": 0,
+      "truncated": false,
+      "probeFiles": 15,
+      "probeFilesByStep": {
+        "clock": 12,
+        "mutex": 3,
+        "ipc": 1,
+        "pulse": 5
+      }
+    },
+    "findings": [
+      {
+        "id": "[\"4-digit-7-segment-display/c/src/4-digit-7-segment-display.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "4-digit-7-segment-display/c/src/4-digit-7-segment-display.c",
+        "line": 22,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"7-segment-display/c/src/7-segment-display.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "7-segment-display/c/src/7-segment-display.c",
+        "line": 22,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"adafruit-imu-bno055/c/src/imu-bno055.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "adafruit-imu-bno055/c/src/imu-bno055.c",
+        "line": 59,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/config.mk\",\"compiler\",\"Compiler selected by name\",true]",
+        "rule": "compiler",
+        "category": "build",
+        "priority": "verify",
+        "path": "common/config.mk",
+        "line": 46,
+        "label": "Compiler selected by name",
+        "detail": "A compiler assignment may override the QNX toolchain.",
+        "action": "Check the resolved compiler, target architecture and sysroot in a verbose build.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/chsv.h\",\"hardware-header\",\"rpi_ws281x.h\",true]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "common/mini_fastled/public/chsv.h",
+        "line": 22,
+        "label": "rpi_ws281x.h",
+        "detail": "Check the virtual LED colors and order against expected frames. Verify physical output on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/colorutils.h\",\"hardware-header\",\"rpi_ws281x.h\",true]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "common/mini_fastled/public/colorutils.h",
+        "line": 22,
+        "label": "rpi_ws281x.h",
+        "detail": "Check the virtual LED colors and order against expected frames. Verify physical output on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/mini_fastled.h\",\"hardware-header\",\"rpi_ws281x.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "common/mini_fastled/public/mini_fastled.h",
+        "line": 20,
+        "label": "rpi_ws281x.h",
+        "detail": "Check the virtual LED colors and order against expected frames. Verify physical output on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/rpi_ws281x/public/rpi_ws281x.h\",\"hardware-header\",\"rpi_spi.h\",true]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "common/rpi_ws281x/public/rpi_ws281x.h",
+        "line": 53,
+        "label": "rpi_spi.h",
+        "detail": "Compare SPI requests and replies with a recorded trace. Check the selected bus and device on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": true
+      },
+      {
+        "id": "[\"eletromagnet-relay/c/src/eletromagnet-relay.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "eletromagnet-relay/c/src/eletromagnet-relay.c",
+        "line": 23,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 44,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"imu-icm20948/c/src/imu-icm-20948.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "imu-icm20948/c/src/imu-icm-20948.c",
+        "line": 44,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"joystick-matrix-game/c/src/joystick-matrix-game.c\",\"hardware-header\",\"rpi_spi.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "joystick-matrix-game/c/src/joystick-matrix-game.c",
+        "line": 21,
+        "label": "rpi_spi.h",
+        "detail": "Compare SPI requests and replies with a recorded trace. Check the selected bus and device on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"keypad-numeric/c/src/keypad-numeric.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "keypad-numeric/c/src/keypad-numeric.c",
+        "line": 22,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"lcd-1602/c/src/lcd-1602.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "lcd-1602/c/src/lcd-1602.c",
+        "line": 21,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-blink/c/src/led-blink.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-blink/c/src/led-blink.c",
+        "line": 25,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-button/c/src/led-button.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-button/c/src/led-button.c",
+        "line": 21,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-max7219-matrix-8x8/c/src/led-max7219-matrix-8x8.c\",\"hardware-header\",\"rpi_spi.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-max7219-matrix-8x8/c/src/led-max7219-matrix-8x8.c",
+        "line": 20,
+        "label": "rpi_spi.h",
+        "detail": "Compare SPI requests and replies with a recorded trace. Check the selected bus and device on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-rgb-4-wire/c/src/led-rgb.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-rgb-4-wire/c/src/led-rgb.c",
+        "line": 25,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/rpi-ws281x-rainbow/rpi_ws281x_rainbow.c\",\"hardware-header\",\"rpi_ws281x.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "led-strip-matrix/rpi-ws281x-rainbow/rpi_ws281x_rainbow.c",
+        "line": 24,
+        "label": "rpi_ws281x.h",
+        "detail": "Check the virtual LED colors and order against expected frames. Verify physical output on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"light-sensor-bh-1750/c/src/light-sensor-bh-1750.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "light-sensor-bh-1750/c/src/light-sensor-bh-1750.c",
+        "line": 21,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"mcp-3008-joystick/c/src/mcp-3008-joystick.c\",\"hardware-header\",\"rpi_spi.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "mcp-3008-joystick/c/src/mcp-3008-joystick.c",
+        "line": 22,
+        "label": "rpi_spi.h",
+        "detail": "Compare SPI requests and replies with a recorded trace. Check the selected bus and device on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"motor-controller/c/src/drv8833-motor-driver.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "motor-controller/c/src/drv8833-motor-driver.c",
+        "line": 39,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pca9685-servo-controller/c/lib/pca9685.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "pca9685-servo-controller/c/lib/pca9685.c",
+        "line": 47,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c",
+        "line": 22,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c",
+        "line": 22,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c",
+        "line": 22,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pir-sensor/c/src/pir-sensor.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "pir-sensor/c/src/pir-sensor.c",
+        "line": 26,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"rotary-encoder/c/src/rotary-encoder.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "rotary-encoder/c/src/rotary-encoder.c",
+        "line": 23,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"servo/c/src/servo.c\",\"hardware-header\",\"rpi_gpio.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "servo/c/src/servo.c",
+        "line": 24,
+        "label": "rpi_gpio.h",
+        "detail": "Check GPIO pin changes against a virtual output trace, then confirm the pin mapping on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"sn3218a-rgb-led/c/src/sn3218a-rgb-led.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "sn3218a-rgb-led/c/src/sn3218a-rgb-led.c",
+        "line": 38,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"temp-humidity-sht3x/c/src/temp-humidity-sht3x.c\",\"hardware-header\",\"rpi_i2c.h\",false]",
+        "rule": "hardware-header",
+        "category": "target",
+        "priority": "verify",
+        "path": "temp-humidity-sht3x/c/src/temp-humidity-sht3x.c",
+        "line": 21,
+        "label": "rpi_i2c.h",
+        "detail": "Replay a recorded I²C response trace and verify the bus and device address on the Raspberry Pi board.",
+        "action": "Compare the simulated trace with a capture on the intended board.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/mini_fastled/mini_fastled.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/mini_fastled.c",
+        "line": 24,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/mini_fastled/public/lib8tion.h\",\"qnx-header\",\"sys/neutrino.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/lib8tion.h",
+        "line": 22,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/lib8tion/random8.h\",\"qnx-header\",\"sys/neutrino.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/lib8tion/random8.h",
+        "line": 22,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/lib8tion/scale8.h\",\"qnx-header\",\"sys/neutrino.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/lib8tion/scale8.h",
+        "line": 22,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/lib8tion/types.h\",\"qnx-header\",\"sys/neutrino.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/lib8tion/types.h",
+        "line": 22,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"common/mini_fastled/public/mini_fastled.h\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/mini_fastled/public/mini_fastled.h",
+        "line": 19,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/rpi_gpio/rpi_gpio.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 21,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/rpi_ws281x/rpi_ws281x.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/rpi_ws281x/rpi_ws281x.c",
+        "line": 49,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"common/system/gpio/sys/rpi_gpio.h\",\"qnx-header\",\"sys/iomsg.h\",true]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "common/system/gpio/sys/rpi_gpio.h",
+        "line": 26,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": true
+      },
+      {
+        "id": "[\"eletromagnet-relay/c/src/eletromagnet-relay.c\",\"qnx-header\",\"sys/iomsg.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "eletromagnet-relay/c/src/eletromagnet-relay.c",
+        "line": 22,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c\",\"qnx-header\",\"sys/iomsg.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 41,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 43,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-button/c/src/led-button.c\",\"qnx-header\",\"sys/iomsg.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-button/c/src/led-button.c",
+        "line": 20,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/mini_fastled/color-temperature/color-temperature.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-strip-matrix/mini_fastled/color-temperature/color-temperature.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/mini_fastled/demo-reel-100/demo-reel-100.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-strip-matrix/mini_fastled/demo-reel-100/demo-reel-100.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/mini_fastled/rgb-set-demo/rgb-set-demo.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-strip-matrix/mini_fastled/rgb-set-demo/rgb-set-demo.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"led-strip-matrix/rpi-ws281x-rainbow/rpi_ws281x_rainbow.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "led-strip-matrix/rpi-ws281x-rainbow/rpi_ws281x_rainbow.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c",
+        "line": 21,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c",
+        "line": 21,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c",
+        "line": 21,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"rotary-encoder/c/src/rotary-encoder.c\",\"qnx-header\",\"sys/iomsg.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "rotary-encoder/c/src/rotary-encoder.c",
+        "line": 22,
+        "label": "sys/iomsg.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      },
+      {
+        "id": "[\"servo/c/src/servo.c\",\"qnx-header\",\"sys/neutrino.h\",false]",
+        "rule": "qnx-header",
+        "category": "target",
+        "priority": "info",
+        "path": "servo/c/src/servo.c",
+        "line": 23,
+        "label": "sys/neutrino.h",
+        "detail": "Check the QNX SDK include path and compile this file for the intended target.",
+        "action": "Compile the translation unit with the target include paths and link the selected backend.",
+        "conditional": false
+      }
+    ],
+    "dependencies": [],
+    "probes": [
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "common/mini_fastled/lib8tion.c",
+        "line": 374,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 36,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_unlock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 48,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 56,
+        "conditional": false
+      },
+      {
+        "step": "ipc",
+        "api": "MsgSend",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 58,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_unlock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 60,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 74,
+        "conditional": false
+      },
+      {
+        "step": "ipc",
+        "api": "MsgSend",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 76,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "SIGEV_PULSE_INIT",
+        "path": "common/rpi_gpio/rpi_gpio.c",
+        "line": 403,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_i2c/rpi_i2c.c",
+        "line": 44,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_unlock",
+        "path": "common/rpi_i2c/rpi_i2c.c",
+        "line": 58,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_i2c/rpi_i2c.c",
+        "line": 67,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_unlock",
+        "path": "common/rpi_i2c/rpi_i2c.c",
+        "line": 80,
+        "conditional": false
+      },
+      {
+        "step": "mutex",
+        "api": "pthread_mutex_lock",
+        "path": "common/rpi_spi/rpi_spi.c",
+        "line": 49,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "common/rpi_ws281x/rpi_ws281x.c",
+        "line": 101,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "MsgReceivePulse",
+        "path": "eletromagnet-relay/c/src/eletromagnet-relay.c",
+        "line": 135,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "eletromagnet-relay/c/src/eletromagnet-relay.c",
+        "line": 152,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "nanosleep",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 127,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "MsgReceivePulse",
+        "path": "hc-sr04_ultrasonic_sensor/c/src/Ultrasonic.c",
+        "line": 297,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "imu-icm20948/c/src/imu-icm-20948.c",
+        "line": 366,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "joystick-matrix-game/c/src/joystick-matrix-game.c",
+        "line": 280,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "MsgReceivePulse",
+        "path": "led-button/c/src/led-button.c",
+        "line": 159,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "clock_gettime",
+        "path": "led-button/c/src/led-button.c",
+        "line": 175,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "nanosleep",
+        "path": "pcf8591/pcf8591-10kpot-led-control/c/pcf8591-10kpot-led-control.c",
+        "line": 80,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "nanosleep",
+        "path": "pcf8591/pcf8591-10kpot/c/pcf8591-10kpot.c",
+        "line": 71,
+        "conditional": false
+      },
+      {
+        "step": "clock",
+        "api": "nanosleep",
+        "path": "pcf8591/pcf8591-ggboard/c/pcf8591-ggboard.c",
+        "line": 124,
+        "conditional": false
+      },
+      {
+        "step": "pulse",
+        "api": "MsgReceivePulse",
+        "path": "rotary-encoder/c/src/rotary-encoder.c",
+        "line": 168,
+        "conditional": false
+      }
+    ],
+    "recipe": {
+      "id": "matched-clock-mutex-ipc-pulse",
+      "name": "QNX source checks",
+      "version": "1.0.0",
+      "author": "Local author",
+      "description": "Measure the system operations matched to this source — clock, mutex, messages, pulses.",
+      "category": "IPC",
+      "steps": [
+        "clock",
+        "mutex",
+        "ipc",
+        "pulse"
+      ],
+      "samples": 500,
+      "budgetNs": {}
+    },
+    "skipped": []
+  }
+}

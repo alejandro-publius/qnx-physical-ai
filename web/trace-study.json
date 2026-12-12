@@ -1,0 +1,11 @@
+{
+  "schema": "qnx-hub/capture-v1",
+  "source": "Host C",
+  "hashes": {
+    "runtime/hub_trace.h": "5b96569ac46c22807e1bdec76aa2b94b501e0f9684373e0627f287b1fcfb46b3",
+    "examples/trace-client.c": "e41f7d9162e3c7d7564feeaeb55271ef4cc4aa12df82290ddd78ded16a315776"
+  },
+  "legacy": "generation,sequence,value,observed\n7,11,21,21\n7,12,20,20\n8,1,25,25\n8,2,26,26\n7,13,19,19\n8,3,23,23\n8,3,18,23\n8,4,22,22\n",
+  "fixed": "generation,sequence,value,observed\n7,11,21,21\n7,12,20,20\n8,1,25,25\n8,2,26,26\n7,13,19,26\n8,3,23,23\n8,3,18,23\n8,4,22,22\n",
+  "control": "generation,sequence,value,observed\n7,11,21,21\n7,12,20,20\n8,1,25,25\n8,2,26,26\n8,3,23,23\n8,4,22,22\n"
+}

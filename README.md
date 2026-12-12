@@ -4,6 +4,12 @@
 
 [Start locally](#try-it-in-a-minute) · [Codelab](docs/codelab.md) · [Verify a pack](docs/run-pack.md) · [Collect native evidence](docs/target-check.md) · [Contribution guide](CONTRIBUTING.md)
 
+## Review a change in a real driver
+
+Choose **Workflows → Project review**. Between two public QNX revisions the scanner found one new hardware header among 103 eligible files. Open the [PCA9685 experiment](docs/project-review.md) and compare **1. Reset channels** with **2. Set mode 2**. Both failures returned the same I/O error. Only the second reached cleanup. See every transfer, download the six startup recordings or follow the result to the upstream code. The driver ran on a host with a virtual I²C bus.
+
+To **review your own change**, drop source ZIPs into Compatibility or bundle two Git revisions, build diagnostics, CSV recordings and an optional test campaign in one offline HTML file. [Create a review](docs/project-review.md#review-your-own-change).
+
 ## What can go wrong?
 
 Open the overview and toggle **Stuck on**. The program still sends 0005. One stuck segment makes the display read 0009. Over all 10,000 counts, this specific fault produces 2,000 wrong readings and zero invalid numbers. Choose **Inspect first fault** to explore the pin state and compare the browser model against recorded host C runs.
@@ -11,6 +17,9 @@ Open the overview and toggle **Stuck on**. The program still sends 0005. One stu
 | Question | Start here | Evidence you can inspect |
 | --- | --- | --- |
 | Did the port introduce a new dependency? | [Workflows → Compatibility](docs/audit.md) | Compare source folders or local Git commits. Follow a finding to its line and turn API matches into a workflow. A static scan cannot prove a successful build. |
+| Which diagnostics are new? | [Debug → Build logs](docs/build-log.md) | Compare compiler and linker output, jump to a line and export a redacted summary. |
+| Did my application recover? | [Debug → Traces](docs/traces.md) | Compare [C recordings](docs/capture.md) in order and test the same inputs in Replay. |
+| Can I verify a run without the runner? | [Share → Test results](docs/results.md) | Recompute verdicts from local campaign reports. For labs without SSH use the separate [field kit](docs/field-kit.md). |
 | Which change first broke the display? | [Debug → Compare](docs/revision-study.md) | The example uses real C recordings in six constructed commits. Missing observations remain unknown. |
 | How small can the failure get? | [Debug → Replay](docs/reduction.md) | Reduce eight events to three, retain the stale value and recovery, then [take a ZIP](docs/replay.md) into another repository. |
 | Who pays for a recovered deadline? | [Simulate → Playground](docs/playground.md) | Explore case 83. Compare thread deadlines with and without inheritance across 2,048 constructed inversion workloads. |
@@ -50,7 +59,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173/). To change ports, pass a number af
 
 For a walkthrough, open [Compare](http://127.0.0.1:4173/#compare), select the third revision and choose **Open in Replay**. Click **Minimize case → Use reduced case → Run both versions**. At event 2, the original shows 9 while the patch holds 12. At event 3 both advance to 13. Choose **Save to Casebook** to keep a copy in this browser.
 
-For a self-contained demo, run `node scripts/demo.mjs > qnx-hub-demo.html` and open the HTML in a modern browser. The standalone app includes eleven views with the registry, source scanner, experiments and pack catalog. It supports local project imports and creates workflow and replay ZIPs offline. It uses host recordings and browser models. Running C, reading Git objects and collecting native results require the checkout. If browser storage is blocked, export your work before closing the tab.
+For a self-contained demo, run `node scripts/demo.mjs > qnx-hub-demo.html` and open the HTML in a modern browser. The standalone app includes fifteen views with the registry, source scanner, experiments and pack catalog. It supports local project imports and creates workflow and replay ZIPs offline. It uses host recordings and browser models. Running C, reading Git objects and collecting native results require the checkout. If browser storage is blocked, export your work before closing the tab.
 
 Open [Replay](http://127.0.0.1:4173/#replay) and select **Run both versions**. Switch the display, edit the events with **Fork case**, or try the clean control. The browser labels modeled, measured and imported results separately. The [replay guide](docs/replay.md) explains how to test another application and use the native runner.
 

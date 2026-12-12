@@ -71,6 +71,32 @@ jobs:
           console.log({before:before.summary, after:after.summary, added:delta.added.length, removed:delta.removed.length, retained:delta.retained, incomplete:delta.incomplete});
           if(delta.incomplete || before.summary.files >= after.summary.files || !delta.added.length) throw Error('Check upstream audit results.');
           NODE
+          node --input-type=module - "$RUNNER_TEMP/source-audit.json" <<'NODE'
+          import { checkProject } from './scripts/project.mjs';
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          import assert from 'node:assert/strict';
+          import { readAuditSelection } from './web/audit-ui.mjs';
+          const reports = JSON.parse(readFileSync(process.argv[2]));
+          checkProject(reports);
+          for (const [side, id] of Object.entries(reports.revisions)) {
+            const data = execFileSync('git', ['-C', 'sample-source', 'archive', '--format=zip', '--prefix=samples-' + id + '/', id], {maxBuffer:32*1024*1024});
+            const zip = new File([data], side + '.zip');
+            const { report } = await readAuditSelection({files:[zip]});
+            assert.deepEqual(report, reports[side]);
+            console.log('ZIP matches Git', id, report.summary.files);
+          }
+          NODE
+      - name: Rebuild the sample I²C driver and record rejected bus transfers
+        run: |
+          QNXHUB_I2C_SAMPLES=sample-source node --test tests/i2c.test.mjs
+          node scripts/i2c-study.mjs sample-source > "$RUNNER_TEMP/i2c.json"
+          diff -u web/i2c-study.json "$RUNNER_TEMP/i2c.json"
+      - name: Check the offline campaign and record the warehouse display
+        run: |
+          node scripts/results-data.mjs --check
+          node scripts/capture-study.mjs > "$RUNNER_TEMP/recordings.json"
+          diff -u web/trace-study.json "$RUNNER_TEMP/recordings.json"
       - name: Reproduce all scheduler intervals and C sorter decisions
         run: |
           node scripts/scheduler-study.mjs > "$RUNNER_TEMP/scheduler.json"
@@ -88,6 +114,10 @@ jobs:
           node scripts/target-check.mjs run "$RUNNER_TEMP/host-campaign" > "$RUNNER_TEMP/capture.json"
           digest=$(node -p 'require(process.argv[1]).manifestSha256' "$RUNNER_TEMP/capture.json")
           node scripts/target-check.mjs verify "$RUNNER_TEMP/host-campaign" --expect host --sha256 "$digest"
+          node scripts/demo.mjs --git sample-source \
+            --from fb1f9dfeeee15b5e1fbc0b986a141633ebe44775 --to 4d3db29046f3a732508f976bcb94970326838aba \
+            --name "QNX sample changes and a separate Hub host run" \
+            --campaign "$RUNNER_TEMP/host-campaign" --pin "$digest" --out "$RUNNER_TEMP/ci-project.html"
       - name: Exercise the live Hub in desktop Chrome
         timeout-minutes: 3
         run: node scripts/browser-smoke.mjs
@@ -101,13 +131,23 @@ jobs:
           node scripts/browser-smoke.mjs --mobile
           node scripts/browser-smoke.mjs --offline --desktop
       - name: Package the standalone lab and reproducibility examples
-        run: node scripts/demo.mjs > "$RUNNER_TEMP/QNX-Hub-Studio.html"
+        run: |
+          node scripts/demo.mjs --out "$RUNNER_TEMP/QNX-Hub-Studio.html"
+          node scripts/demo.mjs --review --out "$RUNNER_TEMP/QNX-Hub-Review.html"
+          for target in host x86_64 aarch64le; do
+            node scripts/field-kit.mjs "$target" "$RUNNER_TEMP/field-$target.zip"
+          done
       - name: Save the tested demo, pack and host checks
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: qnx-hub-studio
           path: |
             ${{ runner.temp }}/QNX-Hub-Studio.html
+            ${{ runner.temp }}/QNX-Hub-Review.html
+            ${{ runner.temp }}/ci-project.html
+            ${{ runner.temp }}/field-*.zip
+            ${{ runner.temp }}/i2c.json
+            ${{ runner.temp }}/recordings.json
             ${{ runner.temp }}/example.pack.json
             ${{ runner.temp }}/pack-results.xml
             ${{ runner.temp }}/capture.json

@@ -1,0 +1,299 @@
+{
+  "schema": "qnx-hub/i2c-study-v1",
+  "repository": "qnx/Raspberry-Pi-Hardware-Component-Samples",
+  "revision": "4d3db29046f3a732508f976bcb94970326838aba",
+  "folder": "pca9685-servo-controller/c/",
+  "pins": {
+    "lib/pca9685.c": "95e3e23c2bc1899fea4591af4faadf0dcf11abb457f75c8adaf7ca51983c69ee",
+    "public/pca9685.h": "22871e263765d8847d7bc1f66368c33af70307194deafa1939dce537cc9d65e7"
+  },
+  "model": {
+    "rpi_i2c.h": "0245a6f95cb96fd050eb5a11a71c4791185fece6e07c17eef0acb1ce8a9f52c5",
+    "record.c": "c08703bfabda8fd736ead569002e4d1f20a270df025ef0e9e0b7a262adf3d865"
+  },
+  "source": "Host C with a virtual I²C register map",
+  "runs": [
+    {
+      "failAt": 0,
+      "transfers": [
+        {
+          "op": "write",
+          "reg": 250,
+          "ok": true,
+          "bytes": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 1,
+          "ok": true,
+          "bytes": [
+            36
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            1
+          ]
+        },
+        {
+          "op": "read",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            1
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            1
+          ]
+        }
+      ],
+      "result": "OK",
+      "waits": 2,
+      "cleanupCalls": 0,
+      "busField": 1
+    },
+    {
+      "failAt": 1,
+      "transfers": [
+        {
+          "op": "write",
+          "reg": 250,
+          "ok": false,
+          "bytes": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "result": "EIO",
+      "waits": 0,
+      "cleanupCalls": 0,
+      "busField": 1
+    },
+    {
+      "failAt": 2,
+      "transfers": [
+        {
+          "op": "write",
+          "reg": 250,
+          "ok": true,
+          "bytes": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 1,
+          "ok": false,
+          "bytes": [
+            36
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            1
+          ]
+        },
+        {
+          "op": "read",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            1
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            1
+          ]
+        }
+      ],
+      "result": "EIO",
+      "waits": 2,
+      "cleanupCalls": 1,
+      "busField": -1
+    },
+    {
+      "failAt": 3,
+      "transfers": [
+        {
+          "op": "write",
+          "reg": 250,
+          "ok": true,
+          "bytes": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 1,
+          "ok": true,
+          "bytes": [
+            36
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": false,
+          "bytes": [
+            1
+          ]
+        },
+        {
+          "op": "read",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            0
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            0
+          ]
+        }
+      ],
+      "result": "EIO",
+      "waits": 2,
+      "cleanupCalls": 1,
+      "busField": -1
+    },
+    {
+      "failAt": 4,
+      "transfers": [
+        {
+          "op": "write",
+          "reg": 250,
+          "ok": true,
+          "bytes": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 1,
+          "ok": true,
+          "bytes": [
+            36
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            1
+          ]
+        },
+        {
+          "op": "read",
+          "reg": 0,
+          "ok": false,
+          "bytes": []
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            0
+          ]
+        }
+      ],
+      "result": "EIO",
+      "waits": 2,
+      "cleanupCalls": 1,
+      "busField": -1
+    },
+    {
+      "failAt": 5,
+      "transfers": [
+        {
+          "op": "write",
+          "reg": 250,
+          "ok": true,
+          "bytes": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 1,
+          "ok": true,
+          "bytes": [
+            36
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            1
+          ]
+        },
+        {
+          "op": "read",
+          "reg": 0,
+          "ok": true,
+          "bytes": [
+            1
+          ]
+        },
+        {
+          "op": "write",
+          "reg": 0,
+          "ok": false,
+          "bytes": [
+            1
+          ]
+        }
+      ],
+      "result": "EIO",
+      "waits": 2,
+      "cleanupCalls": 1,
+      "busField": -1
+    }
+  ],
+  "sweep": {
+    "channelChecks": 131072,
+    "rejectedIndices": 240
+  }
+}

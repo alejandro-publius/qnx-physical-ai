@@ -1,12 +1,33 @@
-// Write a standalone, offline HTML workbench to stdout. No code or paths from a case are embedded.
-import { readFileSync } from 'node:fs';
+// Build the standalone workbench, optionally with project evidence.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { demoArgs, projectFor, usage } from './project.mjs';
 import { posix } from 'node:path';
 import { runReplay, verifyReplay } from '../replay/evidence.mjs';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const scenario = JSON.parse(read('replay/late-score.json'));
 import { catalogPacks } from './catalog-packs.mjs';
+if (process.argv.length === 3 && process.argv[2] === '--help') {
+  console.log(usage);
+  process.exit(0);
+}
+let args, custom;
+try {
+  args = demoArgs(process.argv.slice(2));
+  custom = await projectFor(args);
+} catch (error) {
+  console.error(error.message + '\n' + usage);
+  process.exit(2);
+}
+const results = JSON.parse(read('web/results-data.json'));
+if (custom?.campaign) results.study = custom.campaign;
 const recordings = {
+  project: custom ?? JSON.parse(read('web/project-study.json')),
+  custom: Boolean(custom),
+  startReview: Boolean(args.review || custom),
+  bus: custom ? null : JSON.parse(read('web/i2c-study.json')),
+  traces: JSON.parse(read('web/trace-study.json')),
+  results,
   packs: await catalogPacks(),
   sorter: JSON.parse(read('web/sorter-study.json')),
   scheduler: JSON.parse(read('web/scheduler-study.json')),
@@ -34,7 +55,10 @@ const linked = new Map(),
   code = [];
 function link(file) {
   if (linked.has(file)) return linked.get(file);
-  if (active.has(file) || !/^(web|lab|replay)\/[\w-]+\.mjs$/.test(file))
+  if (
+    active.has(file) ||
+    (file !== 'lib/evidence.mjs' && !/^(web|lab|replay)\/[\w-]+\.mjs$/.test(file))
+  )
     throw Error('Invalid demo module ' + file);
   active.add(file);
   const names = [];
@@ -89,4 +113,13 @@ const html = read('web/index.html')
     '</body>',
     () => '<script type="module">\n' + code.join('\n') + '\n' + start + '\n</script></body>',
   );
-console.log(html);
+if (args.out) {
+  try {
+    writeFileSync(args.out, html + '\n', { flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    console.error(
+      error.code === 'EEXIST' ? 'The output already exists. Choose a new file.' : error.message,
+    );
+    process.exitCode = 2;
+  }
+} else console.log(html);

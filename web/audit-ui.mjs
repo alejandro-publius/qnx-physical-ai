@@ -1,5 +1,6 @@
 import { auditProject, compareAudits, acceptsAuditPath, validAuditPath, ignoredAuditDirectory, AUDIT_LIMITS } from './audit.mjs';
 import { icon } from './icons.mjs';
+import { openSourceZip } from './source-zip.mjs';
 
 const sessions = new WeakMap();
 const sides = ['before', 'after'];
@@ -95,13 +96,23 @@ async function* selected({ files, entries }, active) {
   }
 }
 
-// File inputs and directory drops share the same project-relative path and byte limits.
+const fileFromEntry = entry => new Promise((resolve, reject) => entry.file(resolve, reject));
+
+// Folder, file and ZIP imports share project-relative paths and scan budgets.
 export async function readAuditSelection(input, active = () => true) {
   const { files, entries } = input;
+  if (!active()) return;
   const directory = files?.[0]?.webkitRelativePath?.split('/')[0] ||
     (entries?.length === 1 && entries[0].isDirectory ? entries[0].name : '');
+  const items = files || entries;
+  const archive = !directory && items.some(item => !item.isDirectory && /\.zip$/i.test(item.name));
+  if (archive && items.length !== 1) throw Error('Choose one ZIP per revision, without loose files or folders.');
+  const selection = archive
+    ? await openSourceZip(files ? files[0] : await fileFromEntry(entries[0]), active)
+    : selected(input, active);
+  if (!active()) return;
   const candidates = new Map();
-  for await (const item of selected(input, active)) {
+  for await (const item of selection) {
     if (!active()) return;
     const path = item.path.replaceAll('\\', '/');
     if (!validAuditPath(path)) throw Error('Invalid project path. Select files with shorter, plain names.');
@@ -110,7 +121,7 @@ export async function readAuditSelection(input, active = () => true) {
     candidates.set(path, item);
   }
   if (!active()) return;
-  if (!candidates.size) throw Error('Choose a folder or files containing C/C++ code or a supported build manifest.');
+  if (!candidates.size) throw Error('Choose a ZIP, folder or files containing C/C++ code or a supported build manifest.');
 
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const sources = [], skipped = [];
@@ -125,7 +136,7 @@ export async function readAuditSelection(input, active = () => true) {
     const item = candidates.get(path);
     let bytes;
     try {
-      const file = item.file || await new Promise((resolve, reject) => item.entry.file(resolve, reject));
+      const file = archive ? item : item.file || await fileFromEntry(item.entry);
       if (file.size > AUDIT_LIMITS.fileBytes) {
         skip('Over 1 MiB');
         continue;
@@ -134,8 +145,10 @@ export async function readAuditSelection(input, active = () => true) {
         skip('Project over 8 MiB');
         continue;
       }
-      bytes = new Uint8Array(await file.arrayBuffer());
-    } catch {
+      bytes = archive ? await item.read() : new Uint8Array(await file.arrayBuffer());
+      if (!active()) return;
+    } catch (e) {
+      if (archive) throw e;
       skip('Unreadable file');
       continue;
     }
@@ -155,7 +168,8 @@ export async function readAuditSelection(input, active = () => true) {
   const report = auditProject(sources);
   report.skipped.push(...skipped);
   report.summary.skipped = report.skipped.length;
-  return { name: directory || (sources.length === 1 ? sources[0].path : 'Selected files'), report };
+  const name = archive ? items[0].name : directory || (sources.length === 1 ? sources[0].path : 'Selected files');
+  return { name, report };
 }
 
 function download(name, data) {
@@ -169,6 +183,11 @@ function download(name, data) {
 
 function chooser(side) {
   const id = 'audit-' + side;
+  const options = [
+    ['folder', 'Folder', 'folder', 'webkitdirectory multiple'],
+    ['files', 'Files', 'file', 'multiple'],
+    ['zip', 'ZIP', 'stack', 'accept=".zip,application/zip"'],
+  ];
   return `<section id="${id}-drop" class="au-drop" aria-labelledby="${id}-label">
     <div class="au-project">
       <h3 id="${id}-label">${labels[side]}</h3>
@@ -176,18 +195,19 @@ function chooser(side) {
       <span id="${id}-summary"></span>
     </div>
     <div class="au-choose">
-      ${['folder', 'files'].map(kind => `
-        <button type="button" data-pick="${id}-${kind}" aria-label="${kind === 'files' ? 'Files' : 'Folder'} for ${labels[side]}">
-          ${icon(kind === 'files' ? 'file' : kind, 15)}${kind === 'files' ? 'Files' : 'Folder'}
+      ${options.map(([kind, title, shape, attributes]) => `
+        <button type="button" data-pick="${id}-${kind}" aria-label="${title} for ${labels[side]}">
+          ${icon(shape, 15)}${title}
         </button>
-        <input type="file" id="${id}-${kind}" ${kind === 'folder' ? 'webkitdirectory' : ''} multiple hidden>`).join('')}
+        <input type="file" id="${id}-${kind}" ${attributes} hidden>`).join('')}
     </div>
   </section>`;
 }
 
-function summary(report, delta, side, demo) {
+function summary(report, delta, side, demo, project) {
   const { review, verify, info } = report.summary;
-  return `<span class="au-context">${icon('branch', 16)}${demo ? 'Demo revisions' : delta ? 'Local revisions' : labels[side] + ' revision'}</span>
+  const title = demo ? 'Demo revisions' : project ? 'Project revisions' : delta ? 'Local revisions' : labels[side] + ' revision';
+  return `<span class="au-context">${icon('branch', 16)}${title}</span>
     <h2 id="audit-heading">${count(report.findings.length, 'finding')}${delta ? ' in After' : ''}</h2>
     <p>${review} to review · ${verify} to verify · ${info} info</p>
     ${delta ? `<div class="au-delta"><span>${delta.added.length} added</span><span>${delta.removed.length} removed</span><span>${delta.retained} kept</span></div>`
@@ -275,12 +295,12 @@ function warnings(session, delta) {
     <ul>${issues.map(issue => `<li>${h(issue)}</li>`).join('')}</ul></details>`;
 }
 
-export function mountAudit({ main, openBuilder, offline }) {
+export function mountAudit({ main, openBuilder, offline, project, useProject = false }) {
   const root = document.createElement('div');
   root.id = 'audit-view';
   const $ = selector => root.querySelector(selector);
   const revisions = { before: 0, after: 0 };
-  let session = sessions.get(main) || example();
+  let session = (useProject && project) || sessions.get(main) || project || example();
   let report, delta, added, filter, limit;
 
   root.innerHTML = `<div class="page-title">
@@ -288,6 +308,7 @@ export function mountAudit({ main, openBuilder, offline }) {
       <p>Check C/C++ projects for QNX 8 porting issues and compare revisions.</p>
     </div>
     <div class="row wrap">
+      ${project ? `<button type="button" id="audit-project">${icon('repo', 16)}Load project</button>` : ''}
       <button type="button" id="audit-demo">${icon('history', 16)}Load demo</button>
       <button type="button" id="audit-export" class="blue">${icon('download', 16)}Export JSON</button>
     </div>
@@ -295,7 +316,7 @@ export function mountAudit({ main, openBuilder, offline }) {
   <section class="au-banner" aria-labelledby="audit-heading">
     <div id="audit-summary"></div>
     <div class="au-inputs">
-      <p>Drop a project on either revision or choose a folder or files.</p>
+      <p>Drop a GitHub source ZIP, folder or files on either revision, or choose below.</p>
       <div class="au-pair">${chooser('before')}${icon('arrow', 20)}${chooser('after')}</div>
     </div>
   </section>
@@ -332,9 +353,12 @@ export function mountAudit({ main, openBuilder, offline }) {
     </div>
   </div>
   <details class="block au-guide"><summary>Scan limits and report contents</summary>
-    <p>Select a folder to preserve paths across revisions. The first local scan replaces the demo.
+    <p>Select a folder or ZIP to preserve paths across revisions. The first local scan replaces the example.
       Each revision can contain up to ${AUDIT_LIMITS.files} supported files, 1 MiB each and 8 MiB total.
       Include C/C++ source and headers, CMake, Make, Meson, Conan or vcpkg manifests.</p>
+    <p>Choose one source ZIP per revision. Hub removes a shared top-level folder so paths match across releases.
+      Use a regular, unencrypted ZIP up to 32 MiB, 128 MiB expanded and 20,000 entries.
+      ZIP64, links and multi-part archives are unsupported.</p>
     <p>Hub looks for known patterns. It skips unsupported files and generated or vendored directories.
       It recognizes literal <code>#if 0</code> and <code>#if 1</code> branches. Other conditions and package versions remain unresolved. Hub never runs your build.
       A removed finding can reflect a renamed or omitted file.</p>
@@ -395,7 +419,8 @@ export function mountAudit({ main, openBuilder, offline }) {
     delta = session.before && session.after && compareAudits(session.before.report, session.after.report);
     added = new Set(delta?.added.map(item => item.id));
     $('#audit-demo').hidden = !!session.demo;
-    $('#audit-summary').innerHTML = summary(report, delta, side, session.demo);
+    if (project) $('#audit-project').hidden = session === project;
+    $('#audit-summary').innerHTML = summary(report, delta, side, session.demo, session === project);
     for (const key of sides) {
       const slot = session[key];
       const stats = slot?.report.summary;
@@ -422,9 +447,9 @@ export function mountAudit({ main, openBuilder, offline }) {
     error();
     box.setAttribute('aria-busy', 'true');
     try {
-      const project = await readAuditSelection(input, active);
+      const revision = await readAuditSelection(input, active);
       if (!active()) return;
-      session = { ...(session.demo ? {} : session), [side]: project };
+      session = { ...(session.demo || session === project ? {} : session), [side]: revision };
       render();
     } catch (e) {
       if (active()) error(labels[side] + ' unchanged. ' + e.message);
@@ -480,10 +505,11 @@ export function mountAudit({ main, openBuilder, offline }) {
         findings();
       }
       switch (el.id) {
+        case 'audit-project':
         case 'audit-demo':
           cancel();
           error();
-          session = example();
+          session = el.id === 'audit-project' ? project : example();
           render();
           $('#audit-export').focus();
           break;

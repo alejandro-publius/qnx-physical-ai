@@ -1,8 +1,25 @@
 # Review a C/C++ port to QNX 8.0
 
-Open [Compatibility](http://127.0.0.1:4173/#audit) in the local Hub. The built-in telemetry example compares two small, authored revisions. The new build requests OpenSSL 3.0 instead of 1.1 and adds native CPU tuning. Check which platform the compiler will actually target. The version in a project file describes a request. Only the resolved build can establish which library it uses.
+Open [Compatibility](http://127.0.0.1:4173/#audit) in the local Hub. Choose **Load demo** to compare two small telemetry revisions. The new build requests OpenSSL 3.0 instead of 1.1 and adds native CPU tuning. Check which platform the compiler will actually target. The version in a project file describes a request. Only the resolved build can establish which library it uses.
 
 Choose **Folder** under **After** to inspect your checkout. The first local scan replaces the example. Choose the corresponding **Before** folder to compare. Keep both roots at the same depth so paths line up. Use **Files** for a few files with distinct names. **Export JSON** saves the complete findings even when a filter is active.
+
+## Compare GitHub source ZIPs
+
+1. Download the source ZIP for each revision. Drop the older ZIP on **Before** and the newer one on **After**, or use each side’s **ZIP** button. A single ZIP also works for a one-off review.
+2. Check the file counts and any **Partial scan** warning. Hub removes one common top-level folder, so `app-v1/src/main.c` and `app-v2/src/main.c` both become `src/main.c`. Hub validates top-level Finder metadata (`__MACOSX/` and `.DS_Store`) and ignores it when matching project paths. To compare against a checkout, choose the folder containing `src`.
+3. Check **Added** and **Removed**, then review **Dependencies** for changed requirements. Use **Load project** to return to a bundled project comparison when available.
+
+To try this with two local revisions, run these commands in a checkout with both commits available. Open the two resulting files in Compatibility.
+
+```sh
+git archive --format=zip --prefix=app-before/ HEAD~1 > before.zip
+git archive --format=zip --prefix=app-after/ HEAD > after.zip
+```
+
+The [ZIP reader](../web/source-zip.mjs) works in the browser, including the standalone page. It never writes files to disk. Choose one unencrypted, single-volume ZIP per side with stored or deflated files. The limits are 32 MiB per archive, 128 MiB of declared expanded data, 20,000 entries, a 4 MiB central directory and 32 directory levels below the project root. Only supported files within the scan budgets are read. Hub checks their expanded lengths and CRCs. It leaves nested archives, excluded directories and oversized files unopened.
+
+Hub rejects ZIP64, links, special files, conflicting names, unsafe paths and inconsistent headers. A failed import leaves the previous revision in place. For a large project or a browser without raw deflate support, select the corresponding source folders instead. Compare only files included in both snapshots. Archive rules can omit tracked files, and a ZIP alone cannot establish which commit produced it.
 
 ## Run locally from the Hub checkout
 

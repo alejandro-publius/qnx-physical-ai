@@ -6,12 +6,20 @@ import { mountPlayground } from './playground.mjs';
 import { mountTwin } from './twin.mjs';
 import { mountAudit } from './audit-ui.mjs';
 import { mountExchange } from './exchange.mjs';
+import { mountBuild } from './build-view.mjs';
+import { mountTraces } from './trace-view.mjs';
+import { mountResults } from './results-view.mjs';
+import { mountReview, projectInputs } from './review.mjs';
 import { mountHome } from './home.mjs';
 import { validateCase } from '../replay/model.mjs';
 import { validateRecipe } from './recipe.mjs';
 
 export const tools = {
   home: ['grid', 'Overview'],
+  review: ['repo', 'Project review'],
+  build: ['builder', 'Build logs'],
+  traces: ['activity', 'Traces'],
+  results: ['history', 'Test results'],
   audit: ['match', 'Compatibility'],
   compare: ['branch', 'Compare'],
   replay: ['activity', 'Replay'],
@@ -76,6 +84,52 @@ export function createWorkspace(options) {
     if (epoch === generation)
       await mountExchange({ main, openItem, offline, recipes: options.recipes(), packs });
   }
+  let project;
+  const cache = new Map();
+  async function load(name, file) {
+    if (recordings) return recordings[name];
+    if (cache.has(name)) return cache.get(name);
+    const response = await fetch('/' + file + '.json');
+    if (!response.ok) throw Error('Unable to read ' + file + '.');
+    const data = await response.json();
+    cache.set(name, data);
+    return data;
+  }
+  async function openStudy(page, scenario, epoch) {
+    const [data, bus, traces, results] = await Promise.all([
+      ['review', 'audit'].includes(page) && load('project', 'project-study'),
+      page === 'review' && load('bus', 'i2c-study'),
+      page === 'traces' && load('traces', 'trace-study'),
+      ['results', 'review'].includes(page) && load('results', 'results-data'),
+    ]);
+    if (epoch !== generation) return;
+    if (page === 'audit') {
+      project ??= projectInputs(data);
+      cleanup = mountAudit({ main, offline, openBuilder, project, useProject: scenario?.useProject });
+    } else if (page === 'review') {
+      mountReview({
+        main,
+        project: data,
+        bus,
+        example: !recordings?.custom,
+        jsonFile: options.jsonFile,
+        openBuilder,
+        openAudit: () => send('audit', { useProject: true }),
+        openTraces: () => send('traces', { useProject: true }),
+        pins: results.pins,
+      });
+    } else if (page === 'traces') {
+      cleanup = mountTraces({
+        main,
+        openReplay,
+        study: traces,
+        pair: recordings?.project?.pair,
+        useProject: scenario?.useProject,
+      });
+    } else if (page === 'results') {
+      await mountResults({ main, ...results });
+    }
+  }
   function show(page) {
     const scenario = pending?.page === page ? pending.data : undefined;
     pending = undefined;
@@ -83,9 +137,22 @@ export function createWorkspace(options) {
       case 'home':
         cleanup = mountHome({ main, openItem, offline });
         break;
-      case 'audit':
-        cleanup = mountAudit({ main, offline, openBuilder });
+      case 'build':
+        cleanup = mountBuild({ main, openAudit: () => go('audit') });
         break;
+      case 'review':
+      case 'audit':
+      case 'traces':
+      case 'results': {
+        const epoch = generation;
+        main.textContent = 'Loading…';
+        openStudy(page, scenario, epoch).catch((error) => {
+          if (epoch !== generation) return;
+          main.textContent = 'Unable to open this view. Reload the page to try again.';
+          fail(error);
+        });
+        break;
+      }
       case 'playground':
         cleanup = mountPlayground({ main, scenario, study: recordings?.scheduler });
         break;

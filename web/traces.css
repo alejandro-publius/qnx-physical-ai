@@ -1,0 +1,182 @@
+#trace-view {
+  --tr-mint: #7bf3ce;
+  --tr-peach: #ffac94;
+  overflow-wrap: anywhere;
+}
+.tr-grid,
+.tr-fields {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  margin: 18px 0;
+}
+.tr-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tr-editor > p,
+.tr-inspector p,
+.tr-runs p,
+.tr-handoff p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.tr-editor .alert { margin-top: 12px; }
+.tr-input label { font-weight: 600; }
+.tr-input textarea {
+  margin: 8px 0 4px;
+  font: 13px/1.6 var(--mono);
+  resize: vertical;
+}
+.tr-input button { font-size: 13px; }
+.tr-board {
+  background: linear-gradient(115deg, #10213d, #13334d);
+  border-radius: 16px;
+  color: #fff;
+  padding: 24px 28px 18px;
+}
+.tr-source {
+  gap: 8px;
+  font-size: 13px;
+  color: #bfd6f4;
+}
+#trace-verdict {
+  color: inherit;
+  font-size: clamp(22px, 2.2vw, 28px);
+  margin: 8px 0 5px;
+}
+#trace-summary p { color: #d0e1f5; }
+.tr-matrix {
+  display: flex;
+  background: #091a30;
+  border: 1px solid #ffffff20;
+  border-radius: 11px;
+  margin-top: 19px;
+  padding: 6px;
+}
+.tr-labels,
+#trace-steps button {
+  display: grid;
+  grid-auto-rows: 32px;
+  gap: 0;
+  align-items: stretch;
+}
+.tr-labels {
+  color: #c8d7ee;
+  padding: 5px 15px 5px 10px;
+  font-size: 13px;
+}
+#trace-steps {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #7295c2 #122740;
+}
+#trace-steps button {
+  flex: 1 0 56px;
+  justify-content: stretch;
+  background: transparent;
+  color: #e3edfc;
+  border: 1px solid transparent;
+  padding: 4px 0;
+  font: 600 16px/1 var(--mono);
+}
+#trace-steps button:hover { background: #ffffff0e; }
+#trace-steps button[aria-pressed="true"] {
+  background: #1d3859;
+  border-color: #97bdfc;
+  color: white;
+}
+#trace-steps button:focus-visible { outline-offset: -4px; }
+.tr-matrix span {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+#trace-steps span { justify-content: center; }
+.tr-matrix span:first-child {
+  border-bottom: 1px solid #ffffff22;
+  font-size: 12px;
+  color: #adc4e1;
+}
+#trace-steps span:nth-child(2) { color: #b0c5de; font-weight: 400; }
+#trace-steps small {
+  position: absolute;
+  left: calc(50% + 12px);
+}
+#trace-steps .tr-miss {
+  color: var(--tr-peach);
+  background: #ff897216;
+}
+#trace-steps .tr-recovered { color: var(--tr-mint); }
+.tr-key {
+  font-size: 13px;
+  color: #c8d7ee;
+  margin-top: 12px;
+  gap: 5px 18px;
+}
+.tr-key span:first-child { margin-right: auto; }
+.tr-key b { color: var(--tr-peach); font: bold 16px var(--mono); }
+.tr-key span:last-child b { color: var(--tr-mint); }
+.tr-arrows { gap: 7px; }
+.tr-arrows button { padding: 7px 10px; }
+.tr-reading {
+  display: flex;
+  border-radius: 10px;
+  padding: 15px 0;
+  margin: 15px 0;
+  background: var(--soft);
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+.tr-reading div { flex: 1; }
+.tr-reading div + div { border-left: 1px solid var(--line); }
+.tr-reading strong {
+  display: block;
+  font: 600 27px/1.4 var(--mono);
+  color: var(--ink);
+}
+.tr-reading small { font-size: 12px; }
+.tr-inspector h3 { font-size: 16px; }
+.tr-run {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tr-run .row { gap: 4px 12px; }
+.tr-run .row span { font-size: 14px; font-weight: 550; }
+.tr-run button.plain {
+  display: flex;
+  white-space: normal;
+  text-align: left;
+  color: #244ec7;
+  padding-top: 9px;
+}
+.tr-runs > p { font-size: 13px; margin-top: 14px; }
+.tr-handoff div { flex: 1 1 270px; }
+.tr-note {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 13px;
+  margin: 15px 0;
+}
+.tr-note svg { align-self: flex-start; margin-top: 2px; }
+@media (max-width: 780px) {
+  .tr-grid, .tr-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tr-board { padding: 18px 14px 15px; }
+  .tr-labels { padding-inline: 4px 9px; font-size: 12px; }
+  .tr-actions { gap: 7px; }
+  .tr-key span:first-child { flex-basis: 100%; }
+}
+@media (max-width: 460px) {
+  .tr-actions { width: 100%; }
+  .tr-actions button { flex: 1; }
+  #trace-import { flex-basis: 100%; order: -1; }
+  .tr-reading { margin-inline: -8px; }
+  .tr-reading small { font-size: 11px; }
+  .tr-input textarea { font-size: 12px; }
+  #trace-steps button { flex-basis: 50px; font-size: 15px; }
+  .tr-grid { margin: 12px 0; }
+  .tr-handoff button { width: 100%; }
+}

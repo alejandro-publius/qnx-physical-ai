@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { hubServer } from '../lib/server.mjs';
 
 // Runs inside the page. Wait for observable results rather than compiler timing.
-async function exercise(offline) {
+async function exercise(offline, sourceZip) {
   const $ = (selector) => document.querySelector(selector);
   const wait = (description, ready) =>
     new Promise((resolve, reject) => {
@@ -96,7 +96,8 @@ async function exercise(offline) {
             .join(', '),
       );
   };
-  if (!offline) navigate('home');
+  await wait('workspace navigation', () => $('#nav a[aria-current="page"]'));
+  if (!$('#nav a[href="#home"][aria-current="page"]')) navigate('home');
   await wait('interactive display', () => $('.hq-signal')?.textContent.includes('Displayed 0009'));
   fits('Overview');
   $('#hq-switch').click();
@@ -142,6 +143,45 @@ async function exercise(offline) {
   fits('Casebook');
   $('#cb-open').click();
   await wait('saved case reopened', () => $('#rp-name')?.textContent === 'workflow-smoke');
+
+  navigate('build');
+  await wait('build log editor', () => $('#build-example'));
+  $('#build-example').click();
+  await wait('build diagnostics', () =>
+    $('#build-status')?.textContent.includes('1 new · 1 repeated · 1 no longer seen') &&
+    $('#build-results')?.textContent.includes('-lsocket') &&
+    document.querySelectorAll('.bl-finding').length === 3,
+  );
+  fits('Build diagnostics');
+
+  navigate('results');
+  await wait('verified host run', () => $('#results-detail')?.textContent.includes('Legacy reproduced'));
+  fits('Replay results');
+  $('[data-result-check="clock-check.json"]').click();
+  await wait('clock samples and p99 limit', () => {
+    const detail = $('#results-detail')?.textContent || '';
+    return detail.includes('200 samples') && detail.includes('1,000,000');
+  });
+  fits('Clock results');
+
+  navigate('traces');
+  const traceDemo = () =>
+    $('#trace-summary')?.textContent.includes('After matches at every event') &&
+    $('#trace-position')?.textContent === 'Event 5 of 8' &&
+    ['19', '26', 'Old session'].every(text => $('#trace-event')?.textContent.includes(text));
+  await wait('late update in the recorded trace', traceDemo);
+  fits('Trace comparison');
+  $('[data-trace-step="6"]').click();
+  await wait('trace recovery', () => $('#trace-event')?.textContent.includes('Recovery'));
+  $('#trace-control').click();
+  await wait('clean trace control', () =>
+    $('#trace-summary')?.textContent.includes('The control matches at every event'),
+  );
+  $('#trace-demo').click();
+  await wait('restored trace example', traceDemo);
+  $('#trace-replay').click();
+  await wait('trace inputs in Replay', () => $('#rp-name')?.textContent === 'trace-inputs');
+
   navigate('devices');
   await wait(
     'display bench',
@@ -206,7 +246,41 @@ async function exercise(offline) {
   $('#ex-remix').click();
   await wait('remix', () => $('#ex-export'));
   fits('Exchange draft');
-  navigate('audit');
+  navigate('review');
+  await wait('QNX hardware sample review', () =>
+    $('.rv h1')?.textContent.includes('QNX Raspberry Pi samples') &&
+    $('#review-observation')?.textContent.includes('first error'),
+  );
+  fits('Project review');
+  $('[data-run="2"]').click();
+  await wait('shared cleanup on the second bus transfer', () =>
+    $('#review-observation')?.textContent.includes('shared cleanup'),
+  );
+  $('#review-audit').click();
+  const projectAudit = () =>
+    $('#audit-before-summary')?.textContent.includes('89 files') &&
+    $('#audit-after-summary')?.textContent.includes('103 files');
+  await wait('official QNX sample revisions', projectAudit);
+  fits('Project compatibility');
+  if (sourceZip) {
+    const bytes = Uint8Array.from(atob(sourceZip), char => char.charCodeAt(0));
+    for (const side of ['before', 'after']) {
+      const input = $('#audit-' + side + '-zip');
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([bytes], side + '.zip', { type: 'application/zip' }));
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await wait(side + ' ZIP import', () =>
+        $('#audit-' + side + '-name')?.textContent === side + '.zip' &&
+        $('#audit-' + side + '-summary')?.textContent === '1 file · 1 finding' &&
+        $('#audit-findings code')?.textContent === 'examples/mailbox.c:7',
+      );
+    }
+    await wait('matching ZIP source paths', () => $('[data-filter="kept"]')?.textContent === 'Kept 1');
+    $('#audit-project').click();
+    await wait('restored project comparison', projectAudit);
+  }
+  $('#audit-demo').click();
   await wait('dependency comparison', () =>
     $('#audit-dependencies')?.textContent.includes('OpenSSL'),
   );
@@ -282,7 +356,7 @@ async function smoke(browser, url, offline, mobile) {
   if (nav.errorText) throw Error(nav.errorText);
   await loaded.promise;
   const result = await command('Runtime.evaluate', {
-    expression: '(' + exercise.toString() + ')(' + offline + ')',
+    expression: '(' + exercise.toString() + ')(' + offline + ',' + JSON.stringify(sourceZip) + ')',
     awaitPromise: true,
     returnByValue: true,
   });
@@ -290,10 +364,14 @@ async function smoke(browser, url, offline, mobile) {
   if (errors.length) throw Error(errors.join('\n'));
 }
 
-const dir = mkdtempSync(join(tmpdir(), 'hub-smoke-'));
+const sourceZip = execFileSync('git', [
+  'archive', '--format=zip', '--prefix=hub-main/', 'HEAD', 'examples/mailbox.c',
+], { encoding: 'base64' });
 const offline = process.argv.includes('--offline');
 const mobile = process.argv.includes('--mobile') || (offline && !process.argv.includes('--desktop'));
-const html = offline && execFileSync(process.execPath, ['scripts/demo.mjs']);
+// Cover both standalone landing pages. The mobile run opens the overview.
+const html = offline && execFileSync(process.execPath, ['scripts/demo.mjs', ...(mobile?[]:['--review'])], { maxBuffer: 16 * 1024 * 1024 });
+const dir = mkdtempSync(join(tmpdir(), 'hub-smoke-'));
 const server = offline
   ? createServer((req, res) => {
       res.writeHead(req.url === '/' ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -328,7 +406,7 @@ try {
   const url = 'http://127.0.0.1:' + server.address().port + (offline ? '/' : '/#replay');
   await Promise.race([failed, smoke(browser, url, offline, mobile)]);
   console.log(
-    'Chrome passed overview, Git history, replay ZIP, Casebook, displays, scheduling, Exchange, conveyor, audit and workflow installation in ' +
+    'Chrome passed overview, Git history, replay ZIP, Casebook, build logs, results, traces, displays, scheduling, Exchange, conveyor, project review, source ZIP comparison and workflow installation in ' +
       (offline ? 'the standalone app' : 'the live Hub with C execution') +
       (mobile ? ' at 390px.' : ' at 1366px.'),
   );

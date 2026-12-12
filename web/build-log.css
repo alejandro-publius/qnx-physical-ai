@@ -1,0 +1,179 @@
+#build-view {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bl-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.86fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 22px;
+}
+.bl-grid > * { min-width: 0; }
+.bl-inputs {
+  color: white;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #112449, #102e45);
+  padding: 21px;
+}
+.bl-editor + .bl-editor { margin-top: 17px; }
+.bl-editor label {
+  font-size: 16px;
+  font-weight: 600;
+}
+.bl-editor span {
+  color: #c4d7f3;
+  font-size: 13px;
+  font-weight: 400;
+  margin-left: 5px;
+}
+.bl-inputs textarea {
+  margin-top: 10px;
+  background: #091932;
+  color: #edf4ff;
+  caret-color: #9dcaff;
+  font: 13px/1.6 var(--mono);
+  border: 1px dashed #6f8cb0;
+  padding: 12px;
+  min-height: 76px;
+  resize: vertical;
+  scrollbar-width: thin;
+  color-scheme: dark;
+}
+.bl-inputs textarea::placeholder { color: #a8bedb; }
+.bl-over textarea, .bl-inputs textarea:focus {
+  border-style: solid;
+  background: #10274a;
+  border-color: #adcdff;
+}
+.bl-inputs button:not(.blue) {
+  color: #ecf4ff;
+  background: #ffffff0a;
+  border: 1px solid #7189aa;
+}
+.bl-inputs button:not(.blue):hover { background: #ffffff20; }
+.bl-editor button, #build-export {
+  padding: 7px 10px;
+  font-size: 13px;
+  min-height: 34px;
+}
+#build-help {
+  font-size: 13px;
+  color: #c4d7f3;
+  margin: 13px 0;
+}
+#build-error:not(:empty) {
+  color: #9b281a;
+  background: #ffece5;
+  border-radius: 9px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.bl-aside {
+  padding: 19px 5px;
+  font-size: 14px;
+}
+.bl-aside h2, #build-intro h3 {
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+.bl-aside p, #build-intro p { margin-top: 6px; }
+#build-audit, .bl-finding a, .bl-location button {
+  color: var(--blue);
+  font-weight: 550;
+  font-size: 13px;
+}
+#build-audit { margin-top: 10px; }
+#build-audit:hover, .bl-finding a:hover, .bl-location button:hover { text-decoration: underline; }
+#build-intro h3 { margin-top: 25px; }
+#build-intro p, .bl-finding p {
+  font-size: 14px;
+  max-width: 68ch;
+}
+#build-status:not(:empty) {
+  font-weight: 600;
+  font-size: 14px;
+  color: #20489e;
+  margin-top: 17px;
+}
+#build-metrics {
+  border-radius: 9px;
+  background: var(--soft);
+  margin-top: 12px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#build-metrics > div {
+  display: grid;
+  grid-template-columns: 0.75fr 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 7px 0;
+}
+#build-metrics > div + div { border-top: 1px solid var(--line); }
+#build-caution, .bl-privacy {
+  font-size: 13px;
+  margin-top: 13px;
+}
+.bl-tools { margin: 16px 0; }
+.bl-tools input { flex: 1 1 175px; }
+.bl-tools select { flex: 0 1 155px; }
+.bl-finding, .bl-privacy {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+}
+.bl-finding + .bl-finding, #build-more { margin-top: 17px; }
+.bl-finding h3 { margin: 9px 0 7px; font-size: 17px; }
+.bl-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+.bl-meta span:last-child {
+  margin-left: auto;
+  font-weight: 600;
+}
+.bl-finding[data-status="new"] .bl-meta span:last-child { color: #a4411b; }
+.bl-meta strong {
+  border-radius: 5px;
+  padding: 3px 8px;
+  text-transform: capitalize;
+  font-size: 12px;
+}
+.bl-error { color: #9f301d; background: #ffebe8; }
+.bl-warning { color: #87500b; background: #fff3d9; }
+.bl-message, .bl-location { font-size: 13px; }
+.bl-message {
+  display: block;
+  padding: 9px 11px;
+  background: var(--soft);
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
+.bl-location {
+  margin: 7px 0 9px;
+  color: #405477;
+}
+.bl-location code { margin-right: auto; }
+.bl-finding a { display: inline-block; margin-top: 8px; }
+.bl-privacy { display: flex; gap: 8px; margin-top: 21px; }
+.bl-privacy svg { margin-top: 2px; }
+@media (max-width: 940px) {
+  .bl-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .bl-grid > div:first-child { display: contents; }
+  .bl-aside { order: 3; padding: 5px; }
+  .bl-editor textarea { max-height: 145px; }
+}
+@media (max-width: 570px) {
+  .bl-inputs, .bl-output { padding: 15px; }
+  .bl-editor label span { display: block; margin: 0; }
+  .bl-inputs textarea { font-size: 14px; padding: 9px; }
+  .bl-tools input, .bl-tools select { flex-basis: 100%; font-size: 16px; }
+  #build-metrics > div { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  #build-metrics strong { grid-column: 1/-1; }
+  .bl-meta { gap: 7px; }
+  .bl-location code { width: 100%; }
+}
+@media (max-width: 380px) {
+  .bl-editor button svg { display: none; }
+  .bl-inputs button { padding-inline: 9px; }
+  .bl-inputs textarea { font-size: 12px; }
+}

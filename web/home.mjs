@@ -7,6 +7,30 @@ import { simulateLine, DEFAULT_LINE } from './line.mjs';
 const experiment = { ...DEFAULT_CASE, segment: 'b', stuck: 'on', start: 0, end: 9999 };
 const lines = [
   [
+    'review',
+    'repo',
+    'Review a project',
+    'Go from a changed source file to a test of the affected code.',
+  ],
+  [
+    'build',
+    'builder',
+    'Read compiler output',
+    'Compare two logs. See which diagnostics are new or repeated.',
+  ],
+  [
+    'traces',
+    'activity',
+    'Compare recordings',
+    'Find the first wrong value and the event where the display recovered.',
+  ],
+  [
+    'results',
+    'history',
+    'Verify a test run',
+    'Check one campaign or compare two from their original reports.',
+  ],
+  [
     'compare',
     'branch',
     'Trace a regression',
@@ -16,7 +40,7 @@ const lines = [
     'audit',
     'match',
     'Check a repository',
-    'Compare two source folders, inspect dependency changes and build a workflow from the APIs you use.',
+    'Compare source folders or ZIPs, inspect dependency changes and build a workflow from the APIs you use.',
   ],
   [
     'playground',
@@ -58,7 +82,7 @@ export function mountHome({ main, openItem, offline }) {
     <div class="hq-copy">
       <h1>One stuck pin.<br>${summary.wrong.toLocaleString('en-US')} wrong readings.</h1>
       <p>Every reading still looks like a number. Toggle the upper-right segment to see what a four-digit display can hide.</p>
-      <div class="row wrap"><button class="blue" id="hq-open">Inspect first fault ${icon('arrow', 16)}</button><a href="#compare">Try a software failure</a></div>
+      <div class="row wrap"><button class="blue" id="hq-open">Inspect first fault ${icon('arrow', 16)}</button><a href="#review">Open project review</a></div>
     </div>
     <div class="hq-hardware">
       <div class="hq-meta"><span>Virtual display</span><span>Segment B</span></div>

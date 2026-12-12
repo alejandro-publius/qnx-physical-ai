@@ -2,12 +2,16 @@ import { icon } from './icons.mjs';
 
 // Keep the same named routes for links, refresh and browser history.
 const groups = [
-  ['Workflows', 'builder', ['registry', 'audit', 'builder', 'runs', 'codelab']],
-  ['Debug', 'branch', ['compare', 'replay']],
+  ['Workflows', 'builder', ['review', 'registry', 'audit', 'builder', 'codelab']],
+  ['Debug', 'branch', ['build', 'compare', 'traces', 'replay']],
   ['Simulate', 'pulse', ['playground', 'devices', 'twin']],
-  ['Share', 'stack', ['cases', 'exchange']],
+  ['Share', 'stack', ['results', 'runs', 'cases', 'exchange']],
 ];
 const descriptions = {
+  review: 'Inspect a project change',
+  build: 'Compare build diagnostics',
+  traces: 'Check recorded outputs',
+  results: 'Verify a test campaign',
   registry: 'Choose a probe recipe',
   builder: 'Create a workflow ZIP',
   audit: 'Check a local project',

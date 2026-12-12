@@ -10,7 +10,7 @@ const main = $('main'),
   dlg = $('#dialog'),
   feedback = $('#feedback');
 const session = $('meta[name="hub-session"]')?.content;
-// The demo generator supplies only first-party examples and host recordings.
+// A standalone review can also include user-supplied project metadata and reports.
 const standalone = null;
 const h = (v) =>
   String(v ?? '').replace(
@@ -183,7 +183,7 @@ function render() {
   ++compileId;
   workspace.stop();
   dlg.close();
-  current = Object.hasOwn(views, fragment) ? fragment : 'home';
+  current = Object.hasOwn(views, fragment) ? fragment : standalone?.recordings.startReview ? 'review' : 'home';
   selectPage(current);
   document.title = views[current][1] + ' · QNX Hub';
   if (Object.hasOwn(tools, current)) workspace.show(current);
