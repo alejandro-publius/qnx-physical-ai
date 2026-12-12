@@ -1,0 +1,14 @@
+{
+  "id": "mailbox-pair",
+  "name": "QNX mailbox",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Verify message replies and local pulses together before choosing latency limits for each.",
+  "category": "IPC",
+  "steps": [
+    "ipc",
+    "pulse"
+  ],
+  "samples": 500,
+  "budgetNs": {}
+}

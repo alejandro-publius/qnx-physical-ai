@@ -1,0 +1,15 @@
+{
+  "id": "pipe-check",
+  "name": "Pipe transfer",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Verify a 32-bit token after each pipe transfer. Use 2 ms as an example p99 round-trip limit.",
+  "category": "IPC",
+  "steps": [
+    "pipe"
+  ],
+  "samples": 500,
+  "budgetNs": {
+    "pipe": 2000000
+  }
+}

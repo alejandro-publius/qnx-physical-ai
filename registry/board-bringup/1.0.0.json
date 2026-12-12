@@ -1,0 +1,18 @@
+{
+  "id": "board-bringup",
+  "name": "QNX board bring-up",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Exercise all six probes on a new QNX image. Check correctness and collect timings before setting limits.",
+  "category": "Diagnostics",
+  "steps": [
+    "clock",
+    "mutex",
+    "pipe",
+    "shm",
+    "ipc",
+    "pulse"
+  ],
+  "samples": 200,
+  "budgetNs": {}
+}

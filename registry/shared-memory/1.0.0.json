@@ -1,0 +1,17 @@
+{
+  "id": "shared-memory",
+  "name": "Shared memory",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Check mutex updates and verify writes across two shared mappings. Both probes use a 1 ms example limit.",
+  "category": "Concurrency",
+  "steps": [
+    "mutex",
+    "shm"
+  ],
+  "samples": 1000,
+  "budgetNs": {
+    "mutex": 1000000,
+    "shm": 1000000
+  }
+}
