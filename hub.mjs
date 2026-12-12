@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-import { basename,resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { writeFileSync } from 'node:fs';
-import { createHub,readSmall,environment } from './lib/hub.mjs';
+import { createHub, readSmall, environment } from './lib/hub.mjs';
 import { hubServer } from './lib/server.mjs';
-import { validateRecipe,STEPS } from './lib/registry.mjs';
-import { compileBundle,installBundle } from './lib/engine.mjs';
+import { validateRecipe, STEPS } from './lib/registry.mjs';
+import { compileBundle, installBundle } from './lib/engine.mjs';
 import { zip } from './lib/archive.mjs';
 import { matchSources, composeMatch } from './web/match.mjs';
 
@@ -28,79 +28,104 @@ const usage = `QNX Hub • workflow registry for QNX 8.0
 Recipe = id, id@version or path ending in .json. Targets = host, x86_64, aarch64le.
 Use the installed node .qnxhub/run.mjs command on a prepared runner for native runs.`;
 
-const [command='serve', ...args] = process.argv.slice(2);
-const [a,b,c]=args;
-const output=x=>console.log(JSON.stringify(x,null,2));
-const hub=createHub();
-const load = file=>JSON.parse(readSmall(file));
-const get = ref=>ref.endsWith('.json')?validateRecipe(load(ref)):hub.recipe(ref);
-function expect(min,max=min) {
-  if(args.length < min || args.length > max) throw new Error('Check the arguments. Run node hub.mjs --help.');
+const [command = 'serve', ...args] = process.argv.slice(2);
+const [a, b, c] = args;
+const output = (x) => console.log(JSON.stringify(x, null, 2));
+const hub = createHub();
+const load = (file) => JSON.parse(readSmall(file));
+const get = (ref) => (ref.endsWith('.json') ? validateRecipe(load(ref)) : hub.recipe(ref));
+function expect(min, max = min) {
+  if (args.length < min || args.length > max)
+    throw new Error('Check the arguments. Run node hub.mjs --help.');
 }
 async function main() {
-  switch(command) {
+  switch (command) {
     case 'serve': {
-      expect(0,1);
-      const port = Number(a??4173);
-      if(!Number.isInteger(port)||port<0||port>65535) throw new Error('Invalid port.');
-      const server=hubServer();
-      server.on('error',e=>{console.error('Cannot start QNX Hub. '+e.message);process.exitCode=1;});
-      server.listen(port,'127.0.0.1',()=>console.log('QNX Hub at http://127.0.0.1:'+server.address().port+'/'));
+      expect(0, 1);
+      const port = Number(a ?? 4173);
+      if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid port.');
+      const server = hubServer();
+      server.on('error', (e) => {
+        console.error('Cannot start QNX Hub. ' + e.message);
+        process.exitCode = 1;
+      });
+      server.listen(port, '127.0.0.1', () =>
+        console.log('QNX Hub at http://127.0.0.1:' + server.address().port + '/'),
+      );
       return;
     }
-    case 'doctor': return output(environment());
-    case 'list': return output(hub.catalog().recipes);
-    case 'show': expect(1); return output(get(a));
-    case 'history': return output(hub.history());
+    case 'doctor':
+      return output(environment());
+    case 'list':
+      return output(hub.catalog().recipes);
+    case 'show':
+      expect(1);
+      return output(get(a));
+    case 'history':
+      return output(hub.history());
     case 'check': {
-      const {versions}=hub.catalog();
-      let bundles=0;
-      for(const r of Object.values(versions).flat()) {
-        for(const t of ['host','x86_64','aarch64le']) {
-          if(t==='host' && r.steps.some(id=>STEPS[id].native)) continue;
-          const {digest}=await compileBundle(r,t);
-          console.log(r.id+'@'+r.version+'  '+t+'  '+digest);
+      const { versions } = hub.catalog();
+      let bundles = 0;
+      for (const r of Object.values(versions).flat()) {
+        for (const t of ['host', 'x86_64', 'aarch64le']) {
+          if (t === 'host' && r.steps.some((id) => STEPS[id].native)) continue;
+          const { digest } = await compileBundle(r, t);
+          console.log(r.id + '@' + r.version + '  ' + t + '  ' + digest);
           bundles++;
         }
       }
-      if(!bundles) throw new Error('No recipes.');
-      console.log('Compiled '+bundles+' bundles. No target execution.');
+      if (!bundles) throw new Error('No recipes.');
+      console.log('Compiled ' + bundles + ' bundles. No target execution.');
       return;
     }
     case 'suggest':
     case 'match': {
-      expect(1,100);
-      const files=args.map(file=>({path:basename(file),text:readSmall(file,1048576)}));
-      const result=matchSources(files,hub.catalog().recipes);
-      return output(command==='match'?result:validateRecipe(composeMatch(result)));
+      expect(1, 100);
+      const files = args.map((file) => ({ path: basename(file), text: readSmall(file, 1048576) }));
+      const result = matchSources(files, hub.catalog().recipes);
+      return output(command === 'match' ? result : validateRecipe(composeMatch(result)));
     }
-    case 'review': expect(1);return output(hub.review(load(a)));
-    case 'publish': expect(1);return output(hub.publish(load(a)));
+    case 'review':
+      expect(1);
+      return output(hub.review(load(a)));
+    case 'publish':
+      expect(1);
+      return output(hub.publish(load(a)));
     case 'run': {
       expect(1);
-      const {report}=await hub.run(get(a));
+      const { report } = await hub.run(get(a));
       output(report);
-      if(!report.passed)process.exitCode=1;
+      if (!report.passed) process.exitCode = 1;
       return;
     }
     case 'install':
     case 'export': {
       expect(3);
-      const bundle=await compileBundle(get(a),b);
-      if(command==='install')return output({digest:bundle.digest,installed:await installBundle(bundle,resolve(c))});
-      writeFileSync(c,zip(bundle.files),{flag:'wx'});
-      return output({digest:bundle.digest,zip:resolve(c)});
+      const bundle = await compileBundle(get(a), b);
+      if (command === 'install')
+        return output({ digest: bundle.digest, installed: await installBundle(bundle, resolve(c)) });
+      writeFileSync(c, zip(bundle.files), { flag: 'wx' });
+      return output({ digest: bundle.digest, zip: resolve(c) });
     }
     case 'verify': {
-      expect(1,2);
-      const {report}=await hub.check(load(a),b?load(b):undefined);
-      output({consistent:true,passed:report.passed,target:report.target,digest:report.digest});
-      if(!report.passed) process.exitCode=1;
+      expect(1, 2);
+      const { report } = await hub.check(load(a), b ? load(b) : undefined);
+      output({ consistent: true, passed: report.passed, target: report.target, digest: report.digest });
+      if (!report.passed) process.exitCode = 1;
       return;
     }
-    case 'compare': expect(2);return output(await hub.compare({report:load(a)},{report:load(b)}));
-    case 'help': case '--help': case '-h': return console.log(usage);
-    default: throw new Error(usage);
+    case 'compare':
+      expect(2);
+      return output(await hub.compare({ report: load(a) }, { report: load(b) }));
+    case 'help':
+    case '--help':
+    case '-h':
+      return console.log(usage);
+    default:
+      throw new Error(usage);
   }
 }
-main().catch(e=>{console.error('QNX Hub — '+e.message);process.exitCode=2;});
+main().catch((e) => {
+  console.error('QNX Hub — ' + e.message);
+  process.exitCode = 2;
+});

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "target": "host",
+  "system": "Darwin",
+  "arch": "arm64",
+  "samples": 500,
+  "recipeId": "pipe-drill",
+  "version": "1.0.0",
+  "digest": "16b1f73498cbaef4a9e1860b3370f8612d0430f23271a7c589b101f89d28af1b",
+  "createdAt": "2026-12-12T01:35:24.465Z",
+  "passed": false,
+  "results": [
+    {
+      "id": "pipe",
+      "status": "pass",
+      "p50_ns": 625,
+      "p99_ns": 667,
+      "max_ns": 2500,
+      "budgetNs": 1,
+      "withinBudget": false,
+      "passed": false
+    }
+  ]
+}

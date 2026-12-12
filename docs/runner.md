@@ -75,4 +75,4 @@ Exit 0 means all checks passed. Exit 1 preserves a report for a failed check or 
 
 ## What we tested
 
-The [runner tests](../tests/runner.test.mjs) exercised real macOS host probes and simulated compiler and SSH dispatch. Both native bundles passed offline verification. Native compilation, QEMU, board execution and a live Actions run remain unverified.
+The portable probes ran locally on macOS and in GitHub Actions on Ubuntu. See the [recorded results](evidence/README.md). The [runner tests](../tests/runner.test.mjs) simulated QNX compiler and SSH dispatch. Both native bundles passed offline verification. We have yet to cross-compile and run the native workflow against a QNX guest or board.

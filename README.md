@@ -2,7 +2,7 @@
 
 **Turn the QNX calls in a C or C++ project into a repeatable check of the operating system it will run on.** Select source files locally, review matched calls, choose a workflow or compose one, then install a self-contained GitHub Actions bundle.
 
-[Try the codelab](docs/codelab.md) · [Prepare a QNX runner](docs/runner.md) · [See real source matches](docs/field-check.md) · [Share a recipe](CONTRIBUTING.md)
+[Try the codelab](docs/codelab.md) · [Inspect recorded runs](docs/evidence/README.md) · [Prepare a QNX runner](docs/runner.md) · [See real source matches](docs/field-check.md) · [Share a recipe](CONTRIBUTING.md)
 
 ![QNX Hub workflow registry](docs/hub.svg)
 
@@ -71,6 +71,6 @@ npm run check
 
 The test suite covers native dispatch with simulated toolchain and transport responses, real portable execution, report and bundle integrity, failed budgets, local publication, reviews, the API and ZIP installation. The catalog compiles to 26 compatible version–target bundles. That count represents generated artifacts.
 
-**Validation boundary.** The portable probes have run on macOS arm64. QNX hardware and QEMU execution still require an independently prepared QNX runner.
+The same portable bundle ran on macOS arm64 and Ubuntu x86_64 in GitHub Actions. The [recorded runs](docs/evidence/README.md) include a deliberate timing failure and commands to verify all three reports. Native QNX compilation and execution still need a prepared runner and guest or board.
 
 Independent Developer Tooling & Host Tools project for QNX 8.0. [MIT license](LICENSE). Earlier robotics setup notes are [preserved separately](docs/physical-ai-setup.md).
