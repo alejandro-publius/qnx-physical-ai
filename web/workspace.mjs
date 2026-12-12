@@ -1,3 +1,4 @@
+import { mountForks } from './forks.mjs';
 import { mountStudio } from './studio.mjs';
 import { deviceIds, studioReference } from './studio-sources.mjs';
 import { validateDeviceCase, deviceCase } from './studio-case.mjs';
@@ -19,6 +20,7 @@ import { validateRecipe } from './recipe.mjs';
 
 export const tools = {
   home: ['grid', 'Overview'],
+  forks: ['branch', 'Change requests'],
   studio: ['chip', 'Hardware lab'],
   review: ['repo', 'Project review'],
   build: ['builder', 'Build logs'],
@@ -88,7 +90,15 @@ export function createWorkspace(options) {
       }
     }
     if (epoch === generation)
-      await mountExchange({ main, openItem, offline, recipes: options.recipes(), packs, incoming });
+      await mountExchange({
+        main,
+        openItem,
+        offline,
+        recipes: options.recipes(),
+        packs,
+        incoming,
+        fork: (base, head) => send('forks', { base, head }),
+      });
   }
   let project;
   const cache = new Map();
@@ -102,10 +112,35 @@ export function createWorkspace(options) {
     return data;
   }
   async function openStudy(page, scenario, epoch) {
-    if (page === 'studio') {
+    if (page === 'studio' || page === 'forks') {
       const entries = await Promise.all(
         deviceIds.map(async (id) => [id, await load('studio-' + id, 'studio-' + id)]),
       );
+      if (page === 'forks') {
+        const [packs, study, sensitivity] = await Promise.all([
+          recordings?.packs ?? options.request('packs'),
+          load('forkStudy', 'fork-study'),
+          load('sensitivity', 'fork-sensitivity'),
+        ]);
+        if (epoch !== generation) return;
+        const dispose = await mountForks({
+          main,
+          scenario,
+          packs,
+          study,
+          sensitivity,
+          offline,
+          openItem,
+          request: options.request,
+          jsonFile: options.jsonFile,
+          download: options.download,
+          reference: studioReference(Object.fromEntries(entries)),
+          openPack: (pack) => send('exchange', pack),
+        });
+        if (epoch === generation) cleanup = dispose;
+        else dispose?.();
+        return;
+      }
       const changes = await load('changes', 'studio-changes');
       if (epoch === generation)
         cleanup = mountStudio({
@@ -170,6 +205,7 @@ export function createWorkspace(options) {
       case 'build':
         cleanup = mountBuild({ main, openAudit: () => go('audit') });
         break;
+      case 'forks':
       case 'studio':
       case 'review':
       case 'audit':

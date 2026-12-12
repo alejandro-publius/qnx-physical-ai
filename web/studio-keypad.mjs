@@ -80,7 +80,7 @@ export function validateStudy(study) {
   return { cases: keys.length, observed, label: 'Keys repeated after a release read failed' };
 }
 
-function lookup(study, { mode, key, second }) {
+export function lookup(study, { mode, key, second }) {
   const a = mode === 'idle' ? -1 : keys.indexOf(key);
   const b = mode === 'pair' ? keys.indexOf(second) : -1;
   const refuseAt = mode === 'release' ? 2 : mode === 'press' ? 1 : 0;

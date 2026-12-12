@@ -1,0 +1,233 @@
+.sensitivity {
+  container: sensitivity / inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  --sn-pad: clamp(14px, 2vw, 24px);
+}
+.sn-intro,
+.sn-controls,
+.sn-result {
+  padding: var(--sn-pad);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: white;
+}
+.sn-intro {
+  background: #132848;
+  color: white;
+}
+.sn-intro h2 {
+  color: white;
+  font-size: clamp(22px, 2.2vw, 29px);
+}
+.sn-intro p {
+  color: #d7e4fb;
+  margin-top: 6px;
+}
+.sn-losses,
+.sn-events,
+.sn-layout,
+.sn-values {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 16px;
+}
+.sn-losses button {
+  background: #20395f;
+  border-color: #50678a;
+  color: white;
+  padding: 10px 6px;
+}
+.sn-losses button:hover {
+  background: #354f78;
+}
+.sn-losses [aria-pressed='true'] {
+  background: #ffe2ac;
+  color: #683507;
+  border-color: #ffe2ac;
+}
+.sn-layout {
+  grid-template-columns: minmax(375px, 0.95fr) minmax(0, 1.05fr);
+  gap: 18px;
+  align-items: start;
+}
+.sn-events button {
+  display: block;
+  padding: 8px 2px;
+  font-size: 14px;
+}
+.sn-events small {
+  display: block;
+  font-size: 12px;
+  font-weight: 460;
+  margin-top: 3px;
+}
+.sn-events [aria-pressed='true'] {
+  color: #1946c5;
+  border-color: #9ab4fa;
+  background: #eff4ff;
+}
+.sn-caption,
+.sn-evidence p {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.sn-values {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0;
+}
+.sn-values button {
+  font: 540 13px var(--mono);
+  min-height: 34px;
+  padding: 0;
+  border-radius: 6px;
+  background: #edf4ff;
+  border-color: #d5e3fb;
+  color: #244775;
+}
+.sn-values button:hover {
+  background: #d9e7ff;
+  border-color: #678ee7;
+}
+.sn-values button:focus-visible {
+  z-index: 1;
+}
+.sn-values button:disabled {
+  color: #606b7e;
+  background: #f0f1f3;
+  border-color: #d7dce3;
+  opacity: 1;
+  text-decoration: line-through;
+}
+.sn-values .sn-hidden {
+  color: #763909;
+  background: #ffdfa3;
+  border-color: #dc8c1e;
+  font-weight: 750;
+}
+.sn-values button[aria-pressed='true'] {
+  background: #2450cf;
+  border-color: #2450cf;
+  color: white;
+}
+.sn-values .sn-hidden[aria-pressed='true'] {
+  background: #ffcd75;
+  border-color: #884605;
+  color: #522707;
+  box-shadow: inset 0 0 0 2px #884605;
+}
+#sn-delete {
+  width: 100%;
+}
+#sn-delete[aria-pressed='true'] {
+  background: #fff1ec;
+  color: #922e1c;
+  border-color: #cf796b;
+}
+.sn-kicker {
+  color: #2450bf;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sn-result h2 {
+  margin: 7px 0;
+}
+.sn-output {
+  table-layout: fixed;
+  white-space: normal;
+  text-align: left;
+  margin: 17px 0;
+}
+.sn-output th,
+.sn-output td {
+  padding: 10px 3px;
+  font-size: 13px;
+  text-align: left;
+}
+.sn-output th:first-child {
+  width: 24%;
+}
+.sn-output td {
+  font: 14px/1.9 var(--mono);
+}
+.sn-output span {
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+}
+.sn-miss {
+  color: #972f19;
+  background: #ffe6df;
+  font-weight: 650;
+  border-radius: 4px;
+  text-decoration: underline;
+}
+.sn-gate {
+  border-radius: 9px;
+  padding: 12px;
+  background: #e7f7f0;
+  font-size: 14px;
+  color: #125e48;
+}
+.sn-blocked {
+  background: #fff4de;
+  color: #7c420d;
+}
+.sn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.sn-evidence {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 18px;
+  font-size: 14px;
+}
+.sn-evidence p {
+  margin-top: 5px;
+}
+#sn-study {
+  font-size: 13px;
+  margin-top: 12px;
+}
+.sn-error:not(:empty) {
+  color: #922e1c;
+  margin-top: 8px;
+}
+@container sensitivity (max-width:780px) {
+  .sn-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .sn-losses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container sensitivity (max-width:480px) {
+  .sn-values {
+    gap: 3px;
+  }
+  .sn-values button {
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .sn-losses button,
+  .sn-events button {
+    font-size: 13px;
+  }
+  .sn-events {
+    gap: 5px;
+  }
+  .sn-output td {
+    font-size: 12px;
+  }
+  .sn-actions button {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}

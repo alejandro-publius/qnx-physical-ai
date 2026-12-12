@@ -1,0 +1,362 @@
+.proposal-diff {
+  --pd-pad: clamp(16px, 2vw, 26px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  container: proposal / inline-size;
+}
+.pd-grid {
+  display: grid;
+  grid-template-columns: minmax(265px, 26%) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.pd-sidebar,
+.pd-inspector,
+.pd-pack {
+  padding: var(--pd-pad);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.pd-sidebar {
+  min-width: 0;
+  padding: 14px;
+}
+.pd-heading,
+.pd-heading label,
+.pd-top,
+.pd-actions,
+.pd-concerns strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pd-heading,
+.pd-top {
+  justify-content: space-between;
+}
+.pd-heading {
+  margin: 0 4px 10px;
+}
+.pd-heading h3 {
+  font-size: 15px;
+}
+.pd-heading label {
+  color: #4f607a;
+  font-size: 12px;
+  gap: 6px;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.pd-heading input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.pd-list {
+  position: relative;
+  max-height: 540px;
+  overflow: auto;
+  margin: -5px;
+  padding: 5px;
+}
+.pd-list button {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 11px;
+  width: 100%;
+  border-color: transparent;
+  text-align: left;
+  border-radius: 10px;
+  padding: 11px;
+  white-space: normal;
+}
+.pd-list button + button {
+  margin-top: 3px;
+}
+.pd-list [aria-pressed='true'] {
+  color: #1644cd;
+  background: #eff4ff;
+  border-color: #bdceff;
+}
+.pd-glyph {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--soft);
+  color: #4b648b;
+  border-radius: 9px;
+}
+.pd-list [aria-pressed='true'] .pd-glyph {
+  background: #dbe7ff;
+  color: #234fd6;
+}
+.pd-name small {
+  display: block;
+  font-weight: 460;
+  font-size: 12px;
+  margin-top: 4px;
+  color: #566782;
+}
+.pd-name small span {
+  text-transform: capitalize;
+  font-weight: 590;
+}
+.pd-list [data-change='added'] small span {
+  color: #086c50;
+}
+.pd-list [data-change='removed'] small span {
+  color: #a63228;
+}
+.pd-list [data-change='modified'] small span {
+  color: #244fc6;
+}
+.pd-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pd-kicker {
+  color: #2451c6;
+  font-size: 11px;
+  font-weight: 670;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.pd-top h2 {
+  margin-top: 5px;
+}
+.pd-actions button {
+  font-size: 13px;
+  padding: 8px 11px;
+  gap: 6px;
+  color: #2b476f;
+}
+.pd-summary {
+  margin-top: 13px;
+  color: #283b5a;
+  font-size: 15px;
+}
+.pd-evidence,
+.pd-match {
+  margin-top: 5px;
+  font-size: 13px;
+}
+.pd-match {
+  margin-top: 18px;
+}
+.proposal-diff table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 10px;
+  margin-top: 14px;
+  white-space: normal;
+  text-align: left;
+}
+.proposal-diff :is(th, td) {
+  padding: 10px 14px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.proposal-diff tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.proposal-diff thead th {
+  background: var(--soft);
+  color: #51617b;
+  font-weight: 590;
+}
+.proposal-diff tr > * + * {
+  border-left: 1px solid #e4eaf1;
+}
+.proposal-diff tr > :first-child {
+  width: 33%;
+}
+.proposal-diff tr > :nth-child(2) {
+  width: 28%;
+}
+.proposal-diff tbody th {
+  font-size: 13px;
+  color: #344866;
+}
+.pd-metrics td {
+  font-size: 14px;
+  font-weight: 550;
+}
+.pd-metrics td:last-child {
+  background: #f6f9ff;
+  color: #204bbe;
+}
+.pd-trend {
+  float: right;
+  margin: 2px 0 0 6px;
+  font-size: 11px;
+  font-weight: 580;
+  letter-spacing: 0.01em;
+}
+.pd-metrics [data-trend='same'] td:last-child {
+  color: var(--muted);
+  background: white;
+}
+.pd-metrics [data-trend='better'] td:last-child {
+  color: #086449;
+  background: #eaf9f1;
+}
+.pd-metrics [data-trend='worse'] td:last-child {
+  color: #a32c20;
+  background: #fff0ed;
+}
+.pd-concerns {
+  margin-top: 15px;
+  background: #fff6e7;
+  color: #804118;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.pd-concerns ul {
+  margin: 5px 0 0;
+  padding-left: 24px;
+}
+.pd-concerns li + li {
+  margin-top: 4px;
+}
+.pd-error:not(:empty) {
+  margin-top: 12px;
+  color: #a32c20;
+}
+.pd-inspector h3 {
+  margin-top: 22px;
+  font-size: 16px;
+}
+.pd-scroll {
+  max-height: min(52vh, 430px);
+  margin-top: 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.pd-scroll .pd-fields {
+  overflow: visible;
+  margin-top: 0;
+  border: 0;
+}
+.pd-scroll thead th {
+  position: sticky;
+  top: 0;
+}
+.pd-fields tbody {
+  font: 12px/1.55 var(--mono);
+}
+.proposal-diff .pd-fields tbody th {
+  font-size: inherit;
+}
+.proposal-diff .pd-fields tr > :nth-child(2) {
+  width: 33.5%;
+}
+.pd-fields .pd-value {
+  white-space: break-spaces;
+}
+.pd-fields td {
+  color: #832e2b;
+  background: #fff0ef;
+}
+.pd-fields td:last-child {
+  color: #135d45;
+  background: #eaf9f1;
+}
+.pd-fields td:has(.pd-absent) {
+  background: var(--soft);
+  color: var(--muted);
+}
+.pd-absent {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+}
+.pd-source summary,
+.pd-pack summary {
+  width: fit-content;
+}
+.pd-pack {
+  padding-block: 16px;
+}
+.pd-columns {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  font-size: 13px;
+}
+.pd-columns code {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  user-select: all;
+}
+.pd-columns pre {
+  margin: 10px 0 0;
+  padding: 12px;
+  max-height: 320px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@container proposal (max-width: 820px) {
+  .pd-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .pd-list {
+    max-height: 155px;
+  }
+  .pd-list button {
+    padding: 9px;
+  }
+  .pd-heading {
+    margin-bottom: 6px;
+  }
+}
+@container proposal (max-width: 575px) {
+  .pd-inspector,
+  .pd-pack {
+    padding: 14px;
+  }
+  .pd-actions {
+    width: 100%;
+    margin-top: 6px;
+  }
+  .pd-actions button {
+    flex: 1;
+    min-height: 42px;
+    white-space: normal;
+    padding-inline: 4px;
+  }
+  .proposal-diff :is(td, th) {
+    padding: 8px 7px;
+  }
+  .proposal-diff tbody th,
+  .pd-metrics td {
+    font-size: 13px;
+  }
+  .proposal-diff tr > :nth-child(2) {
+    width: 33.5%;
+  }
+  .pd-trend {
+    display: block;
+    float: none;
+    margin: 2px 0 0;
+  }
+  .pd-columns {
+    gap: 8px;
+  }
+  .pd-columns pre {
+    font-size: 11px;
+    padding: 8px;
+  }
+}

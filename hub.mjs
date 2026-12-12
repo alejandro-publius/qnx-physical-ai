@@ -22,6 +22,8 @@ const usage = `QNX Hub • workflow registry for QNX 8.0
   node hub.mjs audit <dir> [before] [--json]   Review a local source tree or compare two revisions
   node scripts/audit-git.mjs <repo> <old> <new> Compare two committed source trees by full ID
   node scripts/studio.mjs --help               Rebuild four hardware examples and check a target
+  node scripts/proposal.mjs --help             Compare, run or merge change requests
+  node scripts/review-packs.mjs --help         Review project packs at two Git commits
   node scripts/demo.mjs --help                 Package two revisions as an offline project review
   node scripts/build-log.mjs after.log [before.log]  Compare compiler output
   node scripts/traces.mjs --help               Compare recorded display observations

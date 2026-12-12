@@ -25,6 +25,9 @@ try {
 const results = JSON.parse(read('web/results-data.json'));
 if (custom?.campaign) results.study = custom.campaign;
 const recordings = {
+  startForks: Boolean(args.forks),
+  sensitivity: JSON.parse(read('web/fork-sensitivity.json')),
+  forkStudy: JSON.parse(read('web/fork-study.json')),
   startStudio: Boolean(args.studio),
   ...Object.fromEntries(deviceIds.map(id=>['studio-'+id,deviceSample(id)])),
   changes: savedChanges(),

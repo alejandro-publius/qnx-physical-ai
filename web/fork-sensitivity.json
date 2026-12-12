@@ -1,0 +1,62 @@
+{
+  "schema": "qnx-hub/replay-sensitivity-v1",
+  "packSha256": "1fbdde209a4a92f6cce9d5b82b95d2d8a28356ef18b65e2c1b3122d79b3db739",
+  "scenarioId": "shift-restart",
+  "source": "host-c",
+  "total": {
+    "mutations": 400,
+    "fixedPass": 400,
+    "legacyLost": 4,
+    "blocked": 6
+  },
+  "deletions": {
+    "mutations": 4,
+    "fixedPass": 4,
+    "legacyLost": 2,
+    "blocked": 4
+  },
+  "substitutions": {
+    "mutations": 396,
+    "fixedPass": 396,
+    "legacyLost": 2,
+    "blocked": 2
+  },
+  "losses": [
+    {
+      "event": 2,
+      "before": 5,
+      "after": null
+    },
+    {
+      "event": 2,
+      "before": 5,
+      "after": 9
+    },
+    {
+      "event": 3,
+      "before": 9,
+      "after": null
+    },
+    {
+      "event": 3,
+      "before": 9,
+      "after": 5
+    }
+  ],
+  "host": {
+    "runs": 1600,
+    "variants": 4,
+    "sources": {
+      "transport.h": "c44ac83a8bc5f9a2f40ca0d627580a28f0771916d9a0e8e5d8e29c1ce87fe005",
+      "scoreboard.c": "5f7ac33924a7d098f7990675d685177b44970f10ac8a4021d72b876e72b147f0",
+      "platform.c": "0b0973ac0619d25b99944567e077a01d3982d9810612d90717f86fba27836c32"
+    },
+    "gateRuns": 8,
+    "gateStatus": "fail",
+    "gateBlockers": [
+      "Head #1 (shift-restart) lost the legacy scoreboard mismatch seen at base event 3.",
+      "Head #1 (shift-restart) lost the legacy platform mismatch seen at base event 3."
+    ],
+    "gateProposalSha256": "8783694662c133cc38f60a0f51be8346053cd54282a375ebd2a07b3ad97c7e6a"
+  }
+}

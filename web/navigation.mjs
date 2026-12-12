@@ -5,9 +5,10 @@ const groups = [
   ['Workflows', 'builder', ['review', 'registry', 'audit', 'builder', 'codelab']],
   ['Debug', 'branch', ['build', 'compare', 'traces', 'replay']],
   ['Simulate', 'pulse', ['studio', 'playground', 'devices', 'twin']],
-  ['Share', 'stack', ['results', 'runs', 'cases', 'exchange']],
+  ['Share', 'stack', ['forks', 'results', 'runs', 'cases', 'exchange']],
 ];
 const descriptions = {
+  forks: 'Fork a test and review its impact',
   studio: 'Test device failures in C',
   review: 'Inspect a project change',
   build: 'Compare build diagnostics',

@@ -4,6 +4,14 @@
 
 [Start locally](#try-it-in-a-minute) · [Codelab](docs/codelab.md) · [Verify a pack](docs/run-pack.md) · [Collect native evidence](docs/target-check.md) · [Contribution guide](CONTRIBUTING.md)
 
+## Would your test still catch the bug?
+
+Open [Share → Change requests](http://127.0.0.1:4173/#forks) or run `node scripts/demo.mjs --forks --out changes.html`. A late parcel count makes two old C receivers show 9 instead of 5. Both fixed receivers pass after a proposed edit. So do the broken ones. Choose **Try removing event 1**, then **Keep both tests**, to see why adding the smaller case preserves more coverage.
+
+In [400 single edits](docs/replay-sensitivity.md) to this constructed stream, the fixed programs passed every time. **Four edits also hid the original failure.** Explore them in **400 edits**. The host sweep checked 1,600 fresh C processes against the model. This is a controlled example, with no estimate of real-world defect frequency.
+
+[Change requests](docs/change-requests.md) connect the [project catalog](docs/exchange.md) to a new review workflow. Fork an input, [search for a counterexample](docs/challenge.md), check the behavior side by side, discuss the proposed revision and preview a three-way merge. The [CI checks](.github/workflows/hub-ci.yml) compare committed packs. The local app exports review files and never posts to GitHub.
+
 ## Can an application return success while the device is wrong?
 
 Open [Hardware lab](http://127.0.0.1:4173/#studio) or build a standalone copy with `node scripts/demo.mjs --studio --out hardware.html`. Start with **Climate sensor**. A one-bit error changes a 25.000 °C reading into a plausible 30.469 °C. Select the clean control, then inspect the proposed patch. Both versions ran as host C against a virtual device. [See the source, limits and reproduction steps](docs/studio.md).
@@ -38,7 +46,7 @@ Open the overview and toggle **Stuck on**. The program still sends 0005. One stu
 | Who pays for a recovered deadline? | [Simulate → Playground](docs/playground.md) | Explore case 83. Compare thread deadlines with and without inheritance across 2,048 constructed inversion workloads. |
 | Is the device showing the right value? | [Simulate → Displays](docs/device-bench.md) | Recompute 70 display faults against two [pinned upstream programs](docs/display-lab.md) with virtual pins. |
 | What if scans arrive out of order? | [Simulate → Conveyor](docs/twin.md) | Compare 13,520 routing decisions with an independent C controller. ID matching prevented 1,480 wrong routes at the cost of 361 additional holds in the study. |
-| How do I hand this to a teammate? | [Share → Casebook](docs/casebook.md) and [Exchange](docs/exchange.md) | Fork a release, compose a pack or check out four shared packs. Run the same inputs locally or in CI and export JUnit results. |
+| How do I hand this to a teammate? | [Share → Casebook](docs/casebook.md) and [Exchange](docs/exchange.md) | Fork a release, compose a pack or check out five shared packs. Run the same inputs locally or in CI and export JUnit results. |
 | What can run on QNX? | [Registry and Builder](docs/compatibility.md) | Author host and native probes, export a workflow and [compare captures](docs/compare-targets.md) from a prepared runner. |
 
 The scheduling studies model a single processor. Conveyor and GPIO experiments use simulated inputs. Host C results confirm specific software behavior. Native execution and independent user adoption remain open.
@@ -72,7 +80,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173/). To change ports, pass a number af
 
 For a walkthrough, open [Compare](http://127.0.0.1:4173/#compare), select the third revision and choose **Open in Replay**. Click **Minimize case → Use reduced case → Run both versions**. At event 2, the original shows 9 while the patch holds 12. At event 3 both advance to 13. Choose **Save to Casebook** to keep a copy in this browser.
 
-For a self-contained demo, run `node scripts/demo.mjs > qnx-hub-demo.html` and open the HTML in a modern browser. The standalone app includes sixteen views with the registry, source scanner, experiments and pack catalog. It supports local project imports and creates workflow and replay ZIPs offline. It uses host recordings and browser models. Running C, reading Git objects and collecting native results require the checkout. If browser storage is blocked, export your work before closing the tab.
+For a self-contained demo, run `node scripts/demo.mjs > qnx-hub-demo.html` and open the HTML in a modern browser. The standalone app includes seventeen views with the registry, source scanner, experiments and pack catalog. It supports local project imports and creates workflow and replay ZIPs offline. It uses host recordings and browser models. Running C, reading Git objects and collecting native results require the checkout. If browser storage is blocked, export your work before closing the tab.
 
 Open [Replay](http://127.0.0.1:4173/#replay) and select **Run both versions**. Switch the display, edit the events with **Fork case**, or try the clean control. The browser labels modeled, measured and imported results separately. The [replay guide](docs/replay.md) explains how to test another application and use the native runner.
 

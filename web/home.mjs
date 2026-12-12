@@ -7,6 +7,12 @@ import { simulateLine, DEFAULT_LINE } from './line.mjs';
 const experiment = { ...DEFAULT_CASE, segment: 'b', stuck: 'on', start: 0, end: 9999 };
 const lines = [
   [
+    'forks',
+    'branch',
+    'Review a change request',
+    'Two smaller tests pass. Only one still catches the bug. Inspect the evidence and fork the test.',
+  ],
+  [
     'studio',
     'chip',
     'Test four devices',

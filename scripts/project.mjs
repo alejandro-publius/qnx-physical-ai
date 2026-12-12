@@ -8,12 +8,12 @@ import { readSmall } from '../lib/files.mjs';
 import { compareTraces, TRACE_BYTES } from '../web/traces.mjs';
 import { analyzeBuildLogs, redactedBuildReport, BUILD_LOG_BYTES } from '../web/build-log.mjs';
 
-export const usage = `node scripts/demo.mjs [--review | --studio] [--out NEW.html]
+export const usage = `node scripts/demo.mjs [--review | --studio | --forks] [--out NEW.html]
   [--git REPO --from FULL_ID --to FULL_ID | --before DIR --after DIR]
   [--name TITLE] [--campaign DIR [--pin SHA256]]
   [--before-csv OLD.csv --after-csv NEW.csv]
   [--before-log OLD.log --after-log NEW.log]
-Use --studio to open the four-device Hardware lab, or --review to start with the official sample comparison. Source options
+Use --forks for change requests, --studio to open the four-device Hardware lab, or --review to start with the official sample comparison. Source options
 open your own project review. The output includes relative file names,
 declared requirements, matching identifiers and any supplied CSV values
 and campaign reports. Build logs are summarized without messages or paths.
@@ -37,6 +37,7 @@ const options = Object.fromEntries(
   ].map((key) => [key, { type: 'string' }]),
 );
 options.review = { type: 'boolean' };
+options.forks = { type: 'boolean' };
 options.studio = { type: 'boolean' };
 
 export function demoArgs(args) {
@@ -54,6 +55,7 @@ export function demoArgs(args) {
   if (values.out && !/\.html?$/i.test(values.out)) throw Error('Use an HTML output filename.');
   const repo = values.git || values.from || values.to,
     folders = values.before || values.after;
+  if (values.forks && (repo || folders || values.review || values.studio)) throw Error('Choose Change requests or another landing page.');
   if (values.studio && (repo || folders || values.review)) throw Error('Choose Hardware lab or a source review.');
   if (repo && folders) throw Error('Choose two commits or two folders.');
   if (repo && !(values.git && values.from && values.to))

@@ -61,7 +61,7 @@ export function validateScenario(input) {
   throw Error('Choose an SHT3x control or a bit from 0 to 47.');
 }
 
-function recording(study, scenario) {
+export function recording(study, scenario) {
   return scenario.mode === 'flip' ? study.flips[scenario.bit]
     : study.controls.find(run => run.mode === scenario.mode);
 }

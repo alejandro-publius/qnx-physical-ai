@@ -1,0 +1,98 @@
+{
+  "schema": "qnx-hub/pack-v1",
+  "title": "Warehouse restart checks",
+  "author": "QNX Hub contributors",
+  "notes": "A stale parcel count arrives after restart. Compare the two display receivers, a lost scan, a scheduling deadline and a rejected LED write. Each input is an independent experiment.",
+  "items": [
+    {
+      "kind": "replay",
+      "data": {
+        "schema": "qnx-hub/replay-v1",
+        "id": "shift-restart",
+        "events": [
+          {
+            "generation": 1,
+            "sequence": 1,
+            "value": 8
+          },
+          {
+            "generation": 2,
+            "sequence": 1,
+            "value": 5
+          },
+          {
+            "generation": 1,
+            "sequence": 2,
+            "value": 9
+          },
+          {
+            "generation": 2,
+            "sequence": 2,
+            "value": 6
+          }
+        ]
+      },
+      "sha256": "b8b6fc4d8617cf2cf72d0857f5f50f25baa7d3e485cc28a7036170d27cbdbdc2"
+    },
+    {
+      "kind": "twin",
+      "data": {
+        "schema": "qnx-hub/line-v1",
+        "fault": "outage",
+        "parcel": 3,
+        "delayMs": 1800,
+        "spacingMs": 1000,
+        "policy": "fifo"
+      },
+      "sha256": "447424e0d826ac1bdb5fc785769db251f0b8228a86566e7b59d8ff1b6f862993"
+    },
+    {
+      "kind": "scheduler",
+      "data": {
+        "schema": "qnx-hub/scheduler/v1",
+        "experiment": "preemption",
+        "tasks": [
+          {
+            "name": "Sensor",
+            "priority": 15,
+            "release": 2,
+            "cpu": 3,
+            "lock": 0,
+            "deadline": 4
+          },
+          {
+            "name": "Encoder",
+            "priority": 25,
+            "release": 0,
+            "cpu": 5,
+            "lock": 0,
+            "deadline": 8
+          },
+          {
+            "name": "Metrics",
+            "priority": 10,
+            "release": 1,
+            "cpu": 3,
+            "lock": 0,
+            "deadline": 14
+          }
+        ]
+      },
+      "sha256": "5f7f9783e1b214c38a8254dd4cc5674632b2d8dfbe32281043a2b672bb1fe466"
+    },
+    {
+      "kind": "device",
+      "data": {
+        "schema": "qnx-hub/device-case-v1",
+        "device": "matrix",
+        "revision": "4d3db29046f3a732508f976bcb94970326838aba",
+        "input": {
+          "fault": 22,
+          "step": 22
+        }
+      },
+      "sha256": "9b7dfbaf689da651eb7d612012c244428d1e9df9f025ebe51a25d0b42b87dfa6"
+    }
+  ],
+  "sha256": "1fbdde209a4a92f6cce9d5b82b95d2d8a28356ef18b65e2c1b3122d79b3db739"
+}

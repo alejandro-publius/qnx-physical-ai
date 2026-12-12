@@ -205,7 +205,7 @@ function inventory(items, index, editing, casebook, recipes) {
     </section></div>`;
 }
 
-export async function mountExchange({ main, openItem, recipes = [], offline = false, packs = [], incoming }) {
+export async function mountExchange({ main, openItem, recipes = [], offline = false, packs = [], incoming, fork }) {
   const root = document.createElement('section');
   root.className = 'exchange';
   main.replaceChildren(root);
@@ -314,6 +314,7 @@ export async function mountExchange({ main, openItem, recipes = [], offline = fa
       </div>
       <div class="ex-actions">
         <div class="ex-checked">${icon('check', 16)} SHA-256 checked</div>
+        ${fork ? button('fork', 'Fork this pack', 'branch', 'blue') : ''}
         ${button('download', 'Download pack', 'download')}
         ${button('remix', draft().items.length ? 'Add all to draft' : 'Remix pack', 'plus')}
       </div>
@@ -330,7 +331,7 @@ export async function mountExchange({ main, openItem, recipes = [], offline = fa
     const { title, author, notes, items } = draft();
     return `<section class="ex-editor">
       <div class="row wrap spread"><h2>Build a pack</h2><div class="row wrap">
-        ${button('clear', 'Clear draft', '', 'plain')}${button('export', 'Export pack', 'download', 'blue', !items.length)}</div></div>
+        ${fork ? button('propose', 'Compare with original', 'branch', '', !items.length) : ''}${button('clear', 'Clear draft', '', 'plain')}${button('export', 'Export pack', 'download', 'blue', !items.length)}</div></div>
       <div class="ex-fields">
         <label>Project name<input id="ex-title" maxlength="80" placeholder="e.g. Platform regression" value="${h(title)}"></label>
         <label>Author or team<input id="ex-author" maxlength="64" placeholder="Your name or team" value="${h(author)}"></label>
@@ -477,6 +478,14 @@ export async function mountExchange({ main, openItem, recipes = [], offline = fa
         return $('pack-file').click();
       case 'ex-add-files':
         return $('files').click();
+      case 'ex-fork':
+        return fork(state.pack);
+      case 'ex-propose':
+        return run(async()=>{
+          const {title,author,notes,items}=draft();
+          const head=await buildPack({title:title.trim(),author:author.trim(),notes:notes.trim(),items});
+          if(root.isConnected)fork(state.pack,head);
+        });
       case 'ex-back':
         state.editing = false;
         return render();
@@ -538,7 +547,13 @@ export async function mountExchange({ main, openItem, recipes = [], offline = fa
         });
     }
   };
-  if (incoming) {
+  if(incoming?.schema===PACK_SCHEMA){
+    const pack=await verifyPack(incoming);
+    if(!root.isConnected)return;
+    Object.assign(state,{pack,received:pack,origin:'received',selected:0,editing:false});
+    render();
+    say('Opened a candidate pack. Your draft is still separate.');
+  }else if (incoming) {
     const item=await makeItem(incoming);
     if (root.isConnected) add([item]);
   } else render();

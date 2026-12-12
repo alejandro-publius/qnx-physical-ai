@@ -20,6 +20,9 @@ Use **Shared packs** to switch between the example, packs contributed in Git and
 | [Which thread misses its deadline?](../packs/deadlines.json) | Raising Sensor’s priority lets it finish at 5 ms. Encoder now misses its 8 ms deadline. Open the 5 ms Encoder variant and compare both finish times. |
 | [When the parcel count looks right](../packs/automation.json) | Lose a scanner reading and inspect five misrouted parcels. Use Replay and Displays to distinguish a stale count of 9 from a faulty digit that changes 5 to 9. |
 | [When a device reports success](../packs/virtual-hardware.json) | Replay four [Hardware lab](studio.md) cases, switch to their controls and inspect the proposed C changes. |
+| [Warehouse restart checks](../packs/warehouse.json) | Try a proposed edit in [Change requests](change-requests.md). Compare a stale update, a lost scan, a deadline and a rejected matrix update. |
+
+Choose **Fork this pack** to start from the visible snapshot. If you already built a revised pack, **Compare with original** in the draft editor compares it with the selected pack. Verify the original digest before sharing a review.
 
 ### Contribute a pack
 

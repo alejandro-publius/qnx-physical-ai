@@ -373,6 +373,77 @@ async function exercise(offline, sourceZip, studioLanding) {
     $('#light-reading')?.textContent === '213 lx' && $('#light-fault')?.value === 'clean',
   );
   fits('Reopened light case');
+
+  navigate('forks');
+  const tab = key => $('[data-fq="'+key+'"]').click();
+  await wait('warehouse loss', () => $('#fq-find') && $('.fq-fail') && $('.pd-fields') && $('#fq-selector').value==='lost');
+  fits('Warehouse restart review');
+  tab('checks');
+  await wait('replay gate',()=>$('#fq-verdict')?.textContent==='Blocked'&&$('.fq-blocks')?.textContent.includes('lost the legacy scoreboard'));
+  fits('Blocked proposal');
+  if(!offline){
+    $('#fq-run').click();
+    await wait('measured comparison',()=>$('#fq-panel .fq-label')?.textContent==='Local run'&&$('#fq-verdict')?.textContent==='Blocked');
+  }
+  tab('diff');
+  $('#fq-swap').click();
+  await wait('three events',()=>$('#fq-selector')?.value==='kept'&&$('.fq-fail'));
+  $('#fq-swap').click();
+  await wait('keep both tests',()=>$('#fq-selector')?.value==='added'&&$('.fq-pass')&&$('[data-change="added"]'));
+  fits('Retained coverage');
+  tab('notes');
+  await wait('review comments',()=>$('#note-submit'));
+  $('#note-reviewer').value='Fixture reviewer';
+  $('#note-body').value='Please compare both display outputs.';
+  $('#note-submit').click();
+  await wait('comment added',()=>$('.rn-threads')?.textContent.includes('both display outputs'));
+  fits('Change discussion');
+  tab('merge');
+  await wait('conflict-free merge',()=>$('#fq-open-merged')&&$('#fq-merged')?.textContent.includes('5 inputs'));
+  fits('Three-way merge');
+  $('#fq-open-merged').click();
+  await wait('proposed changes in Exchange',()=>$('#ex-fork')&&document.querySelectorAll('[data-ex-item]').length===5);
+  $('#ex-fork').click();
+  await wait('fork exchange',()=>$('#fq-input')&&!$('#fq-json'));
+  $('#fq-search-tests').click();
+  await wait('find example fault',()=>$('#fq-use-0'));
+  fits('Counterexamples');
+  $('#fq-use-0').click();
+  await wait('changed input',()=>$('#fq-delta')?.textContent==='1 changed input');
+  $('#fq-author').value='Test contributor';
+  $('#fq-author').dispatchEvent(new Event('input',{bubbles:true}));
+  $('#fq-create').click();
+  await wait('fork created',()=>$('#fq-save')&&$('.pd-fields'));
+  fits('Forked request');
+  select('#fq-selector','lost');
+  await wait('warehouse study link',()=>$('#fq-find') && $('[data-fq="stress"]'));
+  tab('stress');
+  await wait('warehouse sweep',()=>$('#sn-create')&&$('[data-sn-value="5"]'));
+  fits('400 single edits');
+  $('[data-sn-event="2"]').click();
+  await wait('second event',()=>!$('[data-sn-value="9"]')?.disabled);
+  $('[data-sn-value="9"]').click();
+  $('#sn-create').click();
+  await wait('sweep proposal',()=>$('.pd-fields')&&$('#fq-save'));
+  select('#fq-selector','lost');
+  await wait('return to original example',()=>$('#fq-find')&&$('#fq-selector')?.value==='lost');
+  $('#fq-find').click();
+  await wait('find hidden bug',()=>$('#fq-use-0')&&!$('#fq-json'));
+  fits('New replay fork');
+  $('#fq-use-0').click();
+  await wait('replay edit applied',()=>$('#fq-edit-status')?.textContent.includes('Applied'));
+  const reason=$('#fq-summary');
+  reason.value='Review my hand-written reason';
+  reason.dispatchEvent(new Event('input',{bubbles:true}));
+  $('#fq-undo').click();
+  await wait('undo preserves typed summary',()=>$('#fq-undo')?.disabled&&$('#fq-summary')?.value==='Review my hand-written reason');
+  $('#fq-browse').click();
+  await wait('fork shelf',()=>$('#fq-search')&&$('#fq-shelf button'));
+  fits('Project shelf');
+  const hardware=[...document.querySelectorAll('.fq-card')].find(c=>c.textContent.includes('When a device reports success'));
+  hardware.querySelector('button').click();
+  await wait('fork from shelf',()=>$('#fq-input')&&$('#fq-panel h2')?.textContent.includes('device reports success')&&!$('#fq-json')&&!$('.fq-context'));
+
 }
 
 async function smoke(browser, url, offline, mobile) {
@@ -474,7 +545,7 @@ try {
   const url = 'http://127.0.0.1:' + server.address().port + (offline ? '/' : '/#replay');
   await Promise.race([failed, smoke(browser, url, offline, mobile)]);
   console.log(
-    'Chrome passed overview, Git history, replay ZIP, Casebook, build logs, results, traces, displays, scheduling, Exchange, conveyor, project review, source ZIP comparison, workflow installation and Hardware lab in ' +
+    'Chrome passed overview, Git history, replay ZIP, Casebook, build logs, results, traces, displays, scheduling, Exchange, conveyor, project review, source ZIP comparison, workflow installation, Hardware lab, change review and 400 replay edits in ' +
       (offline ? 'the standalone app' : 'the live Hub with C execution') +
       (mobile ? ' at 390px.' : ' at 1366px.'),
   );

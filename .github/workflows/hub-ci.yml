@@ -15,12 +15,24 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Test registry, compiler, API and portable probes
         run: node --test tests/*.test.mjs
+      - name: Review the changes to the shared packs in this commit
+        if: github.event_name == 'push'
+        run: |
+          if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            node scripts/review-packs.mjs . "$(git rev-parse HEAD^)" "$(git rev-parse HEAD)" --run >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Rebuild three change requests and check all 400 replay edits
+        run: |
+          node scripts/fork-study.mjs
+          node scripts/replay-sensitivity.mjs --host > "$RUNNER_TEMP/changes-sensitivity.json"
+          diff -u web/fork-sensitivity.json "$RUNNER_TEMP/changes-sensitivity.json"
       - name: Compile every supported recipe and target
         run: node hub.mjs check
       - name: Install a standalone host bundle and check its results
@@ -164,6 +176,7 @@ jobs:
       - name: Package the standalone lab and reproducibility examples
         run: |
           node scripts/demo.mjs --out "$RUNNER_TEMP/QNX-Hub-Studio.html"
+          node scripts/demo.mjs --forks --out "$RUNNER_TEMP/QNX-Change-Requests.html"
           node scripts/demo.mjs --studio --out "$RUNNER_TEMP/QNX-Hardware-Lab.html"
           node scripts/demo.mjs --review --out "$RUNNER_TEMP/QNX-Hub-Review.html"
           for target in host x86_64 aarch64le; do
@@ -175,6 +188,8 @@ jobs:
           name: qnx-hub-studio
           path: |
             ${{ runner.temp }}/QNX-Hub-Studio.html
+            ${{ runner.temp }}/QNX-Change-Requests.html
+            ${{ runner.temp }}/changes-sensitivity.json
             ${{ runner.temp }}/QNX-Hardware-Lab.html
             ${{ runner.temp }}/linux-host.json
             ${{ runner.temp }}/linux-paired.json
@@ -191,3 +206,33 @@ jobs:
             ${{ runner.temp }}/source-audit.json
           if-no-files-found: error
           retention-days: 7
+
+  pack-diff:
+    name: Compare shared packs using the base revision
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Load the reviewers from the base
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - name: Get the two parents of the test merge for data-only comparison
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          path: comparison
+          sparse-checkout: packs
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Compare the proposed merge to its base
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE: ${{ github.sha }}
+        run: node trusted/scripts/review-packs.mjs comparison "$BASE" "$MERGE" --run >> "$GITHUB_STEP_SUMMARY"
