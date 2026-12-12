@@ -35,7 +35,7 @@ function workspace(t) {
 // Copy only the application. The CLI must never touch the caller's registry or history.
 function checkout(t) {
   const { dir } = workspace(t);
-  for (const path of ['hub.mjs', 'lib', 'web', 'examples', 'runtime', 'replay', 'LICENSE']) {
+  for (const path of ['hub.mjs', 'lib', 'web', 'examples', 'runtime', 'replay', 'lab', 'LICENSE']) {
     cpSync(join(ROOT, path), join(dir, path), { recursive: true });
   }
   writeJSON(join(dir, 'host.json'), recipe);

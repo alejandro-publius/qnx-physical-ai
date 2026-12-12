@@ -38,6 +38,13 @@ jobs:
         run: node replay/validate.mjs
       - name: Transfer the portable test into an isolated Git project
         run: node scripts/consumer-check.mjs
+      - name: Rebuild the six-commit example from C recordings
+        run: |
+          node scripts/revision-fixture.mjs "$RUNNER_TEMP/fixture" > "$RUNNER_TEMP/demo-study.json"
+          diff -u web/demo-study.json "$RUNNER_TEMP/demo-study.json"
+          result=0
+          node hub.mjs diagnose "$RUNNER_TEMP/demo-study.json" || result=$?
+          test "$result" -eq 1
       - name: Fetch pinned public QNX hardware samples
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -51,6 +58,13 @@ jobs:
           diff -u docs/evidence/sample-study.json "$RUNNER_TEMP/sample-study.json"
           node lab/displays.mjs sample-source > "$RUNNER_TEMP/displays.json"
           diff -u web/sample-report.json "$RUNNER_TEMP/displays.json"
-      - name: Exercise replay and registry navigation in Chrome
+      - name: Compare the device model against 70 injected host traces
+        run: |
+          node scripts/bench-study.mjs sample-source > "$RUNNER_TEMP/campaign.json"
+          diff -u web/bench-study.json "$RUNNER_TEMP/campaign.json"
+      - name: Exercise the live Hub in desktop Chrome
         timeout-minutes: 3
         run: node scripts/browser-smoke.mjs
+      - name: Exercise the standalone demo in mobile Chrome layout
+        timeout-minutes: 3
+        run: node scripts/browser-smoke.mjs --offline

@@ -1,0 +1,135 @@
+{
+  "scenario": {
+    "schema": "qnx-hub/replay-v1",
+    "id": "after-reconnect",
+    "events": [
+      {
+        "generation": 1,
+        "sequence": 1,
+        "value": 7
+      },
+      {
+        "generation": 1,
+        "sequence": 2,
+        "value": 8
+      },
+      {
+        "generation": 2,
+        "sequence": 1,
+        "value": 10
+      },
+      {
+        "generation": 2,
+        "sequence": 2,
+        "value": 12
+      },
+      {
+        "generation": 1,
+        "sequence": 3,
+        "value": 9
+      },
+      {
+        "generation": 2,
+        "sequence": 3,
+        "value": 13
+      },
+      {
+        "generation": 2,
+        "sequence": 3,
+        "value": 15
+      },
+      {
+        "generation": 2,
+        "sequence": 4,
+        "value": 14
+      }
+    ]
+  },
+  "path": "observations.json",
+  "commits": [
+    {
+      "id": "2b1c562f781d06b47f64dcb65746662eb745aa9f",
+      "subject": "Keep the newest scoreboard update",
+      "actual": [
+        7,
+        8,
+        10,
+        12,
+        12,
+        13,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "e48e8384ac13dcf3ae0eca14c2aacacae3974d16",
+      "subject": "Repeat the reconnect check before the change",
+      "actual": [
+        7,
+        8,
+        10,
+        12,
+        12,
+        13,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "cc185c6d926ebc1c528c085bb5875872c4a9f960",
+      "subject": "Accept a packet from an earlier connection",
+      "actual": [
+        7,
+        8,
+        10,
+        12,
+        9,
+        13,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "67122b61677d1432feb6d6245b0119c0705bb9a7",
+      "subject": "Reproduce the stale score on a second run",
+      "actual": [
+        7,
+        8,
+        10,
+        12,
+        9,
+        13,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "6a81cc5fcb555bd5c9a536e8d91263b2b2b592f7",
+      "subject": "Restore the generation check",
+      "actual": [
+        7,
+        8,
+        10,
+        12,
+        12,
+        13,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "5fefacbd5f11bbfd270dd6a9a5d42c93852cd732",
+      "subject": "Reintroduce the outdated connection policy",
+      "actual": [
+        7,
+        8,
+        10,
+        12,
+        9,
+        13,
+        13,
+        14
+      ]
+    }
+  ]
+}

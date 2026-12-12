@@ -1,8 +1,18 @@
 # QNX Hub
 
-**Turn a failure in one project into a regression test another developer can run.** Replay ordered messages in two C applications, inspect QNX-specific source calls and export a self-contained GitHub Actions workflow.
+**Find the first wrong value, isolate the events that caused it and keep a test for the next release.** QNX Hub combines a local Git history viewer, a C replay runner, a virtual display workbench and libraries of test cases and workflows for QNX 8.0 developers.
 
-[**Virtual displays**](docs/display-lab.md) · [Fork a failure](docs/replay.md) · [Review platform compatibility](docs/compatibility.md) · [Inspect the host experiment](docs/evidence/replay-host.json)
+## Start with the evidence
+
+| Question | Where to start | What to look for |
+| --- | --- | --- |
+| When did the behavior change? | [Compare](docs/revision-study.md) | Review up to 64 first-parent revisions with saved observations. The included six-commit example has a failure, recovery and recurrence. |
+| Which messages do I need? | [Replay](docs/reduction.md) | Minimize eight messages to three and confirm the wrong value and recovery with two C builds. |
+| Can the screen be wrong while every digit looks valid? | [Devices](docs/device-bench.md) | Select **Reproduce 0005 → 0009**. Compare 70 simulated faults with two [pinned C programs](docs/display-lab.md) on a host. |
+| How can a colleague reproduce this? | [Casebook](docs/casebook.md) | Fork a versioned case and export it with a fingerprint. Open it in Replay to [export a standalone workflow](docs/replay.md). |
+| What should I measure on QNX? | [Registry and Builder](docs/compatibility.md) | Review source hints, select probes, run locally and [compare captures](docs/compare-targets.md) from a prepared target. |
+
+The Git example uses constructed history and actual C recordings. Compare reads committed observations, so a missing snapshot leaves a gap. A change in recorded output is a lead for investigation. It does not establish which line caused the change. The device experiments use simulated pins and time. Native QNX execution and use by independent developers remain open.
 
 [Try the codelab](docs/codelab.md) · [Inspect recorded runs](docs/evidence/README.md) · [Prepare a QNX runner](docs/runner.md) · [See real source matches](docs/field-check.md) · [Share a recipe](CONTRIBUTING.md)
 
@@ -23,7 +33,7 @@ These 400 C executions used POSIX pipes on the host. QNX message passing require
 
 ## Try it in a minute
 
-Use macOS or Linux with Node.js 22.14+, Bash and a C11 compiler named `cc`. The app uses only built-in Node modules.
+Use macOS or Linux with Node.js 22.14+, Bash and a C11 compiler named `cc`. Use Git 2.30+ for local history analysis. The app uses only built-in Node modules.
 
 ```sh
 git clone --single-branch --branch qnx-hub https://github.com/alejandro-publius/qnx-physical-ai.git qnx-hub
@@ -32,6 +42,10 @@ node hub.mjs serve
 ```
 
 Open [127.0.0.1:4173](http://127.0.0.1:4173/). To change ports, pass a number after `serve`.
+
+For a walkthrough, open [Compare](http://127.0.0.1:4173/#compare), select the third revision and choose **Open in Replay**. Click **Minimize case → Use reduced case → Run both versions**. At event 2, the original shows 9 while the patch holds 12. At event 3 both advance to 13. Choose **Save to Casebook** to keep a copy in this browser.
+
+For a self-contained demo, run `node scripts/demo.mjs > qnx-hub-demo.html` and open the HTML in a modern browser. Compare, Replay, Devices and Casebook run locally. The offline demo uses embedded host recordings and recomputes edits with browser models. Running C programs and generating installation bundles require the local Hub or CLI.
 
 Open [Replay](http://127.0.0.1:4173/#replay) and select **Run both versions**. Switch the display, edit the events with **Fork case**, or try the clean control. The browser labels modeled, measured and imported results separately. The [replay guide](docs/replay.md) explains how to test another application and use the native runner.
 
@@ -72,6 +86,7 @@ node hub.mjs doctor
 node hub.mjs inspect examples/mailbox.c
 node hub.mjs match examples/mailbox.c
 lab=$(mktemp -d)
+node hub.mjs reduce replay/late-score.json > "$lab/reduced-case.json"
 node hub.mjs suggest examples/mailbox.c > "$lab/recipe.json"
 node hub.mjs install "$lab/recipe.json" x86_64 "$lab/native"
 node "$lab/native/.qnxhub/run.mjs" --verify

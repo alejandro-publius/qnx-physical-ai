@@ -1,17 +1,12 @@
 import { evaluate, validateCase } from '../replay/model.mjs';
+import { simulatePair, reduceCase } from '../replay/reduce.mjs';
 
 const applications = { scoreboard: 'Scoreboard', platform: 'Station sign' };
 const $ = (selector) => document.querySelector(selector);
 
 // Previews never count as measurements. Real outputs come from the C processes.
 export function preview(scenario) {
-  let last = { generation: 0, sequence: 0 };
-  const actual = scenario.events.map((event) => {
-    if (event.generation !== last.generation || event.sequence > last.sequence) last = event;
-    return last.value;
-  });
-  const legacy = evaluate(scenario, actual);
-  return { legacy, fixed: evaluate(scenario, legacy.expected) };
+  return simulatePair(scenario);
 }
 
 export function describeEvents({ events }) {
@@ -75,7 +70,9 @@ export function createReplayView({
   notify,
   go,
   recordings,
+  saveCase,
 }) {
+  let incoming, reduced, parent;
   let original,
     scenario,
     pair,
@@ -125,9 +122,48 @@ export function createReplayView({
         for (const app of Object.keys(applications))
           seen.set(app + JSON.stringify(original), recordings[app]);
       }
-      if (!scenario) load(original);
+      if (!scenario && !incoming) load(original);
+    }
+    if (incoming) {
+      parent = undefined;
+      load(incoming, 'scoreboard');
+      incoming = undefined;
     }
     mount();
+  }
+  function suggestReduction() {
+    const model = simulatePair(scenario);
+    for (const mode of ['legacy', 'fixed']) {
+      if (pair[mode].actual.some((v, i) => v !== model[mode].actual[i])) {
+        throw Error(
+          'The recording differs from the two display models. A model reduction could change the defect. Preserve the full case.',
+        );
+      }
+    }
+    reduced = reduceCase(scenario);
+    const { kept, removed, explanation, checks, minimality } = reduced;
+    const result = simulatePair(reduced.scenario);
+    modal(
+      'Smallest failing case',
+      `
+      <p>${h(explanation)}</p>
+      <div class="ws-reduction"><strong>${size()} → ${kept.length} events</strong>
+      <span>${h(minimality)} for the two display models · ${checks} state checks</span></div>
+      <ol class="ws-kept">${kept
+        .map((n, i) => {
+          const e = scenario.events[n - 1],
+            a = result.legacy.actual[i],
+            b = result.fixed.actual[i];
+          return `<li><b>Event ${n}</b><span>Session ${e.generation} · message ${e.sequence}</span>
+        <strong class="${a !== b ? 'bad' : 'good'}">${a !== b ? 'Original ' + a + ' · patched ' + b : 'Both ' + b}</strong></li>`;
+        })
+        .join('')}</ol>
+      <p>${removed.length ? 'Removed events ' + removed.join(', ') + '.' : 'No more events can be removed.'}
+      ${recordings ? 'Edited inputs use the browser model. Export the case to verify it in C.' : 'Run both versions to check this sequence in C.'}</p>
+      <div class="row wrap">${removed.length ? button('apply-min', 'Use reduced case', 'check', 'blue') : ''}
+      ${button('save-min', 'Download JSON', 'download')}${button('share-min', 'Save to Casebook', 'stack')}</div>`,
+      true,
+    );
   }
   function screen(title, report) {
     const n = report.actual[index],
@@ -267,9 +303,15 @@ export function createReplayView({
         <p class="tiny">${recordings ? 'The original case uses recorded host runs. Edited cases use a browser model.' : 'Compile the two versions locally. Use a prepared QNX 8 runner for native message passing.'}</p>
         ${verified ? button('report', 'Save paired report', 'file') : ''}
       </aside></div>
+      <section class="ws-triage row spread wrap">
+        <div><h2>Regression test</h2><p>${pair.legacy.passed ? 'The original output has no mismatch to minimize.' : 'Keep the first wrong value and the return to normal behavior.'}</p></div>
+        <div class="row wrap">${parent ? button('restore', 'Restore original', 'history') : ''}
+        ${button('reduce', 'Minimize case', 'filter', '', pair.legacy.passed ? 'disabled' : '')}
+        ${button('store', 'Save to Casebook', 'stack')}</div>
+      </section>
       <section class="rp-samples row spread wrap">
         <div><h2>Virtual displays</h2><p>See how one missing segment changes a counter in two Raspberry Pi samples.</p></div>
-        ${button('displays', 'View recordings', 'chip', '', 'aria-haspopup="dialog"')}</section>
+        <div class="row wrap">${button('displays', 'View recordings', 'chip', '', 'aria-haspopup="dialog"')}<a class="link" href="#devices">Inject a fault →</a></div></section>
       <section class="block rp-log"><div class="row spread wrap"><h2>Event log</h2><div class="row wrap">
         ${button('reset', 'Reset case', 'history')}${button('clean', 'Try clean stream', 'check')}
         ${recordings ? '' : button('case', 'Case JSON', 'download')}</div></div>
@@ -305,6 +347,24 @@ export function createReplayView({
       });
     if (el.dataset.act !== 'rp-play') pause();
     switch (el.dataset.act) {
+      case 'rp-store':
+        return saveCase(scenario);
+      case 'rp-reduce':
+        return suggestReduction();
+      case 'rp-save-min':
+        return jsonFile(reduced.scenario.id + '.json', reduced.scenario);
+      case 'rp-share-min':
+        dlg.close();
+        return saveCase(reduced.scenario);
+      case 'rp-apply-min':
+        parent = scenario;
+        load(reduced.scenario);
+        dlg.close();
+        return mount();
+      case 'rp-restore':
+        load(parent);
+        parent = undefined;
+        return mount();
       case 'rp-displays':
         return virtualDisplays(epoch);
       case 'rp-play':
@@ -335,9 +395,11 @@ export function createReplayView({
         index = Math.max(index - 1, 0);
         return draw();
       case 'rp-reset':
+        parent = undefined;
         load(original);
         return mount();
       case 'rp-clean':
+        parent = undefined;
         load({
           ...original,
           id: 'clean-stream',
@@ -354,6 +416,7 @@ export function createReplayView({
       case 'rp-import':
         return take((input) => {
           load(input);
+          parent = undefined;
           mount();
         });
       case 'rp-pair':
@@ -365,6 +428,7 @@ export function createReplayView({
         });
       case 'rp-open': {
         const rec = saved[+el.dataset.i];
+        parent = undefined;
         load(rec.fixed.scenario, rec.fixed.consumer, rec);
         return go('replay');
       }
@@ -452,5 +516,13 @@ export function createReplayView({
       }
     }
   }
-  return { open, stop, history, action };
+  return {
+    open,
+    stop,
+    history,
+    action,
+    pick(input) {
+      incoming = validateCase(input);
+    },
+  };
 }

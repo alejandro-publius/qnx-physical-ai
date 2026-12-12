@@ -1,6 +1,6 @@
 import { icon as I } from './icons.mjs';
 import { matchSources, composeMatch, SOURCE_LIMITS, inspectCompatibility } from './match.mjs';
-import { createReplayView } from './replay.mjs';
+import { createWorkspace, tools } from './workspace.mjs';
 import { installHere } from './install.mjs';
 
 const $ = (s) => document.querySelector(s);
@@ -30,7 +30,7 @@ const order = [
 ];
 const views = {
   registry: ['grid', 'Registry'],
-  replay: ['activity', 'Replay'],
+  ...tools,
   builder: ['builder', 'Builder'],
   runs: ['history', 'Runs'],
   codelab: ['book', 'Codelab'],
@@ -142,7 +142,7 @@ function go(to) {
   if (location.hash === '#' + to) render();
   else location.hash = to;
 }
-const replay = createReplayView({
+const workspace = createWorkspace({
   main,
   dlg,
   modal,
@@ -157,9 +157,10 @@ const replay = createReplayView({
   notify,
   go,
 });
+const replay = workspace.replay;
 function render() {
   ++compileId;
-  replay.stop();
+  workspace.stop();
   dlg.close();
   const fragment = location.hash.slice(1);
   current = Object.hasOwn(views, fragment) ? fragment : 'registry';
@@ -170,9 +171,9 @@ function render() {
     )
     .join('');
   document.title = views[current][1] + ' · QNX Hub';
-  ({ registry, replay: () => replay.open().catch(fail), builder, runs: historyPage, codelab })[
-    current
-  ]();
+  if (Object.hasOwn(tools, current)) workspace.show(current);
+  else ({ registry, builder, runs: historyPage, codelab })[current]();
+  $('#nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   window.scrollTo(0, 0);
 }
 function registry() {
@@ -180,8 +181,13 @@ function registry() {
    <div class="hero-text"><div class="eyebrow"><span></span> QNX 8.0 &nbsp;/&nbsp; Community tools</div>
    <h1>Workflow registry</h1>
    <p>Find, test and install reusable checks for QNX projects.</p>
-   <div class="row">${btn('match', 'Match my code', 'match', 'bright')}<a class="hero-link" href="#replay">Fork a failure ${I('arrow', 16)}</a></div></div>
+   <div class="row">${btn('match', 'Match my code', 'match', 'bright')}<a class="hero-link" href="#compare">Find a regression ${I('arrow', 16)}</a></div></div>
  </section>
+ <div class="ws-paths" aria-label="Developer tools">
+ <a href="#compare">${I('branch', 22)}<div><b>Compare revisions</b><span>Find the first wrong update in Git.</span></div>${I('arrow', 16)}</a>
+ <a href="#devices">${I('chip', 22)}<div><b>Test a virtual device</b><span>See which faults look like valid digits.</span></div>${I('arrow', 16)}</a>
+ <a href="#cases">${I('stack', 22)}<div><b>Browse test cases</b><span>Run a saved case or fork your own.</span></div>${I('arrow', 16)}</a>
+ </div>
  <section class="catalog" aria-label="Workflow catalog"><div class="catalog-head">
   <div class="row"><h2>Workflows</h2><span id="count"></span></div>
   <div class="row tools">

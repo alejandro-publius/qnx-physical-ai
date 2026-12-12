@@ -8,6 +8,11 @@ import { compileBundle, installBundle } from './lib/engine.mjs';
 import { zip } from './lib/archive.mjs';
 import { matchSources, composeMatch, inspectCompatibility } from './web/match.mjs';
 import { replayBundle } from './lib/replay-export.mjs';
+import { readStudy } from './lib/revision-study.mjs';
+import { analyzeStudy } from './replay/study.mjs';
+import { validateCase, observations } from './replay/model.mjs';
+import { reduceCase } from './replay/reduce.mjs';
+import { report as benchReport } from './lab/bench.mjs';
 
 const usage = `QNX Hub • workflow registry for QNX 8.0
   node hub.mjs serve [port]                    Start the loopback-only UI
@@ -16,6 +21,11 @@ const usage = `QNX Hub • workflow registry for QNX 8.0
   node hub.mjs match <file.c> [more files]     Recommend checks from local code
   node hub.mjs inspect <file.c> [more files]   Flag platform-specific lines for review
   node hub.mjs fork <case.json> <app> <zip>    Export a replay for scoreboard or platform
+  node hub.mjs snapshot <case> <values>        Pair a case and a JSON array for Git history
+  node hub.mjs study <repo> <from> <to> <path> Read committed snapshots, oldest to newest
+  node hub.mjs diagnose <study.json>           Identify regressions, recoveries and gaps
+  node hub.mjs reduce <case.json>              Minimize the reconnect case into runnable JSON
+  node hub.mjs bench <device-case.json>        Simulate one segment fault and alternatives
   node replay/cli.mjs --help                   Run and verify portable regression tests
   node hub.mjs suggest <file.c> [more files]   Emit a custom JSON recipe for all detected families
   node hub.mjs doctor                          Inspect local prerequisites
@@ -67,6 +77,33 @@ async function main() {
       return output(get(a));
     case 'history':
       return output(hub.history());
+    case 'snapshot': {
+      expect(2);
+      const scenario = validateCase(load(a));
+      return output({ scenario, actual: observations(load(b), scenario.events.length) });
+    }
+    case 'study': {
+      expect(4);
+      const raw = await readStudy({ repo: a, good: b, bad: c, path: args[3] });
+      analyzeStudy(raw);
+      return output(raw);
+    }
+    case 'diagnose': {
+      expect(1);
+      const study = analyzeStudy(JSON.parse(readSmall(a, 256 * 1024)));
+      output(study);
+      process.exitCode = study.counts.fail ? 1 : study.counts.unknown ? 2 : 0;
+      return;
+    }
+    case 'reduce': {
+      expect(1);
+      const { scenario, kept, explanation } = reduceCase(load(a));
+      console.error(explanation, 'Retained events', kept.join(', '));
+      return output(scenario);
+    }
+    case 'bench':
+      expect(1);
+      return output(benchReport(load(a)));
     case 'check': {
       const { versions } = hub.catalog();
       let bundles = 0;
