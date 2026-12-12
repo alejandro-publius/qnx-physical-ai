@@ -1,4 +1,6 @@
 const shapes = {
+  genome: 'M5 3c0 10 14 8 14 18M19 3c0 10-14 8-14 18M6 5h12M6 19h12M8 8h8M8 16h8',
+  back: 'M4 5v6h6M4 11a8 8 0 1 1 1 6',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   book: 'M3 4q6-2 9 1 3-3 9-1v15q-6-2-9 1-3-3-9-1zM12 5v15',
   plus: 'M12 5v14M5 12h14',

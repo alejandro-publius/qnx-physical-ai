@@ -18,7 +18,7 @@ export async function installHere(files) {
     const parts = path.split('/'),
       leaf = parts.pop();
     if (
-      !/^\.(github|qnxhub)\//.test(path) ||
+      !/^\.(github|qnxhub|genome-lab)\//.test(path) ||
       path.split('/').some((p) => !p || p === '..' || p === '.')
     )
       throw new Error('Unexpected bundle path.');

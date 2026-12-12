@@ -1,3 +1,4 @@
+import { genomeLab } from './genome.mjs';
 import { icon as I } from './icons.mjs';
 import { matchSources, composeMatch, SOURCE_LIMITS } from './match.mjs';
 import { installHere } from './install.mjs';
@@ -29,6 +30,7 @@ const order = [
 ];
 const views = {
   registry: ['grid', 'Registry'],
+  genome: ['genome', 'Genome Lab'],
   builder: ['builder', 'Builder'],
   runs: ['history', 'Runs'],
   codelab: ['book', 'Codelab'],
@@ -128,7 +130,7 @@ async function request(path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new Error((await res.json()).error);
-  return path === 'zip' ? res.blob() : res.json();
+  return path === 'zip' || path === 'genome/zip' ? res.blob() : res.json();
 }
 async function refresh() {
   [catalog, runs] = await Promise.all([request('catalog'), request('history')]);
@@ -140,7 +142,26 @@ function go(to) {
   if (location.hash === '#' + to) render();
   else location.hash = to;
 }
+const lab = genomeLab({
+  main,
+  dlg,
+  request,
+  modal,
+  download,
+  jsonFile,
+  btn,
+  go,
+  fail,
+  notify,
+  ns,
+  h,
+  chooseFile,
+  readJSON,
+  installHere,
+});
 function render() {
+  lab.leave();
+  ++compileId;
   dlg.close();
   const fragment = location.hash.slice(1);
   current = Object.hasOwn(views, fragment) ? fragment : 'registry';
@@ -151,16 +172,21 @@ function render() {
     )
     .join('');
   document.title = views[current][1] + ' · QNX Hub';
-  ({ registry, builder, runs: historyPage, codelab })[current]();
+  ({ registry, genome: lab.mount, builder, runs: historyPage, codelab })[current]();
   window.scrollTo(0, 0);
 }
 function registry() {
-  main.innerHTML = `<section class="hero">
-   <div class="hero-text"><div class="eyebrow"><span></span> QNX 8.0 &nbsp;/&nbsp; Community tools</div>
+  main.innerHTML = `<div class="launchers"><section class="hero">
+   <div class="hero-text"><div class="eyebrow"><span></span> QNX 8.0 &nbsp;/&nbsp; Developer tools</div>
    <h1>Workflow registry</h1>
-   <p>Find, test and install reusable checks for QNX projects.</p>
+   <p>Build GitHub Actions from your C or C++ code.</p>
    <div class="row">${btn('match', 'Match my code', 'match', 'bright')}<a class="hero-link" href="#codelab">Start the codelab ${I('arrow', 16)}</a></div></div>
  </section>
+ <section class="hero science"><div class="hero-text"><div class="eyebrow"><span></span> Life sciences &nbsp;/&nbsp; Simulation</div>
+ <h2>Genome Lab</h2>
+ <p>Can 384 packets hide 16 missing regions?</p>
+ <div class="row"><a class="bright launch" href="#genome">${I('genome', 17)} Open Genome Lab</a><button class="plain hero-link" data-act="g-tour">Lab guide ${I('arrow', 16)}</button></div></div>
+ </section></div>
  <section class="catalog" aria-label="Workflow catalog"><div class="catalog-head">
   <div class="row"><h2>Workflows</h2><span id="count"></span></div>
   <div class="row tools">
@@ -378,7 +404,7 @@ function matchView(result) {
   modal(
     'Match my code',
     `<p>Find workflows from API calls in C and C++ files. Your source stays in this tab. The scanner skips comments and strings, but it cannot resolve macros.</p>
- <div class="dropzone" id="drop"><div class="row wrap">${btn('select-code', 'Choose files', 'folder', 'blue')}${btn('example', 'Try mailbox.c', 'play')}</div>
+ <div class="dropzone" id="drop"><div class="row wrap">${btn('select-code', 'Choose files', 'folder', 'blue')}${btn('example', 'Try mailbox.c', 'play')}${btn('relay-source', 'Try relay.c', 'genome')}</div>
  <p class="tiny">Or drop up to 100 files here · 1 MiB each · 4 MiB total</p></div>
  ${
    result
@@ -517,7 +543,7 @@ async function runRecipe(r) {
 
 function historyPage() {
   main.innerHTML = `<div class="page-title"><div><h1>Runs</h1><p>Compare the latest 100 reports. For a custom run, select both the report and its recipe JSON when importing.</p></div><div class="row">${btn('import-run', 'Import report', 'fileup')}${btn('run', 'Run baseline', 'play', 'blue', 'data-id="posix-baseline"')}</div></div>
- <section class="block run-list">${
+ <div id="lab-history"></div><section class="block run-list">${
    runs.length
      ? runs
          .map(
@@ -533,6 +559,7 @@ function historyPage() {
          .join('')
      : `<div class="empty">${I('activity', 30)}<h2>No runs yet</h2><p>Run the portable baseline to collect four local measurements, or import a QNX Hub report from your runner.</p></div>`
  }</section>`;
+  lab.history($('#lab-history')).catch(fail);
 }
 function reportView(record) {
   preview = record;
@@ -580,6 +607,7 @@ function reportView(record) {
 function codelab() {
   main.innerHTML = `<section class="lab"><div class="kicker">Codelab · QNX 8.0</div>
  <h1>Catch a slow message before release</h1><p class="lead">Start with a portable check on your computer. Then build a workflow for the QNX message and pulse APIs used by a sample application.</p>
+ <div class="lab-switch row spread wrap"><div><b>Genome Lab codelab</b><p class="tiny">Find 16 missing regions and test whether retries meet the deadline.</p></div>${btn('g-tour', 'Open lab guide', 'genome')}</div>
  <div class="block"><div class="lab-step"><span>1</span><div><h2>Measure the host</h2>
  <p>Run the POSIX baseline. The host C compiler builds four probes, each with 500 samples. Compare the median with p99, the time at or below which 99% of samples finished. Repeating the run enables a comparison in Runs.</p>
  ${btn('run', 'Run baseline', 'play', 'blue', 'data-id="posix-baseline"')}</div></div>
@@ -603,6 +631,7 @@ node .qnxhub/run.mjs &gt; qnx-hub-report.json</pre>
 async function action(el) {
   const act = el.dataset.act;
   const r = chooseRecipe(el);
+  if (act.startsWith('g-')) return lab.perform(el);
   switch (act) {
     case 'env':
       return environment();
@@ -650,6 +679,13 @@ async function action(el) {
       draft = composeMatch(match);
       dlg.close();
       return go('builder');
+    case 'relay-source': {
+      const res = await fetch('/genome/relay.c');
+      if (!res.ok) throw new Error('Relay source unavailable.');
+      return matchView(
+        matchSources([{ path: 'genome/relay.c', text: await res.text() }], catalog.recipes),
+      );
+    }
     case 'example': {
       const res = await fetch('/mailbox.c');
       if (!res.ok) throw new Error('Example unavailable.');
@@ -707,6 +743,7 @@ async function action(el) {
           const reportFile =
             files.length === 1 ? files[0] : (await readJSON(files[0])).schema ? files[0] : files[1];
           const report = await readJSON(reportFile);
+          if (report.schema === 'qnx-hub/genome-v1') return lab.loadReport(report);
           const extra = files.find((f) => f !== reportFile);
           const rec = await request('import', {
             report,

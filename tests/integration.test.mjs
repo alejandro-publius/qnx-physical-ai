@@ -3,8 +3,15 @@ import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import {
-  cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync,
-  statSync, symlinkSync, writeFileSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
 } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -16,12 +23,22 @@ import { createHub, ROOT } from '../lib/hub.mjs';
 import { hubServer } from '../lib/server.mjs';
 
 const recipe = {
-  id: 'sample-host', name: 'Pipe timing', version: '1.0.0', author: 'Integration tests',
-  description: 'Check a pipe and a clock on the local host.', category: 'Timing',
-  steps: ['pipe', 'clock'], samples: 20, budgetNs: {},
+  id: 'sample-host',
+  name: 'Pipe timing',
+  version: '1.0.0',
+  author: 'Integration tests',
+  description: 'Check a pipe and a clock on the local host.',
+  category: 'Timing',
+  steps: ['pipe', 'clock'],
+  samples: 20,
+  budgetNs: {},
 };
 const native = {
-  ...recipe, id: 'sample-mailbox', name: 'Mailbox', category: 'IPC', steps: ['ipc', 'pulse'],
+  ...recipe,
+  id: 'sample-mailbox',
+  name: 'Mailbox',
+  category: 'IPC',
+  steps: ['ipc', 'pulse'],
   description: 'Check local message replies and pulses on QNX 8.',
 };
 const writeJSON = (path, value) => writeFileSync(path, JSON.stringify(value), { flag: 'wx' });
@@ -35,7 +52,7 @@ function workspace(t) {
 // Copy only the application. The CLI must never touch the caller's registry or history.
 function checkout(t) {
   const { dir } = workspace(t);
-  for (const path of ['hub.mjs', 'lib', 'web', 'examples', 'runtime']) {
+  for (const path of ['hub.mjs', 'lib', 'web', 'examples', 'runtime', 'genome']) {
     cpSync(join(ROOT, path), join(dir, path), { recursive: true });
   }
   writeJSON(join(dir, 'host.json'), recipe);
@@ -43,7 +60,9 @@ function checkout(t) {
   const options = { cwd: dir, env: { HOME: dir, TMPDIR: dir, PATH: process.env.PATH } };
   function command(args, status = 0) {
     const out = spawnSync(process.execPath, ['hub.mjs', ...args], {
-      ...options, encoding: 'utf8', timeout: 90_000,
+      ...options,
+      encoding: 'utf8',
+      timeout: 90_000,
     });
     assert.ifError(out.error);
     assert.equal(out.status, status, args.join(' ') + '\n' + out.stderr);
@@ -58,23 +77,29 @@ async function listen(t) {
   const server = hubServer(workspace(t));
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  t.after(() => new Promise(resolve => server.close(resolve)));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
   return server.address().port;
 }
 
 // Use real loopback requests so the Host and Origin checks see the intended headers.
 async function send(port, path, { status = 200, headers, body } = {}) {
   const req = request({
-    hostname: '127.0.0.1', port, path, headers, agent: false,
-    method: body === undefined ? 'GET' : 'POST', signal: AbortSignal.timeout(90_000),
+    hostname: '127.0.0.1',
+    port,
+    path,
+    headers,
+    agent: false,
+    method: body === undefined ? 'GET' : 'POST',
+    signal: AbortSignal.timeout(90_000),
   });
   const response = once(req, 'response');
   req.end(body);
   const [res] = await response;
   const bytes = await buffer(res);
   assert.equal(res.statusCode, status, path + ' ' + bytes.toString('utf8', 0, 300));
-  const json = res.headers['content-type']?.startsWith('application/json') ?
-    JSON.parse(bytes.toString()) : undefined;
+  const json = res.headers['content-type']?.startsWith('application/json')
+    ? JSON.parse(bytes.toString())
+    : undefined;
   if (status >= 400) assert.ok(json?.error);
   return { headers: res.headers, bytes, json };
 }
@@ -84,16 +109,18 @@ async function session(port) {
   const key = page.bytes.toString().match(/name="hub-session" content="([a-f0-9]{48})"/)?.[1];
   assert.ok(key, 'Home page did not provide a session key');
   const headers = {
-    'x-qnx-hub': key, origin: 'http://127.0.0.1:' + port,
-    'sec-fetch-site': 'same-origin', 'content-type': 'application/json',
+    'x-qnx-hub': key,
+    origin: 'http://127.0.0.1:' + port,
+    'sec-fetch-site': 'same-origin',
+    'content-type': 'application/json',
   };
-  const api = (route, data, status) => send(port, '/api/' + route,
-    { headers, body: JSON.stringify(data), status });
+  const api = (route, data, status) =>
+    send(port, '/api/' + route, { headers, body: JSON.stringify(data), status });
   const json = async (...args) => (await api(...args)).json;
   return { page, headers, api, json };
 }
 
-test('HTTP sessions reject foreign hosts, origins, request sites and stale keys before writes', async t => {
+test('HTTP sessions reject foreign hosts, origins, request sites and stale keys before writes', async (t) => {
   const port = await listen(t);
   const { page, headers, json } = await session(port);
   assert.equal(page.headers['cache-control'], 'no-store');
@@ -102,8 +129,10 @@ test('HTTP sessions reject foreign hosts, origins, request sites and stale keys 
   assert.equal(page.headers['referrer-policy'], 'no-referrer');
   assert.match(page.headers['content-security-policy'], /frame-ancestors 'none'/);
   assert.match(page.headers['content-security-policy'], /connect-src 'self'/);
-  assert.equal((await send(port, '/mailbox.c')).bytes.toString(),
-    readFileSync(join(ROOT, 'examples/mailbox.c'), 'utf8'));
+  assert.equal(
+    (await send(port, '/mailbox.c')).bytes.toString(),
+    readFileSync(join(ROOT, 'examples/mailbox.c'), 'utf8'),
+  );
   assert.match((await send(port, '/match.mjs?v=1')).headers['content-type'], /javascript/);
   await send(port, '/', { headers: { host: 'other.invalid:' + port }, status: 403 });
   await send(port, '/api/catalog', { status: 403 });
@@ -112,11 +141,15 @@ test('HTTP sessions reject foreign hosts, origins, request sites and stale keys 
   for (const change of [
     { 'x-qnx-hub': other.headers['x-qnx-hub'] },
     { host: 'other.invalid:' + port, origin: 'http://other.invalid:' + port },
-    { origin: 'http://localhost:' + port }, { origin: 'null' },
-    { 'sec-fetch-site': 'same-site' }, { 'sec-fetch-site': 'cross-site' },
+    { origin: 'http://localhost:' + port },
+    { origin: 'null' },
+    { 'sec-fetch-site': 'same-site' },
+    { 'sec-fetch-site': 'cross-site' },
   ]) {
     await send(port, '/api/publish', {
-      headers: { ...headers, ...change }, body: JSON.stringify({ recipe }), status: 403,
+      headers: { ...headers, ...change },
+      body: JSON.stringify({ recipe }),
+      status: 403,
     });
   }
   const host = 'localhost:' + port;
@@ -124,12 +157,14 @@ test('HTTP sessions reject foreign hosts, origins, request sites and stale keys 
   assert.deepEqual((await json('catalog')).recipes, []);
 });
 
-test('API rejects malformed JSON, excess bytes and unsupported requests without creating state', async t => {
+test('API rejects malformed JSON, excess bytes and unsupported requests without creating state', async (t) => {
   const port = await listen(t);
   const { headers, json } = await session(port);
   await send(port, '/api/publish', { headers, body: '{', status: 400 });
   await send(port, '/api/publish', {
-    headers: { ...headers, 'content-type': 'text/plain' }, body: JSON.stringify({ recipe }), status: 400,
+    headers: { ...headers, 'content-type': 'text/plain' },
+    body: JSON.stringify({ recipe }),
+    status: 400,
   });
   const oversized = await json('publish', { recipe, text: 'é'.repeat(33_000) }, 400);
   assert.match(oversized.error, /64 KiB/);
@@ -143,7 +178,7 @@ test('API rejects malformed JSON, excess bytes and unsupported requests without 
   assert.deepEqual((await json('catalog')).recipes, []);
 });
 
-test('API publishes, measures, imports by exact version, compares and persists verified reports', async t => {
+test('API publishes, measures, imports by exact version, compares and persists verified reports', async (t) => {
   const { json } = await session(await listen(t));
   const draft = { ...recipe, name: '  ' + recipe.name + '  ' };
   assert.deepEqual(await json('validate', { recipe: draft }), recipe);
@@ -156,7 +191,10 @@ test('API publishes, measures, imports by exact version, compares and persists v
   assert.equal(report.digest, bundle.digest);
   assert.equal(report.target, 'host');
   assert.equal(report.passed, true);
-  assert.deepEqual(report.results.map(row => row.id), recipe.steps);
+  assert.deepEqual(
+    report.results.map((row) => row.id),
+    recipe.steps,
+  );
   const next = { ...recipe, version: '2.0.0', samples: 21 };
   await json('publish', { recipe: next }, 201);
   const catalog = await json('catalog');
@@ -172,15 +210,21 @@ test('API publishes, measures, imports by exact version, compares and persists v
   assert.notEqual(imported.key, preview.key);
   assert.deepEqual(imported.report, report);
   assert.deepEqual(imported.recipe, recipe);
-  assert.deepEqual(await json('compare', { before: preview, after: imported }),
+  assert.deepEqual(
+    await json('compare', { before: preview, after: imported }),
     report.results.map(({ id, p99_ns }) => ({
-      id, beforeNs: p99_ns, afterNs: p99_ns, deltaNs: 0, regressed: false,
-    })));
+      id,
+      beforeNs: p99_ns,
+      afterNs: p99_ns,
+      deltaNs: 0,
+      regressed: false,
+    })),
+  );
   await json('compare', { before: preview, after: { ...imported, recipe: next } }, 400);
   assert.deepEqual(new Set(await json('history')), new Set([preview, imported]));
 });
 
-test('hub permits one preview, isolates unpublished drafts and reads at most 100 private records', async t => {
+test('hub permits one preview, isolates unpublished drafts and reads at most 100 private records', async (t) => {
   const paths = workspace(t);
   const hub = createHub(paths);
   assert.deepEqual(hub.history(), []);
@@ -210,14 +254,16 @@ test('hub permits one preview, isolates unpublished drafts and reads at most 100
   const now = Date.now() + 1;
   const key = randomUUID();
   writeJSON(join(paths.data, 'run-' + now + '-' + key + '.json'), {
-    ...imported, key, savedAt: new Date(now).toISOString(),
+    ...imported,
+    key,
+    savedAt: new Date(now).toISOString(),
     report: { ...imported.report, passed: false },
   });
   writeJSON(join(paths.data, 'run-' + now + '-' + randomUUID() + '.json'), {});
   const recent = hub.history();
   assert.equal(recent.length, 100);
-  assert.ok(recent.every(record => record.report.passed));
-  assert.equal(new Set(recent.map(record => record.key)).size, 100);
+  assert.ok(recent.every((record) => record.report.passed));
+  assert.equal(new Set(recent.map((record) => record.key)).size, 100);
   assert.ok(recent.every((r, i) => !i || recent[i - 1].savedAt >= r.savedAt));
   const elsewhere = join(paths.dir, 'redirected');
   symlinkSync(paths.data, elsewhere);
@@ -226,7 +272,7 @@ test('hub permits one preview, isolates unpublished drafts and reads at most 100
   await assert.rejects(linked.ingest(preview.report, recipe), /symlink/);
 });
 
-test('CLI resolves paths and versions, compiles the catalog and verifies real host reports', t => {
+test('CLI resolves paths and versions, compiles the catalog and verifies real host reports', (t) => {
   const { dir, cli, command } = checkout(t);
   assert.match(command(['--help']), /QNX Hub/);
   assert.match(command(['serve', '70000'], 2), /port/);
@@ -246,17 +292,23 @@ test('CLI resolves paths and versions, compiles the catalog and verifies real ho
   assert.match(command(['run', native.id], 2), /QNX 8/);
   const report = cli('run', recipe.id);
   assert.equal(report.target, 'host');
-  assert.deepEqual(cli('history').map(row => row.report), [report]);
+  assert.deepEqual(
+    cli('history').map((row) => row.report),
+    [report],
+  );
   writeJSON(join(dir, 'report.json'), report);
   const verdict = { consistent: true, passed: true, target: 'host', digest: report.digest };
   assert.deepEqual(cli('verify', 'report.json'), verdict);
   assert.deepEqual(cli('verify', 'report.json', 'host.json'), verdict);
-  assert.deepEqual(cli('compare', 'report.json', 'report.json').map(row => row.deltaNs), [0, 0]);
+  assert.deepEqual(
+    cli('compare', 'report.json', 'report.json').map((row) => row.deltaNs),
+    [0, 0],
+  );
   writeJSON(join(dir, 'changed.json'), { ...report, passed: false });
   assert.match(command(['verify', 'changed.json'], 2), /verdict/);
 });
 
-test('CLI preserves over-budget measurements and distinguishes them from invalid inputs', t => {
+test('CLI preserves over-budget measurements and distinguishes them from invalid inputs', (t) => {
   const { dir, command } = checkout(t);
   writeJSON(join(dir, 'strict.json'), { ...recipe, budgetNs: { pipe: 1 } });
   const failed = JSON.parse(command(['run', 'strict.json'], 1));
@@ -270,7 +322,7 @@ test('CLI preserves over-budget measurements and distinguishes them from invalid
   assert.equal(checked.digest, failed.digest);
 });
 
-test('CLI server exports the same native workflow as CLI install and ZIP, verified offline', async t => {
+test('CLI server exports the same native workflow as CLI install and ZIP, verified offline', async (t) => {
   const { dir, cli, command, options } = checkout(t);
   const child = spawn(process.execPath, ['hub.mjs', 'serve', '0'], options);
   t.after(async () => {
@@ -307,20 +359,65 @@ test('CLI server exports the same native workflow as CLI install and ZIP, verifi
   for (const path of installed) {
     assert.equal(readFileSync(join(dir, 'project', path), 'utf8'), bundle.files[path]);
   }
-  await t.test('system unzip validates the archive and the extracted runner verifies its digest', sub => {
-    const list = spawnSync('unzip', ['-Z1', 'bundle.zip'], { ...options, encoding: 'utf8' });
-    if (list.error?.code === 'ENOENT') return sub.skip('No system unzip utility.');
-    assert.ifError(list.error);
-    assert.equal(list.status, 0, list.stderr);
-    assert.deepEqual(list.stdout.trim().split('\n').sort(), installed);
-    const extracted = join(dir, 'unpacked');
-    mkdirSync(extracted);
-    const unzip = spawnSync('unzip', ['-q', 'bundle.zip', '-d', extracted], options);
-    assert.equal(unzip.status, 0, unzip.stderr.toString());
-    for (const path of installed) assert.equal(readFileSync(join(extracted, path), 'utf8'), bundle.files[path]);
-    const check = spawnSync(process.execPath, ['.qnxhub/run.mjs', '--verify', digest],
-      { ...options, cwd: extracted, encoding: 'utf8', timeout: 10_000 });
-    assert.equal(check.status, 0, check.stderr);
-    assert.equal(check.stdout.trim(), digest);
-  });
+  await t.test(
+    'system unzip validates the archive and the extracted runner verifies its digest',
+    (sub) => {
+      const list = spawnSync('unzip', ['-Z1', 'bundle.zip'], { ...options, encoding: 'utf8' });
+      if (list.error?.code === 'ENOENT') return sub.skip('No system unzip utility.');
+      assert.ifError(list.error);
+      assert.equal(list.status, 0, list.stderr);
+      assert.deepEqual(list.stdout.trim().split('\n').sort(), installed);
+      const extracted = join(dir, 'unpacked');
+      mkdirSync(extracted);
+      const unzip = spawnSync('unzip', ['-q', 'bundle.zip', '-d', extracted], options);
+      assert.equal(unzip.status, 0, unzip.stderr.toString());
+      for (const path of installed)
+        assert.equal(readFileSync(join(extracted, path), 'utf8'), bundle.files[path]);
+      const check = spawnSync(process.execPath, ['.qnxhub/run.mjs', '--verify', digest], {
+        ...options,
+        cwd: extracted,
+        encoding: 'utf8',
+        timeout: 10_000,
+      });
+      assert.equal(check.status, 0, check.stderr);
+      assert.equal(check.stdout.trim(), digest);
+    },
+  );
+});
+
+test('Genome Lab reproduces packet loss, recovers values, verifies receipts and isolates native installs', async (t) => {
+  const port = await listen(t);
+  const { json, api } = await session(port);
+  for (const path of [
+    '/genome.mjs',
+    '/genome.css',
+    '/genome/model.mjs',
+    '/genome/coordinates.mjs',
+    '/genome/trace.mjs',
+    '/genome/relay.c',
+    '/helix.svg',
+  ])
+    await send(port, path);
+  const config = { scenario: 'mixed', seed: 42, budget: 8, repair: false };
+  const { report } = await json('genome/run', { config });
+  assert.equal(report.summary.count, 384);
+  assert.equal(report.summary.accepted, 368);
+  assert.equal(report.summary.late, 8);
+  const { report: repaired } = await json('genome/run', { config: { ...config, repair: true } });
+  assert.equal(repaired.complete, true);
+  assert.equal(repaired.passed, false);
+  assert.equal(repaired.summary.late, 24);
+  await json('genome/run', { config, target: 'x86_64' }, 400);
+  await json('genome/import', { report: { ...report, passed: true } }, 400);
+  await json('genome/import', { report }, 201);
+  assert.equal((await json('genome/history')).length, 3);
+  assert.deepEqual(await json('history'), []);
+  const data = await json('genome/bundle', { config, target: 'aarch64le' });
+  assert.equal(Object.keys(data.files).length, 7);
+  const { bytes } = await api('genome/zip', { config, target: 'host' });
+  assert.equal(bytes.readUInt32LE(0), 0x04034b50);
+  const { simulate } = await import('../genome/model.mjs');
+  const { inspect } = await import('../genome/trace.mjs');
+  assert.equal(inspect(simulate(config)).lost, 131955478);
+  assert.equal(inspect(simulate({ ...config, repair: true })).lost, 0);
 });

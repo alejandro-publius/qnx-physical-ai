@@ -4,14 +4,18 @@
 
 [Try the codelab](docs/codelab.md) · [Inspect recorded runs](docs/evidence/README.md) · [Prepare a QNX runner](docs/runner.md) · [See real source matches](docs/field-check.md) · [Share a recipe](CONTRIBUTING.md)
 
-![QNX Hub workflow registry](docs/hub.svg)
+## Genome Lab
+
+[Launch the lab locally](http://127.0.0.1:4173/#genome) · [Read the codelab](genome/README.md) · [Inspect the relay](genome/relay.c)
+
+Can 384 packets hide 16 missing regions? Replay synthetic coverage summaries against a real C receiver, examine a chromosome map and export the experiment as a GitHub Action. **Match relay.c** connects the lab to the workflow builder. Each product works on a laptop. QNX message passing needs a prepared QNX 8 guest or board.
 
 ## Try it in a minute
 
 Use macOS or Linux with Node.js 22.14+, Bash and a C11 compiler named `cc`. The app uses only built-in Node modules.
 
 ```sh
-git clone --single-branch --branch qnx-hub https://github.com/alejandro-publius/qnx-physical-ai.git qnx-hub
+git clone --single-branch --branch genomics-life-sciences https://github.com/alejandro-publius/qnx-physical-ai.git qnx-hub
 cd qnx-hub
 node hub.mjs serve
 ```
