@@ -1,0 +1,114 @@
+{
+  "schema": "qnx-hub/scheduler-study/v1",
+  "model": "Constructed single-CPU workloads in simulated milliseconds. No target measurements.",
+  "seed": 1364088840,
+  "workloads": 4096,
+  "schedules": 8192,
+  "checkedMilliseconds": 147262,
+  "experiments": {
+    "inversion": {
+      "workloads": 2048,
+      "before": {
+        "policy": "no inheritance",
+        "tasks": 6144,
+        "missedDeadlines": 2532,
+        "firstThreadMisses": 693,
+        "workloadsWithMisses": 1679
+      },
+      "after": {
+        "policy": "priority inheritance",
+        "tasks": 6144,
+        "missedDeadlines": 2721,
+        "firstThreadMisses": 414,
+        "workloadsWithMisses": 1721
+      },
+      "firstThreadDeadlinesRecovered": 279,
+      "newlyMissedOtherDeadlines": 468,
+      "tradeoff": {
+        "caseNumber": 83,
+        "scenario": {
+          "schema": "qnx-hub/scheduler/v1",
+          "experiment": "inversion",
+          "tasks": [
+            {
+              "name": "Control",
+              "priority": 30,
+              "release": 3,
+              "cpu": 1,
+              "lock": 1,
+              "deadline": 12
+            },
+            {
+              "name": "Video",
+              "priority": 20,
+              "release": 1,
+              "cpu": 11,
+              "lock": 0,
+              "deadline": 12
+            },
+            {
+              "name": "Logger",
+              "priority": 10,
+              "release": 0,
+              "cpu": 8,
+              "lock": 6,
+              "deadline": 20
+            }
+          ]
+        }
+      }
+    },
+    "preemption": {
+      "workloads": 2048,
+      "before": {
+        "policy": "base priorities",
+        "tasks": 6144,
+        "missedDeadlines": 1591,
+        "firstThreadMisses": 431,
+        "workloadsWithMisses": 1205
+      },
+      "after": {
+        "policy": "promote first thread",
+        "tasks": 6144,
+        "missedDeadlines": 1541,
+        "firstThreadMisses": 143,
+        "workloadsWithMisses": 1198
+      },
+      "firstThreadDeadlinesRecovered": 288,
+      "newlyMissedOtherDeadlines": 238,
+      "tradeoff": {
+        "caseNumber": 199,
+        "scenario": {
+          "schema": "qnx-hub/scheduler/v1",
+          "experiment": "preemption",
+          "tasks": [
+            {
+              "name": "Sensor",
+              "priority": 15,
+              "release": 2,
+              "cpu": 4,
+              "lock": 0,
+              "deadline": 6
+            },
+            {
+              "name": "Encoder",
+              "priority": 25,
+              "release": 0,
+              "cpu": 12,
+              "lock": 0,
+              "deadline": 14
+            },
+            {
+              "name": "Metrics",
+              "priority": 10,
+              "release": 2,
+              "cpu": 5,
+              "lock": 0,
+              "deadline": 19
+            }
+          ]
+        }
+      }
+    }
+  }
+}

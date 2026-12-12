@@ -1,0 +1,76 @@
+{
+  "schema": "qnx-hub/pack-v1",
+  "title": "When the parcel count looks right",
+  "author": "QNX Hub contributors",
+  "notes": "Lose the third scan. FIFO sends five parcels to the wrong bin, while ID tracking holds one and misroutes none. Then investigate two ways a count of 5 can become 9. One is a stale update after a restart. The other is a display segment stuck on.",
+  "items": [
+    {
+      "kind": "twin",
+      "data": {
+        "schema": "qnx-hub/line-v1",
+        "fault": "outage",
+        "parcel": 3,
+        "delayMs": 1800,
+        "spacingMs": 1000,
+        "policy": "fifo"
+      },
+      "sha256": "447424e0d826ac1bdb5fc785769db251f0b8228a86566e7b59d8ff1b6f862993"
+    },
+    {
+      "kind": "cases",
+      "data": {
+        "release": {
+          "schema": "qnx-hub/casebook-v1",
+          "title": "Stale parcel count after restart",
+          "author": "QNX Hub contributors",
+          "license": "MIT",
+          "notes": "At event 3, a delayed count of 9 from the old session arrives after the new count of 5. The fixed receiver should keep 5 until event 4.",
+          "scenario": {
+            "schema": "qnx-hub/replay-v1",
+            "id": "parcel-count-restart",
+            "events": [
+              {
+                "generation": 1,
+                "sequence": 1,
+                "value": 8
+              },
+              {
+                "generation": 2,
+                "sequence": 1,
+                "value": 5
+              },
+              {
+                "generation": 1,
+                "sequence": 2,
+                "value": 9
+              },
+              {
+                "generation": 2,
+                "sequence": 2,
+                "value": 6
+              }
+            ]
+          },
+          "version": 1,
+          "parent": null
+        },
+        "sha256": "ec0ac5c9351364f2b3eab62b612dca63a6ed8b83fead08deb040c1a4764923f0"
+      },
+      "sha256": "69a134b6879ffe4a838dccd8aaa7f487fdd3b8971e3baa870f58a7e1e34e1208"
+    },
+    {
+      "kind": "bench",
+      "data": {
+        "schema": "qnx-hub/bench-v1",
+        "digits": 4,
+        "position": 3,
+        "segment": "b",
+        "stuck": "on",
+        "start": 5,
+        "end": 5
+      },
+      "sha256": "1d7549790a0cd2b6699e0e67db552ed3fca1acb3bb0670d8e56f2bf174437b6b"
+    }
+  ],
+  "sha256": "507e172489cfaea6fffc62f8f646bd66d9575dd2f98fd1a3f0ad15531db0800f"
+}

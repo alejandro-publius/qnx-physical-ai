@@ -75,9 +75,37 @@ async function exercise(offline) {
   const navigate = (page) => $('#nav a[href="#' + page + '"]').click();
   const fits = (page) => {
     if (document.documentElement.scrollWidth > innerWidth + 1)
-      throw Error(page + ' overflows the viewport.');
+      throw Error(
+        page +
+          ' overflows ' +
+          innerWidth +
+          'px. ' +
+          [...document.querySelectorAll('main *')]
+            .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
+            .slice(0, 12)
+            .map(
+              (el) =>
+                el.tagName +
+                '.' +
+                el.className +
+                '#' +
+                el.id +
+                ' ' +
+                Math.ceil(el.getBoundingClientRect().right),
+            )
+            .join(', '),
+      );
   };
-  if (!offline) navigate('compare');
+  if (!offline) navigate('home');
+  await wait('interactive display', () => $('.hq-signal')?.textContent.includes('Displayed 0009'));
+  fits('Overview');
+  $('#hq-switch').click();
+  if (!$('.hq-signal').textContent.includes('Displayed 0005'))
+    throw Error('Expected a clean reading.');
+  $('#hq-switch').click();
+  $('#hq-open').click();
+  await wait('handoff of stuck pin', () => $('#bench-observed')?.textContent === '0009');
+  navigate('compare');
   await wait(
     'first bad revision',
     () =>
@@ -100,6 +128,12 @@ async function exercise(offline) {
     run().click();
     await wait('C confirmation', () => measured() && $('#rp-stage').textContent.includes('Mismatch'));
   }
+  $('[data-act="rp-bundle"]').click();
+  await wait(
+    'standalone regression workflow',
+    () => $('#dialog [data-act="rp-zip"]') && $('#dialog pre')?.textContent.includes('REPLAY_INPUT'),
+  );
+  $('#dialog [data-act="close"]').click();
   $('[data-act="rp-store"]').click();
   await wait('new casebook draft', () => $('#cb-events')?.value.trim().split('\n').length === 3);
   $('#cb-id').value = 'workflow-smoke';
@@ -134,9 +168,72 @@ async function exercise(offline) {
   await wait('70 host comparisons', () =>
     $('#bench-proof').textContent.includes('All 70 simulations match'),
   );
+  const select = (selector, value) => {
+    const control = $(selector);
+    control.value = value;
+    control.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  navigate('playground');
+  await wait('priority inversion', () => $('#pg-inspect')?.textContent.includes('Video runs at P20'));
+  fits('Scheduling playground');
+  $('[data-pg="after"]').click();
+  await wait('inheritance', () => $('#pg-inspect')?.textContent.includes('Logger runs at P30'));
+  select('#pg-scenario', 'preemption');
+  await wait('task changed', () => $('#pg-results')?.textContent.includes('Sensor'));
+  await wait('scheduler study', () => $('[data-pg="tradeoff"]'));
+  $('[data-pg="tradeoff"]').click();
+  await wait('tradeoff', () => $('#pg-time')?.value === '3');
+  navigate('exchange');
+  await wait('sample project pack', () => $('#ex-download') && $('[data-kind="twin"]'));
+  fits('Exchange');
+  $('[data-kind="twin"]').click();
+  $('#ex-open-item').click();
+  await wait('conveyor', () => $('#twin-wrong')?.textContent === '2');
+  fits('Conveyor');
+  $('[data-twin="issue"]').click();
+  if ($('#twin-seek').value !== '4000') throw Error('First divergence should be at 4 seconds.');
+  select('#twin-policy', 'tracked');
+  await wait('tracked parcels', () => $('#twin-wrong')?.textContent === '0');
+  await wait('sorter study', () => $('#twin-study')?.textContent.includes('845'));
+  $('[data-twin="hold"]').click();
+  await wait('late parcel held', () => $('#twin-held')?.textContent === '1');
+  navigate('exchange');
+  await wait('reopen pack', () => $('#ex-remix'));
+  await wait('shared pack shelf', () => $('#ex-shelf')?.options.length >= 4);
+  select('#ex-shelf', [...$('#ex-shelf').options].find(o => o.textContent.startsWith('First QNX')).value);
+  await wait('shared IPC pack', () => $('.ex-banner h2')?.textContent.includes('First QNX'));
+  select('#ex-shelf', 'demo');
+  $('#ex-remix').click();
+  await wait('remix', () => $('#ex-export'));
+  fits('Exchange draft');
+  navigate('audit');
+  await wait('dependency comparison', () =>
+    $('#audit-dependencies')?.textContent.includes('OpenSSL'),
+  );
+  fits('Compatibility');
+  $('[data-filter="removed"]').click();
+  await wait('removed Linux header', () => $('#audit-findings')?.textContent.includes('sys/epoll.h'));
+  $('#audit-builder').click();
+  await wait(
+    'recipe handoff',
+    () => $('[data-id="ipc"][aria-pressed="true"]') && $('[data-id="clock"][aria-pressed="true"]'),
+  );
+  fits('Workflow Builder');
+  $('main [data-act="install"]').click();
+  await wait('workflow for x86', () => $('#dialog pre')?.textContent.includes('x86_64'));
+  select('#target', 'aarch64le');
+  await wait('workflow for ARM', () => $('#dialog pre')?.textContent.includes('aarch64le'));
+  $('#dialog [data-act="close"]').click();
+  navigate('registry');
+  await wait('registry', () => $('#cards [data-act="details"]'));
+  fits('Registry');
+  $('#cards [data-act="details"]').click();
+  await wait('recipe dialog', () => $('#dialog [data-act="remix"]'));
+  $('#dialog [data-act="remix"]').click();
+  await wait('remix recipe', () => $('input[data-field="id"]')?.value.endsWith('-remix'));
 }
 
-async function smoke(browser, url, offline) {
+async function smoke(browser, url, offline, mobile) {
   // Chrome DevTools Protocol uses NUL-delimited JSON over two private pipes.
   const [, , , send, receive] = browser.stdio;
   const pending = new Map();
@@ -176,10 +273,10 @@ async function smoke(browser, url, offline) {
   ({ sessionId } = await command('Target.attachToTarget', { targetId, flatten: true }));
   for (const domain of ['Log', 'Runtime', 'Page']) await command(domain + '.enable');
   await command('Emulation.setDeviceMetricsOverride', {
-    width: offline ? 390 : 1366,
-    height: offline ? 844 : 900,
+    width: mobile ? 390 : 1366,
+    height: mobile ? 844 : 900,
     deviceScaleFactor: 1,
-    mobile: offline,
+    mobile,
   });
   const nav = await command('Page.navigate', { url });
   if (nav.errorText) throw Error(nav.errorText);
@@ -195,6 +292,7 @@ async function smoke(browser, url, offline) {
 
 const dir = mkdtempSync(join(tmpdir(), 'hub-smoke-'));
 const offline = process.argv.includes('--offline');
+const mobile = process.argv.includes('--mobile') || (offline && !process.argv.includes('--desktop'));
 const html = offline && execFileSync(process.execPath, ['scripts/demo.mjs']);
 const server = offline
   ? createServer((req, res) => {
@@ -228,10 +326,11 @@ try {
     AbortSignal.timeout(100_000).onabort = () => reject(Error('Chrome timed out\n' + log));
   });
   const url = 'http://127.0.0.1:' + server.address().port + (offline ? '/' : '/#replay');
-  await Promise.race([failed, smoke(browser, url, offline)]);
+  await Promise.race([failed, smoke(browser, url, offline, mobile)]);
   console.log(
-    'Chrome passed Git history, reduced replay, Casebook and Devices in ' +
-      (offline ? 'the standalone mobile layout.' : 'the live Hub with C execution.'),
+    'Chrome passed overview, Git history, replay ZIP, Casebook, displays, scheduling, Exchange, conveyor, audit and workflow installation in ' +
+      (offline ? 'the standalone app' : 'the live Hub with C execution') +
+      (mobile ? ' at 390px.' : ' at 1366px.'),
   );
 } finally {
   server.close();

@@ -1,3 +1,5 @@
+import { caseStorage } from './case-storage.mjs';
+import { navigation } from './navigation.mjs';
 import { icon as I } from './icons.mjs';
 import { matchSources, composeMatch, SOURCE_LIMITS, inspectCompatibility } from './match.mjs';
 import { createWorkspace, tools } from './workspace.mjs';
@@ -7,7 +9,9 @@ const $ = (s) => document.querySelector(s);
 const main = $('main'),
   dlg = $('#dialog'),
   feedback = $('#feedback');
-const session = $('meta[name="hub-session"]').content;
+const session = $('meta[name="hub-session"]')?.content;
+// The demo generator supplies only first-party examples and host recordings.
+const standalone = null;
 const h = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,
@@ -32,19 +36,19 @@ const views = {
   registry: ['grid', 'Registry'],
   ...tools,
   builder: ['builder', 'Builder'],
-  runs: ['history', 'Runs'],
-  codelab: ['book', 'Codelab'],
+  ...(standalone ? {} : { runs: ['history', 'Runs'], codelab: ['book', 'Codelab'] }),
 };
+const selectPage = navigation($('#nav'), views);
 const getLocal = (key, fallback) => {
   try {
-    return JSON.parse(localStorage.getItem('hub:' + key)) ?? fallback;
+    return JSON.parse(caseStorage().getItem('hub:' + key)) ?? fallback;
   } catch {
     return fallback;
   }
 };
 function put(key, value) {
   try {
-    localStorage.setItem('hub:' + key, JSON.stringify(value));
+    caseStorage().setItem('hub:' + key, JSON.stringify(value));
   } catch {
     notify('Browser storage unavailable. Changes last for this tab.');
   }
@@ -124,6 +128,7 @@ function download(name, blob) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 async function request(path, body) {
+  if (standalone) return standalone.request(path, body);
   const res = await fetch('/api/' + path, {
     method: body ? 'POST' : 'GET',
     headers: { 'x-qnx-hub': session, 'Content-Type': 'application/json' },
@@ -134,8 +139,12 @@ async function request(path, body) {
 }
 async function refresh() {
   [catalog, runs] = await Promise.all([request('catalog'), request('history')]);
-  $('#env').innerHTML =
-    `<span class="online ${catalog.env.compiler && catalog.env.bash ? '' : 'off'}"></span>${catalog.env.compiler && catalog.env.bash ? 'Host ready' : 'Check setup'}${I('down', 14)}`;
+  if (standalone) {
+    $('#env').textContent = 'Offline demo';
+    $('#env').title = 'What runs offline?';
+  } else
+    $('#env').innerHTML =
+      `<span class="online ${catalog.env.compiler && catalog.env.bash ? '' : 'off'}"></span>${catalog.env.compiler && catalog.env.bash ? 'Host ready' : 'Check setup'}${I('down', 14)}`;
   $('#create').innerHTML = I('plus', 18) + ' New workflow';
 }
 function go(to) {
@@ -144,6 +153,12 @@ function go(to) {
 }
 const workspace = createWorkspace({
   main,
+  recordings: standalone?.recordings,
+  recipes: () => catalog.recipes,
+  openBuilder: (recipe) => {
+    draft = recipe;
+    go('builder');
+  },
   dlg,
   modal,
   btn,
@@ -159,21 +174,21 @@ const workspace = createWorkspace({
 });
 const replay = workspace.replay;
 function render() {
+  const fragment = location.hash.slice(1);
+  if (fragment === 'main') {
+    history.replaceState(null, '', '#' + (current || 'home'));
+    main.focus();
+    if (current) return;
+  }
   ++compileId;
   workspace.stop();
   dlg.close();
-  const fragment = location.hash.slice(1);
-  current = Object.hasOwn(views, fragment) ? fragment : 'registry';
-  $('#nav').innerHTML = Object.entries(views)
-    .map(
-      ([key, [icon, label]]) =>
-        `<a href="#${key}" ${current === key ? 'aria-current="page"' : ''}>${I(icon, 17)}${label}</a>`,
-    )
-    .join('');
+  current = Object.hasOwn(views, fragment) ? fragment : 'home';
+  selectPage(current);
   document.title = views[current][1] + ' · QNX Hub';
   if (Object.hasOwn(tools, current)) workspace.show(current);
   else ({ registry, builder, runs: historyPage, codelab })[current]();
-  $('#nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
   window.scrollTo(0, 0);
 }
 function registry() {
@@ -243,7 +258,7 @@ function showCards() {
    <div class="card-title"><h3><button type="button" class="title-btn" data-act="details">${h(r.name)}</button></h3><span class="v">v${r.version}</span></div>
    <p>${h(r.description)}</p>
    <div class="meta">${badge(r)}<span>${count(r.steps.length, 'probe')}</span>${rating ? '<span>★ ' + h(rating) + '/5</span>' : ''}</div>
-   <div class="card-actions">${btn('details', 'Configure', '', 'open-card') + (isNative(r) ? btn('install', 'Install', 'download', 'ghost-blue') : btn('run', 'Run preview', 'play', 'ghost-blue'))}</div></article>`;
+   <div class="card-actions">${btn('details', 'Configure', '', 'open-card') + (standalone || isNative(r) ? btn('install', 'Install', 'download', 'ghost-blue') : btn('run', 'Run preview', 'play', 'ghost-blue'))}</div></article>`;
       })
       .join('') ||
     `<div class="empty"><h3>${onlySaved ? 'No saved matches' : 'No matching workflows'}</h3><p>${onlySaved ? 'Bookmark a workflow to see it here.' : 'Try another search term or target.'}</p>${btn('reset', 'Clear filters')}</div>`;
@@ -267,7 +282,7 @@ function details(r) {
  <select id="version" aria-label="Version">${versions.map((v) => `<option ${v.version === r.version ? 'selected' : ''} value="${v.version}">v${v.version}</option>`).join('')}</select></div>
  <p>${h(r.description)}</p><div class="row meta-info">${badge(r)}<span>${r.samples} samples per probe</span></div>
  <div class="section-label">Run order <span>p99 limit</span></div>${stepList(r)}
- <div class="row wrap btns">${btn('install', 'Install workflow', 'download', 'blue')}${isNative(r) ? '' : btn('run', 'Run preview', 'play')}${btn('remix', 'Remix', 'branch')}${btn('json', 'Recipe JSON', 'file')}</div>
+ <div class="row wrap btns">${btn('install', 'Install workflow', 'download', 'blue')}${standalone || isNative(r) ? '' : btn('run', 'Run preview', 'play')}${btn('remix', 'Remix', 'branch')}${btn('json', 'Recipe JSON', 'file')}</div>
  <details><summary>Reviews for v${r.version} (${reviews.length})</summary>
  ${reviews.map((note) => `<div class="review"><b>@${h(note.reviewer)} · ${note.rating}/5</b><p>${h(note.text)}</p></div>`).join('')}
  <p class="tiny">Add a review to this checkout. Names are self-reported. A Git contribution shares it with other checkouts.</p>
@@ -276,7 +291,8 @@ function details(r) {
  <div class="row">${btn('review', 'Save locally', 'check')}${btn('share-review', 'Export review', 'download')}</div></details>`,
   );
   $('#version').onchange = (e) => details(versions.find((v) => v.version === e.target.value));
-  drawRating();
+  if (standalone) dlg.querySelector('details').remove();
+  else drawRating();
 }
 function drawRating() {
   $('#rating').innerHTML = [1, 2, 3, 4, 5]
@@ -292,6 +308,11 @@ function drawRating() {
     .join('');
 }
 function environment() {
+  if (standalone)
+    return modal(
+      'Offline demo',
+      '<p>This file includes four recorded C runs, virtual devices, a scheduler model and a local source scanner. Edit a workflow or replay and download a standalone ZIP to run in your project.</p><p>To compile C on this computer, use the full Hub checkout with Node 22.14+, Bash and a C11 compiler.</p><pre>node hub.mjs serve</pre><p>QNX measurements need a separate runner with QNX SDP 8 and a target.</p>',
+    );
   const e = catalog.env;
   modal(
     'Local setup',
@@ -340,7 +361,7 @@ function newDraft(r) {
 function builder() {
   draft ??= newDraft();
   main.innerHTML = `<div class="page-title"><div><h1>Workflow builder</h1><p>Choose probes, set timing limits and export a versioned workflow.</p></div>
- <div class="row">${btn('import-recipe', 'Import recipe', 'fileup')}${btn('publish', 'Publish locally', 'plus', 'blue')}</div></div>
+ <div class="row">${btn('import-recipe', 'Import recipe', 'fileup')}${standalone ? btn('json', 'Export recipe', 'file', 'blue') : btn('publish', 'Publish locally', 'plus', 'blue')}</div></div>
  <div class="build-grid">
  <section class="block"><h2>Recipe details</h2>
  <div class="form-grid">
@@ -381,8 +402,8 @@ function builder() {
      )
      .join('') || '<p>Select at least one probe.</p>'
  }
- <div class="row btns wrap">${btn('install', 'Install', 'download', 'blue')}${!isNative(draft) ? btn('run', 'Run preview', 'play') : ''}${btn('json', 'JSON', 'file')}</div>
- <p class="tiny">Publish locally to add one version to this checkout. Share it with another checkout by exporting the recipe JSON or contributing it through Git.</p></section>
+ <div class="row btns wrap">${btn('install', 'Install', 'download', 'blue')}${!standalone && !isNative(draft) ? btn('run', 'Run preview', 'play') : ''}${standalone ? '' : btn('json', 'JSON', 'file')}</div>
+ <p class="tiny">${standalone ? 'Download the ZIP to run these probes, or export a recipe to include in Exchange.' : 'Publish locally to add one version to this checkout. Share the recipe JSON in Exchange or through Git.'}</p></section>
  </div>`;
   main.querySelectorAll('[data-field]').forEach(
     (el) =>
@@ -505,8 +526,8 @@ async function bundleView(r, target) {
    .filter(([k]) => k !== 'host' || !isNative(r))
    .map(([k, v]) => `<option value="${k}" ${t === k ? 'selected' : ''}>${v}</option>`)
    .join('')}</select></label>
- <p class="hint">${t === 'host' ? 'Manual GitHub Actions run on Ubuntu. Host evidence only.' : `Manual dispatch from your default branch. Prepare a Linux runner with QNX SDP 8, a running ${t} QNX guest or board, and QNXHUB_SSH. <a href="#codelab" data-act="lab">Setup guide</a>`}</p>
- <div class="row wrap btns">${btn('zip', 'Download ZIP', 'download', 'blue')}${window.showDirectoryPicker ? btn('folder', 'Install to folder', 'folder') : ''}${btn('copy', 'Copy YAML', 'copy')}</div>
+ <p class="hint">${t === 'host' ? 'Manual GitHub Actions run on Ubuntu. Host evidence only.' : `Manual dispatch from your default branch. Prepare a Linux runner with QNX SDP 8, a running ${t} QNX guest or board, and QNXHUB_SSH. ${standalone ? 'See docs/runner.md in the Hub repo.' : '<a href="#codelab" data-act="lab">Setup guide</a>'}`}</p>
+ <div class="row wrap btns">${btn('zip', 'Download ZIP', 'download', 'blue')}${!standalone && window.showDirectoryPicker ? btn('folder', 'Install to folder', 'folder') : ''}${btn('copy', 'Copy YAML', 'copy')}</div>
  <p class="tiny" id="installed">Review all ${Object.keys(bundle.files).length} files. Add both hidden directories at your repository root. Commit them together. The YAML alone needs its companion runtime.</p>
  <div class="digest">SHA-256 &nbsp; <code>${bundle.digest}</code></div>
  <details><summary>Bundle contents</summary>${Object.keys(bundle.files)
@@ -693,6 +714,7 @@ async function action(el) {
     case 'transport':
     case 'example': {
       const path = act === 'transport' ? 'replay/transport.h' : 'mailbox.c';
+      if (standalone && act === 'example') return scanSources([{ path, text: standalone.example }]);
       const res = await fetch('/' + path);
       if (!res.ok) throw new Error('Example unavailable.');
       return scanSources([{ path, text: await res.text() }]);
@@ -739,7 +761,7 @@ async function action(el) {
         draft = await request('validate', { recipe: await readJSON(f) });
         dlg.close();
         go('builder');
-        notify('Review the recipe before publishing locally.');
+        notify('Review the recipe before installing.');
       });
     case 'import-run':
       return chooseFile(

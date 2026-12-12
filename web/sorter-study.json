@@ -1,0 +1,21 @@
+{
+  "schema": "qnx-hub/sorter-study-v1",
+  "source": "host C",
+  "sourceSha256": "45f2e945b36c9eea6c6662a718c42614aad3bb2bf8c19cdbdf3b38aa9f902aad",
+  "vectorsSha256": "a9a60486ff67b7495b19ef449b10263f36d9c1666263d81ac6f04e580d123184",
+  "traceSha256": "bed58bd478ad1634cd40898994cfa62eb03006cea56ffeb40d654bcdc3f0cce8",
+  "scenarios": 845,
+  "decisions": 13520,
+  "totals": {
+    "fifo": {
+      "correct": 5145,
+      "wrong": 1480,
+      "held": 135
+    },
+    "tracked": {
+      "correct": 6264,
+      "wrong": 0,
+      "held": 496
+    }
+  }
+}

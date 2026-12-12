@@ -268,7 +268,7 @@ export function createReplayView({
     main.innerHTML = `<section class="replay">
       <div class="page-title"><div><div class="kicker">QNX Hub &nbsp; / &nbsp; Replay</div><h1>Fork a failure</h1>
       <p>Can a delayed message roll back a display after reconnecting?</p></div>
-      <div class="row wrap">${button('import', 'Import case', 'fileup')}${button('fork', 'Fork case', 'branch')}${recordings ? button('displays', 'Virtual displays', 'chip', 'blue') : button('bundle', 'Export workflow', 'download', 'blue')}</div></div>
+      <div class="row wrap">${button('import', 'Import case', 'fileup')}${button('fork', 'Fork case', 'branch')}${button('bundle', 'Export workflow', 'download', 'blue')}</div></div>
       <div class="rp-grid"><div class="rp-console">
         <div class="row spread wrap"><strong id="rp-name">${h(scenario.id)}</strong><span id="rp-source">${h(source)}</span></div>
         <div id="rp-stage"></div>

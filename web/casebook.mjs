@@ -1,3 +1,4 @@
+import { caseStorage } from './case-storage.mjs';
 import {
   MAX_SAVED,
   MAX_FILE,
@@ -101,15 +102,22 @@ function eventTable(scenario) {
   const head = element('tr', '', ...columns.map((label) => element('th', '', label)));
   const body = element('tbody', '');
   scenario.events.forEach(({ generation, sequence, value }, i) => {
-    const cells = [i + 1, generation, sequence, value].map((number) => element('td', '', String(number)));
+    const cells = [i + 1, generation, sequence, value].map((number) =>
+      element('td', '', String(number)),
+    );
     body.append(element('tr', '', ...cells));
   });
   const table = element('table', '', element('thead', '', head), body);
   table.setAttribute('aria-label', 'Input events in arrival order');
-  return element('details', '', element('summary', '', 'Input sequence'), element('div', 'cb-table', table));
+  return element(
+    'details',
+    '',
+    element('summary', '', 'Input sequence'),
+    element('div', 'cb-table', table),
+  );
 }
 
-export async function mountCasebook({ main, openReplay, pending }) {
+export async function mountCasebook({ main, openReplay, pending, incoming }) {
   const root = element('div', 'cb');
   main.replaceChildren(root);
   const starters = await starterRows();
@@ -126,8 +134,12 @@ export async function mountCasebook({ main, openReplay, pending }) {
     notice.textContent = message;
     notice.classList.toggle('cb-error', error);
   };
+  const storage = caseStorage();
+  if (storage.temporary)
+    warning.textContent =
+      'Browser storage is unavailable. Export a copy before reloading or closing this page.';
   try {
-    snapshot = localStorage.getItem(key);
+    snapshot = storage.getItem(key);
     saved = await readSaved(snapshot ?? '[]', starters);
     selected = saved[0] || selected;
   } catch {
@@ -170,7 +182,11 @@ export async function mountCasebook({ main, openReplay, pending }) {
         'cb-item',
       );
       choose.append(
-        element('span', '', `${sources[item.source]} · v${r.version} · ${r.scenario.events.length} events`),
+        element(
+          'span',
+          '',
+          `${sources[item.source]} · v${r.version} · ${r.scenario.events.length} events`,
+        ),
       );
       choose.setAttribute('aria-pressed', String(item === selected));
       list.append(choose);
@@ -181,9 +197,9 @@ export async function mountCasebook({ main, openReplay, pending }) {
   function persist(next) {
     if (locked) throw Error('Storage is unavailable. No changes saved.');
     const json = serializeSaved(next);
-    if (localStorage.getItem(key) !== snapshot)
+    if (storage.getItem(key) !== snapshot)
       throw Error('Your casebook changed in another tab. Reload before saving.');
-    localStorage.setItem(key, json);
+    storage.setItem(key, json);
     snapshot = json;
     saved = next;
   }
@@ -194,7 +210,13 @@ export async function mountCasebook({ main, openReplay, pending }) {
     persist([item, ...saved]);
     search.value = '';
     show(item);
-    say(source === 'import' ? 'Imported and checked the file fingerprint.' : 'Saved in this browser.');
+    say(
+      source === 'import'
+        ? 'Imported and checked the file fingerprint.'
+        : storage.temporary
+          ? 'Saved for this page only.'
+          : 'Saved in this browser.',
+    );
   }
 
   function show(item, focus = true) {
@@ -213,7 +235,11 @@ export async function mountCasebook({ main, openReplay, pending }) {
     const latest = all().find(
       (x) => x.bundle.release.scenario.id === id && x.bundle.release.version > r.version,
     );
-    if (source !== 'starter' && !latest && !starters.some((x) => x.bundle.release.scenario.id === id)) {
+    if (
+      source !== 'starter' &&
+      !latest &&
+      !starters.some((x) => x.bundle.release.scenario.id === id)
+    ) {
       buttons.append(button('revise', 'New version', () => edit('revision', r.scenario, bundle)));
     }
     detail.replaceChildren(
@@ -249,7 +275,9 @@ export async function mountCasebook({ main, openReplay, pending }) {
       'cb-fingerprint',
       element('summary', '', 'Release fingerprint'),
       element('code', '', 'SHA-256 ' + bundle.sha256),
-      text('The fingerprint checks file consistency. Authors, licenses and ancestry are self-declared.'),
+      text(
+        'The fingerprint checks file consistency. Authors, licenses and ancestry are self-declared.',
+      ),
     );
     if (r.parent) identity.append(element('code', '', 'Parent SHA-256 ' + r.parent.sha256));
     detail.append(eventTable(r.scenario), identity);
@@ -349,7 +377,13 @@ export async function mountCasebook({ main, openReplay, pending }) {
       element(
         'h2',
         '',
-        revision ? 'New version' : base ? 'Fork case' : mode === 'pending' ? 'Save from Replay' : 'New case',
+        revision
+          ? 'New version'
+          : base
+            ? 'Fork case'
+            : mode === 'pending'
+              ? 'Save from Replay'
+              : 'New case',
       ),
       text(
         base
@@ -357,7 +391,9 @@ export async function mountCasebook({ main, openReplay, pending }) {
           : 'Choose a unique lowercase ID. Hyphens are allowed between words.',
       ),
       element('div', 'cb-columns', fields, eventFields),
-      text('Exports include all fields and the parent reference. Keep sensitive data out of shared files.'),
+      text(
+        'Exports include all fields and the parent reference. Keep sensitive data out of shared files.',
+      ),
       errorText,
       row(
         submit,
@@ -379,7 +415,11 @@ export async function mountCasebook({ main, openReplay, pending }) {
           license: license.value,
           version: Number(version.value),
           parent: base ? reference(base) : null,
-          scenario: { schema: scenario.schema, id: id.value.trim(), events: readEvents(events.value) },
+          scenario: {
+            schema: scenario.schema,
+            id: id.value.trim(),
+            events: readEvents(events.value),
+          },
         });
         if (!form.isConnected) return;
         add(bundle, 'local');
@@ -448,10 +488,53 @@ export async function mountCasebook({ main, openReplay, pending }) {
     element(
       'p',
       'cb-privacy',
-      'Saved only in this browser at this address. Export a copy before clearing site data. Use Replay to check a case before sharing it.',
+      storage.temporary
+        ? 'Cases on this page are temporary.'
+        : 'Saved only in this browser at this address. Export a copy before clearing site data. Use Replay to check a case before sharing it.',
     ),
   );
   show(selected, false);
+  if (incoming) {
+    try {
+      const bundle = await verifyPackage(incoming);
+      if (!root.isConnected) return;
+      const existing = all().find((item) => item.bundle.sha256 === bundle.sha256);
+      if (existing) {
+        show(existing, false);
+        say('This release is already in your Casebook.');
+      } else {
+        checkAddition(all(), bundle);
+        const commit = button(
+          'accept',
+          'Save release',
+          () => {
+            try {
+              add(bundle, 'import');
+              previewBox.remove();
+            } catch (error) {
+              say(error.message, true);
+            }
+          },
+          'blue',
+        );
+        const previewBox = element(
+          'section',
+          'cb-card cb-detail',
+          element('h2', '', bundle.release.title),
+          text('From Exchange · ' + bundle.release.author + ' · ' + bundle.release.license),
+          text(bundle.release.notes),
+          preview(bundle.release.scenario),
+          row(
+            commit,
+            button('decline', 'Cancel', () => previewBox.remove()),
+          ),
+        );
+        root.insertBefore(previewBox, grid);
+      }
+    } catch (error) {
+      say(error.message, true);
+    }
+  }
   if (pending) {
     try {
       const scenario = validateCase(pending);

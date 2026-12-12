@@ -50,6 +50,7 @@ jobs:
         with:
           repository: qnx/Raspberry-Pi-Hardware-Component-Samples
           ref: 4d3db29046f3a732508f976bcb94970326838aba
+          fetch-depth: 3
           path: sample-source
           persist-credentials: false
       - name: Check 44 source files and reproduce both virtual GPIO displays
@@ -62,9 +63,55 @@ jobs:
         run: |
           node scripts/bench-study.mjs sample-source > "$RUNNER_TEMP/campaign.json"
           diff -u web/bench-study.json "$RUNNER_TEMP/campaign.json"
+      - name: Compare two revisions of the official Raspberry Pi samples
+        run: |
+          node scripts/audit-git.mjs sample-source fb1f9dfeeee15b5e1fbc0b986a141633ebe44775 4d3db29046f3a732508f976bcb94970326838aba --json > "$RUNNER_TEMP/source-audit.json"
+          node --input-type=commonjs - "$RUNNER_TEMP/source-audit.json" <<'NODE'
+          const {before,after,delta} = require(process.argv[2]);
+          console.log({before:before.summary, after:after.summary, added:delta.added.length, removed:delta.removed.length, retained:delta.retained, incomplete:delta.incomplete});
+          if(delta.incomplete || before.summary.files >= after.summary.files || !delta.added.length) throw Error('Check upstream audit results.');
+          NODE
+      - name: Reproduce all scheduler intervals and C sorter decisions
+        run: |
+          node scripts/scheduler-study.mjs > "$RUNNER_TEMP/scheduler.json"
+          node scripts/sorter-study.mjs > "$RUNNER_TEMP/sorter.json"
+          diff -u web/scheduler-study.json "$RUNNER_TEMP/scheduler.json"
+          diff -u web/sorter-study.json "$RUNNER_TEMP/sorter.json"
+      - name: Verify the shared catalog and run a portable pack
+        run: |
+          node scripts/catalog-packs.mjs
+          node scripts/run-pack.mjs --example > "$RUNNER_TEMP/example.pack.json"
+          node scripts/run-pack.mjs "$RUNNER_TEMP/example.pack.json" --junit > "$RUNNER_TEMP/pack-results.xml"
+          cat "$RUNNER_TEMP/pack-results.xml"
+      - name: Capture a host campaign and verify all reports
+        run: |
+          node scripts/target-check.mjs run "$RUNNER_TEMP/host-campaign" > "$RUNNER_TEMP/capture.json"
+          digest=$(node -p 'require(process.argv[1]).manifestSha256' "$RUNNER_TEMP/capture.json")
+          node scripts/target-check.mjs verify "$RUNNER_TEMP/host-campaign" --expect host --sha256 "$digest"
       - name: Exercise the live Hub in desktop Chrome
         timeout-minutes: 3
         run: node scripts/browser-smoke.mjs
       - name: Exercise the standalone demo in mobile Chrome layout
         timeout-minutes: 3
         run: node scripts/browser-smoke.mjs --offline
+
+      - name: Exercise the other two viewport and runtime combinations
+        timeout-minutes: 3
+        run: |
+          node scripts/browser-smoke.mjs --mobile
+          node scripts/browser-smoke.mjs --offline --desktop
+      - name: Package the standalone lab and reproducibility examples
+        run: node scripts/demo.mjs > "$RUNNER_TEMP/QNX-Hub-Studio.html"
+      - name: Save the tested demo, pack and host checks
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: qnx-hub-studio
+          path: |
+            ${{ runner.temp }}/QNX-Hub-Studio.html
+            ${{ runner.temp }}/example.pack.json
+            ${{ runner.temp }}/pack-results.xml
+            ${{ runner.temp }}/capture.json
+            ${{ runner.temp }}/host-campaign/
+            ${{ runner.temp }}/source-audit.json
+          if-no-files-found: error
+          retention-days: 7

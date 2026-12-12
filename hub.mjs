@@ -19,6 +19,10 @@ const usage = `QNX Hub • workflow registry for QNX 8.0
   node hub.mjs list                            List latest recipes
   node hub.mjs show <id[@version]>             Show the canonical recipe
   node hub.mjs match <file.c> [more files]     Recommend checks from local code
+  node hub.mjs audit <dir> [before] [--json]   Review a local source tree or compare two revisions
+  node scripts/audit-git.mjs <repo> <old> <new> Compare two committed source trees by full ID
+  node scripts/run-pack.mjs <pack.json>        Reproduce an Exchange pack on the host
+  node scripts/target-check.mjs run <dir>      Capture evidence in a new directory on this host
   node hub.mjs inspect <file.c> [more files]   Flag platform-specific lines for review
   node hub.mjs fork <case.json> <app> <zip>    Export a replay for scoreboard or platform
   node hub.mjs snapshot <case> <values>        Pair a case and a JSON array for Git history
@@ -125,6 +129,8 @@ async function main() {
       writeFileSync(c, zip(bundle.files), { flag: 'wx' });
       return output({ digest: bundle.digest, zip: resolve(c) });
     }
+    case 'audit':
+      return (await import('./scripts/audit.mjs')).runAudit(args);
     case 'inspect':
     case 'suggest':
     case 'match': {

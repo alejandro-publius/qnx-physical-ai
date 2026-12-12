@@ -1,0 +1,111 @@
+{
+  "schema": "qnx-hub/pack-v1",
+  "title": "Which thread misses its deadline?",
+  "author": "QNX Hub contributors",
+  "notes": "Give Sensor a higher priority. With 7 ms of encoder work, Sensor now finishes at 5 ms but Encoder slips to 10 ms, missing its 8 ms deadline. Try the second model with 5 ms of encoder work. Both meet their deadlines. Compare with the mutex case to see what inheritance changes.",
+  "items": [
+    {
+      "kind": "scheduler",
+      "data": {
+        "schema": "qnx-hub/scheduler/v1",
+        "experiment": "preemption",
+        "tasks": [
+          {
+            "name": "Sensor",
+            "priority": 15,
+            "release": 2,
+            "cpu": 3,
+            "lock": 0,
+            "deadline": 4
+          },
+          {
+            "name": "Encoder",
+            "priority": 25,
+            "release": 0,
+            "cpu": 7,
+            "lock": 0,
+            "deadline": 8
+          },
+          {
+            "name": "Metrics",
+            "priority": 10,
+            "release": 1,
+            "cpu": 3,
+            "lock": 0,
+            "deadline": 14
+          }
+        ]
+      },
+      "sha256": "45178bff46a80a8dc9375cfa5324e198e05cb0bb0e21b0c7f54fea7ef3556e09"
+    },
+    {
+      "kind": "scheduler",
+      "data": {
+        "schema": "qnx-hub/scheduler/v1",
+        "experiment": "preemption",
+        "tasks": [
+          {
+            "name": "Sensor",
+            "priority": 15,
+            "release": 2,
+            "cpu": 3,
+            "lock": 0,
+            "deadline": 4
+          },
+          {
+            "name": "Encoder",
+            "priority": 25,
+            "release": 0,
+            "cpu": 5,
+            "lock": 0,
+            "deadline": 8
+          },
+          {
+            "name": "Metrics",
+            "priority": 10,
+            "release": 1,
+            "cpu": 3,
+            "lock": 0,
+            "deadline": 14
+          }
+        ]
+      },
+      "sha256": "5f7f9783e1b214c38a8254dd4cc5674632b2d8dfbe32281043a2b672bb1fe466"
+    },
+    {
+      "kind": "scheduler",
+      "data": {
+        "schema": "qnx-hub/scheduler/v1",
+        "experiment": "inversion",
+        "tasks": [
+          {
+            "name": "Control",
+            "priority": 30,
+            "release": 2,
+            "cpu": 2,
+            "lock": 1,
+            "deadline": 7
+          },
+          {
+            "name": "Video",
+            "priority": 20,
+            "release": 1,
+            "cpu": 6,
+            "lock": 0,
+            "deadline": 13
+          },
+          {
+            "name": "Logger",
+            "priority": 10,
+            "release": 0,
+            "cpu": 5,
+            "lock": 4,
+            "deadline": 15
+          }
+        ]
+      },
+      "sha256": "7b8ebafddf3493012ae9954ee6e677c67952b0d610cbe3332641a7c03f22aa88"
+    }
+  ],
+  "sha256": "f2764aa8ac7a12d554608ae89695d789575a1b9deb6daa6ab7322d1951a58b7a"
+}

@@ -33,7 +33,7 @@ test('Offline demo embeds four verifiable host recordings that agree with the pr
   const code = html.match(/<script type="module">([\s\S]+?)<\/script>/)[1];
   assert.doesNotMatch(code, /^import /m);
   execFileSync(process.execPath, ['--input-type=module', '--check'], { input: code });
-  const records = JSON.parse(code.match(/readJSON,recordings:(\{.+\})\}\);/)[1]);
+  const records = JSON.parse(code.match(/const hostRecordings = (\{.+\});/)[1]);
   const expected = preview(fixture);
   const lab = JSON.parse(readFileSync(new URL('../web/sample-report.json', import.meta.url)));
   assert.deepEqual(records.displayLab, lab);

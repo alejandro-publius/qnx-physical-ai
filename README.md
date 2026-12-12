@@ -1,20 +1,25 @@
 # QNX Hub
 
-**Find the first wrong value, isolate the events that caused it and keep a test for the next release.** QNX Hub combines a local Git history viewer, a C replay runner, a virtual display workbench and libraries of test cases and workflows for QNX 8.0 developers.
+**Test a change before you have the board.** QNX Hub connects source review, real-time scheduling experiments, software replay, device models and shareable workflow recipes for QNX OS 8.0. It runs locally with Node.js and a C compiler. No npm dependencies.
 
-## Start with the evidence
+[Start locally](#try-it-in-a-minute) · [Codelab](docs/codelab.md) · [Verify a pack](docs/run-pack.md) · [Collect native evidence](docs/target-check.md) · [Contribution guide](CONTRIBUTING.md)
 
-| Question | Where to start | What to look for |
+## What can go wrong?
+
+Open the overview and toggle **Stuck on**. The program still sends 0005. One stuck segment makes the display read 0009. Over all 10,000 counts, this specific fault produces 2,000 wrong readings and zero invalid numbers. Choose **Inspect first fault** to explore the pin state and compare the browser model against recorded host C runs.
+
+| Question | Start here | Evidence you can inspect |
 | --- | --- | --- |
-| When did the behavior change? | [Compare](docs/revision-study.md) | Review up to 64 first-parent revisions with saved observations. The included six-commit example has a failure, recovery and recurrence. |
-| Which messages do I need? | [Replay](docs/reduction.md) | Minimize eight messages to three and confirm the wrong value and recovery with two C builds. |
-| Can the screen be wrong while every digit looks valid? | [Devices](docs/device-bench.md) | Select **Reproduce 0005 → 0009**. Compare 70 simulated faults with two [pinned C programs](docs/display-lab.md) on a host. |
-| How can a colleague reproduce this? | [Casebook](docs/casebook.md) | Fork a versioned case and export it with a fingerprint. Open it in Replay to [export a standalone workflow](docs/replay.md). |
-| What should I measure on QNX? | [Registry and Builder](docs/compatibility.md) | Review source hints, select probes, run locally and [compare captures](docs/compare-targets.md) from a prepared target. |
+| Did the port introduce a new dependency? | [Workflows → Compatibility](docs/audit.md) | Compare source folders or local Git commits. Follow a finding to its line and turn API matches into a workflow. A static scan cannot prove a successful build. |
+| Which change first broke the display? | [Debug → Compare](docs/revision-study.md) | The example uses real C recordings in six constructed commits. Missing observations remain unknown. |
+| How small can the failure get? | [Debug → Replay](docs/reduction.md) | Reduce eight events to three, retain the stale value and recovery, then [take a ZIP](docs/replay.md) into another repository. |
+| Who pays for a recovered deadline? | [Simulate → Playground](docs/playground.md) | Explore case 83. Compare thread deadlines with and without inheritance across 2,048 constructed inversion workloads. |
+| Is the device showing the right value? | [Simulate → Displays](docs/device-bench.md) | Recompute 70 display faults against two [pinned upstream programs](docs/display-lab.md) with virtual pins. |
+| What if scans arrive out of order? | [Simulate → Conveyor](docs/twin.md) | Compare 13,520 routing decisions with an independent C controller. ID matching prevented 1,480 wrong routes at the cost of 361 additional holds in the study. |
+| How do I hand this to a teammate? | [Share → Casebook](docs/casebook.md) and [Exchange](docs/exchange.md) | Fork a release, compose a pack or check out three shared packs. Run the same inputs locally or in CI and export JUnit results. |
+| What can run on QNX? | [Registry and Builder](docs/compatibility.md) | Author host and native probes, export a workflow and [compare captures](docs/compare-targets.md) from a prepared runner. |
 
-The Git example uses constructed history and actual C recordings. Compare reads committed observations, so a missing snapshot leaves a gap. A change in recorded output is a lead for investigation. It does not establish which line caused the change. The device experiments use simulated pins and time. Native QNX execution and use by independent developers remain open.
-
-[Try the codelab](docs/codelab.md) · [Inspect recorded runs](docs/evidence/README.md) · [Prepare a QNX runner](docs/runner.md) · [See real source matches](docs/field-check.md) · [Share a recipe](CONTRIBUTING.md)
+The scheduling studies model a single processor. Conveyor and GPIO experiments use simulated inputs. Host C results confirm specific software behavior. Native execution and independent user adoption remain open.
 
 ## Does the display show what the app sent?
 
@@ -45,13 +50,13 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173/). To change ports, pass a number af
 
 For a walkthrough, open [Compare](http://127.0.0.1:4173/#compare), select the third revision and choose **Open in Replay**. Click **Minimize case → Use reduced case → Run both versions**. At event 2, the original shows 9 while the patch holds 12. At event 3 both advance to 13. Choose **Save to Casebook** to keep a copy in this browser.
 
-For a self-contained demo, run `node scripts/demo.mjs > qnx-hub-demo.html` and open the HTML in a modern browser. Compare, Replay, Devices and Casebook run locally. The offline demo uses embedded host recordings and recomputes edits with browser models. Running C programs and generating installation bundles require the local Hub or CLI.
+For a self-contained demo, run `node scripts/demo.mjs > qnx-hub-demo.html` and open the HTML in a modern browser. The standalone app includes eleven views with the registry, source scanner, experiments and pack catalog. It supports local project imports and creates workflow and replay ZIPs offline. It uses host recordings and browser models. Running C, reading Git objects and collecting native results require the checkout. If browser storage is blocked, export your work before closing the tab.
 
 Open [Replay](http://127.0.0.1:4173/#replay) and select **Run both versions**. Switch the display, edit the events with **Fork case**, or try the clean control. The browser labels modeled, measured and imported results separately. The [replay guide](docs/replay.md) explains how to test another application and use the native runner.
 
 ## Build a workflow from source
 
-1. Select **Match my code → Try mailbox.c**. Inspect the five source matches. A pulse carries an update. A synchronous message asks for the current value. Choose **Build from code** to create an editable two-probe workflow.
+1. Open **Workflows → Registry**. Select **Match my code → Try mailbox.c**. Inspect the five source matches. A pulse carries an update. A synchronous message asks for the current value. Choose **Build from code** to create an editable two-probe workflow.
 2. Select **Install**, switch between x86_64 and aarch64le, and inspect the digest and generated YAML. Download a ZIP or choose a clean project folder in a compatible browser. Review all seven files before committing them together.
 3. In **Codelab**, run the POSIX baseline twice. Compare the runs. Try the deliberately tight **1 ns** pipe limit. A correct transfer can fail its latency budget, and a failed run still produces a report.
 4. Follow the [native runner guide](docs/runner.md) to take measurements on QNX 8.0. Bring the JSON report back to **Runs** with the exact recipe and Hub revision.
@@ -78,6 +83,24 @@ Contributors share recipes and version-specific reviews through Git. Local chang
 The [C probes](runtime/probes.c) sample the selected system operations in isolation. They do not execute or validate the application's business logic. Run them under representative load. Example limits are starting points. Clock resolution, virtualization and scheduling affect results. Use a comparable machine for baselines.
 
 The compiler writes one manual-dispatch workflow, a versioned recipe, a SHA-256 manifest, a standalone Node runner, a report validator and the C and shell runtime. It pins external actions by commit. The native path uses a Linux self-hosted runner with QNX SDP 8 and an already booted QEMU guest or board. No images, credentials or license files are distributed. Host previews cannot run the native-only probes.
+
+## Reproduce the portable experiments
+
+Run the following from the Hub root. The local campaign creates a new directory for the reports. A pack contains only validated data. Its runner exercises the bundled programs and distinguishes host checks, model observations and checks that need QNX.
+
+```sh
+lab=$(mktemp -d)
+node scripts/run-pack.mjs --example > "$lab/example.pack.json"
+node scripts/run-pack.mjs "$lab/example.pack.json" --junit
+node scripts/catalog-packs.mjs
+node scripts/target-check.mjs run "$lab/host"
+node scripts/target-check.mjs verify "$lab/host" --expect host
+node scripts/scheduler-study.mjs
+node scripts/sorter-study.mjs
+node hub.mjs audit examples --json
+```
+
+See [the native checklist](docs/target-check.md) for the opt-in cross-compile and guest or board run. The [CI workflow](.github/workflows/hub-ci.yml) also audits two pinned revisions of the official Raspberry Pi examples and packages a standalone page, source comparison, test pack and host reports with each successful run.
 
 ## CLI
 

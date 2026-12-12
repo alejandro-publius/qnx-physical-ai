@@ -20,3 +20,7 @@ One review per handle and version is accepted. Handles are self-reported. Mainta
 ## Reviewing changes
 
 Run the CLI from a trusted checkout when inspecting someone else's JSON. Confirm a data contribution contains only the expected new files. Check that matches do not promise full application coverage and that performance claims name the actual environment. Never attach a self-hosted QNX runner to untrusted pull requests.
+
+## Share a project pack
+
+Use **Share → Exchange** to build a pack. Read the [catalog guide](docs/exchange.md) before adding a JSON file under `packs/`. Verify every release with `node scripts/catalog-packs.mjs`. Run your pack with the [host runner](docs/run-pack.md) and explain which checks require an external QNX target. Leave recordings and private project data out of contributions.

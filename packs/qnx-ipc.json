@@ -1,0 +1,66 @@
+{
+  "schema": "qnx-hub/pack-v1",
+  "title": "First QNX messages and pulses",
+  "author": "QNX Hub contributors",
+  "notes": "Start with the mailbox recipe on a QNX runner. Isolate message round trips and pulse delivery with the next two recipes. Compare their p99 values against the example limits, then set budgets for your own target. Host-only runs report these probes as incomplete.",
+  "items": [
+    {
+      "kind": "recipe",
+      "data": {
+        "id": "mailbox-pair",
+        "name": "QNX mailbox",
+        "version": "1.0.0",
+        "author": "Hub maintainers",
+        "description": "Verify message replies and local pulses together before choosing latency limits for each.",
+        "category": "IPC",
+        "steps": [
+          "ipc",
+          "pulse"
+        ],
+        "samples": 500,
+        "budgetNs": {}
+      },
+      "sha256": "a4572f78e5d28341b4c927ebeb93ebe6536fd94d225cffc7c62922571be024d0"
+    },
+    {
+      "kind": "recipe",
+      "data": {
+        "id": "message-reply",
+        "name": "QNX message round trip",
+        "version": "1.0.0",
+        "author": "Hub maintainers",
+        "description": "Time a MsgSend request and reply between threads on a private channel. The example p99 limit is 5 ms.",
+        "category": "IPC",
+        "steps": [
+          "ipc"
+        ],
+        "samples": 500,
+        "budgetNs": {
+          "ipc": 5000000
+        }
+      },
+      "sha256": "aa99a49c62f42be48fabf359aadecbedb0a15b5241782b1ae4fa095bbcc25e9e"
+    },
+    {
+      "kind": "recipe",
+      "data": {
+        "id": "pulse-delivery",
+        "name": "QNX pulse delivery",
+        "version": "1.0.0",
+        "author": "Hub maintainers",
+        "description": "Check the code and value of each local pulse. The example p99 delivery limit is 2 ms.",
+        "category": "Timing",
+        "steps": [
+          "clock",
+          "pulse"
+        ],
+        "samples": 500,
+        "budgetNs": {
+          "pulse": 2000000
+        }
+      },
+      "sha256": "e5f7cb61cee1a851efdfa4af826a75beeaff6441eb3d824e018b80e74c902501"
+    }
+  ],
+  "sha256": "78ef4bbd2136714ece9edd73458f2c8c902a0271a9d17a668106a91bd06bb571"
+}

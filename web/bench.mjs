@@ -12,7 +12,7 @@ const countText = (n) => n.toLocaleString('en-US');
 const segmentName = (s) => s.toUpperCase() + ' · ' + names[SEGMENTS.indexOf(s)];
 
 // Render actual pin masks, including invalid patterns which have no decimal glyph.
-function display(masks, fault) {
+export function display(masks, fault) {
   const slots = ['24 5', '44 23', '44 59', '24 77', '4 59', '4 23', '24 41'];
   return `<svg class="bw-led" viewBox="-2 -2 ${56 * masks.length + 4} 86" aria-hidden="true">
     ${masks
@@ -55,7 +55,7 @@ function sweepCells() {
   ).join('');
 }
 
-export function mountBench({ main, recording, campaign }) {
+export function mountBench({ main, recording, campaign, scenario }) {
   const root = document.createElement('section');
   root.className = 'bench';
   root.innerHTML = `
@@ -514,7 +514,7 @@ export function mountBench({ main, recording, campaign }) {
         return exportJSON('display-report.json', results);
     }
   });
-  load(DEFAULT_CASE);
+  load(scenario ?? DEFAULT_CASE);
   return () => {
     disposed = true;
     pause();
