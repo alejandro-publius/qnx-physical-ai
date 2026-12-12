@@ -183,7 +183,7 @@ function render() {
   ++compileId;
   workspace.stop();
   dlg.close();
-  current = Object.hasOwn(views, fragment) ? fragment : standalone?.recordings.startReview ? 'review' : 'home';
+  current = Object.hasOwn(views, fragment) ? fragment : standalone?.recordings.startStudio ? 'studio' : standalone?.recordings.startReview ? 'review' : 'home';
   selectPage(current);
   document.title = views[current][1] + ' · QNX Hub';
   if (Object.hasOwn(tools, current)) workspace.show(current);

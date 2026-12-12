@@ -1,0 +1,209 @@
+.kp-lab {
+  --kp-mint: #6ce9c6;
+  --kp-signal: var(--kp-mint);
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(315px, 1fr);
+  gap: 18px;
+}
+.kp-lab[data-fault='true'] {
+  --kp-signal: #ff9b86;
+}
+.kp-device {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(230px, 1fr);
+  align-items: center;
+  background: #101f36;
+  color: #f4f8ff;
+  gap: clamp(18px, 2.4vw, 32px);
+  padding: clamp(16px, 2.2vw, 32px);
+  border-radius: 14px;
+}
+.kp-grid {
+  display: grid;
+  grid-template-columns: 32px repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 0.8vw, 11px);
+  margin: 0 auto;
+  width: min(100%, 334px);
+  padding-bottom: 5px;
+  color: #aec5df;
+  font: 550 12px var(--mono);
+}
+.kp-grid span {
+  align-self: center;
+  text-align: center;
+}
+.kp-grid .kp-lit {
+  color: var(--kp-mint);
+  font-weight: 750;
+}
+.kp-grid button {
+  aspect-ratio: 1;
+  padding: 0;
+  background: linear-gradient(#2c4463, #243b58);
+  box-shadow: 0 4px #091527, inset 0 1px #ffffff12;
+  border: 1px solid #425978;
+  font: 600 clamp(20px, 2vw, 26px) var(--mono);
+  color: white;
+  border-radius: 10px;
+}
+.kp-grid button:nth-child(5n) {
+  color: #a8d5ff;
+}
+.kp-grid button:hover {
+  background: #37577e;
+  border-color: #8bb6ed;
+}
+.kp-grid button[aria-pressed='true'] {
+  transform: translateY(3px);
+  background: var(--kp-mint);
+  color: #0d2d35;
+  border-color: #9cffe0;
+  box-shadow: 0 2px #337b78;
+}
+.kp-monitor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  color: #c1d2e7;
+  font-size: 14px;
+}
+.kp-screen {
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  background: radial-gradient(#152741 0.75px, transparent 0.9px) 50%/9px 9px, #07152a;
+  border: 1px solid #324a67;
+}
+.kp-screen strong {
+  display: block;
+  padding-block: 6px;
+  color: var(--kp-signal);
+  font: 600 clamp(48px, 5vw, 68px)/1.08 var(--mono);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--kp-signal) 21%, transparent);
+}
+.kp-outcome {
+  color: var(--kp-signal);
+  font-weight: 600;
+}
+.kp-lane {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 54px 14px;
+  align-items: center;
+  gap: 6px;
+  font: 12px/1.9 var(--mono);
+}
+.kp-lane svg {
+  width: 100%;
+  min-width: 0;
+  height: 15px;
+}
+.kp-lane span:nth-of-type(2) {
+  text-align: right;
+}
+.kp-lane strong {
+  color: var(--kp-signal);
+  font-size: 14px;
+  text-align: center;
+}
+.kp-axis {
+  stroke: #485d7a;
+  stroke-width: 3;
+}
+.kp-window {
+  stroke: #9bc4fa;
+  stroke-width: 11;
+}
+.kp-release,
+.kp-lane:first-child .kp-window {
+  stroke: var(--kp-mint);
+}
+.kp-release {
+  stroke-width: 5;
+}
+.kp-report {
+  stroke: var(--kp-signal);
+  stroke-width: 13;
+}
+.kp-monitor p {
+  color: #aec5df;
+  font-size: 12px;
+}
+.kp-controls {
+  padding: clamp(16px, 2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.kp-controls p {
+  font-size: 14px;
+}
+.kp-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 8px;
+  gap: 8px;
+}
+.kp-options button {
+  padding: 9px 5px;
+  white-space: normal;
+}
+.kp-options button[aria-pressed='true'] {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.kp-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.kp-options select {
+  padding: 8px;
+  font-family: var(--mono);
+}
+.kp-options select:disabled {
+  background: var(--soft);
+}
+.kp-controls .kp-explain {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  color: var(--ink);
+}
+@media (max-width: 980px) {
+  .kp-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 610px) {
+  .kp-device {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .kp-grid {
+    max-width: 275px;
+    row-gap: 9px;
+  }
+  .kp-monitor {
+    grid-row: 1;
+    gap: 6px;
+  }
+  .kp-screen {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    text-align: left;
+    padding: 10px 14px;
+  }
+  .kp-screen strong {
+    grid-column: 2;
+    grid-row: 1/3;
+    font-size: 39px;
+    text-align: right;
+  }
+}

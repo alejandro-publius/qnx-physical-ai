@@ -19,6 +19,7 @@ Use **Shared packs** to switch between the example, packs contributed in Git and
 | [First QNX messages and pulses](../packs/qnx-ipc.json) | Start with both IPC probes. Isolate message replies and pulse delivery, inspect the example budgets and adapt them on a QNX runner. The host runner marks these checks incomplete. |
 | [Which thread misses its deadline?](../packs/deadlines.json) | Raising Sensor’s priority lets it finish at 5 ms. Encoder now misses its 8 ms deadline. Open the 5 ms Encoder variant and compare both finish times. |
 | [When the parcel count looks right](../packs/automation.json) | Lose a scanner reading and inspect five misrouted parcels. Use Replay and Displays to distinguish a stale count of 9 from a faulty digit that changes 5 to 9. |
+| [When a device reports success](../packs/virtual-hardware.json) | Replay four [Hardware lab](studio.md) cases, switch to their controls and inspect the proposed C changes. |
 
 ### Contribute a pack
 
@@ -41,6 +42,7 @@ Choose **Build a pack**, enter a project name and author or team, then add items
 | Display case | Displays | Counter width, segment, position and fault window |
 | Conveyor scenario | Conveyor | Parcel, scanner fault, timing and routing policy |
 | Scheduler scenario | Playground | Three jobs and the experiment to compare |
+| Device case | Hardware lab | Device ID, pinned sample revision and fault settings |
 
 Select an item to see its summary, inspect **View JSON and item checksum**, or choose **Save JSON** to recover the individual input. **Remove** changes the outgoing draft only. Opening a pack never installs a recipe, runs a probe or writes a release. To keep a release, choose **Save to Casebook** and then **Save release**. An identical saved release offers **View in Casebook**.
 

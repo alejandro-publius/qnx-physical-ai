@@ -1,4 +1,7 @@
 // Build the standalone workbench, optionally with project evidence.
+import { deviceIds } from '../web/studio-sources.mjs';
+import { deviceSample } from '../lib/studio.mjs';
+import { savedChanges } from '../lib/studio-changes.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { demoArgs, projectFor, usage } from './project.mjs';
 import { posix } from 'node:path';
@@ -22,6 +25,9 @@ try {
 const results = JSON.parse(read('web/results-data.json'));
 if (custom?.campaign) results.study = custom.campaign;
 const recordings = {
+  startStudio: Boolean(args.studio),
+  ...Object.fromEntries(deviceIds.map(id=>['studio-'+id,deviceSample(id)])),
+  changes: savedChanges(),
   project: custom ?? JSON.parse(read('web/project-study.json')),
   custom: Boolean(custom),
   startReview: Boolean(args.review || custom),

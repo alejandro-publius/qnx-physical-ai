@@ -1,5 +1,6 @@
 // Browser and Node share this contract. A pack carries inputs only. All derived
 // values, including names in the inventory, come from the tools' own validators.
+import { deviceSchema, validateDeviceCase } from './studio-case.mjs';
 import { requireRecord, validateCase } from '../replay/model.mjs';
 import { checkAddition, verifyPackage } from '../replay/casebook.mjs';
 import { DEFAULT_CASE, validateCase as validateBench } from '../lab/bench.mjs';
@@ -37,6 +38,8 @@ async function parseData(input) {
   switch (schema) {
     case 'qnx-hub/replay-v1':
       return { kind: 'replay', data: validateCase(input) };
+    case deviceSchema:
+      return { kind: 'device', data: validateDeviceCase(input) };
     case DEFAULT_CASE.schema:
       return { kind: 'bench', data: validateBench(input) };
     case DEFAULT_LINE.schema:

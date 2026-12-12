@@ -1,0 +1,3 @@
+# A space is the unified diff marker for an unchanged blank line. Preserve
+# the exact context bytes when checking or transferring patches.
+*.patch -text whitespace=-blank-at-eol

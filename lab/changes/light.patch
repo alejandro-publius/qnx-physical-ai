@@ -1,0 +1,23 @@
+diff --git a/light-sensor-bh-1750/c/src/light-sensor-bh-1750.c b/light-sensor-bh-1750/c/src/light-sensor-bh-1750.c
+index b198129..c3ee78c 100644
+--- a/light-sensor-bh-1750/c/src/light-sensor-bh-1750.c
++++ b/light-sensor-bh-1750/c/src/light-sensor-bh-1750.c
+@@ -31,2 +31,10 @@ bool running = true;
+  
++/* Modified by QNX Hub contributors to clean up after post-open failures. */
++static void cleanup_failed_transfer(int response) {
++    // An open failure has no descriptor and may leave the bus mutex locked.
++    if (response == I2C_ERROR_ALLOC_FAILED || response == I2C_ERROR_OPERATION_FAILED) {
++        smbus_cleanup(BUS);
++    }
++}
++
+ // Reads 2 bytes of lux data from the sensor and returns the light level in lux
+@@ -39,2 +47,3 @@ int i2c_read_lux() {
+         printf("Failed to read bytes\n");
++        cleanup_failed_transfer(response);
+         return -1;
+@@ -74,2 +83,3 @@ int main() {
+         printf("Failed to write byte\n");
++        cleanup_failed_transfer(response);
+         return -1;

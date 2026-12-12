@@ -37,12 +37,12 @@ Omit `--junit` to write JSON instead. Each command performs a fresh run. Preserv
 | Exit | JSON status | CI interpretation |
 | --- | --- | --- |
 | 0 | `pass` | At least one measured check ran. All required host checks passed. |
-| 0 | `observed` | Only models ran. There are no measured checks. |
+| 0 | `observed` | Only models or saved recordings were evaluated. There are no fresh measured checks. |
 | 1 | `fail` | A probe failed, a p99 budget was exceeded or a fixed display disagreed with the oracle. |
 | 2 | `incomplete` | A required recipe needs QNX, a launch failed or an item could not finish. Other items still run. |
 | 2 | No report | Invalid arguments, input, checksum or file. Read stderr. No items started. |
 
-A JUnit test case represents one input. A measured failure appears as a failure, an incomplete item as an error, and a model observation as skipped with a summary. Each case includes its JSON result in `system-out`. Some CI viewers hide skipped output. Use JSON for the full comparisons. Incomplete status takes precedence over a failure elsewhere.
+A JUnit test case represents one input. A measured failure appears as a failure, an incomplete item as an error, and a model or recording observation as skipped with a summary. Each case includes its JSON result in `system-out`. Some CI viewers hide skipped output. Use JSON for the full comparisons. Incomplete status takes precedence over a failure elsewhere.
 
 ## What the runner checks
 
@@ -50,6 +50,7 @@ The [shared reader](../web/pack.mjs) validates the entire pack before execution.
 
 - Recipes run the fixed host probes against the supplied ordered steps, sample count and p99 budgets. Inspect `report.results` for individual checks and timings. Any recipe containing `ipc` or `pulse` is left entirely unexecuted with reason `requires-qnx`. See the [target campaign](target-check.md) for the pinned native checks, or [install a custom workflow](runner.md).
 - Replay and Casebook items each launch both host C receivers in legacy and fixed modes. A legacy mismatch is an observation. Both fixed receivers must match the oracle on every event. The four reports under `pairs.scoreboard` and `pairs.platform` include digests, inputs and recorded outputs. These example programs use POSIX pipes.
+- [Hardware lab](studio.md) cases use the pinned host recordings. A light meter case combines those recordings with a model of the selected value and threshold. Run `node scripts/run-pack.mjs packs/virtual-hardware.json` for four observations. Use the [paired builds](studio-pairs.md) to compile and test the C changes.
 - The display model compares predicted visible digits with the counter for a complete sweep. Check `summary` and `firstDifference`. The scheduler reports all three jobs and missed deadlines for `baseline` and `changed`. It changes mutex inheritance or the first job’s priority according to the experiment. The conveyor evaluates `fifo` and `tracked` with identical delays and records wrong or held parcels under `exceptions`.
 
 These models predict logical behavior using idealized segment masks, a single CPU with one shared mutex, and fixed conveyor geometry. They do not measure a physical device, trace the QNX scheduler or execute an application supplied by the pack author. Keep sensitive timing, scenario and project data private when publishing CI logs.

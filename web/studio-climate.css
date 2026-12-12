@@ -1,0 +1,192 @@
+.cl-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 33%);
+  gap: 16px;
+}
+.cl-screen,
+.cl-input {
+  min-width: 0;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(18px, 2vw, 26px);
+}
+.cl-screen {
+  --mint: #6ce9c6;
+  --coral: #ff9b86;
+  --subtle: #bfcee2;
+  color: white;
+  background: #101f36;
+  justify-content: space-between;
+  container-type: inline-size;
+}
+.cl-screen h3 {
+  color: inherit;
+}
+.cl-status {
+  font-size: 13px;
+  color: #d3e2f8;
+  border: 1px solid #3c516b;
+  border-radius: 7px;
+  padding: 5px 9px;
+}
+.cl-panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 5cqw, 42px);
+}
+.cl-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #d1deef;
+  font-size: 14px;
+  font-weight: 560;
+}
+.cl-value {
+  margin: 6px 0 4px;
+  font: 600 clamp(21px, 8.3cqw, 56px)/1.12 var(--mono);
+  letter-spacing: -0.065em;
+  color: var(--mint);
+  white-space: nowrap;
+}
+.cl-value small {
+  font-size: 0.49em;
+  letter-spacing: -0.01em;
+}
+.cl-changed .cl-value,
+.cl-screen .cl-bad {
+  color: var(--coral);
+}
+.cl-reference,
+.cl-crc {
+  color: var(--subtle);
+  font-size: 13px;
+  min-height: 1.5em;
+  font-variant-numeric: tabular-nums;
+}
+.cl-crc {
+  color: var(--mint);
+  font-weight: 550;
+}
+.cl-word,
+.cl-bits {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cl-word {
+  margin: 18px 0 8px;
+}
+.cl-word button,
+.cl-bits button {
+  padding: 8px 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.cl-word button {
+  color: #f5f8ff;
+  background: #1b304c;
+  border-color: #394e69;
+}
+.cl-word button:disabled {
+  opacity: 1;
+}
+.cl-word button:enabled:hover {
+  background: #304762;
+  border-color: #8aaddb;
+}
+.cl-word button[aria-pressed='true'] {
+  color: var(--coral);
+  background: #412d37;
+  border-color: var(--coral);
+  box-shadow: inset 0 0 0 1px var(--coral);
+}
+.cl-word button span {
+  font: 600 clamp(18px, 4cqw, 25px)/1.25 var(--mono);
+}
+.cl-word small,
+.cl-bits small {
+  font-size: 12px;
+}
+.cl-result {
+  color: var(--mint);
+  border-top: 1px solid #33465f;
+  padding-top: 16px;
+}
+.cl-result p {
+  color: #d3e0f2;
+  font-size: 14px;
+  margin-top: 3px;
+}
+.cl-input {
+  border: 1px solid var(--line);
+  background: white;
+}
+.cl-input label,
+.cl-bit-label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cl-input select {
+  margin-top: 6px;
+  color: var(--ink);
+}
+.cl-bit-label {
+  margin: 16px 0 6px;
+}
+.cl-bits {
+  gap: 4px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.cl-bits button {
+  font: 600 18px/1.25 var(--mono);
+}
+.cl-bits small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.cl-bits button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.cl-bits button[aria-pressed='true'] small {
+  color: inherit;
+}
+.cl-note {
+  font-size: 14px;
+}
+.cl-return {
+  align-self: flex-start;
+}
+@media (max-width: 850px) {
+  .cl-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 415px) {
+  .cl-word {
+    gap: 4px;
+  }
+  .cl-name {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .cl-crc,
+  .cl-reference {
+    font-size: 12px;
+  }
+  .cl-status {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+}
+@container (max-width: 290px) {
+  .cl-name svg {
+    display: none;
+  }
+}

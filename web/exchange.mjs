@@ -1,3 +1,5 @@
+import { devices, deviceIds } from './studio-sources.mjs';
+import { deviceCase } from './studio-case.mjs';
 import { icon } from './icons.mjs';
 import { caseStorage } from './case-storage.mjs';
 import { STEPS } from './recipe.mjs';
@@ -31,6 +33,14 @@ const button = (id, label, symbol, style = '', disabled = false) =>
 
 function describe({ kind, data }) {
   switch (kind) {
+    case 'device': {
+      const spec = devices[data.device];
+      return {
+        name: spec.name, type: 'Hardware lab', symbol: 'chip', target: 'Hardware lab',
+        sub: spec.part + ' · ' + spec.bus, note: spec.question,
+        facts: [...Object.entries(data.input), ['Sample revision', data.revision.slice(0,12)]]
+      };
+    }
     case 'recipe':
       return {
         name: data.name,
@@ -195,7 +205,7 @@ function inventory(items, index, editing, casebook, recipes) {
     </section></div>`;
 }
 
-export async function mountExchange({ main, openItem, recipes = [], offline = false, packs = [] }) {
+export async function mountExchange({ main, openItem, recipes = [], offline = false, packs = [], incoming }) {
   const root = document.createElement('section');
   root.className = 'exchange';
   main.replaceChildren(root);
@@ -237,6 +247,7 @@ export async function mountExchange({ main, openItem, recipes = [], offline = fa
     ['Conveyor', 'Parcel sorting line', DEFAULT_LINE],
     ['Scheduler', 'Priority inversion', preset('inversion')],
     ['Scheduler', 'Preemption', preset('preemption')],
+    ...deviceIds.map(id=>['Hardware lab',devices[id].name,deviceCase(id)]),
   ];
   const $ = (id) => root.querySelector('#ex-' + id);
   const draft = () => state.draft;
@@ -527,5 +538,8 @@ export async function mountExchange({ main, openItem, recipes = [], offline = fa
         });
     }
   };
-  render();
+  if (incoming) {
+    const item=await makeItem(incoming);
+    if (root.isConnected) add([item]);
+  } else render();
 }

@@ -1,0 +1,64 @@
+{
+  "schema": "qnx-hub/pack-v1",
+  "title": "When a device reports success",
+  "author": "QNX Hub contributors",
+  "notes": "Start with the damaged temperature packet. Try a refused LED update, a repeated keypad entry and a light reading with swapped bytes. In each case, load the healthy control. The proposed patches cover specific error paths and leave some faults unresolved.",
+  "items": [
+    {
+      "kind": "device",
+      "data": {
+        "schema": "qnx-hub/device-case-v1",
+        "device": "climate",
+        "revision": "4d3db29046f3a732508f976bcb94970326838aba",
+        "input": {
+          "mode": "flip",
+          "bit": 4
+        }
+      },
+      "sha256": "ea6b6faf3acc06b6be07177b9a85821ea026c8fc7828aa42adb2ef676aaeae6f"
+    },
+    {
+      "kind": "device",
+      "data": {
+        "schema": "qnx-hub/device-case-v1",
+        "device": "matrix",
+        "revision": "4d3db29046f3a732508f976bcb94970326838aba",
+        "input": {
+          "fault": 22,
+          "step": 22
+        }
+      },
+      "sha256": "9b7dfbaf689da651eb7d612012c244428d1e9df9f025ebe51a25d0b42b87dfa6"
+    },
+    {
+      "kind": "device",
+      "data": {
+        "schema": "qnx-hub/device-case-v1",
+        "device": "keypad",
+        "revision": "4d3db29046f3a732508f976bcb94970326838aba",
+        "input": {
+          "mode": "release",
+          "key": "5",
+          "second": "D"
+        }
+      },
+      "sha256": "ad1e303d37576b4b7192a7e1486dd75b1ef21c29d12b3863fd24dc1f5dcd7d94"
+    },
+    {
+      "kind": "device",
+      "data": {
+        "schema": "qnx-hub/device-case-v1",
+        "device": "light",
+        "revision": "4d3db29046f3a732508f976bcb94970326838aba",
+        "input": {
+          "count": 256,
+          "thresholdTenths": 1000,
+          "fault": "swap",
+          "previous": 0
+        }
+      },
+      "sha256": "f8cac249ab2c2da3f8b1aeb426585da62d312cdc4708b7a3f576956a0564f80a"
+    }
+  ],
+  "sha256": "237cc73e6ed919cda47a2a4e0a60ccba30937360a9e90463c8ae700f61cca5c5"
+}

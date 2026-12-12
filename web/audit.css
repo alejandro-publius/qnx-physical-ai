@@ -175,6 +175,7 @@
   padding: 17px 0 6px;
   border-top: 1px solid var(--line);
 }
+.au-device {margin-top:12px;color:#1a45af;max-width:100%;white-space:normal}
 .au-finding:last-child { padding-bottom: 0; }
 .au-source, .au-path {
   flex-wrap: wrap;

@@ -1,0 +1,38 @@
+diff --git a/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c b/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c
+index 450f84e..df3350c 100644
+--- a/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c
++++ b/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c
+@@ -15,4 +15,6 @@
+  */
+
++/* Modified by QNX Hub contributors to validate both SHT3x checksums. */
++
+ #include <stdio.h>      // For standard input/output functions
+ #include <stdint.h>     // For fixed-size integer types like uint8_t, uint16_t
+@@ -63,4 +65,16 @@ int sht3x_init() {
+ }
+
++// Sensirion SHT3x-DIS, table 20. Each two-byte word has its own CRC.
++static bool sht3x_crc_valid(const uint8_t word[3]) {
++    uint8_t crc = 0xff;
++    for (int i = 0; i < 2; ++i) {
++        crc ^= word[i];
++        for (int bit = 0; bit < 8; ++bit) {
++            crc = (uint8_t)((crc << 1) ^ ((crc & 0x80) ? 0x31 : 0));
++        }
++    }
++    return crc == word[2];
++}
++
+ // Read data from the SHT3X sensor and return it in a SHT3XData struct
+ SHT3XData sht3x_read() {
+@@ -84,4 +98,9 @@ SHT3XData sht3x_read() {
+     }
+
++    if (!sht3x_crc_valid(rawData) || !sht3x_crc_valid(rawData + 3)) {
++        printf("SHT3X checksum mismatch\n");
++        return data;
++    }
++
+     // Convert temperature: bytes 0 and 1
+     uint16_t rawTemp = (rawData[0] << 8) | rawData[1];

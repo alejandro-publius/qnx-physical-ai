@@ -7,6 +7,12 @@ import { simulateLine, DEFAULT_LINE } from './line.mjs';
 const experiment = { ...DEFAULT_CASE, segment: 'b', stuck: 'on', start: 0, end: 9999 };
 const lines = [
   [
+    'studio',
+    'chip',
+    'Test four devices',
+    'Flip a sensor bit, drop a display write or miss a key release. Inspect the resulting C output.',
+  ],
+  [
     'review',
     'repo',
     'Review a project',

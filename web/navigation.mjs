@@ -4,10 +4,11 @@ import { icon } from './icons.mjs';
 const groups = [
   ['Workflows', 'builder', ['review', 'registry', 'audit', 'builder', 'codelab']],
   ['Debug', 'branch', ['build', 'compare', 'traces', 'replay']],
-  ['Simulate', 'pulse', ['playground', 'devices', 'twin']],
+  ['Simulate', 'pulse', ['studio', 'playground', 'devices', 'twin']],
   ['Share', 'stack', ['results', 'runs', 'cases', 'exchange']],
 ];
 const descriptions = {
+  studio: 'Test device failures in C',
   review: 'Inspect a project change',
   build: 'Compare build diagnostics',
   traces: 'Check recorded outputs',

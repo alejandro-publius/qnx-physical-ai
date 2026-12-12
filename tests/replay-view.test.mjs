@@ -28,7 +28,7 @@ test('Replay explains the reconnect, delayed update, recovery and duplicate', ()
 
 test('Offline demo embeds four verifiable host recordings that agree with the preview', () => {
   const script = fileURLToPath(new URL('../scripts/demo.mjs', import.meta.url));
-  const html = execFileSync(process.execPath, [script], { encoding: 'utf8' });
+  const html = execFileSync(process.execPath, [script], { encoding: 'utf8', maxBuffer: 6 * 1024 * 1024 });
   assert.ok(html.includes('Offline demo'));
   const code = html.match(/<script type="module">([\s\S]+?)<\/script>/)[1];
   assert.doesNotMatch(code, /^import /m);

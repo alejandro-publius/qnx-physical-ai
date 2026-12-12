@@ -161,7 +161,7 @@ export function mountReview({
     </section>
     ${example ? busPanel(bus) : evidence(project)}
     <div class="rv-next"><h2>Continue the review</h2><p>${example ? 'Bring your own project as a folder or GitHub source ZIP. Test a recorded output against an expected sequence, or check the digests and verdicts in a run.' : 'Your project data is embedded in this file. Review names, relative paths, package details and any attached observations before sharing. Other Hub examples are separate from your results.'}</p>
-    <div class="row wrap">${link('audit', 'Check a project')}${link('build', 'Read a build log')}${link('traces', 'Compare traces')}${link('results', 'Check a test run')}</div>
+    <div class="row wrap">${link('studio', 'Open Hardware lab')}${link('audit', 'Check a project')}${link('build', 'Read a build log')}${link('traces', 'Compare traces')}${link('results', 'Check a test run')}</div>
     <details><summary>Review files and revision IDs</summary>
       ${refs ? `<code>${esc(refs[0])}<br>${esc(refs[1])}</code>` : ''}
       <button id="review-download">Download source comparison</button>

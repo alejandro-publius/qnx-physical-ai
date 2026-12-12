@@ -1,4 +1,5 @@
 import { auditProject, compareAudits, acceptsAuditPath, validAuditPath, ignoredAuditDirectory, AUDIT_LIMITS } from './audit.mjs';
+import { devices,deviceIds } from './studio-sources.mjs';
 import { icon } from './icons.mjs';
 import { openSourceZip } from './source-zip.mjs';
 
@@ -214,7 +215,8 @@ function summary(report, delta, side, demo, project) {
       : '<p>Add the other revision to see changes.</p>'}`;
 }
 
-function renderFinding(item, state) {
+function renderFinding(item, state, canOpenDevice) {
+  const device=canOpenDevice && deviceIds.find(id=>devices[id].source===item.path && devices[id].header===item.label);
   return `<li class="au-finding">
     <div class="au-source">
       <span class="au-badge au-${h(item.priority)}">${labels[item.priority]}</span>
@@ -224,6 +226,7 @@ function renderFinding(item, state) {
     <div class="au-path">${locationOf(item)}<span>${h(item.category)}${item.conditional ? ' · Conditional' : ''}</span></div>
     <p>${h(item.detail)}</p>
     <p class="au-action">${icon('arrow', 16)}<span>${h(item.action)}</span></p>
+    ${device?`<button type="button" class="au-device" data-device-example="${device}">${icon('chip', 16)}Open pinned ${devices[device].name.toLowerCase()} example</button>`:''}
   </li>`;
 }
 
@@ -295,7 +298,7 @@ function warnings(session, delta) {
     <ul>${issues.map(issue => `<li>${h(issue)}</li>`).join('')}</ul></details>`;
 }
 
-export function mountAudit({ main, openBuilder, offline, project, useProject = false }) {
+export function mountAudit({ main, openBuilder, openDevice, offline, project, useProject = false }) {
   const root = document.createElement('div');
   root.id = 'audit-view';
   const $ = selector => root.querySelector(selector);
@@ -395,7 +398,7 @@ export function mountAudit({ main, openBuilder, offline, project, useProject = f
       : hasFilters ? 'No findings match these filters.' : 'No known patterns found. Confirm the build on your target.';
     $('#audit-findings').innerHTML = rows.slice(0, limit).map(item => {
       const state = !delta ? '' : filter === 'removed' ? 'Removed' : added.has(item.id) ? 'Added' : 'Kept';
-      return renderFinding(item, state);
+      return renderFinding(item, state, Boolean(openDevice));
     }).join('');
     $('#audit-more').hidden = rows.length <= limit;
     $('#audit-clear').hidden = rows.length > 0 || !hasFilters;
@@ -494,6 +497,7 @@ export function mountAudit({ main, openBuilder, offline, project, useProject = f
     const el = event.target.closest('button');
     if (!el || el.disabled) return;
     try {
+      if (el.dataset.deviceExample && openDevice) return openDevice(el.dataset.deviceExample);
       if (el.dataset.jumpTo) {
         const target = $('#' + el.dataset.jumpTo);
         target.focus({ preventScroll: true });

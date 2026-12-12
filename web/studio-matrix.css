@@ -1,0 +1,267 @@
+.matrix-lab {
+  --mint: #6ce9c6;
+  --coral: #ff9b86;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(370px, 1fr);
+  gap: 18px;
+}
+.mx-stage,
+.mx-settings {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  padding: clamp(18px, 2.2vw, 26px);
+}
+.mx-line,
+.mx-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.mx-line {
+  justify-content: space-between;
+}
+.mx-stage {
+  background: #101f36;
+  color: #f3f7ff;
+  justify-content: space-between;
+}
+.mx-stage h3 {
+  font-size: 19px;
+  color: inherit;
+}
+#matrix-time,
+#matrix-bytes,
+.mx-display span {
+  color: #c0d0e6;
+  font: 550 13px/1.5 var(--mono);
+}
+.mx-pair {
+  margin: 18px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.mx-display {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+.mx-display svg {
+  width: min(100%, 224px);
+  display: block;
+  overflow: visible;
+}
+.mx-case {
+  fill: #071427;
+  stroke: #324663;
+}
+.mx-display g {
+  color: var(--mint);
+}
+.mx-display text {
+  font: 13px var(--mono);
+  fill: #9eb2cf;
+}
+.mx-display circle {
+  fill: #273952;
+}
+.mx-display g rect {
+  fill: none;
+}
+.mx-display .mx-focus rect,
+.mx-display .mx-diff rect {
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.mx-display .mx-focus text,
+.mx-display .mx-diff text,
+.mx-display .mx-on circle {
+  fill: currentColor;
+}
+.mx-display .mx-on circle {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.mx-display .mx-diff,
+#matrix-bytes.mx-refused {
+  color: var(--coral);
+}
+.mx-display .mx-diff rect {
+  stroke-dasharray: 4 3;
+}
+.mx-write {
+  padding-top: 14px;
+  border-top: 1px solid #324663;
+  font-size: 14px;
+}
+#matrix-bytes {
+  color: var(--mint);
+}
+#matrix-step {
+  accent-color: var(--mint);
+  cursor: pointer;
+  margin: 4px 0 10px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.mx-controls {
+  gap: 7px;
+}
+.mx-controls button {
+  min-width: 38px;
+  background: #1b304e;
+  border-color: #405470;
+  padding-inline: 9px;
+}
+.mx-controls button:hover:enabled {
+  background: #2d4669;
+}
+#matrix-next svg {
+  transform: rotate(180deg);
+}
+#matrix-fault-step {
+  margin-left: auto;
+}
+#matrix-play {
+  min-width: 90px;
+  background: #ecf4ff;
+  color: #101f36;
+}
+#matrix-play:hover:enabled {
+  background: #d6e6fc;
+}
+.mx-settings {
+  background: #fff;
+  border: 1px solid var(--line);
+  gap: 14px;
+}
+.mx-settings label {
+  font-weight: 630;
+  font-size: 16px;
+}
+#matrix-control {
+  font-size: 13px;
+  color: var(--blue);
+  padding: 6px 10px;
+}
+.mx-label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mx-settings > .mx-label {
+  margin-bottom: -8px;
+}
+.mx-result .mx-label {
+  margin-bottom: 6px;
+}
+.mx-actions,
+.mx-rows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.mx-rows {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.mx-actions button,
+.mx-rows button {
+  padding-inline: 0;
+}
+.mx-rows button {
+  font: 600 14px var(--mono);
+}
+.mx-actions [aria-pressed='true'] {
+  color: #183fbf;
+  background: #edf2ff;
+  border-color: #7c99ee;
+}
+.mx-rows [aria-pressed='true'] {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+.mx-result {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+#matrix-reading {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+#matrix-exit {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: 600 13px var(--mono);
+}
+#matrix-reason {
+  font-size: 14px;
+  margin-top: 9px;
+  min-height: 4.65em;
+}
+.mx-result dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin: 16px 0 0;
+}
+.mx-result dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.mx-result dd {
+  font: 600 14px var(--mono);
+  margin: 5px 0 0;
+}
+@media (max-width: 930px) {
+  .matrix-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #matrix-reason {
+    min-height: 0;
+  }
+}
+@media (max-width: 530px) {
+  .mx-stage,
+  .mx-settings {
+    padding: 16px;
+  }
+  .mx-stage h3 {
+    font-size: 16px;
+  }
+  .mx-display,
+  .mx-controls button {
+    font-size: 13px;
+  }
+  .mx-write {
+    display: grid;
+  }
+  .mx-controls {
+    gap: 5px;
+  }
+  .mx-controls button {
+    padding-inline: 6px;
+    min-width: 32px;
+  }
+  #matrix-play {
+    min-width: 80px;
+  }
+  #matrix-time,
+  .mx-display span {
+    font-size: 12px;
+  }
+  .mx-rows {
+    gap: 3px;
+  }
+}

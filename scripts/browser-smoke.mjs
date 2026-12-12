@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { hubServer } from '../lib/server.mjs';
 
 // Runs inside the page. Wait for observable results rather than compiler timing.
-async function exercise(offline, sourceZip) {
+async function exercise(offline, sourceZip, studioLanding) {
   const $ = (selector) => document.querySelector(selector);
   const wait = (description, ready) =>
     new Promise((resolve, reject) => {
@@ -97,6 +97,12 @@ async function exercise(offline, sourceZip) {
       );
   };
   await wait('workspace navigation', () => $('#nav a[aria-current="page"]'));
+  if (studioLanding) {
+    await wait('Hardware lab landing page', () =>
+      $('#nav a[href="#studio"][aria-current="page"]') && $('#climate-reading')?.textContent.includes('30.469'),
+    );
+    fits('Hardware lab landing page');
+  }
   if (!$('#nav a[href="#home"][aria-current="page"]')) navigate('home');
   await wait('interactive display', () => $('.hq-signal')?.textContent.includes('Displayed 0009'));
   fits('Overview');
@@ -305,6 +311,68 @@ async function exercise(offline, sourceZip) {
   await wait('recipe dialog', () => $('#dialog [data-act="remix"]'));
   $('#dialog [data-act="remix"]').click();
   await wait('remix recipe', () => $('input[data-field="id"]')?.value.endsWith('-remix'));
+
+  navigate('studio');
+  const lab = id => $('button[data-lab="' + id + '"]').click();
+  for (const [id, fault, healthy] of [
+    ['climate', '30.469', '25.000'],
+    ['matrix', '8 LEDs left on', 'All rows off'],
+    ['keypad', '55', '5'],
+    ['light', '0 lx', '213 lx'],
+  ]) {
+    if (id !== 'climate') lab(id);
+    const reading = () => $('#' + id + '-reading' + (id === 'climate' ? ' .cl-value span' : ''))?.textContent;
+    await wait(id + ' fault', () => reading() === fault);
+    fits(id + ' fault');
+    $('#' + id + '-control').click();
+    await wait(id + ' healthy control', () => reading() === healthy);
+    fits(id + ' control');
+    $('#lab-reset').click();
+    await wait(id + ' reset', () => reading() === fault);
+    $('#lab-patch').click();
+    await wait(id + ' source change and ZIP export', () => {
+      const patch = $('#lab-diff')?.textContent || '';
+      return $('#lab-patch[aria-expanded="true"]') && $('#lab-code:not([hidden]) #lab-export-change:enabled') &&
+        /^(diff --git |--- a\/)/m.test(patch) && patch.includes($('#lab-results a').href.split('/').at(-1));
+    });
+    fits(id + ' source change');
+  }
+
+  lab('compare');
+  await wait('recording comparison', () => $('#studio-compare-example'));
+  $('#studio-compare-example').click();
+  await wait('synthetic climate difference', () =>
+    $('#studio-compare-status')?.textContent.includes('Synthetic example · 3 of 4 devices match') &&
+    $('#studio-compare details[open] dd')?.textContent === '/flips/4/sample/0' &&
+    $('#studio-compare-download:not([hidden])'),
+  );
+  fits('Hardware lab comparison');
+  $('#studio-compare-reset').click();
+  await wait('cleared comparison', () =>
+    $('#studio-compare-status')?.textContent === '' && !$('#studio-compare details'),
+  );
+
+  lab('light');
+  await wait('light meter', () => $('#light-control'));
+  $('#light-control').click();
+  await wait('clean light reading', () => $('#light-reading')?.textContent === '213 lx');
+  $('#lab-add').click();
+  const deviceDraft = () => $('#ex-export') && $('[data-kind="device"]');
+  await wait('device in the Exchange draft', deviceDraft);
+  // Clear the remembered reading so only the packed case can restore it.
+  navigate('studio');
+  await wait('return to the light meter', () => $('#light-reading'));
+  $('#lab-reset').click();
+  await wait('restored byte swap', () => $('#light-reading')?.textContent === '0 lx');
+  navigate('exchange');
+  await wait('reopen device draft', deviceDraft);
+  $('[data-kind="device"]').click();
+  fits('Exchange device case');
+  $('#ex-open-item').click();
+  await wait('clean light case reopened', () =>
+    $('#light-reading')?.textContent === '213 lx' && $('#light-fault')?.value === 'clean',
+  );
+  fits('Reopened light case');
 }
 
 async function smoke(browser, url, offline, mobile) {
@@ -356,7 +424,7 @@ async function smoke(browser, url, offline, mobile) {
   if (nav.errorText) throw Error(nav.errorText);
   await loaded.promise;
   const result = await command('Runtime.evaluate', {
-    expression: '(' + exercise.toString() + ')(' + offline + ',' + JSON.stringify(sourceZip) + ')',
+    expression: '(' + exercise.toString() + ')(...' + JSON.stringify([offline, sourceZip, offline && !mobile]) + ')',
     awaitPromise: true,
     returnByValue: true,
   });
@@ -369,8 +437,8 @@ const sourceZip = execFileSync('git', [
 ], { encoding: 'base64' });
 const offline = process.argv.includes('--offline');
 const mobile = process.argv.includes('--mobile') || (offline && !process.argv.includes('--desktop'));
-// Cover both standalone landing pages. The mobile run opens the overview.
-const html = offline && execFileSync(process.execPath, ['scripts/demo.mjs', ...(mobile?[]:['--review'])], { maxBuffer: 16 * 1024 * 1024 });
+// Mobile opens the overview. Desktop starts in the Hardware lab.
+const html = offline && execFileSync(process.execPath, ['scripts/demo.mjs', ...(mobile ? [] : ['--studio'])], { maxBuffer: 16 * 1024 * 1024 });
 const dir = mkdtempSync(join(tmpdir(), 'hub-smoke-'));
 const server = offline
   ? createServer((req, res) => {
@@ -406,7 +474,7 @@ try {
   const url = 'http://127.0.0.1:' + server.address().port + (offline ? '/' : '/#replay');
   await Promise.race([failed, smoke(browser, url, offline, mobile)]);
   console.log(
-    'Chrome passed overview, Git history, replay ZIP, Casebook, build logs, results, traces, displays, scheduling, Exchange, conveyor, project review, source ZIP comparison and workflow installation in ' +
+    'Chrome passed overview, Git history, replay ZIP, Casebook, build logs, results, traces, displays, scheduling, Exchange, conveyor, project review, source ZIP comparison, workflow installation and Hardware lab in ' +
       (offline ? 'the standalone app' : 'the live Hub with C execution') +
       (mobile ? ' at 390px.' : ' at 1366px.'),
   );

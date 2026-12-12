@@ -1,0 +1,26 @@
+diff --git a/led-max7219-matrix-8x8/c/src/led-max7219-matrix-8x8.c b/led-max7219-matrix-8x8/c/src/led-max7219-matrix-8x8.c
+--- a/led-max7219-matrix-8x8/c/src/led-max7219-matrix-8x8.c
++++ b/led-max7219-matrix-8x8/c/src/led-max7219-matrix-8x8.c
+@@ -95,6 +95,14 @@ int main() {
+     // Light up each row one by one briefly
++    // Modified by QNX Hub contributors to report failed row updates.
++    int status = 0;
+     for (int i = 0; i < 8; i++) {
+-        max7219_send(CMD_DIGIT0 + i, 0xFF);  // Turn on all LEDs in row `i`
++        if (!max7219_send(CMD_DIGIT0 + i, 0xFF)) {
++            status = 1;
++            break;
++        }
+         usleep(100000);                      // Wait 100ms
+-        max7219_send(CMD_DIGIT0 + i, 0x00);  // Turn off row `i`
++        if (!max7219_send(CMD_DIGIT0 + i, 0x00)) {
++            status = 1;
++            break;
++        }
+     }
+@@ -103,4 +111,3 @@ int main() {
+     rpi_spi_cleanup_device(BUS, DEVICE);
+-
+-    return 0;
++    return status;
+ }

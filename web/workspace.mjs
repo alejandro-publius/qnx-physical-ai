@@ -1,3 +1,6 @@
+import { mountStudio } from './studio.mjs';
+import { deviceIds, studioReference } from './studio-sources.mjs';
+import { validateDeviceCase, deviceCase } from './studio-case.mjs';
 import { createReplayView } from './replay.mjs';
 import { mountBench } from './bench.mjs';
 import { mountCasebook } from './casebook.mjs';
@@ -16,6 +19,7 @@ import { validateRecipe } from './recipe.mjs';
 
 export const tools = {
   home: ['grid', 'Overview'],
+  studio: ['chip', 'Hardware lab'],
   review: ['repo', 'Project review'],
   build: ['builder', 'Build logs'],
   traces: ['activity', 'Traces'],
@@ -48,6 +52,8 @@ export function createWorkspace(options) {
   const openBuilder = (input) => options.openBuilder(validateRecipe(input));
   function openItem(kind, input) {
     switch (kind) {
+      case 'device':
+        return send('studio', validateDeviceCase(input));
       case 'recipe':
         return openBuilder(input);
       case 'replay':
@@ -70,7 +76,7 @@ export function createWorkspace(options) {
     if (typeof cleanup === 'function') cleanup();
     cleanup = null;
   }
-  async function openExchange(epoch) {
+  async function openExchange(epoch, incoming) {
     let packs = recordings?.packs;
     if (!packs) {
       try {
@@ -82,7 +88,7 @@ export function createWorkspace(options) {
       }
     }
     if (epoch === generation)
-      await mountExchange({ main, openItem, offline, recipes: options.recipes(), packs });
+      await mountExchange({ main, openItem, offline, recipes: options.recipes(), packs, incoming });
   }
   let project;
   const cache = new Map();
@@ -96,6 +102,23 @@ export function createWorkspace(options) {
     return data;
   }
   async function openStudy(page, scenario, epoch) {
+    if (page === 'studio') {
+      const entries = await Promise.all(
+        deviceIds.map(async (id) => [id, await load('studio-' + id, 'studio-' + id)]),
+      );
+      const changes = await load('changes', 'studio-changes');
+      if (epoch === generation)
+        cleanup = mountStudio({
+          main,
+          scenario,
+          changes,
+          reference: studioReference(Object.fromEntries(entries)),
+          jsonFile: options.jsonFile,
+          download: options.download,
+          toPack: (input) => send('exchange', validateDeviceCase(input)),
+        });
+      return;
+    }
     const [data, bus, traces, results] = await Promise.all([
       ['review', 'audit'].includes(page) && load('project', 'project-study'),
       page === 'review' && load('bus', 'i2c-study'),
@@ -105,7 +128,14 @@ export function createWorkspace(options) {
     if (epoch !== generation) return;
     if (page === 'audit') {
       project ??= projectInputs(data);
-      cleanup = mountAudit({ main, offline, openBuilder, project, useProject: scenario?.useProject });
+      cleanup = mountAudit({
+        main,
+        offline,
+        openBuilder,
+        openDevice: (id) => send('studio', deviceCase(id)),
+        project,
+        useProject: scenario?.useProject,
+      });
     } else if (page === 'review') {
       mountReview({
         main,
@@ -140,6 +170,7 @@ export function createWorkspace(options) {
       case 'build':
         cleanup = mountBuild({ main, openAudit: () => go('audit') });
         break;
+      case 'studio':
       case 'review':
       case 'audit':
       case 'traces':
@@ -160,7 +191,7 @@ export function createWorkspace(options) {
         cleanup = mountTwin({ main, scenario, study: recordings?.sorter });
         break;
       case 'exchange':
-        openExchange(generation).catch(fail);
+        openExchange(generation, scenario).catch(fail);
         break;
       case 'replay':
         if (scenario) replay.pick(scenario);

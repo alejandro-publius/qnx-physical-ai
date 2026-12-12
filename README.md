@@ -4,6 +4,19 @@
 
 [Start locally](#try-it-in-a-minute) · [Codelab](docs/codelab.md) · [Verify a pack](docs/run-pack.md) · [Collect native evidence](docs/target-check.md) · [Contribution guide](CONTRIBUTING.md)
 
+## Can an application return success while the device is wrong?
+
+Open [Hardware lab](http://127.0.0.1:4173/#studio) or build a standalone copy with `node scripts/demo.mjs --studio --out hardware.html`. Start with **Climate sensor**. A one-bit error changes a 25.000 °C reading into a plausible 30.469 °C. Select the clean control, then inspect the proposed patch. Both versions ran as host C against a virtual device. [See the source, limits and reproduction steps](docs/studio.md).
+
+| Pinned QNX example | Measured outcome | Original | Proposed patch |
+| --- | --- | ---: | ---: |
+| [SHT3x](docs/studio-climate.md) | Single-bit frame changes accepted | 48 / 48 | 0 / 48 |
+| [MAX7219](docs/studio-matrix.md) | Failed chase writes followed by exit 0 | 16 / 16 | 0 / 16 |
+| [Keypad](docs/studio-keypad.md) | One held key reported twice after a failed release read | 8 / 16 | 0 / 16 |
+| [BH1750](docs/studio-light.md) | Post-open failures without a cleanup call | 5 / 5 | 0 / 5 |
+
+These are constructed faults. A failed LED turn-off can still leave a row lit. The light patch leaves the conversion unchanged. Download the diffs, save a case to Exchange or [compare your own run](docs/studio-compare.md). The experiments use unmodified source at one public revision as the baseline. The changes are independent proposals.
+
 ## Review a change in a real driver
 
 Choose **Workflows → Project review**. Between two public QNX revisions the scanner found one new hardware header among 103 eligible files. Open the [PCA9685 experiment](docs/project-review.md) and compare **1. Reset channels** with **2. Set mode 2**. Both failures returned the same I/O error. Only the second reached cleanup. See every transfer, download the six startup recordings or follow the result to the upstream code. The driver ran on a host with a virtual I²C bus.
@@ -25,7 +38,7 @@ Open the overview and toggle **Stuck on**. The program still sends 0005. One stu
 | Who pays for a recovered deadline? | [Simulate → Playground](docs/playground.md) | Explore case 83. Compare thread deadlines with and without inheritance across 2,048 constructed inversion workloads. |
 | Is the device showing the right value? | [Simulate → Displays](docs/device-bench.md) | Recompute 70 display faults against two [pinned upstream programs](docs/display-lab.md) with virtual pins. |
 | What if scans arrive out of order? | [Simulate → Conveyor](docs/twin.md) | Compare 13,520 routing decisions with an independent C controller. ID matching prevented 1,480 wrong routes at the cost of 361 additional holds in the study. |
-| How do I hand this to a teammate? | [Share → Casebook](docs/casebook.md) and [Exchange](docs/exchange.md) | Fork a release, compose a pack or check out three shared packs. Run the same inputs locally or in CI and export JUnit results. |
+| How do I hand this to a teammate? | [Share → Casebook](docs/casebook.md) and [Exchange](docs/exchange.md) | Fork a release, compose a pack or check out four shared packs. Run the same inputs locally or in CI and export JUnit results. |
 | What can run on QNX? | [Registry and Builder](docs/compatibility.md) | Author host and native probes, export a workflow and [compare captures](docs/compare-targets.md) from a prepared runner. |
 
 The scheduling studies model a single processor. Conveyor and GPIO experiments use simulated inputs. Host C results confirm specific software behavior. Native execution and independent user adoption remain open.
@@ -59,7 +72,7 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173/). To change ports, pass a number af
 
 For a walkthrough, open [Compare](http://127.0.0.1:4173/#compare), select the third revision and choose **Open in Replay**. Click **Minimize case → Use reduced case → Run both versions**. At event 2, the original shows 9 while the patch holds 12. At event 3 both advance to 13. Choose **Save to Casebook** to keep a copy in this browser.
 
-For a self-contained demo, run `node scripts/demo.mjs > qnx-hub-demo.html` and open the HTML in a modern browser. The standalone app includes fifteen views with the registry, source scanner, experiments and pack catalog. It supports local project imports and creates workflow and replay ZIPs offline. It uses host recordings and browser models. Running C, reading Git objects and collecting native results require the checkout. If browser storage is blocked, export your work before closing the tab.
+For a self-contained demo, run `node scripts/demo.mjs > qnx-hub-demo.html` and open the HTML in a modern browser. The standalone app includes sixteen views with the registry, source scanner, experiments and pack catalog. It supports local project imports and creates workflow and replay ZIPs offline. It uses host recordings and browser models. Running C, reading Git objects and collecting native results require the checkout. If browser storage is blocked, export your work before closing the tab.
 
 Open [Replay](http://127.0.0.1:4173/#replay) and select **Run both versions**. Switch the display, edit the events with **Fork case**, or try the clean control. The browser labels modeled, measured and imported results separately. The [replay guide](docs/replay.md) explains how to test another application and use the native runner.
 

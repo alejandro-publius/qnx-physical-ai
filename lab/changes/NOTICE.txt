@@ -1,0 +1,14 @@
+QNX Hub sample changes
+
+The patch context comes from qnx/Raspberry-Pi-Hardware-Component-Samples
+revision 4d3db29046f3a732508f976bcb94970326838aba
+https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples
+
+Copyright (c) 2025, BlackBerry Limited. All rights reserved.
+Modifications copyright (c) 2026 QNX Hub contributors.
+
+The sample context and proposed changes in these diffs are distributed
+under the Apache License, Version 2.0. See Apache-2.0.txt. Each change
+adds a modification notice to the source file. These are independent
+experiments with virtual I/O. No upstream review, endorsement or
+physical device validation is implied.

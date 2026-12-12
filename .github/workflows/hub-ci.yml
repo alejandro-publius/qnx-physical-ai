@@ -87,6 +87,37 @@ jobs:
             console.log('ZIP matches Git', id, report.summary.files);
           }
           NODE
+      - name: Compile four pinned device examples and verify the source changes
+        run: |
+          node scripts/studio.mjs check sample-source
+          node scripts/studio-changes.mjs sample-source
+          QNXHUB_STUDIO_SAMPLES=sample-source node --test tests/studio-integration.test.mjs tests/studio-pairs.test.mjs
+          node scripts/run-pack.mjs packs/virtual-hardware.json > "$RUNNER_TEMP/device-cases.json"
+      - name: Verify a disconnected run of the four original programs
+        shell: bash
+        run: |
+          set -euo pipefail
+          folder="$RUNNER_TEMP/hardware"
+          node scripts/studio.mjs build sample-source host "$folder" > "$RUNNER_TEMP/hardware-build.json"
+          (cd "$folder" && sh run.sh) | tee "$RUNNER_TEMP/hardware-run.txt"
+          build=$(node -p 'require(process.argv[1]).buildSha256' "$RUNNER_TEMP/hardware-build.json")
+          result=$(awk '$1 == "resultsSha256" {print $2}' "$RUNNER_TEMP/hardware-run.txt")
+          node scripts/studio.mjs verify host "$folder/results" "$build" "$result" > "$RUNNER_TEMP/linux-host.json"
+          node scripts/studio.mjs compare "$RUNNER_TEMP/linux-host.json"
+      - name: Rehearse the paired original and patched builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/pair"
+          mkdir "$base"
+          node scripts/studio-pairs.mjs build sample-source host "$base/prepared" > "$base/build.json"
+          for side in original patched; do
+            (cd "$base/prepared/$side" && sh run.sh) | tee "$base/$side.log"
+          done
+          first=$(awk '$1 == "resultsSha256" {print $2}' "$base/original.log")
+          second=$(awk '$1 == "resultsSha256" {print $2}' "$base/patched.log")
+          node scripts/studio-pairs.mjs verify "$base/build.json" "$base/prepared/original/results" "$first" "$base/prepared/patched/results" "$second" > "$RUNNER_TEMP/linux-paired.json"
+          cat "$RUNNER_TEMP/linux-paired.json"
       - name: Rebuild the sample I²C driver and record rejected bus transfers
         run: |
           QNXHUB_I2C_SAMPLES=sample-source node --test tests/i2c.test.mjs
@@ -133,6 +164,7 @@ jobs:
       - name: Package the standalone lab and reproducibility examples
         run: |
           node scripts/demo.mjs --out "$RUNNER_TEMP/QNX-Hub-Studio.html"
+          node scripts/demo.mjs --studio --out "$RUNNER_TEMP/QNX-Hardware-Lab.html"
           node scripts/demo.mjs --review --out "$RUNNER_TEMP/QNX-Hub-Review.html"
           for target in host x86_64 aarch64le; do
             node scripts/field-kit.mjs "$target" "$RUNNER_TEMP/field-$target.zip"
@@ -143,6 +175,10 @@ jobs:
           name: qnx-hub-studio
           path: |
             ${{ runner.temp }}/QNX-Hub-Studio.html
+            ${{ runner.temp }}/QNX-Hardware-Lab.html
+            ${{ runner.temp }}/linux-host.json
+            ${{ runner.temp }}/linux-paired.json
+            ${{ runner.temp }}/device-cases.json
             ${{ runner.temp }}/QNX-Hub-Review.html
             ${{ runner.temp }}/ci-project.html
             ${{ runner.temp }}/field-*.zip
