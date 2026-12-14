@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib';
 import {randomBytes,createHash} from 'node:crypto';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {resolve,join,dirname,relative} from 'node:path';
@@ -131,6 +132,20 @@ export function verifyGuest(text,p,build){
   const {model,inputs,results}=compareRows(lines);
   return receipt(model,'qnx x86_64',inputs,results);
 }
+// Only the serial measurement block and build digests are distributed.
+// Check the pinned bytes before parsing. These hashes identify a recording,
+// but cannot authenticate the person or computer that produced it.
+export function recording(){
+  const token='e0f7002c61849dcbe868af9748451bd7';
+  const file=name=>join(here,'verified',name);
+  const serial=gunzipSync(readFileSync(file('qnx-serial.txt.gz')),{maxOutputLength:1048576});
+  const build=read(file('qnx-build.sha256'));
+  ensure(sha(serial)==='2a7b6f3173b726fc2437c71b60d79a8e91f668811430f1d8c8b9127b441d01eb','The QNX sensor recording changed.');
+  ensure(sha(build)==='074741edc26d33a7fdcf4b20a98de0eb6a2340b0b4eff4dab6df1ce5e3b36c16','The QNX build list changed.');
+  const p=plan(token),report=verifyGuest(serial.toString('ascii'),p,build);
+  ensure(json(report)===read(file('qnx.json')),'The recorded QNX results differ.');
+  return {report,token,kernel,compiler,plan:p.digest,serial:sha(serial),build:sha(build)};
+}
 function collect(out,verify){
   const {p,build}=seal(out);
   const result=verifyGuest(read(join(out,'console.log')),p,build);
@@ -155,6 +170,12 @@ function rehearse(out){
 }
 function main(){
   const [mode,path,...extra]=process.argv.slice(2);
+  if(mode==='recording'&&!path){
+    const {report,serial}=recording();
+    console.log('Recorded QNX 8 x86_64 · QEMU · simulated I²C · serial SHA-256 '+serial);
+    for(const {name,stats,digest} of report.clients)console.log(name+' · '+stats.cases+' verified · '+digest);
+    return;
+  }
   ensure(path&&!extra.length,'Pass one run directory.');
   const out=resolve(path);
   if(mode==='stage')stage(out);

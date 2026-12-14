@@ -248,7 +248,7 @@ const external = {
 };
 const projects = [
   {
-    url: '/select.html#sensor', name: 'SHT31 sensor replay', kind: 'sensor', label: 'Recorded data · Host + WebAssembly', host: true,
+    url: '/select.html#sensor', name: 'SHT31 sensor replay', kind: 'sensor', label: 'QNX 8 · QEMU recording + live WebAssembly', host: true, native: true,
     description: 'Find the three bad readings that look like success. Test the fix and package the exact case for review.',
     keywords: 'sht3x crc checksum temperature humidity sigrok raspberry pi i2c sensor corruption pr #4 repair'
   },
@@ -409,8 +409,8 @@ function showCards() {
     '<span class="divider"></span>' +
     btn('only-saved', 'Saved', 'save', 'pill', 'aria-pressed="' + onlySaved + '"');
   const query = q.toLowerCase().trim();
-  const examples = !onlySaved && filter === 'All' && compat !== 'native'
-    ? [...projects,external].filter(p => (compat==='all'||p.host) && [p.name, p.description, p.keywords, p.label].join(' ').toLowerCase().includes(query))
+  const examples = !onlySaved && filter === 'All'
+    ? [...projects,external].filter(p => (compat==='all'||(compat==='host'?p.host:p.native)) && [p.name, p.description, p.keywords, p.label].join(' ').toLowerCase().includes(query))
     : [];
   const list = catalog.recipes
     .filter(

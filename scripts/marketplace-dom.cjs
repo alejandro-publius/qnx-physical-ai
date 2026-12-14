@@ -57,7 +57,10 @@ async function main(){
       assert.equal($('#example-projects a').hash,'#sensor');
       assert.equal($('#count').textContent,'1');
     }
-    change('compat','native','change');assert($('#example-projects').hidden);
+    change('compat','native','change');assert.equal($('#example-projects a').hash,'#sensor');
+    assert.match($('#example-projects a').textContent,/QNX 8 · QEMU/);
+    change('search','compare revisions');assert($('#example-projects').hidden);
+    change('search','SHT31');
     change('compat','host','change');assert(!$('#example-projects').hidden);
     change('search','compare revisions');assert.equal($('#example-projects a').hash,'#compare');
     change('search','SHT31');const route=$('#example-projects a');

@@ -10,6 +10,19 @@ The sample prints a reading with a corrupted bit. [PR #4 by Mohit242-bit](https:
 
 Open **Replay the sensor failure**. Choose **Reduce to 3 readings**. Toggle **Restore reading 3** to see the repaired program switch from exit 1 to exit 0. Choose **Corrupt reading 3** to recover the failure, then **Download review kit**. A maintainer can run `node review.mjs` in the extracted kit to apply the patch to a fresh copy and compile it. Open the returned file with **Open result** to check the selection, patch and full suite. [Review instructions](climate/README.md#private-review) describe the evidence and its limits.
 
+### Verified on QNX 8
+
+On December 14, 2026, a QNX 8.0.0 x86_64 guest in QEMU ran 29,753 cases for each of three compiled clients. A host check decoded all 89,259 responses from serial and compared every byte with WebAssembly and the reference model. Each measurement uses simulated I²C input. The three-reading example is a local reduction of a recorded six-reading failure.
+
+| QNX guest result | Original | PR #4 | Hub |
+| --- | ---: | ---: | ---: |
+| Damaged readings printed out of 14,112 | 14,112 | 0 | 0 |
+| Persistent failures reported out of 12,800 | 0 | 0 | 12,800 |
+| Early stops in 2,825 other sequences | 0 | 0 | 0 |
+| Intact stale reading accepted | 1 | 1 | 1 |
+
+Run `node climate/guest.mjs recording` to verify the [serial block](climate/verified/qnx-serial.txt.gz), [build manifest](climate/verified/qnx-build.sha256) and [result](climate/verified/qnx.json). Run `node climate/check.mjs verify climate/verified/qnx.json` for a fresh host cross-check. The recording covers the sample’s exit policy. Hardware timing and sensor freshness remain outside its scope.
+
 ### Running the full sensor suite in QNX 8
 
 With the configured Mac-QNX environment and MAC_QNX set to its directory, run `node climate/guest.mjs qnx ../new-sensor-run`. On Linux, use a disposable SDK machine with an empty writable /vm and the prerequisites in [the guest instructions](lcd/README.md). Each run requires a new output directory. QEMU has networking disabled. The guest executes three x86-64 C clients against simulated I²C inputs. Only the inputs and programs are embedded. The host decodes all 56 bytes per outcome, checks the guest configuration, build manifest, source and boot ID, then compares every output to the reference and WebAssembly. Keep the directory private and run `node climate/guest.mjs verify ../new-sensor-run` to recheck it. The verified result.json can be opened in the sensor viewer. The serial logs are reproducible evidence and cannot authenticate a machine or operator. For a host-only rehearsal, use `node climate/guest.mjs rehearse ../new-host-run`.

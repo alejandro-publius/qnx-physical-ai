@@ -43,8 +43,11 @@ async function journey(browser,width,origin,root){
       return list;
     });
     if(issues.length)layout.push({name,issues:issues.slice(0,5)});
-    // Capturing the page should never inject a stylesheet into the marketplace.
-    if(process.env.HUB_SCREENS&&(screen||issues.length)){
+    // Playwright 1.56 inserts an inline body {} rule for WebKit screenshots.
+    // Keep marketplace style-src strict. Check geometry and console errors
+    // in both engines, and use Chromium for the marketplace image.
+    const allowCapture=browser.browserType()!==webkit||!['market','search'].includes(name);
+    if(allowCapture&&process.env.HUB_SCREENS&&(screen||issues.length)){
       const path=join(process.env.HUB_SCREENS,label+'-'+name+'.png');
       await page.screenshot({path,caret:'initial',fullPage:true});
     }
@@ -57,7 +60,10 @@ async function journey(browser,width,origin,root){
       await click('.home-actions a[href="#registry"]');
       await $('#search').fill('SHT31');
       await $('#compat').selectOption('native');
+      assert.match(await read('#example-projects a'),/QNX 8 · QEMU/);
+      await $('#search').fill('Compare revisions');
       await $('#example-projects').waitFor({state:'hidden'});
+      await $('#search').fill('SHT31');
       await $('#compat').selectOption('host');
       await check('search','#example-projects a');
       assert.equal(await $('#example-projects a').count(),1);
@@ -66,8 +72,10 @@ async function journey(browser,width,origin,root){
     await check('replay','#stOutcomes .st-card',true);
     assert.equal(await $('#stOutcomes .st-card').count(),3);
     assert.match(await read('#stTitle'),/Zero valid/);
+    assert.match(await read('#stScope'),/also ran on QNX/);
     await $('#stReduce').focus();await page.keyboard.press('Enter');
     await check('minimal','#stRecover',true);
+    assert.match(await read('#stScope'),/outside the recorded QNX suite/);
     assert.match(await read('#stEffect'),/exit 1 · 0 printed/);
     assert.equal(await $('#stTimeline button').count(),3);
     await click('#stRecover');assert.match(await read('#stEffect'),/exit 0 · 1 printed/);
@@ -89,6 +97,7 @@ async function journey(browser,width,origin,root){
       await $('#stNotice').filter({hasText:'89,259'}).waitFor();
       await check('return','#stSummary',true);
       assert.match(await read('#stSummary'),/12,800/);
+      assert.match(await read('#stAudit'),/match the QNX 8 guest/);
       await page.reload();
       await $('#stContent').waitFor();
       await $('#stFile').setInputFiles(join(dir,'request.json'));

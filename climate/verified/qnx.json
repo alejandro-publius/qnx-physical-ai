@@ -1,0 +1,63 @@
+{
+  "schema": "hub.sht31.replay/1",
+  "platform": "qnx x86_64",
+  "base": "4d3db29046f3a732508f976bcb94970326838aba",
+  "adapter": "aaa9bb5175ae54ef3bdf35a47e6d06d289da067be66edd28066d3f45f144c1f8",
+  "inputs": "dbd332e8652e81952c45031ae84d3de0f08108e1ae0c09120bd4ad5737d0f365",
+  "clients": [
+    {
+      "name": "original",
+      "source": "2de23a61882cb8eabbbf74d85781986c9e46ace1747e9dc7960b1ea0cf19e54c",
+      "digest": "4741319a37d35ddca27a524b32c8f705bad819f69c5db91a66dbfce07e091827",
+      "stats": {
+        "cases": 29753,
+        "mismatches": 0,
+        "clean": 12,
+        "one": 576,
+        "two": 13536,
+        "sequence": 15625,
+        "stopped": 0,
+        "missed": 12800,
+        "transient": 0,
+        "stale": 1,
+        "first": null
+      }
+    },
+    {
+      "name": "pr4",
+      "source": "67cc29945db253a7bd5832df0d8d10aa3feaadf27d3ce9848685a3f57960a565",
+      "digest": "bf4459ccc76f73d531899486bd21c02685b0fbacfccd592891ab209c9a5d3e38",
+      "stats": {
+        "cases": 29753,
+        "mismatches": 0,
+        "clean": 12,
+        "one": 0,
+        "two": 0,
+        "sequence": 15625,
+        "stopped": 0,
+        "missed": 12800,
+        "transient": 0,
+        "stale": 1,
+        "first": null
+      }
+    },
+    {
+      "name": "bounded",
+      "source": "d0c037611a6b4943cdc411b4463c9f6134cc969be13785f005def5c839ba96eb",
+      "digest": "85d605ff46ed750249a8dd0834e4bee0500641d3eb403f7bfe4d8737789d2287",
+      "stats": {
+        "cases": 29753,
+        "mismatches": 0,
+        "clean": 12,
+        "one": 0,
+        "two": 0,
+        "sequence": 15625,
+        "stopped": 12800,
+        "missed": 0,
+        "transient": 0,
+        "stale": 1,
+        "first": null
+      }
+    }
+  ]
+}

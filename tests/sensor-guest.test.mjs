@@ -4,7 +4,8 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,rmSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {plan,checkBuild,verifyGuest,unpack,compareRows} from '../climate/guest.mjs';
+import {gunzipSync} from 'node:zlib';
+import {recording,plan,checkBuild,verifyGuest,unpack,compareRows} from '../climate/guest.mjs';
 import {createHash} from 'node:crypto';
 
 test('Sensor serial decoder preserves overlapping references and rejects malformed records',()=>{
@@ -45,4 +46,19 @@ test('Host rehearsal matches all three C clients and never issues QNX evidence',
     lines[2]=(lines[2][0]==='0'?'1':'0')+lines[2].slice(1);
     assert.throws(()=>compareRows(lines));
   }finally{rmSync(root,{recursive:true,force:true})}
+});
+test('Recorded QNX 8 rows match the exact repair, and changed bytes or an extra boot fail closed',()=>{
+  const {report,token}=recording(),p=plan(token);
+  assert.equal(report.platform,'qnx x86_64');
+  assert.deepEqual(report.clients.map(({stats:s})=>[s.cases,s.one+s.two,s.missed,s.stopped,s.transient,s.stale]),[
+    [29753,14112,12800,0,0,1],[29753,0,12800,0,0,1],[29753,0,0,12800,0,1]
+  ]);
+  const serial=gunzipSync(readFileSync('climate/verified/qnx-serial.txt.gz')).toString('ascii');
+  const build=readFileSync('climate/verified/qnx-build.sha256','utf8');
+  const changed=serial.replace(/(CLIENT bounded\nROWS \d+ \d+\n)00/,'$1'+'01');
+  assert.notEqual(changed,serial);
+  assert.throws(()=>verifyGuest(changed,p,build),/disagrees/);
+  assert.throws(()=>verifyGuest(serial.replace('cpus=2','cpus=4'),p,build),/environment/);
+  assert.throws(()=>verifyGuest(serial+'HUB-END '+token+'\n',p,build),/complete guest/);
+  assert.throws(()=>verifyGuest(serial.replace('CLIENT pr4','CLIENT bounded'),p,build),/Missing/);
 });

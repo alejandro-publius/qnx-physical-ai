@@ -27,8 +27,11 @@ async function main(){
     assert(!el('sensor').hidden);assert.equal(p.d.querySelectorAll('main:not([hidden])').length,1);
     assert.equal(get('Outcomes').children.length,3);assert.match(txt('Title'),/Zero valid/);
     assert.match(txt('Reduce'),/3 readings/);
+    assert.match(txt('Scope'),/also ran on QNX/);
+    assert.equal(await p.save('stReceipt'),read('climate/verified/qnx.json'));
     get('Reduce').click();assert(get('Reduce').disabled);
     assert.match(txt('Notice'),/Reduced 6 readings to 3/);
+    assert.match(txt('Scope'),/outside the recorded/);
     const saved=await p.save('stCase');
     assert.deepEqual(JSON.parse(saved),JSON.parse(read('climate/example.json')));
     get('Reset').click();get('Bits').children[7].click();
@@ -61,6 +64,8 @@ async function main(){
     for(let i=0;i<10&&get('Run').disabled;i++)await new Promise(r=>setTimeout(r,500));
     await until(()=>!get('Run').disabled);
     assert.match(txt('Audit'),/29,753/);assert.match(txt('Summary'),/14,112/);assert.match(txt('Summary'),/12,800/);assert.match(txt('Summary'),/2,825/);
+    await p.upload('stFile',read('climate/verified/qnx.json'));
+    assert.match(txt('Notice'),/qnx x86_64/);
     for(const target of ['arm64','x86_64']){
       const proof=read('climate/verified/'+target+'.json');await p.upload('stFile',proof);
       assert.match(txt('Notice'),new RegExp('darwin '+target));

@@ -5,7 +5,7 @@ import {join,dirname,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {here,modules,host,browserBytes,data} from './check.mjs';
-import {engine,ensure,describe,hex,OUT,names,suite,compareResult,receipt} from './model.mjs';
+import {engine,ensure,describe,hex,OUT,names,suite,compareResult,receipt,checkReceipt} from './model.mjs';
 import {inspectRequest,reviewReturn,inspectReturn} from './handoff.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -49,6 +49,8 @@ function review(){
       results[name]={digest:sha(all),stats};
     }
     const platform=process.platform+' '+(process.arch==='x64'?'x86_64':process.arch);
+    ensure(checkReceipt(model,JSON.parse(read('verified/qnx.json')),inputs,results)==='qnx x86_64','Unexpected guest target.');
+    console.log('Full suite output hashes match the QNX 8 x86_64 guest. Selected case checked separately.');
     const report=receipt(model,platform,inputs,results);
     const value=args.length?load(resolve(args[1])):reviewReturn(request,report);
     const {target}=inspectReturn(model,run,patch,request,value,inputs,results);

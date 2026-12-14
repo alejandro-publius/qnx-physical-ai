@@ -12,7 +12,7 @@
     <p id="stOrigin"></p><p id="stDelta" role="status"></p>
   </section>
   <section class="st-hero" aria-live="polite">
-    <div class="st-meta"><span>QNX samples</span> / SHT3x <code>4d3db29</code> <b>Live C · WebAssembly</b></div>
+    <div class="st-meta"><span>QNX samples</span> / SHT3x <code>4d3db29</code> <b>Live C · WebAssembly</b><span id="stScope"></span></div>
     <h1 id="stTitle">Starting three C clients…</h1><p id="stIntro"></p>
     <div class="st-guide" id="stGuide" hidden>
       <div class="st-actions">
@@ -48,12 +48,15 @@
     </div>
     <section class="st-box st-tests">
       <div class="st-line"><h2>Run the regression suite</h2><button id="stRun" class="st-primary">Test all 29,753 scenarios →</button></div>
-      <p id="stAudit" role="status">Compare all three C clients with saved macOS Arm64 and x86-64 results. The two builds ran on one Mac.</p>
+      <p id="stAudit" role="status">Run three C clients in WebAssembly and compare their outputs with QNX 8 in QEMU and two macOS builds on one Mac.</p>
       <progress id="stProgress" hidden max="3" value="0" aria-label="Clients checked"></progress>
       <div id="stSummary" hidden></div>
       <div class="st-reference">
-        <b>What ran on QNX 8?</b>
-        <p>The earlier SHT3x cleanup fix ran in QEMU when the I²C service stopped. That test covers a failed close. The three-reading policy above needs its own QNX run.</p>
+        <div class="st-line"><b>Recorded on QNX 8 · x86-64 · QEMU</b><button id="stReceipt">Save QNX result ↓</button></div>
+        <p>Hub stopped all 12,800 sequences with three consecutive failures. It stopped early in 0 of the other 2,825. This test simulated sensor input. A stale reading with valid checksums still got through.</p>
+        <details><summary>Inspect the guest build and output hashes</summary><pre id="stRecord"></pre>
+          <p>In the source repository, run <code>node climate/guest.mjs recording</code> to decode and verify the full serial capture. Run <code>node check.mjs verify verified/qnx.json</code> in the C kit to compare fresh host builds with the guest result.</p></details>
+        <p>A separate QNX run tests the earlier cleanup fix when the I²C service stops.</p>
         <a href="#samples" id="stNative">Inspect the recorded cleanup test →</a>
       </div>
     </section>

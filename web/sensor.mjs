@@ -1,5 +1,5 @@
 function mountSensor(bundle,kit){
-  const {model,capture,saved,patch,increment,full}=bundle;
+  const {model,capture,saved,native,patch,increment,full}=bundle;
   const $=k=>document.getElementById('st'+k),root=document.getElementById('sensor');
   const set=(k,text)=>{$(k).textContent=text};
   const make=(tag,text='',cls='')=>{const v=document.createElement(tag);v.textContent=text;v.className=cls;return v};
@@ -11,7 +11,7 @@ function mountSensor(bundle,kit){
   const num=n=>n.toLocaleString('en-US'),hex2=n=>n.toString(16).toUpperCase().padStart(2,'0');
   const sha=async bytes=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
   const frames=validateFrames(capture),sourceCopy=input=>Array.from({length:input[0]},(_,i)=>reading(input,i).slice());
-  let pending=null;
+  let pending=null,nativeCases;
   const broken=hex(encode(frames,'TTT')),recovered=hex(encode(frames,'TT.'));
   function showPending(){
     $('Pending').hidden=!pending;
@@ -94,6 +94,7 @@ function mountSensor(bundle,kit){
     }
     const key=hex(input),canToggle=!review&&(key===broken||key===recovered);
     const restored=key===recovered;
+    set('Scope',nativeCases.has(key)?'This input also ran on QNX 8 · QEMU':'Browser case · outside the recorded QNX suite');
     if(canToggle&&restored)lead='Reading 3 passes both checksums. Hub clears the two failures, prints the valid reading and exits 0 at the normal stop.';
     if(canToggle&&!restored)lead='After three bad readings, PR #4 reports success at shutdown. Hub stops, cleans up and returns 1 so a supervisor can respond.';
     set('Title',title);set('Intro',lead);set('Why',why);
@@ -216,6 +217,11 @@ function mountSensor(bundle,kit){
     $('Kit').onclick=()=>save('QNX-Sensor-Kit.zip',kit,'application/zip');
     set('Code',increment);
     $('Run').onclick=()=>{verified=null;$('Summary').hidden=true;audit().catch(e=>notify(e.message,true))};
+    $('Receipt').onclick=()=>save('qnx-sensor.json',JSON.stringify(native.report,null,2)+'\n','application/json');
+    set('Record','QNX 8.0.0 x86_64 · QEMU · 2 vCPUs · simulated I²C\nKernel '+native.kernel+
+      '\n'+native.compiler+'\nBoot '+native.token+'\nPlan SHA-256 '+native.plan+'\nSerial block SHA-256 '+native.serial+
+      '\nBuild manifest SHA-256 '+native.build+'\nInputs SHA-256 '+native.report.inputs+'\n'+
+      native.report.clients.map(c=>c.name+' output SHA-256 '+c.digest).join('\n'));
     $('Open').onclick=()=>$('File').click();
     $('File').onchange=async e=>{
       const file=e.target.files?.[0];e.target.value='';if(!file)return;
@@ -271,9 +277,9 @@ function mountSensor(bundle,kit){
         ensure(!stats.mismatches,'Browser differs from the reference for '+name);
         results[name]={digest:await sha(raw),stats};
       }
-      for(const item of saved)checkReceipt(model,item,inputs,results);
+      for(const item of [...saved,native.report])checkReceipt(model,item,inputs,results);
       const a=results.original.stats,b=results.pr4.stats,c=results.bounded.stats;
-      set('Audit',num(rows.length)+' scenarios per client. Browser outputs match both macOS builds byte for byte. The browser simulates sensor I/O.');
+      set('Audit',num(rows.length)+' scenarios per client. All three output digests match the QNX 8 guest and both macOS builds. The browser simulates sensor I/O.');
       const text=[
         'The original printed all '+num(a.one+a.two)+' payloads damaged by one or two bit flips. '+(b.one+b.two+c.one+c.two===0?'PR #4 and Hub rejected every one.':'PR #4 accepted '+num(b.one+b.two)+'. Hub accepted '+num(c.one+c.two)+'.'),
         'Hub stopped on all '+num(c.stopped)+' sequences with three consecutive failures. There were '+num(c.transient)+' early stops in the remaining '+num(c.sequence-c.stopped)+' sequences.',
@@ -292,7 +298,9 @@ function mountSensor(bundle,kit){
     if(root.hidden){version++;return}
     if(run)return;
     try{
-      run=engine(model.clients);controls();preset('TTTTTT');$('Content').hidden=false;
+      run=engine(model.clients);
+      nativeCases=new Set(suite(capture).rows.map(row=>hex(row.input)));
+      controls();preset('TTTTTT');$('Content').hidden=false;
     }catch(e){set('Title','Sensor replay unavailable');set('Intro',e.message)}
   }
   addEventListener('hashchange',start);start();

@@ -107,7 +107,11 @@ Copy only the generated target-x86_64 directory to the matching test system. Run
 node check.mjs collect x86_64 results qnx-result.json
 ~~~
 
-The collector checks target metadata and each raw outcome against the host reference and WebAssembly. It does not attest where those files were created. Keep SDK and guest images private. A new QNX build and boot were not available for this release.
+The included verified/qnx.json is the output of a separate QNX 8.0.0 x86_64 guest boot in QEMU with two virtual CPUs. The clients were built with qcc -Vgcc_ntox86_64, GCC 12.2.0. The guest ran the C sample with simulated I²C input. Every 56-byte response went back to the host over serial. All 89,259 responses matched the reference and WebAssembly. The original and PR #4 missed all 12,800 persistent faults under the supervised policy. The repaired client detected every one with no early stops in the 2,825 other sequences. The three-reading example is a browser reduction of a six-reading guest case. The suite has no separate three-reading input.
+
+From the extracted kit, run `node check.mjs verify verified/qnx.json` to check the recorded digests against fresh C builds. From the full source repository, run `node climate/guest.mjs recording` to verify the normalized serial block, build manifest and every measured outcome. This is a replay. Use a fresh boot to test the guest again.
+
+The collector checks target metadata and each raw outcome against the host reference and WebAssembly. It does not attest where those files were created. Keep SDK and guest images private.
 
 ## Rebuild the browser clients
 
