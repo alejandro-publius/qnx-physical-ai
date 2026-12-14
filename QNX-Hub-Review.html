@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="hub-session" content="offline">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'wasm-unsafe-eval' 'sha256-aU+H0KNGyj9OgC7M01+p5IyPRI5FnW27NkkS3tiFr+8=' 'sha256-awcQUcwAujcc9HE28rJzvmuHuqHyEYFaH1HDonqGOvc=' 'sha256-ElPgi95MS3aa5eVzLRI5WF1HhqTqKqgjipcuT3m9MRw='; style-src 'unsafe-inline'; img-src data:; frame-src blob: about:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'wasm-unsafe-eval' 'sha256-+KDpv6x9UtFTQQ5mMrHTW+45XypYXC/t1cLa5Z4iAwQ=' 'sha256-awcQUcwAujcc9HE28rJzvmuHuqHyEYFaH1HDonqGOvc=' 'sha256-ElPgi95MS3aa5eVzLRI5WF1HhqTqKqgjipcuT3m9MRw='; style-src 'unsafe-inline'; img-src data:; frame-src blob: about:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="hub-home" content="">
 <meta name="play-start" content="">
@@ -993,6 +993,9 @@ small{color:var(--muted);overflow-wrap:anywhere}
 #sensor #stWhy{font-size:14px;line-height:1.5;background:#f1f5fc;border-radius:9px;padding:11px 13px;color:#334e71;margin:3px 0 13px}
 #sensor .st-tests{margin-top:16px}
 #sensor #stAudit{margin-top:9px}
+#sensor .st-reference{border-top:1px solid var(--st-line);margin-top:16px;padding-top:16px;font-size:14px;line-height:1.55}
+#sensor .st-reference p{margin:4px 0}
+#sensor .st-reference a{color:var(--st-accent);font-weight:580}
 #sensor #stSummary{margin-top:14px;font-size:14px;line-height:1.55}
 #sensor .st-finish{gap:16px;background:#eaf1ff;margin-top:16px;border-radius:14px;padding:19px 23px}
 #sensor .st-finish>div:first-child{flex:1 1 46%;min-width:min(285px,100%)}
@@ -1113,9 +1116,14 @@ small{color:var(--muted);overflow-wrap:anywhere}
     </div>
     <section class="st-box st-tests">
       <div class="st-line"><h2>Run the regression suite</h2><button id="stRun" class="st-primary">Test all 29,753 scenarios →</button></div>
-      <p id="stAudit" role="status">Compare all three C clients with saved macOS Arm64 and x86-64 results. The two builds ran on one Mac. QNX execution of this change is still pending.</p>
+      <p id="stAudit" role="status">Compare all three C clients with saved macOS Arm64 and x86-64 results. The two builds ran on one Mac.</p>
       <progress id="stProgress" hidden max="3" value="0" aria-label="Clients checked"></progress>
       <div id="stSummary" hidden></div>
+      <div class="st-reference">
+        <b>What ran on QNX 8?</b>
+        <p>The earlier SHT3x cleanup fix ran in QEMU when the I²C service stopped. That test covers a failed close. The three-reading policy above needs its own QNX run.</p>
+        <a href="#samples" id="stNative">Inspect the recorded cleanup test →</a>
+      </div>
     </section>
     <details class="st-info"><summary>Check another developer’s revision</summary>
       <button id="stKit">Download C kit ↓</button>
@@ -2189,6 +2197,14 @@ function mountSamples({samples,recovery,field},kit){
     $('Diff').querySelector('summary').textContent='Inspect the minimum patch · mask '+m;
   }
   document.querySelectorAll('[data-s-base]').forEach(n=>n.onclick=()=>{base=+n.dataset.sBase;rank();inspect()});
+  // A linked sensor replay opens the same upstream application in the older
+  // service-exit experiment. Do not conflate its patch with the CRC policy.
+  const fromSensor=document.getElementById('stNative');
+  if(fromSensor)fromSensor.onclick=event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    base=33;index=samples.findIndex(s=>s.id===7);
+    active=minima[index];rank();inspect();
+  };
   $('Reset').onclick=()=>{active=minima[index];inspect()};
   $('Log').onclick=()=>download(asBlob(field.apps),'apps.txt');
   $('Patch').onclick=()=>download(asBlob(field.patches[minima[index]]),'change.patch');
@@ -5712,7 +5728,7 @@ function mountSensor(bundle,kit){
       }
       for(const item of saved)checkReceipt(model,item,inputs,results);
       const a=results.original.stats,b=results.pr4.stats,c=results.bounded.stats;
-      set('Audit',num(rows.length)+' scenarios per client. Browser outputs match both macOS builds byte for byte. No QNX run is claimed for this repair.');
+      set('Audit',num(rows.length)+' scenarios per client. Browser outputs match both macOS builds byte for byte. The browser simulates sensor I/O.');
       const text=[
         'The original printed all '+num(a.one+a.two)+' payloads damaged by one or two bit flips. '+(b.one+b.two+c.one+c.two===0?'PR #4 and Hub rejected every one.':'PR #4 accepted '+num(b.one+b.two)+'. Hub accepted '+num(c.one+c.two)+'.'),
         'Hub stopped on all '+num(c.stopped)+' sequences with three consecutive failures. There were '+num(c.transient)+' early stops in the remaining '+num(c.sequence-c.stopped)+' sequences.',

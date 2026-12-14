@@ -14,7 +14,7 @@ async function journey(browser,width,origin,root){
   page.setDefaultTimeout(18000);
   const $=s=>page.locator(s),click=s=>$(s).click(),read=s=>$(s).innerText();
   page.on('pageerror',e=>errors.push(e.message.slice(0,180)));
-  page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,180))});
+  page.on('console',e=>{if(e.type()==='error')errors.push([page.url().slice(-45),e.location().lineNumber,e.text().slice(0,180)])});
   page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url().slice(0,128)])});
   await page.route(/^https?:/,route=>{
     const url=new URL(route.request().url());
@@ -26,7 +26,14 @@ async function journey(browser,width,origin,root){
     await page.evaluate(()=>document.fonts.ready);
     const issues=await page.evaluate(()=>{
       const root=document.documentElement,list=[];
-      if(root.scrollWidth>innerWidth+2)list.push(['page',root.scrollWidth,innerWidth]);
+      if(root.scrollWidth>innerWidth+2){
+        list.push(['page',root.scrollWidth,innerWidth]);
+        for(const node of document.querySelectorAll('body *')){
+          const right=node.getBoundingClientRect().right;
+          if(right>innerWidth+3&&node.clientWidth)list.push([node.id||node.getAttribute('class')||node.tagName,Math.round(right)]);
+          if(list.length>6)break;
+        }
+      }
       for(const n of document.querySelectorAll('.home-actions a,#sensor button,#sensor .st-actions,#sensor .st-events span,#sensor .st-card,#sensor .st-box,#stIntro,#stTitle')){
         if(!n.clientWidth||!n.getClientRects().length)continue;
         const r=n.getBoundingClientRect();
@@ -36,9 +43,10 @@ async function journey(browser,width,origin,root){
       return list;
     });
     if(issues.length)layout.push({name,issues:issues.slice(0,5)});
+    // Capturing the page should never inject a stylesheet into the marketplace.
     if(process.env.HUB_SCREENS&&(screen||issues.length)){
       const path=join(process.env.HUB_SCREENS,label+'-'+name+'.png');
-      await page.screenshot({path,animations:'disabled',fullPage:true});
+      await page.screenshot({path,caret:'initial',fullPage:true});
     }
   }
   try{
@@ -93,8 +101,12 @@ async function journey(browser,width,origin,root){
     await check('samples','#sRows button');
     await click('#samples a[href="#sensor"]');await check('offline','#stReduce');
     await click('#stReduce');await click('#stRecover');assert.match(await read('#stEffect'),/exit 0/);
+    await click('#stNative');await check('native','#sRows button');
+    assert.equal(await read('#sName'),'SHT3x sensor');
+    assert.match(await read('#sLines'),/L476/);
+    assert.match(await read('#sLines'),/L588/);
     for(const [hash,selector] of [['compare','#cxResult'],['lcd-compare','#cxResult'],['play','#pgBody'],['regression','#rgContent'],
-      ['checkouts','#rgContent'],['writes','#wOutcomes'],['restart','#r-cards'],['queue','#q-outcome'],['select','#fedit-16'],['patch','#swap'],['pulses','#pulse']]){
+      ['checkouts','#rgSuiteRows'],['writes','#wOutcomes'],['restart','#r-cards'],['queue','#q-outcome'],['select','#fedit-16'],['patch','#swap'],['pulses','#pulse']]){
       await page.evaluate(h=>new Promise(done=>{addEventListener('hashchange',()=>done(),{once:true});location.hash=h}),hash);
       await check(hash,selector);
     }

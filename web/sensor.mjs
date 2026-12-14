@@ -273,7 +273,7 @@ function mountSensor(bundle,kit){
       }
       for(const item of saved)checkReceipt(model,item,inputs,results);
       const a=results.original.stats,b=results.pr4.stats,c=results.bounded.stats;
-      set('Audit',num(rows.length)+' scenarios per client. Browser outputs match both macOS builds byte for byte. No QNX run is claimed for this repair.');
+      set('Audit',num(rows.length)+' scenarios per client. Browser outputs match both macOS builds byte for byte. The browser simulates sensor I/O.');
       const text=[
         'The original printed all '+num(a.one+a.two)+' payloads damaged by one or two bit flips. '+(b.one+b.two+c.one+c.two===0?'PR #4 and Hub rejected every one.':'PR #4 accepted '+num(b.one+b.two)+'. Hub accepted '+num(c.one+c.two)+'.'),
         'Hub stopped on all '+num(c.stopped)+' sequences with three consecutive failures. There were '+num(c.transient)+' early stops in the remaining '+num(c.sequence-c.stopped)+' sequences.',

@@ -16,7 +16,6 @@ With the configured Mac-QNX environment and MAC_QNX set to its directory, run `n
 
 ### Additional host checks
 
-
 ~~~sh
 node climate/check.mjs replay climate/example.json
 node scripts/check-sensor-stack.mjs host ../sensor-results
@@ -25,7 +24,9 @@ node --test tests/sensor.test.mjs
 
 The stack command creates a fresh sample tree, applies the combined local patch, checks the SHT3x C file against the policy, verifies its full scan, runs all seven service tests and writes JUnit results. Use **stage** instead of **host** to also prepare two separate target jobs. With an existing local [guest runner](twins/bench/i2c/checkout/README.md), **qnx** executes the seven-client service job. The [sensor job](climate/README.md) is built and collected separately. Both require configured QNX tools. The kit includes no guest or SDK.
 
-For local interaction tests with jsdom available, run **node scripts/sensor-dom.cjs** and **node --experimental-vm-modules scripts/marketplace-dom.cjs**. The latter directly calls the server's read handlers in memory. It tests marketplace search, target filters and export without opening a port.
+Choose **Inspect the recorded cleanup test** to open the earlier SHT3x QNX run at the relevant source and console lines. The library passes the error up in both recordings. The additional caller check is what changes the exit code in that experiment. This is separate from the three-reading policy.
+
+To repeat the graphical checks with Playwright and both browser engines installed, run `node scripts/journey-browser.cjs`. For a clean local handoff rehearsal with jsdom, run `node scripts/sensor-handoff-dom.cjs`. For local interaction tests with jsdom available, run **node scripts/sensor-dom.cjs** and **node --experimental-vm-modules scripts/marketplace-dom.cjs**. The latter directly calls the server's read handlers in memory. It tests marketplace search, target filters and export without opening a port.
 
 ## What broke while the pass count stayed the same?
 

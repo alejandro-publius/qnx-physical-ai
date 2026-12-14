@@ -58,6 +58,9 @@
 #sensor #stWhy{font-size:14px;line-height:1.5;background:#f1f5fc;border-radius:9px;padding:11px 13px;color:#334e71;margin:3px 0 13px}
 #sensor .st-tests{margin-top:16px}
 #sensor #stAudit{margin-top:9px}
+#sensor .st-reference{border-top:1px solid var(--st-line);margin-top:16px;padding-top:16px;font-size:14px;line-height:1.55}
+#sensor .st-reference p{margin:4px 0}
+#sensor .st-reference a{color:var(--st-accent);font-weight:580}
 #sensor #stSummary{margin-top:14px;font-size:14px;line-height:1.55}
 #sensor .st-finish{gap:16px;background:#eaf1ff;margin-top:16px;border-radius:14px;padding:19px 23px}
 #sensor .st-finish>div:first-child{flex:1 1 46%;min-width:min(285px,100%)}

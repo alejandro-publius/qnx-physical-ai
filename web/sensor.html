@@ -48,9 +48,14 @@
     </div>
     <section class="st-box st-tests">
       <div class="st-line"><h2>Run the regression suite</h2><button id="stRun" class="st-primary">Test all 29,753 scenarios →</button></div>
-      <p id="stAudit" role="status">Compare all three C clients with saved macOS Arm64 and x86-64 results. The two builds ran on one Mac. QNX execution of this change is still pending.</p>
+      <p id="stAudit" role="status">Compare all three C clients with saved macOS Arm64 and x86-64 results. The two builds ran on one Mac.</p>
       <progress id="stProgress" hidden max="3" value="0" aria-label="Clients checked"></progress>
       <div id="stSummary" hidden></div>
+      <div class="st-reference">
+        <b>What ran on QNX 8?</b>
+        <p>The earlier SHT3x cleanup fix ran in QEMU when the I²C service stopped. That test covers a failed close. The three-reading policy above needs its own QNX run.</p>
+        <a href="#samples" id="stNative">Inspect the recorded cleanup test →</a>
+      </div>
     </section>
     <details class="st-info"><summary>Check another developer’s revision</summary>
       <button id="stKit">Download C kit ↓</button>

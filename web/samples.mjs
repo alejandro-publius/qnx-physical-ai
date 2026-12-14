@@ -74,6 +74,14 @@ export function mountSamples({samples,recovery,field},kit){
     $('Diff').querySelector('summary').textContent='Inspect the minimum patch · mask '+m;
   }
   document.querySelectorAll('[data-s-base]').forEach(n=>n.onclick=()=>{base=+n.dataset.sBase;rank();inspect()});
+  // A linked sensor replay opens the same upstream application in the older
+  // service-exit experiment. Do not conflate its patch with the CRC policy.
+  const fromSensor=document.getElementById('stNative');
+  if(fromSensor)fromSensor.onclick=event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    base=33;index=samples.findIndex(s=>s.id===7);
+    active=minima[index];rank();inspect();
+  };
   $('Reset').onclick=()=>{active=minima[index];inspect()};
   $('Log').onclick=()=>download(asBlob(field.apps),'apps.txt');
   $('Patch').onclick=()=>download(asBlob(field.patches[minima[index]]),'change.patch');

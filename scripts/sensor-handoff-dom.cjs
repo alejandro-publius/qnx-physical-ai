@@ -43,6 +43,11 @@ async function main(){
     assert.match(get('Notice').textContent,/request.json/);
     fs.appendFileSync(path.join(dir,'change.patch'),'altered\n');
     assert.throws(()=>cli(),/patch differs/);
+    get('Native').dispatchEvent(new p.w.MouseEvent('click',{bubbles:true,cancelable:true}));
+    assert.equal(p.el('sName').textContent,'SHT3x sensor');
+    assert.match(p.el('sCompare').textContent,/service exit/);
+    assert.match(p.el('sLines').textContent,/L476/);
+    assert.match(p.el('sLines').textContent,/L588/);
     assert.deepEqual(network,[]);
     if(process.argv[2])fs.writeFileSync(process.argv[2],bytes,{flag:'wx',mode:0o600});
     console.log('PASS third reading, clean patch application, 89,259 outcomes, restored request, wrong request, altered patch, altered return and duplicate rejection.');
