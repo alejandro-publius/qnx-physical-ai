@@ -249,7 +249,7 @@ const external = {
 const projects = [
   {
     url: '/select.html#sensor', name: 'SHT31 sensor replay', kind: 'sensor', label: 'Recorded data · Host + WebAssembly', host: true,
-    description: 'Flip a bit, compare three C clients and save a failing case for a maintainer.',
+    description: 'Find the three bad readings that look like success. Test the fix and package the exact case for review.',
     keywords: 'sht3x crc checksum temperature humidity sigrok raspberry pi i2c sensor corruption pr #4 repair'
   },
   {
@@ -301,13 +301,9 @@ function home() {
     <div class="home-lead">
       <div class="signal-label"><i></i> Community marketplace <span></span> QNX OS 8.0</div>
       <h1>Share a fix.<br><em>Prove it on QNX.</em></h1>
-      <p>Pick a project, replay its failure and return a tested change. Your teammate can run the same check on the next revision.</p>
+      <p>Why does a sensor report success with no usable data? Replay the failure, compare three C programs and hand a maintainer a patch they can test.</p>
       <div class="home-actions">
-        <a class="solid" href="/select.html#play">Run the LCD sample ${I('arrow',18)}</a>
-        <a href="/select.html#samples">Check seven samples</a>
-        <a href="/select.html#restart">Replay a queue restart</a>
-        <a href="/select.html#regression">Test your own fix</a>
-        <a href="/patch.html">Review a fix</a>
+        <a class="solid" href="/select.html#sensor">Replay the sensor failure ${I('arrow',18)}</a>
         <a href="#registry">${I('grid',17)} Explore projects</a>
       </div>
     </div>
@@ -320,6 +316,14 @@ function home() {
     <div class="section-line"><h2 id="platform-title">Featured projects</h2>
       <a href="#codelab" class="hub-text-link">Start the codelab ${I('arrow',16)}</a></div>
     <div class="portals">${projectCards(projects)}</div>
+    <nav aria-label="More ways to test a project" class="home-actions more-projects">
+      <a href="/select.html#play">Run the LCD sample</a>
+      <a href="/select.html#samples">Check seven samples</a>
+      <a href="/select.html#restart">Replay a queue restart</a>
+      <a href="/select.html">Find a fix</a>
+      <a href="/select.html#regression">Test your own fix</a>
+      <a href="/patch.html">Review a fix</a>
+    </nav>
     <a class="e-local hub-text-link" href="#address">Review a public QNX change · Why 065 becomes 53 ${I('arrow',16)}</a>
   </section>
   <section class="home-recent"><div class="section-line"><h2>Community workflows</h2>

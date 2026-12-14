@@ -49,7 +49,7 @@ const watch=t=>{
     assert.deepEqual(await peer.locator('#review-output strong').allTextContents(),['Fail','Pass','Fail']);
     await peer.close();console.log('PASS extracted kit, new C builds, fresh browser import and rejection of a changed decision');
   }
-  await t.locator('#tabs a').last().click();
+  await t.locator('#tabs a[href="#pulses"]').click();
   const pulse=t.frameLocator('#pulse');
   await pulse.locator('#trApply').waitFor();
   assert.equal(await pulse.locator('.trVerdict h2').innerText(),'False alert');

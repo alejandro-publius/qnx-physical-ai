@@ -19,7 +19,8 @@ cd /vm
 bash src/image.sh 2>&1 | tee "$out/build.log"
 sha256sum -c build.sha256
 cp build.sha256 "$out/"
-if [[ -f "$out/bulk" ]]; then node "$kit/bulk.mjs" seal "$out"
+if [[ -f "$out/sensor-plan.json" ]]; then node "$kit/../climate/guest.mjs" seal "$out"
+elif [[ -f "$out/bulk" ]]; then node "$kit/bulk.mjs" seal "$out"
 else node "$kit/guest.mjs" seal "$out"
 fi
 qemu-system-x86_64 -machine pc,accel=tcg -cpu max -smp "$cpus" -m 1024 \

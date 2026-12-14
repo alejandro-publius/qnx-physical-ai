@@ -4,6 +4,16 @@ The upstream Raspberry Pi temperature sample prints sensor data without checking
 
 Hub proposes a configurable limit of three failed measurement attempts in a row. A valid reading resets the count. A failed command, read or checksum counts once. At the limit the program stops measuring, calls cleanup once and returns 1. This is an attempt count. There is no elapsed-time guarantee or timeout for a blocked I²C call. A real supervisor must handle restarts and backoff separately.
 
+## Private review
+
+If the folder contains request.json, it includes the selected sensor readings and the observations to reproduce. Review the source and change.patch before running it. Use a fresh extraction on macOS or Linux with Git, Node 22.14+ and a C11 compiler named cc. No package install, credentials, network or hardware are required.
+
+1. In the extracted folder, run `node review.mjs`. It first runs the original sample and the checksum-only revision. It then applies change.patch to a clean temporary copy of the original and compiles that result. The three clients each run the selected case and the full 29,753-case suite.
+2. Check the printed readings, exit codes and cleanup counts. For the default three damaged readings, the original prints three, PR #4 discards three and exits 0 at the normal stop, and the repair discards three, cleans up once and exits 1. Other selections will produce different results. If a step fails, retain the error and report it privately.
+3. Keep the kit private. The script writes return.json without sending it anywhere. If requested, return only that file and your observations privately. It includes the case, architecture, OS family and result digests. It omits your name and local paths.
+
+The sender can open request.json in the sensor viewer, then return.json, or run `node review.mjs verify /path/to/return.json` in their original extracted folder. The checker rejects a different request, selected input, patch or measurement. Matching files cannot establish who ran the test. Keep separate notes on who tested it, the environment and what surprised them. A second run by the author is a rehearsal.
+
 ## Try it offline
 
 Run in this folder with Node 22.14+ and a C11 compiler named cc. No downloads, board or QNX installation are needed. Only compile trusted code.

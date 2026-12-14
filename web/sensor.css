@@ -77,3 +77,24 @@
 #stBack:disabled,#stNext:disabled,#stReduce:disabled{opacity:.65;cursor:default}
 #sensor .st-card.st-import{border-radius:8px;padding:12px;margin-top:12px;background:#f0f4ff}
 #sensor .st-events span{overflow-wrap:anywhere}
+#sensor .st-guide{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px;color:var(--st-copy);font-size:14px}
+#sensor [hidden]{display:none!important}
+#sensor #stPending{padding:10px 12px;margin-top:12px;background:#eaf1ff;color:#244574;border-radius:8px}
+#sensor #stEffect{font-weight:540}
+#sensor .st-hero{margin-bottom:16px}
+#sensor .st-events:has(>span:nth-child(3):last-child),#sensor #stTimeline:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+#sensor #stBundle,#sensor #stHandoff{color:#1c43b3;border-color:#acbfe7}
+@media(max-width:1040px){
+  #sensor .st-result{grid-row:1}
+  #sensor .st-guide{gap:9px}
+}
+@media(max-width:540px){
+  #sensor .st-sections,#sensor header .st-actions{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;align-items:stretch}
+  #sensor .st-sections a,#sensor header .st-actions button{display:grid;align-items:center;padding:7px 3px}
+  #sensor .st-hero{margin-top:16px}
+  #sensor .st-card{padding:10px 0}
+  #sensor #stEffect{font-size:13px}
+  #sensor .st-card .st-line{gap:3px}
+  #sensor .st-meta{gap:6px}
+  #sensor .st-meta b{margin-left:1px}
+}

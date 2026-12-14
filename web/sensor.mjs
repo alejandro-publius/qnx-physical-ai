@@ -11,6 +11,13 @@ function mountSensor(bundle,kit){
   const num=n=>n.toLocaleString('en-US'),hex2=n=>n.toString(16).toUpperCase().padStart(2,'0');
   const sha=async bytes=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
   const frames=validateFrames(capture),sourceCopy=input=>Array.from({length:input[0]},(_,i)=>reading(input,i).slice());
+  let pending=null;
+  const broken=hex(encode(frames,'TTT')),recovered=hex(encode(frames,'TT.'));
+  function showPending(){
+    $('Pending').hidden=!pending;
+    if(pending)set('Pending','Review '+pending.id.slice(0,8)+' · '+(pending.replay.input===hex(input)?'current replay':'another replay')+
+      ' · Extract the kit and run node review.mjs. Open return.json here. After a reload, open request.json first.');
+  }
   let review=null,position=0,input,index=0,byte=0,pattern,source,baseline,run,verified,version=0;
   function clearReview(){
     review=null;$('Revision').hidden=true;
@@ -85,6 +92,10 @@ function mountSensor(bundle,kit){
       lead=corrupt?'The original client prints '+corrupt+(corrupt===1?' reading with an invalid checksum. PR #4 and Hub discard it.':' readings with invalid checksums. PR #4 and Hub discard them.'):'The I²C operation failed. This sequence does not contain three consecutive invalid readings.';
       why='An isolated fault does not end the sample. The repaired client counts consecutive invalid measurements, including failed bus operations.';
     }
+    const key=hex(input),canToggle=!review&&(key===broken||key===recovered);
+    const restored=key===recovered;
+    if(canToggle&&restored)lead='Reading 3 passes both checksums. Hub clears the two failures, prints the valid reading and exits 0 at the normal stop.';
+    if(canToggle&&!restored)lead='After three bad readings, PR #4 reports success at shutdown. Hub stops, cleans up and returns 1 so a supervisor can respond.';
     set('Title',title);set('Intro',lead);set('Why',why);
     set('Source',pattern==='......'?'sigrok · SHT31':source);set('Count',input[0]+' scheduled');
     for(const b of $('Scenarios').children)b.setAttribute('aria-pressed',String(pattern===b.dataset.climate));
@@ -140,14 +151,26 @@ function mountSensor(bundle,kit){
       const selected=review.failures[position]??0;
       set('Observed',$('Observed').textContent+'\n\nSource reported by host · '+review.source+'\nAll outputs · '+review.digest+'\nHub bytes · '+hex(raw[2])+'\nHost bytes · '+hex(review.at(selected)));
     }
-    $('Reduce').hidden=!!review;
     const reduced=review?null:minimize(run,input);
+    $('Guide').hidden=!canToggle&&(!reduced||reduced.input[0]===input[0]);
+    $('Reduce').hidden=!!review||canToggle;
+    $('Recover').hidden=!canToggle;
+    set('Recover',restored?'Corrupt reading 3':'Restore reading 3');
+    set('Effect',canToggle?'Hub exit '+fixed.exit+' · '+fixed.printed+' printed · '+fixed.cleanups+' cleanup':
+      'Keep the same failure with the fewest consecutive readings.');
+    $('Recover').onclick=()=>{
+      const next=encode(frames,restored?'TTT':'TT.');
+      loadCase(next,'Three-reading replay','',frames.slice(0,3));index=2;draw();
+      $('Recover').focus({preventScroll:true});
+    };
+    showPending();
     $('Reduce').disabled=!reduced||reduced.input[0]===input[0];
     set('Reduce',!reduced?'No failure to isolate':reduced.input[0]===input[0]?'Shortest matching window':'Reduce to '+reduced.input[0]+(reduced.input[0]===1?' reading':' readings'));
     $('Reduce').onclick=()=>{
       if(!reduced)return;
       const n=input[0],m=reduced.input[0],begin=reduced.start;
       loadCase(reduced.input,'Reduced replay','',baseline.slice(begin,begin+m));
+      if(!$('Recover').hidden)$('Recover').focus({preventScroll:true});
       notify('Reduced '+n+' readings to '+m+'. The same '+(reduced.reason==='persistent'?'exit-code difference':'checksum failure')+' remains. All shorter contiguous windows were checked.');
     };
   }
@@ -179,6 +202,17 @@ function mountSensor(bundle,kit){
     $('Patch').onclick=()=>save('sht3x-complete.patch',patch);
     $('All').onclick=()=>save('all-seven.patch',full);
     $('Add').onclick=()=>save('sht3x-after-pr4.patch',increment);
+    $('Handoff').onclick=$('Bundle').onclick=()=>{
+      try{
+        const id=hex(crypto.getRandomValues(new Uint8Array(16)));
+        const request=requestFor(id,bundle.patchHash,packet(model,run,input));
+        const archive=appendSelection(kit,request,patch);
+        download(archive,'QNX-Sensor-Review-'+id.slice(0,8)+'.zip');
+        version++;pending=request;showPending();
+        notify('Review kit prepared locally. It contains the selected readings, C sources, patch and checker. Nothing was sent.');
+        $('Notice').scrollIntoView({block:'nearest'});
+      }catch(e){notify(e.message,true)}
+    };
     $('Kit').onclick=()=>save('QNX-Sensor-Kit.zip',kit,'application/zip');
     set('Code',increment);
     $('Run').onclick=()=>{verified=null;$('Summary').hidden=true;audit().catch(e=>notify(e.message,true))};
@@ -191,7 +225,20 @@ function mountSensor(bundle,kit){
         ensure(file.size>0&&(zipped||file.size<=32768),'Choose a case, a receipt or a compressed scan.');
         const value=await reviewIO.filePacket(file,zipped);
         if(ticket!==version)return;
-        if(value?.schema==='hub.sht31.scan/1'){
+        if(value?.schema==='hub.sht31.request/1'){
+          const selected=inspectRequest(model,run,bundle.patchHash,value);
+          pending=value;loadCase(selected,'Review request');
+          notify('Review '+pending.id.slice(0,8)+' restored. Open return.json to compare the measurements.');
+        }else if(value?.schema==='hub.sht31.return/1'){
+          ensure(pending,'Open the request.json from your original kit first.');
+          notify('Checking all three programs against the returned measurements…');
+          const {inputs,results}=await audit();
+          if(ticket!==version)return;
+          const {input:next,target}=inspectReturn(model,run,bundle.patchHash,pending,value,inputs,results);
+          const id=pending.id.slice(0,8);pending=null;
+          loadCase(next,'Checked return');
+          notify('Review '+id+' matched this case, patch and all 89,259 outcomes. Reported host · '+target+'. The operator is unverified.');
+        }else if(value?.schema==='hub.sht31.scan/1'){
           const candidate=await inspectScan(model,value,suite(capture),sha);
           if(ticket!==version)return;
           review=candidate;selectDifference(0);

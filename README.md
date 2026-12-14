@@ -8,7 +8,14 @@
 
 The sample prints a reading with a corrupted bit. [PR #4 by Mohit242-bit](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/4) rejects it. What should a supervisor see when no good data gets through? **Sensor data** runs the original, PR #4 and a proposal for supervised applications. The proposal exits with an error after three consecutive failures, while a good reading resets the counter.
 
-Try **Reduce to 3 readings**, then **Save case**. A second developer can recompile a trusted change, return all measured outcomes as a compressed file and review the first disagreement in the browser. The capture supplies 12 real sensor responses. Faults and bus operations are simulated. The test covers 29,753 scenarios per client with macOS Arm64, translated x86-64 and WebAssembly. The modified sensor code still needs a new QNX run.
+Open **Replay the sensor failure**. Choose **Reduce to 3 readings**. Toggle **Restore reading 3** to see the repaired program switch from exit 1 to exit 0. Choose **Corrupt reading 3** to recover the failure, then **Download review kit**. A maintainer can run `node review.mjs` in the extracted kit to apply the patch to a fresh copy and compile it. Open the returned file with **Open result** to check the selection, patch and full suite. [Review instructions](climate/README.md#private-review) describe the evidence and its limits.
+
+### Running the full sensor suite in QNX 8
+
+With the configured Mac-QNX environment and MAC_QNX set to its directory, run `node climate/guest.mjs qnx ../new-sensor-run`. On Linux, use a disposable SDK machine with an empty writable /vm and the prerequisites in [the guest instructions](lcd/README.md). Each run requires a new output directory. QEMU has networking disabled. The guest executes three x86-64 C clients against simulated I²C inputs. Only the inputs and programs are embedded. The host decodes all 56 bytes per outcome, checks the guest configuration, build manifest, source and boot ID, then compares every output to the reference and WebAssembly. Keep the directory private and run `node climate/guest.mjs verify ../new-sensor-run` to recheck it. The verified result.json can be opened in the sensor viewer. The serial logs are reproducible evidence and cannot authenticate a machine or operator. For a host-only rehearsal, use `node climate/guest.mjs rehearse ../new-host-run`.
+
+### Additional host checks
+
 
 ~~~sh
 node climate/check.mjs replay climate/example.json

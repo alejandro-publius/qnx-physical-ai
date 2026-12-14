@@ -1,7 +1,7 @@
 <main class="wrap" id="sensor" aria-label="SHT31 sensor replay" hidden>
   <header class="st-line">
     <div class="st-sections"><a href="#compare">Service restart</a><a href="#lcd-compare">LCD writes</a><a href="#sensor" aria-current="page">Sensor data</a></div>
-    <div class="st-actions"><input id="stFile" type="file" hidden accept=".json,.gz"><button id="stOpen">Open result</button><button id="stCase">Save case ↓</button><button class="st-primary" id="stKit">Download C kit ↓</button></div>
+    <div class="st-actions"><input id="stFile" type="file" hidden accept=".json,.gz"><button id="stOpen">Open result</button><button id="stCase">Save case ↓</button><button id="stHandoff">Download review kit ↓</button></div>
   </header>
   <div id="stNotice" role="status" hidden></div>
   <section id="stRevision" class="st-box" hidden aria-label="Imported host measurements">
@@ -14,6 +14,14 @@
   <section class="st-hero" aria-live="polite">
     <div class="st-meta"><span>QNX samples</span> / SHT3x <code>4d3db29</code> <b>Live C · WebAssembly</b></div>
     <h1 id="stTitle">Starting three C clients…</h1><p id="stIntro"></p>
+    <div class="st-guide" id="stGuide" hidden>
+      <div class="st-actions">
+        <button id="stReduce" class="st-primary">Find shortest replay</button>
+        <button id="stRecover" class="st-primary" hidden>Restore reading 3</button>
+      </div>
+      <span id="stEffect"></span>
+    </div>
+    <p id="stPending" hidden></p>
   </section>
   <div id="stContent" hidden>
     <div class="st-grid">
@@ -34,7 +42,7 @@
         <div class="st-line"><h2>What each client reported</h2><span id="stCount"></span></div>
         <div id="stOutcomes"></div>
         <div id="stWhy"></div>
-        <div class="st-line"><button id="stReduce">Find shortest replay</button><button id="stReset">Reset input</button></div>
+        <div class="st-line"><button id="stReset">Reset input</button><button id="stBundle">Package this case ↓</button></div>
         <details id="stInspect"><summary>Inspect output and source hashes</summary><pre id="stObserved"></pre></details>
       </section>
     </div>
@@ -45,6 +53,7 @@
       <div id="stSummary" hidden></div>
     </section>
     <details class="st-info"><summary>Check another developer’s revision</summary>
+      <button id="stKit">Download C kit ↓</button>
       <p>Download the C kit, extract it and run this command on a trusted local source file. Choose <b>Open result</b> above and select scan.json.gz. The viewer checks every recorded output against Hub’s policy. It never runs code from a report.</p>
       <pre>node check.mjs candidate your-sample.c scan.json.gz</pre>
       <p>Review a difference and choose <b>Save case</b>. To reproduce that input or the complete scan locally, run these commands with the same trusted source file.</p>

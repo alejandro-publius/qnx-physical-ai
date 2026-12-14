@@ -57,3 +57,42 @@ jobs:
           node "$RUNNER_TEMP/demo/.qnxhub/run.mjs" "$digest" > "$RUNNER_TEMP/host.json"
           node hub.mjs verify "$RUNNER_TEMP/host.json"
           cat "$RUNNER_TEMP/host.json"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install isolated browser test dependencies
+        id: browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/checks" --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/checks/node_modules/.bin/playwright" install --with-deps chromium webkit
+          echo "NODE_PATH=$RUNNER_TEMP/checks/node_modules" >> "$GITHUB_ENV"
+          echo "HUB_SCREENS=$RUNNER_TEMP/screens" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/screens"
+      - name: Test marketplace, live sensor repair and review handoff
+        run: node scripts/journey-browser.cjs
+      - name: Keep fixture screenshots for a week
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-checks
+          path: ${{ runner.temp }}/screens
+          retention-days: 7
+      - name: Check the offline labs, imports and fresh host builds
+        if: always() && steps.browsers.outcome == 'success' && !cancelled()
+        run: |
+          failed=0
+          for suite in samples queue lcd recovery review; do
+            echo "::group::$suite"
+            node "scripts/$suite-browser.cjs" || failed=1
+            echo "::endgroup::"
+          done
+          node scripts/review-browser.cjs --webkit || failed=1
+          exit "$failed"

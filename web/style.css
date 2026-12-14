@@ -1642,3 +1642,5 @@ html[data-workspace] main:not(:focus-visible) {outline:0}
 .sensor .art-face{background-color:#eef9f6;color:#007362}
 .compare .art-face{background-color:#f0f5fc;color:#245fbc}
 @media(min-width:1051px){.portals:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.home-actions.more-projects {gap:10px 24px;margin:24px 0 0}
+.home-actions.more-projects a {font-size:14px;font-weight:550}

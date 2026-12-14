@@ -47,7 +47,7 @@ export function buildReview() {
   const {kit:sensorKit,...sensor}=sensorBundle();
   const sensorJS=[
     '(()=>{',
-    ...['climate/model.mjs','climate/replay.mjs','climate/scan.mjs','web/sensor.mjs'].map(p=>inline(p).replace(/^import .*$/gm,'')),
+    ...['climate/model.mjs','climate/replay.mjs','climate/handoff.mjs','climate/scan.mjs','web/sensor.mjs'].map(p=>inline(p).replace(/^import .*$/gm,'')),
     'mountSensor('+embed(sensor)+',sensorBytes);})();'
   ].join('\n');
   const rb=recoveryBundle();

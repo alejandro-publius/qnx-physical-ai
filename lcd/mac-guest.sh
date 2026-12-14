@@ -31,7 +31,8 @@ COPYFILE_DISABLE=1 /usr/bin/tar --no-xattrs --format ustar -C "$out" -cf - src |
     bash -ec 'cd /vm; tar -xf -; bash src/image.sh' 2>&1 | tee "$out/build.log"
 docker run --rm --pull=never --platform linux/arm64 --network none --volume "$vmvol:/image:ro" \
   --entrypoint /bin/cat "$guest_img" /image/build.sha256 > "$out/build.sha256"
-if [[ -f "$out/bulk" ]]; then node "$kit/bulk.mjs" seal "$out"
+if [[ -f "$out/sensor-plan.json" ]]; then node "$kit/../climate/guest.mjs" seal "$out"
+elif [[ -f "$out/bulk" ]]; then node "$kit/bulk.mjs" seal "$out"
 else node "$kit/guest.mjs" seal "$out"
 fi
 runid="hub8-i2c-$nonce"
