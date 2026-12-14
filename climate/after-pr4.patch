@@ -1,0 +1,67 @@
+diff --git a/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c b/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c
+--- a/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c
++++ b/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c
+@@ -14,6 +14,8 @@
+  * limitations under the License.
+  */
+ 
++// Modified for QNX Hub. Includes the CRC check by Mohit242-bit (QNX samples PR #4).
++// A persistent measurement failure now reaches the process supervisor.
+ #include <stdio.h>      // For standard input/output functions
+ #include <stdint.h>     // For fixed-size integer types like uint8_t, uint16_t
+ #include <string.h>     // For memory functions if needed
+@@ -30,6 +32,14 @@
+ const uint8_t SHT3X_BREAK_CMD[]   = {0x30, 0x93}; // Soft reset "break" command
+ const uint8_t SHT3X_SRESET_CMD[]  = {0x30, 0xA2}; // Software reset command
+ const uint8_t SHT3X_MEASURE_CMD[] = {0x2C, 0x06}; // High repeatability, no clock stretching
++
++// Policy in measurement attempts, independent of the sampling interval.
++#ifndef SHT3X_FAILURE_LIMIT
++#define SHT3X_FAILURE_LIMIT 3
++#endif
++#if SHT3X_FAILURE_LIMIT < 1 || SHT3X_FAILURE_LIMIT > 65535
++#error "SHT3X_FAILURE_LIMIT must be between 1 and 65535"
++#endif
+ 
+ // Struct to hold sensor data
+ typedef struct {
+@@ -136,9 +146,13 @@
+ // Main application entry point
+ int main() {
+ 
++    unsigned consecutive_failures = 0;
++    int failed = 0;
++
+     // Initialize the sensor
+     if (sht3x_init() != 0) {
+-        return -1;
++        (void)smbus_cleanup(BUS);
++        return 1;
+     }
+ 
+     // Register signal handlers
+@@ -150,7 +164,13 @@
+ 
+         if (!reading.valid) {
+             printf("SHT3X: Failed to get valid reading\n");
++            if (++consecutive_failures >= SHT3X_FAILURE_LIMIT) {
++                printf("SHT3X: measurement failure limit reached\n");
++                failed = 1;
++                break;
++            }
+         } else {
++            consecutive_failures = 0;
+             printf("Temp: %.2f°C, Humidity: %.2f%%\n", reading.temperature, reading.humidity);
+         }
+ 
+@@ -158,6 +178,8 @@
+     }
+ 
+     // Clean up I2C resources
+-    smbus_cleanup(BUS);
+-    return 0;
++    if (smbus_cleanup(BUS) != I2C_SUCCESS) {
++        failed = 1;
++    }
++    return failed;
+ }

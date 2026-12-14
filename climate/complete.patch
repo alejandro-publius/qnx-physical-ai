@@ -1,0 +1,100 @@
+diff --git a/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c b/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c
+--- a/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c
++++ b/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c
+@@ -14,6 +14,8 @@
+  * limitations under the License.
+  */
+ 
++// Modified for QNX Hub. Includes the CRC check by Mohit242-bit (QNX samples PR #4).
++// A persistent measurement failure now reaches the process supervisor.
+ #include <stdio.h>      // For standard input/output functions
+ #include <stdint.h>     // For fixed-size integer types like uint8_t, uint16_t
+ #include <string.h>     // For memory functions if needed
+@@ -30,6 +32,14 @@
+ const uint8_t SHT3X_BREAK_CMD[]   = {0x30, 0x93}; // Soft reset "break" command
+ const uint8_t SHT3X_SRESET_CMD[]  = {0x30, 0xA2}; // Software reset command
+ const uint8_t SHT3X_MEASURE_CMD[] = {0x2C, 0x06}; // High repeatability, no clock stretching
++
++// Policy in measurement attempts, independent of the sampling interval.
++#ifndef SHT3X_FAILURE_LIMIT
++#define SHT3X_FAILURE_LIMIT 3
++#endif
++#if SHT3X_FAILURE_LIMIT < 1 || SHT3X_FAILURE_LIMIT > 65535
++#error "SHT3X_FAILURE_LIMIT must be between 1 and 65535"
++#endif
+ 
+ // Struct to hold sensor data
+ typedef struct {
+@@ -62,6 +72,18 @@
+     return 0;  // Success
+ }
+ 
++// CRC-8 from the SHT3x datasheet (section 4.12): polynomial 0x31, initial value 0xFF.
++static uint8_t sht3x_crc8(const uint8_t *data, int len) {
++    uint8_t crc = 0xFF;
++    for (int i = 0; i < len; i++) {
++        crc ^= data[i];
++        for (int bit = 0; bit < 8; bit++) {
++            crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x31) : (uint8_t)(crc << 1);
++        }
++    }
++    return crc;
++}
++
+ // Read data from the SHT3X sensor and return it in a SHT3XData struct
+ SHT3XData sht3x_read() {
+     SHT3XData data = {0};         // Initialize all fields to 0
+@@ -79,6 +101,13 @@
+     // Read 6 bytes: temp (2 bytes) + CRC (1), humidity (2 bytes) + CRC (1)
+     if (smbus_read_block(BUS, SHT3X_ADDR, rawData, sizeof(rawData)) != I2C_SUCCESS) {
+         printf("SHT3X: Failed to read data\n");
++        data.valid = 0;
++        return data;
++    }
++
++    // Each value is followed by its CRC. A reading damaged on the bus is discarded, not printed.
++    if (sht3x_crc8(&rawData[0], 2) != rawData[2] || sht3x_crc8(&rawData[3], 2) != rawData[5]) {
++        printf("SHT3X: CRC mismatch, reading discarded\n");
+         data.valid = 0;
+         return data;
+     }
+@@ -117,9 +146,13 @@
+ // Main application entry point
+ int main() {
+ 
++    unsigned consecutive_failures = 0;
++    int failed = 0;
++
+     // Initialize the sensor
+     if (sht3x_init() != 0) {
+-        return -1;
++        (void)smbus_cleanup(BUS);
++        return 1;
+     }
+ 
+     // Register signal handlers
+@@ -131,7 +164,13 @@
+ 
+         if (!reading.valid) {
+             printf("SHT3X: Failed to get valid reading\n");
++            if (++consecutive_failures >= SHT3X_FAILURE_LIMIT) {
++                printf("SHT3X: measurement failure limit reached\n");
++                failed = 1;
++                break;
++            }
+         } else {
++            consecutive_failures = 0;
+             printf("Temp: %.2f°C, Humidity: %.2f%%\n", reading.temperature, reading.humidity);
+         }
+ 
+@@ -139,6 +178,8 @@
+     }
+ 
+     // Clean up I2C resources
+-    smbus_cleanup(BUS);
+-    return 0;
++    if (smbus_cleanup(BUS) != I2C_SUCCESS) {
++        failed = 1;
++    }
++    return failed;
+ }

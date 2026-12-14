@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.16)
+project(HubCheckout NONE)
+include(CTest)
+find_program(NODE_EXECUTABLE node)
+set(HUB_CHECKOUT "" CACHE PATH "Trusted QNX sample checkout")
+if(NOT NODE_EXECUTABLE OR NOT IS_DIRECTORY "${HUB_CHECKOUT}")
+  message(FATAL_ERROR "Set HUB_CHECKOUT to your local sample tree. Node.js 22.14+ is required.")
+endif()
+add_test(NAME sample_cleanup_and_recovery
+  COMMAND "${NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/check.mjs" test "${HUB_CHECKOUT}")

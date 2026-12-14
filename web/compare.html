@@ -1,0 +1,50 @@
+<main class="wrap" id="compare" hidden aria-label="Compare sample revisions">
+  <header class="cx-bar">
+    <div class="cx-modes" aria-label="Experiment">
+      <button id="cxNative" aria-pressed="true">Service restart</button>
+      <button id="cxLive" aria-pressed="false">LCD writes</button>
+      <a class="cx-sensor" href="#sensor">Sensor data</a>
+    </div>
+    <div class="cx-actions">
+      <button id="cxImport" aria-expanded="false" aria-controls="cxFiles">Open two scans</button>
+      <button id="cxNote" disabled>Save review ↓</button>
+      <button class="cx-primary" id="cxKit">Download test kit ↓</button>
+    </div>
+  </header>
+  <form id="cxFiles" hidden>
+    <p>Open two complete LCD host scans. Choose the baseline first. Files stay on this device.</p>
+    <div class="cx-actions"><label>Before <input type="file" required id="cxFileA" accept=".json,.gz"></label><label>After <input type="file" required id="cxFileB" accept=".json,.gz"></label><button type="submit">Compare</button></div>
+  </form>
+  <div id="cxError" role="alert" hidden></div>
+  <div class="cx-hero" aria-live="polite">
+    <div class="cx-meta"><span id="cxEvidence"></span><span id="cxSource"></span></div>
+    <h1 id="cxTitle">Checking recorded observations…</h1>
+    <p id="cxLead"></p>
+    <progress id="cxProgress" max="15590" value="0" hidden aria-label="LCD input pairs compared"></progress>
+  </div>
+  <div id="cxResult" hidden>
+    <div class="cx-layout">
+      <section class="cx-panel" aria-label="Revisions">
+        <div class="cx-row"><h2 id="cxScope">Compare revisions</h2><button class="cx-link" id="cxReverse">Swap sides ⇄</button></div>
+        <div id="cxMasks"></div>
+        <div id="cxExamples" class="cx-actions"></div>
+      </section>
+      <section class="cx-panel" aria-label="Changes">
+        <div class="cx-row"><h2 id="cxReview"></h2><small id="cxCount"></small></div>
+        <div id="cxMatrix"></div>
+        <p id="cxRule"></p>
+      </section>
+    </div>
+    <section class="cx-panel cx-proof">
+      <div class="cx-row"><h2 id="cxDetail"></h2><span id="cxBadge"></span></div>
+      <div id="cxChooser" class="cx-actions"></div>
+      <div id="cxFact"></div>
+      <details id="cxRaw"><summary>Inspect measurements</summary><pre id="cxRawLines"></pre></details>
+    </section>
+    <section class="cx-next">
+      <div><h2 id="cxNext"></h2><p id="cxHint"></p></div>
+      <div id="cxDo" class="cx-actions"></div>
+    </section>
+    <div class="cx-row cx-tail"><p id="cxLimits"></p><a id="cxMore" href="#select">Find a fix →</a></div>
+  </div>
+</main>

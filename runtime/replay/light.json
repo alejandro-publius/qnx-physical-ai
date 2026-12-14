@@ -1,0 +1,33 @@
+[
+  {
+    "path": "i2c/rohm_bh1750/bh1750_hresolutionmode.sr",
+    "writes": [
+      1,
+      66,
+      101,
+      32,
+      32
+    ],
+    "bytes": [
+      0,
+      41
+    ]
+  },
+  {
+    "path": "i2c/rohm_bh1750/bh1750_h2resolutionmode.sr",
+    "writes": [
+      1,
+      66,
+      101,
+      33,
+      71,
+      126,
+      33,
+      33
+    ],
+    "bytes": [
+      0,
+      226
+    ]
+  }
+]

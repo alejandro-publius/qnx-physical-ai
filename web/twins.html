@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/style.css" data-shared>
+<script type="module" src="/icons.mjs" data-shared></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instrument twins · Genome Lab</title>
+<link rel="icon" href="/icon.svg" data-shared>
+<link rel="stylesheet" href="/twins.css">
+<script src="/twins.js" defer></script>
+</head>
+<body>
+<header class="mast" data-hub-nav="twins">
+  <div class="brand">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#006c62"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M10 6c0 13 16 11 16 24M26 6c0 13-16 11-16 24"/><path stroke="#83ead7" d="M14.5 8h7M15.5 12h5M15.5 24h5M14.5 28h7"/></g></svg>
+    <span>Genome Lab</span>
+  </div>
+  <span class="product">Digital twins</span>
+  <div class="actions mast-tools">
+    <span class="sim" title="Synthetic data, local playback only"><i></i> Simulation</span>
+    <button id="help" title="About these twins" aria-label="About these twins" data-icon="help"></button>
+    <button id="open" aria-label="Verify a JSON report" title="Verify a JSON report" data-icon="upload"><span>Verify report</span></button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="export" aria-label="Export" class="primary" data-icon="download"><span>Export</span></button>
+  </div>
+</header>
+<main>
+  <aside id="sidebar">
+    <nav aria-label="Instrument twins">
+      <h2 class="category">Life sciences</h2>
+      <div id="lab" class="family"></div>
+      <h2 class="category">Medical devices</h2>
+      <div id="medical" class="family"></div>
+    </nav>
+    <section class="options">
+      <h2 class="category">Replay settings</h2>
+      <label for="scenario">Scenario</label>
+      <select id="scenario"><option value="incident">Single fault</option><option value="burst">Repeated faults</option><option value="clean">Clean run</option></select>
+      <label for="seed" title="The same seed regenerates the same numbers.">Data seed</label>
+      <div class="seedline"><input id="seed" type="number" inputmode="numeric" min="1" max="9999" value="42" required><button id="shuffle" data-icon="shuffle" aria-label="Change data seed" title="Change data seed"></button></div>
+    </section>
+    <a data-shared class="pulse-link" href="/pulse.html">Debug a stale pulse →</a>
+    <a id="returnHub" href="/#genome" hidden data-icon="back">Back to Genome Lab</a>
+  </aside>
+  <section id="viewport" aria-label="Instrument viewer">
+    <div class="viewtop">
+      <div class="viewtitle"><h1 id="name">Lab robot</h1><p id="descriptor"></p></div>
+      <div class="tools">
+        <button id="parts" data-icon="focus" aria-pressed="false" title="Toggle inspection points">Parts</button>
+        <button id="expand" data-icon="expand" aria-label="Expand model" title="Expand model"></button>
+      </div>
+    </div>
+    <div id="space">
+      <canvas id="scene" aria-label="3D equipment model. Use the arrow keys to rotate." tabindex="0"></canvas>
+      <img id="still" alt="Model preview" hidden>
+      <div id="spots" hidden></div>
+    </div>
+    <div class="viewbottom">
+      <span id="hint" data-icon="orbit">Drag to rotate</span>
+      <div class="tools zoom">
+        <button id="minus" data-icon="minus" title="Zoom out" aria-label="Zoom out"></button>
+        <button id="plus" data-icon="plus" title="Zoom in" aria-label="Zoom in"></button>
+        <button id="reset" data-icon="reset" title="Reset view" aria-label="Reset view"></button>
+      </div>
+    </div>
+    <div id="partnote" hidden></div>
+  </section>
+  <aside id="inspector">
+    <section class="inspection">
+      <div class="line"><h2>Frame inspector</h2><span id="ordinal"></span></div>
+      <div id="verdict">
+        <div class="line"><strong id="decision"></strong><span id="code"></span></div>
+        <p id="reason"></p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Signal</th><th scope="col">Expected</th><th scope="col">Received</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Source</th><td id="expSource"></td><td id="obsSource"></td></tr>
+          <tr><th scope="row">Update ID</th><td id="expSeq"></td><td id="obsSeq"></td></tr>
+          <tr><th scope="row">Reading</th><td id="expected"></td><td id="observed"></td></tr>
+          <tr><th scope="row" colspan="2">After checks</th><td id="guarded"></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="eventbox">
+      <div class="line"><h2>Event log</h2><button id="overview" data-icon="report" title="Compare fault scenarios">Compare</button></div>
+      <div id="events"></div>
+    </section>
+  </aside>
+  <section id="transport" aria-label="Replay controls">
+    <div class="line bar">
+      <div class="controls">
+        <button id="play" aria-label="Play replay" class="primary" title="Play replay (Space)" data-icon="play"></button>
+        <button id="prev" aria-label="Previous frame" title="Previous frame" data-icon="prev"></button>
+        <button id="next" aria-label="Next frame" title="Next frame" data-icon="next"></button>
+        <span id="clock"></span><span class="endtime">/ 24.0 s</span>
+        <button id="rate" title="Playback speed">1×</button>
+      </div>
+      <div class="controls stats">
+        <span class="count" id="accepted"></span>
+        <span class="count" id="withheld"></span>
+        <button id="jump" data-icon="skip">Next fault</button>
+      </div>
+    </div>
+    <div id="chartbox">
+      <canvas id="chart" aria-hidden="true"></canvas>
+      <input type="range" min="0" max="119" step="1" value="0" id="seek" aria-label="Replay frame">
+    </div>
+    <div class="ticks" aria-hidden="true"><span>0 s</span><span>4 s</span><span>8 s</span><span>12 s</span><span>16 s</span><span>20 s</span><span>24 s</span></div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="line"><h2 id="dialogTitle"></h2><button id="close" data-icon="x" aria-label="Close"></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Enable JavaScript to open this local simulation.</noscript>
+</body>
+</html>

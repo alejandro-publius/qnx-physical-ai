@@ -1,0 +1,117 @@
+{
+  "context": "Two excerpts from archived QEMU TCG guest serial returns. Digests identify their original full captures. Only the header and platform blocks are reproduced here.",
+  "events": [
+    {
+      "generation": 1,
+      "sequence": 1,
+      "value": 7
+    },
+    {
+      "generation": 1,
+      "sequence": 2,
+      "value": 8
+    },
+    {
+      "generation": 2,
+      "sequence": 1,
+      "value": 10
+    },
+    {
+      "generation": 2,
+      "sequence": 2,
+      "value": 12
+    },
+    {
+      "generation": 1,
+      "sequence": 3,
+      "value": 9
+    },
+    {
+      "generation": 2,
+      "sequence": 3,
+      "value": 13
+    },
+    {
+      "generation": 2,
+      "sequence": 3,
+      "value": 15
+    },
+    {
+      "generation": 2,
+      "sequence": 4,
+      "value": 14
+    }
+  ],
+  "records": [
+    {
+      "utc": "2026-12-12T07:21:07.264Z",
+      "source": {
+        "transport.h": "c44ac83a8bc5f9a2f40ca0d627580a28f0771916d9a0e8e5d8e29c1ce87fe005",
+        "platform.c": "0b0973ac0619d25b99944567e077a01d3982d9810612d90717f86fba27836c32"
+      },
+      "serialSha256": "809dc51ff8255a75736fad74cddde95d7131cb4ef2a05c14256fedfe8c3bc04c",
+      "header": [
+        "HUB8-6c29bdc20df1dcdcf96e8360a7c479f7-BEGIN",
+        "QNX",
+        "8.0.0",
+        "x86_64"
+      ],
+      "excerpt": [
+        "HUB8-6c29bdc20df1dcdcf96e8360a7c479f7-platform-legacy",
+        "7",
+        "8",
+        "10",
+        "12",
+        "9",
+        "13",
+        "13",
+        "14",
+        "HUB8-6c29bdc20df1dcdcf96e8360a7c479f7-platform-fixed",
+        "7",
+        "8",
+        "10",
+        "12",
+        "12",
+        "13",
+        "13",
+        "14",
+        "HUB8-6c29bdc20df1dcdcf96e8360a7c479f7-END"
+      ]
+    },
+    {
+      "utc": "2026-12-12T07:22:58.607Z",
+      "source": {
+        "transport.h": "c44ac83a8bc5f9a2f40ca0d627580a28f0771916d9a0e8e5d8e29c1ce87fe005",
+        "platform.c": "0b0973ac0619d25b99944567e077a01d3982d9810612d90717f86fba27836c32"
+      },
+      "serialSha256": "4b0de2be5f7c34eaaf6aababbcce35a9a94d6b22911a045b7c913cd467dcbd72",
+      "header": [
+        "HUB8-da45e1d863bc3846a85b32d7e832f797-BEGIN",
+        "QNX",
+        "8.0.0",
+        "x86_64"
+      ],
+      "excerpt": [
+        "HUB8-da45e1d863bc3846a85b32d7e832f797-platform-legacy",
+        "7",
+        "8",
+        "10",
+        "12",
+        "9",
+        "13",
+        "13",
+        "14",
+        "HUB8-da45e1d863bc3846a85b32d7e832f797-platform-fixed",
+        "7",
+        "8",
+        "10",
+        "12",
+        "12",
+        "13",
+        "13",
+        "14",
+        "HUB8-da45e1d863bc3846a85b32d7e832f797-END"
+      ]
+    }
+  ]
+}

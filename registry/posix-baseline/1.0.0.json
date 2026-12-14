@@ -1,0 +1,16 @@
+{
+  "id": "posix-baseline",
+  "name": "POSIX baseline",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Run all four portable probes without timing limits to establish a baseline for this machine.",
+  "category": "Diagnostics",
+  "steps": [
+    "clock",
+    "mutex",
+    "pipe",
+    "shm"
+  ],
+  "samples": 500,
+  "budgetNs": {}
+}

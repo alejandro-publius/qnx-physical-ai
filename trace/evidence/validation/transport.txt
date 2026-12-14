@@ -1,0 +1,2 @@
+PASS 240 actual Linux application rows. Rejected 249 damaged or inconsistent returns.
+PASS parser-only communication fixtures and 10 negative trace checks. No QNX execution.

@@ -1,0 +1,9 @@
+{
+  "i2c/rohm_bh1750/bh1750_hresolutionmode.sr": "ff0a676d460693faa3371a09583038d0fb5400892e1486ae0d4d63a7ec7f7dd3",
+  "i2c/rohm_bh1750/bh1750_h2resolutionmode.sr": "8e0e48ccfd08fc717a785c0d215f109d66fe1f023a4833c339ce0c373ee858ce",
+  "i2c/sensirion_sht3x/sensirion_sht31_25rh_28rh.sr": "6ca96c7e96fa298feca4ef77c81ace65bf14de76e4288bf5cef16b6831e5ddbf",
+  "display/hd44780/hd44780-reset-init-hello.sr": "8766d1ac6dfe512c2c13bd66c4d74dd0ba839f990a9b7507afe19aa7637c8c4a",
+  "display/hd44780/hd44780-blink.sr": "93ce7d55d089666313ed5677a50125fbbab677a66b4d710265da520f6a9a3968",
+  "display/hd44780/hd44780-cursor.sr": "fcc08bd68fbdecd34f68e361cd81db34d7a07b7a0d07028306b78a5a67aa3c80",
+  "display/hd44780/hd44780-power.sr": "9f5a45786b34035ab295a6452d5cd4f55e9e1eabc20ef4fbf33bb8fdd2e841e8"
+}

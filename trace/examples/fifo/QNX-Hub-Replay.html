@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>QNX Hub · The reused slot</title>
+<style>:root{--ink:#18263d;--mute:#566781;--blue:#215eda;--line:#dce2ec;--tint:#eff4ff;--green:#087962;--red:#bb4430;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f3f6fa;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,select{color:inherit;font:inherit;border:0;border-radius:9px;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;min-height:35px;padding:6px 10px;font-size:14px;transition:background .16s}
+button:hover:not(:disabled){background:#ebf0f7}
+button:disabled{opacity:.36;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #e5a435;outline-offset:2px}
+[data-icon]{display:inline-flex}
+a,.plain{color:var(--blue)}.plain{padding:6px 3px}.outline{border:1px solid #ced7e5;background:white;padding:8px 14px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.05vw,43px);line-height:1.15;letter-spacing:-.047em}
+h2{font-size:26px;letter-spacing:-.036em;line-height:1.17}
+h3{font-size:17px;letter-spacing:-.02em}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;width:93%;margin:auto}
+.top,.brand,.intro,.scene-top,.tracehead,.foot,.sourcehead,.sourcehead>div,footer,.modalHead,.host,.live,.row,.decision,.tags{display:flex;align-items:center}
+.top{height:70px;gap:22px}
+.brand{font-size:22px;font-weight:730;letter-spacing:-.05em;gap:10px}
+.crumb{padding-left:22px;border-left:1px solid #d7dfe9;color:var(--mute);font-weight:500}
+.grow{flex:1}
+.host{color:var(--green);font-weight:600;gap:8px;font-size:13px}
+i{background:currentColor;width:7px;height:7px;display:inline-block;border-radius:50%;flex-shrink:0}
+.host i{box-shadow:0 0 0 4px #e8f7f2}
+.intro{justify-content:space-between;align-items:end;margin:30px 0 23px}
+.kicker,.live,.k{font:600 12px/1.4 var(--mono);letter-spacing:.09em}
+.kicker{color:var(--blue);margin-bottom:7px}
+.layout{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(310px,1fr);gap:20px}
+.lab,.guide,.source{border-radius:18px;background:white;border:1px solid var(--line);box-shadow:0 2px 3px #1a315006;min-width:0}
+.scene{background:radial-gradient(ellipse at 49% 47%,#1d3856,#0e1b30 85%);color:#f6fbff;border-radius:17px 17px 0 0;overflow:hidden;position:relative;isolation:isolate}
+.scene:before{content:"";position:absolute;inset:0;background:radial-gradient(#b1d3fb24 .9px,transparent 1.1px) 0 0/18px 18px;mask-image:linear-gradient(transparent,#000 23%,#000 68%,transparent);z-index:-1}
+.scene-top{justify-content:space-between;padding:15px 22px 0}
+.live{color:#cbdbf3;gap:9px}
+.live i{color:#69dbd5}
+#orders{color:#e8effb;background:#ffffff0b;border:1px solid #ffffff35;min-height:30px;font:13px var(--mono)}
+#orders:hover{background:#ffffff25}
+#diagram svg{display:block;margin:auto;width:100%;max-width:830px}
+#decision{padding:0 22px 19px}
+.decision{border:1px solid #71eac83d;background:#66eacc0e;color:#83f1d7;border-radius:11px;padding:12px 15px;gap:10px;line-height:1.22}
+.decision.bad{color:#ffa98e;background:#ff764913;border-color:#ff97794a}
+.decision.info{color:#c8d8f8;border-color:#a1c7ff47;background:#ffffff08}
+.decision svg{flex-shrink:0}
+.decision b{font-size:16px}
+.decision span{margin-left:auto;color:#dbe4f3;font-size:14px;text-align:right}
+.trace{padding:15px 22px 19px}
+.tracehead{gap:3px}
+.tracehead b{font-size:16px;letter-spacing:-.025em}
+#position{font:13px var(--mono);color:var(--mute);margin-left:9px}
+.tracehead button{padding:5px;min-width:32px;min-height:32px}
+#play{background:var(--tint);color:var(--blue)}
+#break{margin-left:10px;gap:7px;font-size:12px;padding:4px 8px;border:1px solid var(--line);color:var(--mute)}
+#break i{color:#c1c9d5}#break[aria-pressed=true] i{color:#e25743}
+#timeline{display:flex;gap:5px;margin:15px 0 13px}
+.event{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;border-radius:8px;border:1px solid transparent;background:#f3f6fa;color:#64748a;padding:7px 0;position:relative}
+.event.past{background:#e8f0fe;color:#254e90}
+.event small{font-size:11px;font-weight:500}
+.event b{font:600 13px var(--mono)}
+.event.auto:before{content:"";position:absolute;top:-4px;right:4px;border-radius:9px;background:#ed6956;width:7px;height:7px;border:1px solid white}
+.event.current,.event.current:hover:not(:disabled){background:#235dd8;color:white;box-shadow:0 2px 5px #2246aa20}
+#detail{font-size:14px;line-height:1.4;color:var(--mute);min-height:20px}
+#detail b{color:var(--ink)}
+.guide{display:flex;flex-direction:column;padding:25px 25px 23px}
+#chapters{display:flex;gap:6px;margin-bottom:19px}
+#chapters button{padding:0;min-height:15px;flex:1}
+#chapters button:after{content:"";width:100%;height:5px;border-radius:5px;background:#dfe6f0}
+#chapters .done:after{background:#95b7f8}
+#chapters [aria-current=step]:after{background:var(--blue)}
+#instruction{flex:1}
+.guide h2{font-size:clamp(24px,2vw,29px);margin:9px 0 13px}
+.guide p{color:#485a75;line-height:1.52;font-size:16px}
+.guide strong{color:var(--ink)}
+.box{margin:20px 0;border:1px solid var(--line);border-radius:12px;padding:6px 15px;background:#fafbfe}
+.row{padding:10px 0;justify-content:space-between;color:var(--mute);gap:10px;font-size:14px;line-height:1.35}
+.row+.row{border-top:1px solid #e6ebf3}
+.row b{color:var(--ink);font:600 14px var(--mono);text-align:right}
+.good,.row b.good{color:var(--green)}
+.bad,.row b.bad{color:var(--red)}
+.hint{font-size:14px;line-height:1.48;color:var(--mute);margin:0 0 20px}
+.foot{gap:10px;margin-top:10px}
+.foot button{min-height:47px;border-radius:10px}
+#back{width:46px;border:1px solid var(--line)}
+.primary{background:var(--blue);color:white;padding:10px 17px}
+.primary:hover:not(:disabled){background:#164ebd}
+#go{flex:1;font-size:15px;justify-content:space-between}
+.source{margin:19px 0 0;padding:14px 22px 17px}
+.sourcehead{gap:22px;margin-bottom:12px}
+.sourcehead>div{gap:9px}
+.sourcehead>div:first-child svg{color:var(--blue)}
+.sourcehead .toggle{border-radius:9px;padding:3px;background:#edf1f7;gap:1px}
+.toggle button{font-size:13px;min-height:29px;padding:4px 12px;color:#4a5d7a;border-radius:7px}
+.toggle [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #193a6224}
+#viewC{margin-left:auto}
+#expression{font:14px/1.9 var(--mono);color:#37475f;overflow-wrap:anywhere}
+#expression strong{color:#5844b2}
+#expression mark{border-radius:5px;padding:3px 4px;color:#096951;background:#e4f6ef}
+#expression .no{color:#a34027;background:#feece5}
+footer{justify-content:space-between;color:#63738c;font-size:13px;margin:8px 0 24px}
+dialog{max-height:90vh;width:min(93%,720px);padding:0 24px 26px;border:0;border-radius:17px;box-shadow:0 25px 75px #0b1b3440;color:var(--ink)}
+dialog::backdrop{background:#0c1a34a1}
+.modalHead{position:sticky;top:0;z-index:1;justify-content:space-between;background:white;padding:20px 0 15px;border-bottom:1px solid var(--line);margin-bottom:17px}
+#content p{color:#465a76;margin:8px 0 14px}
+#content h3{margin:21px 0 6px}
+#content .box{margin:13px 0}
+pre,code{font-family:var(--mono);font-size:13px}
+pre{padding:15px;border-radius:10px;background:#101f35;color:#eff5ff;overflow:auto;max-height:45vh;line-height:1.6}
+pre span{color:#8aefd1}
+.tags{gap:9px;flex-wrap:wrap}
+details{margin:14px 0}
+summary{font-weight:600;color:var(--blue);cursor:pointer}
+#status{margin:16px 0;overflow-wrap:anywhere;font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(47px,1fr));gap:6px;margin:16px 0}
+#grid button{font:13px var(--mono);background:#e9f5f2;color:#05644f}
+#grid .fail{background:#fff0e8;color:#a63821}
+#grid button:hover,#grid .selected{color:white;background:var(--blue)}
+@media(min-width:960px) and (max-height:850px){
+.top{height:58px}.intro{margin:17px 0}h1{font-size:35px}.guide{padding:19px 22px}.box{margin:13px 0}.guide p{font-size:15px}
+#diagram svg{max-width:700px}.trace{padding:11px 20px 13px}#timeline{margin:11px 0}
+.source{margin-top:13px;padding:10px 20px 12px}.sourcehead{margin-bottom:7px}#chapters{margin-bottom:10px}.scene-top{padding:13px 20px 0}
+}
+@media(max-width:1050px){.wrap{width:95%}.layout{gap:13px}.guide{padding:18px}.guide p{font-size:15px}.trace{padding:12px}.decision span{font-size:13px}.event small{font-size:10px}#timeline{gap:3px}#break{margin-left:3px}.event b{font-size:12px}}
+@media(max-width:880px){
+ .layout{grid-template-columns:1fr}.wrap{max-width:710px}.top{height:60px;gap:13px}.intro{margin:20px 0 16px}.crumb{display:none}.guide{display:grid;grid-template-columns:1fr;gap:7px}#chapters{margin-bottom:0}
+ .guide h2{font-size:23px;margin:4px 0 7px}.guide .box{margin:10px 0}.guide .row{padding:7px 0}.hint{margin-bottom:5px}.foot{margin-top:3px}.source{margin-top:13px}
+}
+@media(max-width:600px){
+ .wrap{width:94%}.top{gap:8px}.brand{font-size:19px;gap:6px}.brand svg{width:24px}.top button{padding:6px 8px;font-size:12px}.host{font-size:11px;gap:5px}.host i{width:5px;height:5px}.kicker,.live{font-size:10px}
+ .intro{align-items:start;position:relative;margin:17px 0 13px}.intro h1{font-size:26px;max-width:85%}#reset{position:absolute;right:0;bottom:0;font-size:12px}
+ .scene-top{padding:11px 12px 2px}#orders{font-size:11px;min-height:25px;padding:3px 5px}
+ #decision{padding:0 11px 12px}.decision{gap:5px;padding:9px}.decision b{font-size:14px}.decision span{font-size:12px;max-width:55%}
+ .tracehead b{font-size:14px}#position{margin-left:3px;font-size:11px}#break{font-size:0;gap:0;border:0;min-width:24px}#break:after{content:"";width:9px;height:9px;display:block;border:1px solid #74859c;border-left:none;transform:rotate(45deg);margin-left:-4px}.event b{font-size:11px}
+ #timeline{margin:11px 0 9px}.event small{font-size:9px}.long .event small{display:none}.long .event b{font-size:10px}.long .event{padding:9px 0;border-radius:5px}.event.auto:before{right:1px}
+ #detail{font-size:13px}.guide{padding:14px 16px}.source{padding:12px 15px}.sourcehead{gap:7px;flex-wrap:wrap}.toggle{order:3;width:100%}.toggle button{flex:1}.sourcehead>div{font-size:14px}
+ #expression{font-size:12px}footer{font-size:11px;gap:12px}footer button{font-size:12px;white-space:nowrap}.guide p{font-size:14px}dialog{padding:0 16px 16px}.modalHead h2{font-size:22px}
+}
+@media(max-width:370px){.host{display:none}.event small{display:none}.tracehead b{font-size:12px}.long .event b{font-size:9px}.kicker{font-size:9px}}
+[hidden]{display:none!important}
+@media(max-width:880px){
+ #instruction{display:contents}
+ .guide .box{order:3;margin-bottom:2px}
+ .guide .hint{order:4}
+ .guide .foot{order:2}
+ .guide h2{margin:0}
+ .guide .kicker{margin:0}
+ .foot{margin-top:6px}
+}
+@media(max-width:600px){
+ .tracehead #break{font-size:11px;gap:5px;padding:4px 3px}
+ .tracehead #break:after{display:none}
+ #break{margin-left:auto}
+ .tracehead .grow{display:none}
+ .tracehead #position{margin-right:auto}
+ .tracehead button{min-width:27px}
+ .tracehead b{font-size:13px}
+}
+@media(max-width:380px){
+ .tracehead #break{font-size:0;gap:0;min-width:16px}
+ .tracehead #break i{width:10px;height:10px}
+ .guide{padding:12px}
+ .scene-top{padding:10px 9px 0}
+ #orders{font-size:10px}
+}
+</style></head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><svg width="32" height="34" viewBox="0 0 36 38" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M18 2 33 10.5 18 19 3 10.5Z" fill="#2564ee"/><path d="M3 17 18 25.5 33 17M3 24.5 18 33 33 24.5" stroke="#2564ee" stroke-width="4.5"/></svg>QNX Hub</div>
+ <span class="crumb">Replay debugger</span>
+ <div class="grow"></div>
+ <span class="host" id="host"><i></i>Host C checked</span>
+ <button class="outline" id="evidence"><span data-icon="doc"></span>Evidence</button>
+</div></header>
+<main class="wrap">
+ <div class="intro"><div><div class="kicker">GUIDED INVESTIGATION &nbsp;/&nbsp; PULSE DELIVERY</div>
+ <h1>Can a stale pulse look current?</h1></div>
+ <button id="reset" class="plain"><span data-icon="reset"></span>Restart</button></div>
+ <div class="layout">
+  <section class="lab">
+   <div class="scene">
+    <div class="scene-top"><span class="live" id="label"></span><button id="orders">Order 16</button></div>
+    <div id="diagram"></div>
+    <div id="decision"></div>
+   </div>
+   <div class="trace">
+     <div class="tracehead"><b>Event trace</b><span id="position"></span><div class="grow"></div>
+      <button id="prev" aria-label="Previous event" title="Previous event (←)"><span data-icon="prev"></span></button>
+      <button id="play" aria-label="Play" title="Play (space)"></button>
+      <button id="next" aria-label="Next event" title="Next event (→)"><span data-icon="next"></span></button>
+      <button id="break" aria-pressed="true" title="Pause when the observer checks a pulse"><i></i>Break on check</button>
+     </div>
+     <div id="timeline"></div>
+     <div id="detail"></div>
+   </div>
+  </section>
+  <section class="guide">
+   <nav id="chapters" aria-label="Guide checkpoints"></nav>
+   <div id="instruction" aria-live="polite"></div>
+   <div class="foot"><button id="back" aria-label="Previous checkpoint" title="Previous checkpoint"><span data-icon="left"></span></button><button id="go" class="primary"></button></div>
+  </section>
+ </div>
+ <section class="source">
+   <div class="sourcehead"><div><span data-icon="code"></span><b>Decision rule</b></div>
+     <div class="toggle"><button id="old">Slot only</button><button id="fix">Slot + generation</button></div>
+     <button id="viewC" class="plain">View C <span data-icon="right"></span></button>
+   </div>
+   <div id="expression"></div>
+ </section>
+ <footer><span>Scripted FIFO replay · Two slots · Equal priority</span><button id="target" class="plain">QNX capture <span data-icon="upload"></span></button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle"><div class="modalHead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close"><span data-icon="close"></span></button></div><div id="content"></div></dialog>
+<script>/* Independent state machine. Enumerate enabled actions without using C's
+   sender and observer indices. 41, 42 and 43 are oracle identities. */
+(() => {
+  function enabled(s, n) {
+    let a = [];
+    if (s.open) a.push('C');
+    else if (s.id < 40 + n) a.push('O');
+    if (s.hand) a.push('K');
+    else if (s.queue.length) a.push('D');
+    return a;
+  }
+  function advance(prev, event) {
+    const s = {...prev, queue:prev.queue.slice(), event, step:prev.step+1, check:null};
+    if (event === 'O') {
+      s.id++; s.open=true;
+      s.queue.push(s.id);
+    }
+    if (event === 'C') s.open=false;
+    if (event === 'D') s.hand=s.queue.shift();
+    if (event === 'K') {
+      const expected=+(s.open && s.hand===s.id);
+      const old=+(s.open && slot(s.id)===slot(s.hand));
+      const fix=+(old && gen(s.id)===gen(s.hand));
+      s.check={expected,old,fix,from:s.hand};
+      s.hand=null;
+    }
+    s.subject=s.check?.from || (event==='D' ? s.hand : s.id);
+    return s;
+  }
+  const slot=id=>(id-41)%2, gen=id=>1+Math.floor((id-41)/2);
+  function suite(n) {
+    const orders=[];
+    function walk(s,word,steps) {
+      const opts=enabled(s,n);
+      if (!opts.length) {
+        if (steps.length!==4*n) throw Error('Incomplete path');
+        orders.push({number:orders.length+1,word,steps,checks:steps.filter(t=>t.check)});
+      }
+      for(const event of opts){
+        const next=advance(s,event);
+        walk(next,word+event,[...steps,next]);
+      }
+    }
+    walk({id:40,open:false,queue:[],hand:null,step:0},'',[]);
+    let rows=[], bad=0, repaired=0, required=0, kept=0;
+    for (const o of orders) {
+      rows.push('ORDER '+n+' '+o.number+' '+o.word);
+      o.fail=o.checks.some(t=>t.check.old!==t.check.expected);
+      bad+=+o.fail;
+      repaired+=+o.checks.some(t=>t.check.fix!==t.check.expected);
+      for (const s of o.checks) {
+        const {from,expected,old,fix}=s.check;
+        required+=expected; kept+=fix*expected;
+        s.record=['K',s.step,from,s.id,+s.open,slot(from),gen(from),slot(s.id),gen(s.id),expected,old,fix].join(' ');
+        rows.push(s.record);
+      }
+    }
+    rows.push(['SUMMARY',n,orders.length,bad,repaired,required,kept].join(' '));
+    return {orders,bad,repaired,required,kept,rows};
+  }
+  const two=suite(2), three=suite(3), body=[...two.rows,...three.rows,'END'];
+  function verify(text,source,mode='QNX',nonce,arch){
+    if(typeof text!=='string'||text.length>40000) throw Error('Expected one short text transcript.');
+    const lines=text.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n');
+    const head=lines.shift().split(' ');
+    const [v,kind,cpu,release,machine,hash,run]=head;
+    if (v!=='HUB2'||head.length!==7||kind!==mode) throw Error('Expected a HUB2 '+mode+' transcript.');
+    if(!['x86_64','aarch64'].includes(cpu)||(arch&&cpu!==arch)) throw Error('CPU mismatch.');
+    if(kind==='QNX' && (!/^8\.0(?:\.[\w.-]+)?$/.test(release)||!/^[\w.-]{1,64}$/.test(machine)||
+       !/^[a-f0-9]{32}$/.test(run))) throw Error('Invalid QNX 8.0 metadata or run identifier.');
+    if(kind==='HOST' && (release!=='-'||machine!=='-'||run!=='manual')) throw Error('Invalid host metadata.');
+    if(hash!==source||!/^[a-f0-9]{64}$/.test(source)) throw Error('Source hash differs. Use the matching C file.');
+    if(nonce && run!==nonce) throw Error('Wrong run identifier.');
+    if(lines.length!==body.length) throw Error('Unexpected transcript length.');
+    const i=body.findIndex((row,i)=>row!==lines[i]);
+    if(i!==-1) throw Error('Decision or order differs at line '+(i+2)+'.');
+    return {kind,cpu,release,machine,run,orders:233,decisions:677};
+  }
+  globalThis.Hub={two,three,slot,gen,verify,body};
+})();
+
+const data={"c":"/* QNX Hub • scripted two-slot replay, C11. No files, devices or network.\n * O opens the next request and sends one pulse. C closes that request.\n * D receives one pulse in FIFO order. K checks it and releases the observer.\n * The logical request is retained by the test oracle only.\n */\n#if defined(HUB_REQUIRE_QNX) && !defined(__QNXNTO__)\n#error \"HUB_REQUIRE_QNX requires a QNX target\"\n#endif\n#ifdef __QNXNTO__\n#ifndef _QNX_SOURCE\n#define _QNX_SOURCE 1\n#endif\n#include \u003csys/neutrino.h>\n#include \u003csys/utsname.h>\n#include \u003cunistd.h>\n#endif\n#include \u003cstdio.h>\n#include \u003cstdlib.h>\n#include \u003cstring.h>\n\n#ifndef HUB_SOURCE\n#define HUB_SOURCE \"unbound\"\n#endif\n#if defined(__x86_64__)\n#define HUB_ARCH \"x86_64\"\n#elif defined(__aarch64__)\n#define HUB_ARCH \"aarch64\"\n#else\n#define HUB_ARCH \"other\"\n#endif\ntypedef struct { int slot, generation; } token;\n\nstatic int slot_only(int pending, token pulse, token active) {\n    return pending && pulse.slot == active.slot;\n}\nstatic int repaired(int pending, token pulse, token active) {\n    return pending && pulse.slot == active.slot\n                   && pulse.generation == active.generation;\n}\n\nstatic void stop(const char *why) {\n    fprintf(stderr, \"Replay aborted at %s\\n\", why);\n    exit(2);\n}\n#ifdef __QNXNTO__\nstatic int channel, connection;\nstatic void start(const char *id) {\n    struct utsname info;\n    if (uname(&info) \u003c 0 || strcmp(info.sysname, \"QNX\")) stop(\"uname\");\n    channel = ChannelCreate(_NTO_CHF_PRIVATE | _NTO_CHF_FIXED_PRIORITY);\n    if (channel \u003c 0) stop(\"ChannelCreate\");\n    connection = ConnectAttach(0, 0, channel, _NTO_SIDE_CHANNEL, 0);\n    if (connection \u003c 0) stop(\"ConnectAttach\");\n    printf(\"HUB2 QNX %s %s %s %s %s\\n\", HUB_ARCH, info.release, info.machine, HUB_SOURCE, id);\n}\nstatic void send_one(token t) {\n    if (MsgSendPulse(connection, 1, _PULSE_CODE_MINAVAIL + t.slot, t.generation) \u003c 0)\n        stop(\"MsgSendPulse\");\n}\nstatic token receive_one(void) {\n    struct _pulse p;\n    if (MsgReceivePulse(channel, &p, sizeof p, NULL) \u003c 0) stop(\"MsgReceivePulse\");\n    return (token){(int)p.code - _PULSE_CODE_MINAVAIL, (int)p.value.sival_int};\n}\nstatic void finish(void) {\n    if (ConnectDetach(connection) \u003c 0 || ChannelDestroy(channel) \u003c 0) stop(\"cleanup\");\n}\n#else\n/* Deliberately separate host transport. */\nstatic token fifo[3];\nstatic int head, tail;\nstatic void start(const char *id) {\n    printf(\"HUB2 HOST %s - - %s %s\\n\", HUB_ARCH, HUB_SOURCE, id);\n}\nstatic void send_one(token t) {\n    if (tail >= 3) stop(\"host queue full\");\n    fifo[tail++] = t;\n}\nstatic token receive_one(void) {\n    if (head >= tail) stop(\"host queue empty\");\n    token t = fifo[head++];\n    if (head == tail) head = tail = 0;\n    return t;\n}\nstatic void finish(void) { if (tail) stop(\"host drain\"); }\n#endif\n\nstatic int orders, bad, fixed_bad, required, kept;\nstatic char word[13];\nstatic void play(int n) {\n    int generation[2] = {0}, pending = 0, issued = 0, delivered = 0;\n    int failed = 0, repaired_failed = 0;\n    token sent[3], active = {0,0}, held = {0,0};\n    printf(\"ORDER %d %d %s\\n\", n, ++orders, word);\n    for (int j = 0; word[j]; ++j) {\n        switch (word[j]) {\n        case 'O': {\n            int slot = issued % 2;\n            active = (token){slot, ++generation[slot]};\n            sent[issued++] = active;\n            pending = 1;\n            send_one(active);\n            break;\n        }\n        case 'C': pending = 0; break;\n        case 'D': {\n            token expected = sent[delivered++];\n            held = receive_one();\n            if (held.slot != expected.slot || held.generation != expected.generation)\n                stop(\"unexpected payload or transport order\");\n            break;\n        }\n        case 'K': {\n            /* The oracle uses the request ordinal, independent of slot and generation. */\n            int want = pending && delivered == issued;\n            int old = slot_only(pending, held, active);\n            int now = repaired(pending, held, active);\n            printf(\"K %d %d %d %d %d %d %d %d %d %d %d\\n\",\n                   j+1, delivered+40, issued+40, pending, held.slot, held.generation,\n                   active.slot, active.generation, want, old, now);\n            failed |= old != want;\n            repaired_failed |= now != want;\n            required += want;\n            kept += want && now;\n            break;\n        }\n        default: stop(\"event\");\n        }\n    }\n    bad += failed;\n    fixed_bad += repaired_failed;\n}\n/* Interleave the OC and DK strings, disallow receiving before sending. */\nstatic void visit(int n, int sender, int observer) {\n    int k = sender + observer;\n    if (k == 4*n) {\n        word[k] = 0;\n        play(n);\n        return;\n    }\n    if (sender \u003c 2*n) {\n        word[k] = sender % 2 ? 'C' : 'O';\n        visit(n, sender+1, observer);\n    }\n    if (observer \u003c 2*n && (observer % 2 || observer/2 \u003c (sender+1)/2)) {\n        word[k] = observer % 2 ? 'K' : 'D';\n        visit(n, sender, observer+1);\n    }\n}\nint main(int argc, char **argv) {\n    if (argc > 2) stop(\"arguments\");\n    const char *id = argc == 2 ? argv[1] : \"manual\";\n    if (!*id || strlen(id)>64 || strspn(id, \"0123456789abcdefmanual\") != strlen(id))\n        stop(\"run id\");\n    start(id);\n    for (int n=2; n\u003c=3; ++n) {\n        orders = bad = fixed_bad = required = kept = 0;\n        visit(n, 0, 0);\n        printf(\"SUMMARY %d %d %d %d %d %d\\n\", n, orders, bad, fixed_bad, required, kept);\n        if (fixed_bad || required != kept || orders != (n==2 ? 22 : 211) || bad != (n==2 ? 0 : 25))\n            stop(\"regression\");\n    }\n    finish();\n    puts(\"END\");\n    return fflush(stdout) == EOF ? 2 : 0;\n}\n","host":"HUB2 HOST x86_64 - - 2f962da6866b0c074a53704197edd79ba230ce3dd4936a0b8896fce29d43b358 manual\nORDER 2 1 OCOCDKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 2 OCODCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 3 OCODKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 4 OCODKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 5 OCODKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nORDER 2 6 OCDOCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 7 OCDOKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 8 OCDOKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 9 OCDOKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nORDER 2 10 OCDKOCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 11 OCDKODCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 12 OCDKODKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nORDER 2 13 ODCOCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 14 ODCOKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 15 ODCOKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 16 ODCOKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nORDER 2 17 ODCKOCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 18 ODCKODCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 19 ODCKODKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nORDER 2 20 ODKCOCDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 21 ODKCODCK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 8 42 42 0 1 1 1 1 0 0 0\nORDER 2 22 ODKCODKC\nK 3 41 41 1 0 1 0 1 1 1 1\nK 7 42 42 1 1 1 1 1 1 1 1\nSUMMARY 2 22 0 0 9 9\nORDER 3 1 OCOCOCDKDKDK\nK 8 41 43 0 0 1 0 2 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 2 OCOCODCKDKDK\nK 8 41 43 0 0 1 0 2 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 3 OCOCODKCDKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 4 OCOCODKDCKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 5 OCOCODKDKCDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 6 OCOCODKDKDCK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 7 OCOCODKDKDKC\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 8 OCOCDOCKDKDK\nK 8 41 43 0 0 1 0 2 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 9 OCOCDOKCDKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 10 OCOCDOKDCKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 11 OCOCDOKDKCDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 12 OCOCDOKDKDCK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 13 OCOCDOKDKDKC\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 14 OCOCDKOCDKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 15 OCOCDKODCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 16 OCOCDKODKCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 17 OCOCDKODKDCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 18 OCOCDKODKDKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 19 OCOCDKDOCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 20 OCOCDKDOKCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 21 OCOCDKDOKDCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 22 OCOCDKDOKDKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 23 OCOCDKDKOCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 24 OCOCDKDKODCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 25 OCOCDKDKODKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 26 OCODCOCKDKDK\nK 8 41 43 0 0 1 0 2 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 27 OCODCOKCDKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 28 OCODCOKDCKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 29 OCODCOKDKCDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 30 OCODCOKDKDCK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 31 OCODCOKDKDKC\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 32 OCODCKOCDKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 33 OCODCKODCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 34 OCODCKODKCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 35 OCODCKODKDCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 36 OCODCKODKDKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 37 OCODCKDOCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 38 OCODCKDOKCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 39 OCODCKDOKDCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 40 OCODCKDOKDKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 41 OCODCKDKOCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 42 OCODCKDKODCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 43 OCODCKDKODKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 44 OCODKCOCDKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 45 OCODKCODCKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 46 OCODKCODKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 47 OCODKCODKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 48 OCODKCODKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 49 OCODKCDOCKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 50 OCODKCDOKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 51 OCODKCDOKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 52 OCODKCDOKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 53 OCODKCDKOCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 54 OCODKCDKODCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 55 OCODKCDKODKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 56 OCODKDCOCKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 57 OCODKDCOKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 58 OCODKDCOKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 59 OCODKDCOKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 60 OCODKDCKOCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 61 OCODKDCKODCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 62 OCODKDCKODKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 63 OCODKDKCOCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 64 OCODKDKCODCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 65 OCODKDKCODKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 66 OCDOCOCKDKDK\nK 8 41 43 0 0 1 0 2 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 67 OCDOCOKCDKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 68 OCDOCOKDCKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 69 OCDOCOKDKCDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 70 OCDOCOKDKDCK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 71 OCDOCOKDKDKC\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 72 OCDOCKOCDKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 73 OCDOCKODCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 74 OCDOCKODKCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 75 OCDOCKODKDCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 76 OCDOCKODKDKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 77 OCDOCKDOCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 78 OCDOCKDOKCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 79 OCDOCKDOKDCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 80 OCDOCKDOKDKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 81 OCDOCKDKOCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 82 OCDOCKDKODCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 83 OCDOCKDKODKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 84 OCDOKCOCDKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 85 OCDOKCODCKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 86 OCDOKCODKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 87 OCDOKCODKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 88 OCDOKCODKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 89 OCDOKCDOCKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 90 OCDOKCDOKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 91 OCDOKCDOKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 92 OCDOKCDOKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 93 OCDOKCDKOCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 94 OCDOKCDKODCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 95 OCDOKCDKODKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 96 OCDOKDCOCKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 97 OCDOKDCOKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 98 OCDOKDCOKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 99 OCDOKDCOKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 100 OCDOKDCKOCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 101 OCDOKDCKODCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 102 OCDOKDCKODKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 103 OCDOKDKCOCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 104 OCDOKDKCODCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 105 OCDOKDKCODKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 106 OCDKOCOCDKDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 107 OCDKOCODCKDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 108 OCDKOCODKCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 109 OCDKOCODKDCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 110 OCDKOCODKDKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 111 OCDKOCDOCKDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 112 OCDKOCDOKCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 113 OCDKOCDOKDCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 114 OCDKOCDOKDKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 115 OCDKOCDKOCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 116 OCDKOCDKODCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 117 OCDKOCDKODKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 118 OCDKODCOCKDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 119 OCDKODCOKCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 120 OCDKODCOKDCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 121 OCDKODCOKDKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 122 OCDKODCKOCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 123 OCDKODCKODCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 124 OCDKODCKODKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 125 OCDKODKCOCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 126 OCDKODKCODCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 127 OCDKODKCODKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 128 ODCOCOCKDKDK\nK 8 41 43 0 0 1 0 2 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 129 ODCOCOKCDKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 130 ODCOCOKDCKDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 131 ODCOCOKDKCDK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 132 ODCOCOKDKDCK\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 133 ODCOCOKDKDKC\nK 7 41 43 1 0 1 0 2 0 1 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 134 ODCOCKOCDKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 135 ODCOCKODCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 136 ODCOCKODKCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 137 ODCOCKODKDCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 138 ODCOCKODKDKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 139 ODCOCKDOCKDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 140 ODCOCKDOKCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 141 ODCOCKDOKDCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 142 ODCOCKDOKDKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 143 ODCOCKDKOCDK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 144 ODCOCKDKODCK\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 145 ODCOCKDKODKC\nK 6 41 42 0 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 146 ODCOKCOCDKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 147 ODCOKCODCKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 148 ODCOKCODKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 149 ODCOKCODKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 150 ODCOKCODKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 151 ODCOKCDOCKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 152 ODCOKCDOKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 153 ODCOKCDOKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 154 ODCOKCDOKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 155 ODCOKCDKOCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 156 ODCOKCDKODCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 157 ODCOKCDKODKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 158 ODCOKDCOCKDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 159 ODCOKDCOKCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 160 ODCOKDCOKDCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 161 ODCOKDCOKDKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 162 ODCOKDCKOCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 163 ODCOKDCKODCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 164 ODCOKDCKODKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 165 ODCOKDKCOCDK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 166 ODCOKDKCODCK\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 167 ODCOKDKCODKC\nK 5 41 42 1 0 1 1 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 168 ODCKOCOCDKDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 169 ODCKOCODCKDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 170 ODCKOCODKCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 171 ODCKOCODKDCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 172 ODCKOCODKDKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 173 ODCKOCDOCKDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 174 ODCKOCDOKCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 175 ODCKOCDOKDCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 176 ODCKOCDOKDKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 177 ODCKOCDKOCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 178 ODCKOCDKODCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 179 ODCKOCDKODKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 180 ODCKODCOCKDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 181 ODCKODCOKCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 182 ODCKODCOKDCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 183 ODCKODCOKDKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 184 ODCKODCKOCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 185 ODCKODCKODCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 186 ODCKODCKODKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 187 ODCKODKCOCDK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 188 ODCKODKCODCK\nK 4 41 41 0 0 1 0 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 189 ODCKODKCODKC\nK 4 41 41 0 0 1 0 1 0 0 0\nK 7 42 42 1 1 1 1 1 1 1 1\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 190 ODKCOCOCDKDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 191 ODKCOCODCKDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 192 ODKCOCODKCDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 193 ODKCOCODKDCK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 194 ODKCOCODKDKC\nK 3 41 41 1 0 1 0 1 1 1 1\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 195 ODKCOCDOCKDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 196 ODKCOCDOKCDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 197 ODKCOCDOKDCK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 198 ODKCOCDOKDKC\nK 3 41 41 1 0 1 0 1 1 1 1\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 199 ODKCOCDKOCDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 200 ODKCOCDKODCK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 201 ODKCOCDKODKC\nK 3 41 41 1 0 1 0 1 1 1 1\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 202 ODKCODCOCKDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 10 42 43 0 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 203 ODKCODCOKCDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 204 ODKCODCOKDCK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 9 42 43 1 1 1 0 2 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 205 ODKCODCOKDKC\nK 3 41 41 1 0 1 0 1 1 1 1\nK 9 42 43 1 1 1 0 2 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 206 ODKCODCKOCDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 207 ODKCODCKODCK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 8 42 42 0 1 1 1 1 0 0 0\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 208 ODKCODCKODKC\nK 3 41 41 1 0 1 0 1 1 1 1\nK 8 42 42 0 1 1 1 1 0 0 0\nK 11 43 43 1 0 2 0 2 1 1 1\nORDER 3 209 ODKCODKCOCDK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 210 ODKCODKCODCK\nK 3 41 41 1 0 1 0 1 1 1 1\nK 7 42 42 1 1 1 1 1 1 1 1\nK 12 43 43 0 0 2 0 2 0 0 0\nORDER 3 211 ODKCODKCODKC\nK 3 41 41 1 0 1 0 1 1 1 1\nK 7 42 42 1 1 1 1 1 1 1 1\nK 11 43 43 1 0 2 0 2 1 1 1\nSUMMARY 3 211 25 0 93 93\nEND\n","source":"2f962da6866b0c074a53704197edd79ba230ce3dd4936a0b8896fce29d43b358","hostHash":"45b4f9ed9cac331c6b72b8616cb8efe2042d6dae89ce22dd1dcd13ea30ce4761","archive":{"commit":"d868d622dce7bc626cfeaf0181481c9a3d2b15f5","files":[{"path":"evidence/pulse-race-host.txt","sha256":"940d85fff485e89b54314f04971c3c94806583db205d5fe6b167d75bd604ad05","comparison":{"which":"host","orders":22,"checks":44,"required":9,"extraPending":9}},{"path":"evidence/pulse-race-1.txt","sha256":"928c577c2729f103bffb5a00823f53f8ce6a7235b5b5a036c8c6b24002c2ebc5","comparison":{"which":"1","orders":22,"checks":44,"required":9,"extraPending":9}},{"path":"evidence/pulse-race-2.txt","sha256":"1c23e28ad74f4c217a6feb3202e05486e86557125269005a3630e1fe64107817","comparison":{"which":"2","orders":22,"checks":44,"required":9,"extraPending":9}}]},"priority":"HUBP1 ALL HOST\nCASE 1 11111 cycle\nK 11111 cycle 8 1 3 0 0 2 0 0\nK 11111 cycle 12 2 4 0 1 3 0 0\nK 11111 cycle 15 3 5 1 2 0 0 0\nK 11111 cycle 17 4 5 1 3 0 0 0\nK 11111 cycle 19 5 5 1 0 0 1 1\nCASE 1 11111 receive\nK 11111 receive 8 1 3 0 0 2 0 0\nK 11111 receive 12 2 4 0 1 3 0 0\nK 11111 receive 15 3 5 1 2 0 0 0\nK 11111 receive 17 4 5 1 3 0 0 0\nK 11111 receive 19 5 5 1 0 0 1 1\nCASE 1 11111 check\nK 11111 check 8 1 3 0 0 2 0 0\nK 11111 check 12 2 4 0 1 3 0 0\nK 11111 check 15 3 5 1 2 0 0 0\nK 11111 check 17 4 5 1 3 0 0 0\nK 11111 check 19 5 5 1 0 0 1 1\nCASE 2 12211 cycle\nK 12211 cycle 8 2 3 0 1 2 0 0\nK 12211 cycle 12 3 4 0 2 3 0 0\nK 12211 cycle 15 1 5 1 0 0 0 1\nK 12211 cycle 17 4 5 1 3 0 0 0\nK 12211 cycle 19 5 5 1 0 0 1 1\nCASE 2 12211 receive\nK 12211 receive 8 2 3 0 1 2 0 0\nK 12211 receive 12 3 4 0 2 3 0 0\nK 12211 receive 15 1 5 1 0 0 0 1\nK 12211 receive 17 4 5 1 3 0 0 0\nK 12211 receive 19 5 5 1 0 0 1 1\nCASE 2 12211 check\nK 12211 check 8 2 3 0 1 2 0 0\nK 12211 check 12 3 4 0 2 3 0 0\nK 12211 check 15 1 5 1 0 1 0 0\nK 12211 check 17 4 5 1 3 1 0 0\nK 12211 check 19 5 5 1 1 1 1 1\nCASE 3 12222 cycle\nK 12222 cycle 8 2 3 0 1 2 0 0\nK 12222 cycle 12 3 4 0 2 3 0 0\nK 12222 cycle 14 4 4 0 3 3 0 0\nK 12222 cycle 17 1 5 1 0 0 0 1\nK 12222 cycle 19 5 5 1 0 0 1 1\nCASE 3 12222 receive\nK 12222 receive 8 2 3 0 1 2 0 0\nK 12222 receive 12 3 4 0 2 3 0 0\nK 12222 receive 14 4 4 0 3 3 0 0\nK 12222 receive 17 1 5 1 0 0 0 1\nK 12222 receive 19 5 5 1 0 0 1 1\nCASE 3 12222 check\nK 12222 check 8 2 3 0 1 2 0 0\nK 12222 check 12 3 4 0 2 3 0 0\nK 12222 check 14 4 4 0 3 3 0 0\nK 12222 check 17 1 5 1 0 1 0 0\nK 12222 check 19 5 5 1 1 1 1 1\nCASE 4 12222 cycle\nK 12222 cycle 8 2 3 0 1 2 0 0\nK 12222 cycle 12 3 4 0 2 3 0 0\nK 12222 cycle 15 4 5 1 3 0 0 0\nK 12222 cycle 17 5 5 1 0 0 1 1\nK 12222 cycle 19 1 5 1 0 0 0 1\nCASE 4 12222 receive\nK 12222 receive 8 2 3 0 1 2 0 0\nK 12222 receive 12 3 4 0 2 3 0 0\nK 12222 receive 15 4 5 1 3 1 0 0\nK 12222 receive 17 5 5 1 1 1 1 1\nK 12222 receive 19 1 5 1 0 1 0 0\nCASE 4 12222 check\nK 12222 check 8 2 3 0 1 2 0 0\nK 12222 check 12 3 4 0 2 3 0 0\nK 12222 check 15 4 5 1 3 1 0 0\nK 12222 check 17 5 5 1 1 1 1 1\nK 12222 check 19 1 5 1 0 1 0 0\nP 11111 cycle 20016 10896 0 0 3221034829\nP 11111 receive 20016 10896 0 0 3221034829\nP 11111 check 20016 10896 0 0 3221034829\nP 11112 cycle 20016 13888 0 0 1484394237\nP 11112 receive 20016 13888 0 0 1484394237\nP 11112 check 20016 13888 0 0 1484394237\nP 11121 cycle 20016 13708 0 0 3685909229\nP 11121 receive 20016 13708 0 0 3685909229\nP 11121 check 20016 13708 0 0 3685909229\nP 11122 cycle 20016 15380 0 0 1939394917\nP 11122 receive 20016 15380 0 0 1939394917\nP 11122 check 20016 15380 0 0 1939394917\nP 11211 cycle 20016 13444 0 0 1857451701\nP 11211 receive 20016 13444 0 0 1857451701\nP 11211 check 20016 13444 0 0 1857451701\nP 11212 cycle 20016 16436 0 0 2509849269\nP 11212 receive 20016 16436 0 0 2509849269\nP 11212 check 20016 16436 0 0 2509849269\nP 11221 cycle 20016 14926 0 0 2747572565\nP 11221 receive 20016 14926 0 0 2747572565\nP 11221 check 20016 14926 0 0 2747572565\nP 11222 cycle 20016 15834 0 0 2430271681\nP 11222 receive 20016 15834 0 0 2430271681\nP 11222 check 20016 15834 0 0 2430271681\nP 12111 cycle 20016 12700 0 0 3784258781\nP 12111 receive 20016 12700 0 0 3784258781\nP 12111 check 20016 12700 0 0 3784258781\nP 12112 cycle 20016 15692 0 0 1047717069\nP 12112 receive 20016 15692 0 0 1047717069\nP 12112 check 20016 15692 0 0 1047717069\nP 12121 cycle 20016 15512 0 0 3055948473\nP 12121 receive 20016 15512 0 0 3055948473\nP 12121 check 20016 15512 0 0 3055948473\nP 12122 cycle 20016 17184 0 0 3641965193\nP 12122 receive 20016 17184 0 0 3641965193\nP 12122 check 20016 17184 0 0 3641965193\nP 12211 cycle 20016 13610 460 0 1813152967\nP 12211 receive 20016 13610 460 0 1813152967\nP 12211 check 20016 13610 0 0 83776487\nP 12212 cycle 20016 16602 460 0 3650701363\nP 12212 receive 20016 16602 460 0 3650701363\nP 12212 check 20016 16602 0 0 3324485923\nP 12221 cycle 20016 14161 1001 0 1227775947\nP 12221 receive 20016 14161 494 0 3686521330\nP 12221 check 20016 14161 0 0 3109509300\nP 12222 cycle 20016 14499 663 0 3103798419\nP 12222 receive 20016 14499 494 0 2232164526\nP 12222 check 20016 14499 0 0 2399683376\nP 21111 cycle 20016 10896 0 0 3221034829\nP 21111 receive 20016 10896 0 0 3221034829\nP 21111 check 20016 10896 0 0 3221034829\nP 21112 cycle 20016 13888 0 0 1484394237\nP 21112 receive 20016 13888 0 0 1484394237\nP 21112 check 20016 13888 0 0 1484394237\nP 21121 cycle 20016 13708 0 0 3685909229\nP 21121 receive 20016 13708 0 0 3685909229\nP 21121 check 20016 13708 0 0 3685909229\nP 21122 cycle 20016 15380 0 0 1939394917\nP 21122 receive 20016 15380 0 0 1939394917\nP 21122 check 20016 15380 0 0 1939394917\nP 21211 cycle 20016 13444 0 0 1857451701\nP 21211 receive 20016 13444 0 0 1857451701\nP 21211 check 20016 13444 0 0 1857451701\nP 21212 cycle 20016 16436 0 0 2509849269\nP 21212 receive 20016 16436 0 0 2509849269\nP 21212 check 20016 16436 0 0 2509849269\nP 21221 cycle 20016 14926 0 0 2747572565\nP 21221 receive 20016 14926 0 0 2747572565\nP 21221 check 20016 14926 0 0 2747572565\nP 21222 cycle 20016 15834 0 0 2430271681\nP 21222 receive 20016 15834 0 0 2430271681\nP 21222 check 20016 15834 0 0 2430271681\nP 22111 cycle 20016 10896 0 0 3221034829\nP 22111 receive 20016 10896 0 0 3221034829\nP 22111 check 20016 10896 0 0 3221034829\nP 22112 cycle 20016 13888 0 0 1484394237\nP 22112 receive 20016 13888 0 0 1484394237\nP 22112 check 20016 13888 0 0 1484394237\nP 22121 cycle 20016 13708 0 0 3685909229\nP 22121 receive 20016 13708 0 0 3685909229\nP 22121 check 20016 13708 0 0 3685909229\nP 22122 cycle 20016 15380 0 0 1939394917\nP 22122 receive 20016 15380 0 0 1939394917\nP 22122 check 20016 15380 0 0 1939394917\nP 22211 cycle 20016 10896 0 0 3221034829\nP 22211 receive 20016 10896 0 0 3221034829\nP 22211 check 20016 10896 0 0 3221034829\nP 22212 cycle 20016 13888 0 0 1484394237\nP 22212 receive 20016 13888 0 0 1484394237\nP 22212 check 20016 13888 0 0 1484394237\nP 22221 cycle 20016 10896 0 0 3221034829\nP 22221 receive 20016 10896 0 0 3221034829\nP 22221 check 20016 10896 0 0 3221034829\nP 22222 cycle 20016 10896 0 0 3221034829\nP 22222 receive 20016 10896 0 0 3221034829\nP 22222 check 20016 10896 0 0 3221034829\nEND\n"};
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+ doc:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6',
+ reset:'M4 5v6h6 M4 11a8 8 0 1 1 2 7',
+ play:'M7 4l12 8-12 8Z',pause:'M8 5v14M16 5v14',
+ prev:'M5 5v14M18 5 8 12l10 7Z',next:'M19 5v14M6 5l10 7-10 7Z',
+ left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',
+ down:'m6 9 6 6 6-6',code:'m7 7-5 5 5 5 M17 7l5 5-5 5M14 4l-4 16',
+ upload:'M12 16V3m-6 6 6-6 6 6M4 15v6h16v-6',close:'M6 6l12 12M6 18 18 6',
+ yes:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7',
+ no:'M12 3 1.5 21h21ZM12 9v5m0 3v.2', clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'
+};
+function icon(k,w=17){return `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="${k==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`}
+document.querySelectorAll('[data-icon]').forEach(t=>t.innerHTML=icon(t.dataset.icon));
+const {two,three,slot,gen,verify}=Hub;
+verify(data.host,data.source,'HOST');
+function box(...rows){return '<div class="box">'+rows.map(([a,b,cl=''])=>`<div class="row"><span>${a}</span><b class="${cl}">${b}</b></div>`).join('')+'</div>'}
+const chapters=[
+ [2,16,5,false,'Different slots','The old pulse is ignored',
+ 'Request <strong>41</strong> closed while the observer held its pulse. Request <strong>42</strong> is now open in a different slot. The slot check correctly rejects 41.',
+ [['Held pulse','Slot 0'],['Active request','Slot 1'],['Correct orders','22 / 22','good']],
+ 'What happens if a third request takes slot 0 before the observer checks the pulse?','Reuse slot 0'],
+ [3,133,7,false,'Slot reuse','A false alert for 43',
+ 'Request <strong>42</strong> has already closed. Now <strong>43</strong> occupies slot 0. The pulse from 41 still carries that slot, so the old rule accepts it.',
+ [['Slot comparison','0 = 0'],['Generation','1 ≠ 2','bad'],['Failing orders','25 / 211','bad']],
+ 'Each time we reuse a slot, we increment its generation. Check both values on the very same event.','Apply generation fix'],
+ [3,133,7,true,'Same check, new rule','The stale pulse goes quiet',
+ 'The observer still holds <strong>41</strong>. Its generation is 1, but the active generation is 2. The added comparison rejects it at the same check.',
+ [['Before','False alert','bad'],['After','Ignored','good'],['Failing orders','0 / 211','good']],
+ 'A rule that silenced every alert would also pass this moment. Follow the pulse that belongs to 43.','Check the valid alert'],
+ [3,133,11,true,'Positive control','The real alert survives',
+ 'The observer has moved past the old pulses. The pulse for <strong>43</strong> matches the open request on both slot and generation.',
+ [['Slot comparison','0 = 0'],['Generation','2 = 2'],['Required alerts kept','93 / 93','good']],
+ 'Now check every legal ordering of these three requests, including the cases where no alert should fire.','Verify every order'],
+ [3,133,11,true,'Evidence','The host checks agree',
+ 'The compiled C harness and the JavaScript model agree on every decision. The counts below cover the <strong>three-request case</strong> only.',
+ [['Slot-only failures','25 / 211','bad'],['Repaired failures','0 / 211','good'],['Missed warnings','0 / 93','good']],
+ 'The original two-request case also passes. A QNX run of this extension is still pending.','Inspect evidence']
+];
+const title={O:'Open',C:'Close',D:'Receive',K:'Check'};
+let stage=0,n=2,order=16,at=5,fixed=false,breaks=true,timer,record=null;
+const suite=()=>n===2?two:three, current=()=>suite().orders[order-1], state=()=>current().steps[at-1];
+const actual=s=>fixed?s.check.fix:s.check.old;
+const pulse=s=>s.check?.from||s.hand;
+function diagram(s) {
+  const mobile=matchMedia('(max-width:600px)').matches;
+  const W=mobile?500:790,H=mobile?222:231, mid=W/2;
+  const a=pulse(s), b=s.id, live=s.open;
+  const good='#74ead4', hot='#ff9c73', muted='#94accb', cold='#87b7ff';
+  const verdict=s.check?(actual(s)!==s.check.expected?hot:good):muted;
+  const size=mobile?1.04:1;
+  const lbl=(x,y,str,color,fs=14,wt=500,mono=false)=>`<text x="${x}" y="${y}" font-size="${fs*size}" font-weight="${wt}" fill="${color}" font-family="${mono?'var(--mono)':'Arial, sans-serif'}" text-anchor="middle">${str}</text>`;
+  const gap=mobile?161:244;
+  function card(x,id,left) {
+    const c=id?(left?'#f7b277':live?cold:muted):muted;
+    const color=left?'amber':'blue';
+    const half=mobile?74:110;
+    return `<g transform="translate(${x} 0)">
+      ${lbl(0,28,left?'HELD PULSE':live?'ACTIVE REQUEST':'LAST REQUEST',c,mobile?14:13,600,true)}
+      <rect x="${-half}" y="49" width="${2*half}" height="145" rx="15" fill="#0b172b" stroke="${c}" stroke-opacity=".32"/>
+      <rect x="${-half}" y="43" width="${2*half}" height="145" rx="15" fill="url(#${id?color:'empty'})" stroke="${c}" stroke-opacity=".8"/>
+      ${id?`<g transform="translate(${mobile?-48:-64} 65)">
+        <path d="M0 10 18 0 36 10 18 20Z" fill="${c}"/>
+        <path d="M0 12 17 22V42L0 32Z" fill="${c}" opacity=".78"/>
+        <path d="M36 12 19 22V42L36 32Z" fill="${c}" opacity=".46"/>
+        <path d="M0 21 17 31M19 31 36 21" stroke="#172539" stroke-width="1.8"/>
+      </g>${lbl(mobile?21:24,99,id,'#fff',mobile?36:42,700)}
+      <path d="M${-half+13} 121H${half-13}" stroke="${c}" opacity=".25"/>
+      ${lbl(0,149,'Slot '+slot(id),'#fff',mobile?18:19,600)}
+      ${lbl(0,173,'Gen '+gen(id),c,mobile?15:15,600,true)}`:
+      lbl(0,121,'Empty',muted,17)}
+    </g>`;
+  }
+  const edge=gap-(mobile?74:110);
+  const label=s.check?(actual(s)?'ALERT':'IGNORE'):s.event==='D'?'HELD':s.event==='O'?'OPEN':'CLOSED';
+  const desc=s.check?('Pulse '+a+', request '+b+', '+label):title[s.event]+' '+s.subject;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${desc}">
+    <defs>${[['amber','#4c362d','#222637'],['blue','#1c4274','#172b47'],['empty','#263952','#14253e']].map(([key,c,d])=>`<linearGradient id="${key}" x1="0" x2=".5" y1="0" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>`).join('')}</defs>
+    <g transform="translate(${mid} 0)">
+      ${[-1,1].map(dir=>`<g transform="scale(${dir} 1)">
+      <path d="M${edge} 97H34M${edge} 116H55L44 105H34" fill="none" stroke="${dir<0?'#f7b277':cold}" stroke-width="1.5" opacity=".65"/>
+      <circle cx="${edge-6}" cy="97" r="3" fill="${dir<0?'#f7b277':cold}"/></g>`).join('')}
+      <circle cy="100" r="43" fill="${verdict}" opacity=".09"/>
+      <circle cy="100" r="34" fill="#13283d" stroke="${verdict}" stroke-width="2"/>
+      <path d="M-21 100H-12L-6 85 2 115 9 96 13 100H21" fill="none" stroke="${verdict}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      ${lbl(0,163,label,verdict,16,700,true)}
+    </g>${card(mid-gap,a,true)}${card(mid+gap,b,false)}
+    ${lbl(mid,H-9,'Queue   ·   '+(s.queue.length?s.queue.join(' → '):'empty'),'#b6c9e6',mobile?14:13,500,true)}
+  </svg>`;
+}
+function isGuide(){const c=chapters[stage];return c[0]===n&&c[1]===order&&c[2]===at&&c[3]===fixed}
+function guide(){
+  const guided=isGuide(), c=chapters[stage], s=state();
+  $('chapters').innerHTML=chapters.map((t,i)=>`<button class="${i<stage?'done':''}" aria-current="${stage===i?'step':'false'}" aria-label="Step ${i+1}. ${t[4]}" title="${t[4]}" data-stage="${i}"></button>`).join('');
+  let heading=c[5],desc=c[6],entries=c[7],note=c[8];
+  if(stage===4&&record)note='Imported QNX rows match the model. Inspect the reported CPU and run identifier in Evidence.';
+  if(!guided){
+    const x=s.check, id=pulse(s);
+    heading=x?(actual(s)!==x.expected?'False alert':actual(s)?'Valid alert':'Correctly ignored'):title[s.event]+' request '+s.subject;
+    desc=x?`The observer checks pulse <strong>${id}</strong>. ${!s.open?'No request is open.':id===s.id?'It belongs to the open request.':slot(id)===slot(s.id)?'The slot matches, but the generation is stale.':'Its slot differs from the active slot.'}`:
+      ({O:'A new request opens and sends one pulse to the queue.',C:'Closing a request leaves its pulse in flight if it has yet to be checked.',D:'The observer removes the oldest waiting pulse. It can hold that pulse while requests change.'})[s.event];
+    entries=[['Pending',s.open?'Yes':'No'],['Expected',x?(x.expected?'Alert':'Quiet'):'No check'],['Observed',x?(actual(s)?'Alert':'Quiet'):'No check',x?(actual(s)===x.expected?'good':'bad'):'']];
+    note='Explore each event or switch rules below. Return to the guide to continue at checkpoint '+(stage+1)+'.';
+  }
+  $('instruction').innerHTML=`<div class="kicker">${guided?'STEP 0'+(stage+1)+' / 05':'FREE REPLAY'} · ${guided?c[4].toUpperCase():'ORDER '+order}</div><h2>${heading}</h2><p>${desc}</p>${box(...entries)}<div class="hint">${note}</div>`;
+  $('back').disabled=stage===0;
+  $('go').innerHTML=(guided?c[9]:'Return to guide')+icon('right',19);
+}
+function render(){
+  const o=current(),s=state(), x=s.check;
+  $('label').innerHTML='<i></i>'+(n===2?'Two requests':'Three requests')+' · '+(n===2?'Control':'Reuse');
+  $('orders').innerHTML='Order '+order+' / '+suite().orders.length+icon('down',14);
+  $('diagram').innerHTML=diagram(s);
+  const bad=x&&actual(s)!==x.expected, result=x?(bad?'False alert':actual(s)?'Valid alert':'Pulse ignored'):'Between checks';
+  const why=x?(!s.open?'No open request':slot(x.from)!==slot(s.id)?'Different slots':gen(x.from)!==gen(s.id)?(fixed?'Different generations':'Same slot, stale generation'):'Same request'):title[s.event]+' '+s.subject;
+  $('decision').innerHTML=`<div class="decision ${bad?'bad':x?'':'info'}">${icon(bad?'no':x?'yes':'clock',19)}<b>${result}</b><span>${why}</span></div>`;
+  $('position').textContent=at+' / '+o.steps.length;
+  $('timeline').classList.toggle('long',n===3);
+  $('timeline').innerHTML=o.steps.map(t=>`<button data-at="${t.step}" class="event ${t.step===at?'current':t.step<at?'past':''} ${t.check&&breaks?'auto':''}" title="${t.step}. ${title[t.event]} ${t.subject}" aria-label="Event ${t.step}. ${title[t.event]} ${t.subject}" aria-current="${t.step===at?'true':'false'}"><small>${title[t.event]}</small><b>${t.event}${t.subject}</b></button>`).join('');
+  $('detail').innerHTML=`<b>${title[s.event]} ${s.subject}</b> · ${x?('Expected '+(x.expected?'an alert':'silence')+'. '+(actual(s)?'The rule raises an alert.':'The rule stays quiet.')):s.event==='D'?'Pulse removed from the queue and held for checking.':s.event==='C'?'The sender clears the pending flag.':'Slot '+slot(s.id)+' assigned and pulse sent.'}`;
+  $('prev').disabled=at===1;$('next').disabled=at===o.steps.length;
+  $('play').innerHTML=icon(timer?'pause':'play');
+  $('play').setAttribute('aria-label',timer?'Pause':'Play');
+  $('break').setAttribute('aria-pressed',breaks);
+  $('break').setAttribute('aria-label','Break on check');
+  $('old').setAttribute('aria-pressed',!fixed);$('fix').setAttribute('aria-pressed',fixed);
+  const mark=(v,str)=>x?`<mark class="${v?'':'no'}">${str}</mark>`:str;
+  $('expression').innerHTML='<strong>return</strong> '+mark(s.open,'pending')+' &amp;&amp; '+mark(x&&slot(x.from)===slot(s.id),'pulse.slot == active.slot')+(fixed?' &amp;&amp; '+mark(x&&gen(x.from)===gen(s.id),'pulse.generation == active.generation'):'')+';';
+  guide();
+}
+function stop(){clearInterval(timer);timer=null}
+function seek(step){stop();at=Math.max(1,Math.min(step,current().steps.length));render()}
+function checkpoint(i){
+  stage=i;[n,order,at,fixed]=chapters[stage];seek(at);
+}
+function toggle(){
+  if(timer){stop();render();return}
+  if(at===current().steps.length)at=0;
+  function tick(){at++;if(at===current().steps.length||(breaks&&state().check))stop();render()}
+  timer=setInterval(tick,720);tick();
+}
+$('play').onclick=toggle;
+$('prev').onclick=()=>seek(at-1);$('next').onclick=()=>seek(at+1);
+$('break').onclick=()=>{breaks=!breaks;render()};
+$('back').onclick=()=>checkpoint(stage-1);
+$('reset').onclick=()=>{breaks=true;checkpoint(0)};
+$('timeline').onclick=e=>{const t=e.target.closest('[data-at]');if(t){seek(+t.dataset.at);$('timeline').children[at-1].focus({preventScroll:true})}};
+$('chapters').onclick=e=>{const t=e.target.closest('[data-stage]');if(t)checkpoint(+t.dataset.stage)};
+$('go').onclick=()=>{
+  if(!isGuide())checkpoint(stage);
+  else if(stage===4) evidence();
+  else{
+    if(stage===3)verify(data.host,data.source,'HOST');
+    checkpoint(stage+1);
+  }
+};
+function changeRule(value){
+  fixed=value;
+  if(n===3&&order===133&&at===7)stage=value?2:1;
+  seek(at);
+}
+$('old').onclick=()=>changeRule(false);
+$('fix').onclick=()=>changeRule(true);
+window.addEventListener('resize',()=>{$('diagram').innerHTML=diagram(state())});
+window.addEventListener('keydown',e=>{
+ if($('dialog').open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(at+(e.key==='ArrowLeft'?-1:1))}
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle()}
+});
+function modal(name,html){
+  stop();render();
+  $('modalTitle').textContent=name;
+  $('content').innerHTML=html;
+  if(!$('dialog').open)$('dialog').showModal();
+  $('dialog').scrollTop=0;$('close').focus();
+}
+$('close').onclick=()=>$('dialog').close();
+function download(name,content){
+ const anchor=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'text/plain'}));
+ anchor.href=url;anchor.download=name;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function orders(which=n,fail=false){
+  const list=which===2?two:three;
+  modal('Choose an event order',`<p>Each number opens a legal event order at its first false alert, or at the first check if it passes. Orange indicates a failure with the original slot-only rule.</p>
+    <div class="tags"><button id="control" class="${which===2?'primary':'outline'}">Two requests · 22</button><button id="extension" class="${which===3&&!fail?'primary':'outline'}">Three requests · 211</button><button id="fails" class="${fail?'primary':'outline'}">25 failures</button></div>
+    <div id="grid">${list.orders.filter(o=>!fail||o.fail).map(o=>`<button class="${o.fail?'fail ':''}${n===which&&o.number===order?'selected':''}" data-order="${o.number}" aria-label="Order ${o.number}, ${o.fail?'fails':'passes'} with slot only" title="${o.word}">${o.number}</button>`).join('')}</div>`);
+  $('control').onclick=()=>orders(2);$('extension').onclick=()=>orders(3);$('fails').onclick=()=>orders(3,true);
+  $('grid').onclick=e=>{
+    if(!e.target.dataset.order)return;
+    order=+e.target.dataset.order;n=which;fixed=false;
+    const o=current();
+    $('dialog').close();
+    seek((o.checks.find(s=>s.check.old!==s.check.expected)||o.checks[0]).step);
+  };
+}
+function viewC(){
+ const lines=data.c.split('\n');
+ modal('C decision rules',`<p>The observer knows the pending flag, slot and generation. Only the test oracle can use the full request identity. Both rules see the same pulse.</p><pre id="code"></pre><div class="tags"><button class="primary" id="saveC">Save replay.c</button><button class="outline" id="showAll">Full source</button></div>
+ <h3>Selected order · ${order}</h3><p>Each row records event number, pulse request, active or last request, pending, pulse slot and generation, active slot and generation, expected, slot-only and repaired outputs.</p>
+ <pre id="cs"></pre><p>Open sends one pulse. Receive moves it out of the queue. Check consumes the held pulse. Close clears the pending flag. The scripted replay assumes equal priority, FIFO delivery and one observer.</p>
+ <p>Keep generations unique while an older pulse could still be queued or held. Wraparound, concurrent updates, lost messages and restart recovery require additional tests.</p>`);
+ $('code').textContent=lines.slice(lines.findIndex(l=>l.startsWith('typedef')),lines.findIndex(l=>l.startsWith('static void stop'))).join('\n').trim();
+ $('showAll').onclick=()=>{$('code').textContent=data.c;$('showAll').hidden=true};
+ $('saveC').onclick=()=>download('replay.c',data.c);
+ const linesC=data.host.split('\n'),index=linesC.indexOf('ORDER '+n+' '+order+' '+current().word);
+ for(let i=0;i<=n;i++){
+   const row=document.createElement(i>0&&linesC[index+i]===state().record?'span':'b');
+   row.textContent=linesC[index+i]+'\n';$('cs').append(row);
+ }
+}
+function evidence(){
+ const links=data.archive.files.map((f,i)=>`<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/jeerun/ECG-Replay-Lab/blob/${data.archive.commit}/${f.path}">${['Host','QNX 8 x86-64 · 1 vCPU','QNX 8 x86-64 · 2 vCPUs'][i]}</a> · ${f.comparison.checks} / 44 decisions match</li>`).join('');
+ modal('Evidence & provenance',`<h3>Hub · Linux x86-64 host C</h3>
+ <p>Compiled with GCC 14.2.0. This page rechecks the saved C transcript against its own JavaScript model on load. Playback uses that model. No QNX target is connected to this page.</p>
+ ${box(['Two requests · slot only','0 / 22 failed','good'],['Three requests · slot only','25 / 211 failed','bad'],['Three requests · repaired','0 / 211 failed','good'],['Required alerts kept','93 / 93','good'])}
+ <div class="tags"><button class="outline" id="receipt">Save host log</button><button class="outline" id="cbtn">Inspect C rows</button></div>
+ <details><summary>Transcript and source hashes</summary><pre id="hashes"></pre><pre id="raw"></pre></details>
+ <h3>Native QNX · ${record?'imported results':'awaiting capture'}</h3>
+ <p>${record?'The imported rows agree. Metadata is self-reported.':'The Hub extension has no native capture in this build. Earlier Hub boots covered different tests.'}</p><button class="primary" id="load">${record?'Review capture':'Check a QNX return'} ${icon('right')}</button>
+ <h3>Shared control · external recordings</h3>
+ <p>The original 22 orders have two distinct IDs. Hub compared every check with three archived ECG Replay Lab files at d868d622dce7. The two QNX recordings differ in vCPU count and share an architecture.</p>
+ <ul>${links}</ul><p>The third request adds slot reuse. It extends the assumptions and does not establish a defect in ECG.</p>
+ <details><summary>Separate experiment · priority and tag reservation</summary>
+ <p>Five requests, four tags and two priority levels. Host C agreed with the model across 32 priority assignments and 20,016 orders per assignment. A different fix reserves the tag through the check.</p>
+ ${box(['Cycle through tags','2,584 failures'],['Release on receipt','1,908 failures'],['Release after checking','0 failures','good'],['Required alerts kept','449,432','good'])}
+ <p>These are exhaustive combinations under a different queue model, not frequencies in a deployed system.</p><button class="outline" id="priority">Save priority log</button></details>`);
+ $('receipt').onclick=()=>download('host.txt',data.host);
+ $('cbtn').onclick=viewC;$('load').onclick=target;
+ $('hashes').textContent='SHA-256\nC file\n'+data.source+'\nHost output\n'+data.hostHash;
+ $('raw').textContent=data.host;$('priority').onclick=()=>download('priority-host.txt',data.priority);
+}
+function target(){
+ modal('Check a QNX capture',`<p>Use the accompanying source kit on a host with the QNX 8 toolchain and an already configured disposable guest. Replace <code>qnx-lab</code> with your SSH alias and use a new output directory.</p>
+ <pre>node check.mjs capture qnx-lab x86_64 run-01</pre>
+ <p>For a 64-bit Arm target, substitute <code>aarch64</code>. The runner compiles the same source, sends the binary to a temporary directory and runs it on a private local pulse channel.</p>
+ <h3>Import run-01/qnx.txt</h3><p>The checker compares the source hash field and all 677 decision rows. It rejects a host log. Imported text alone cannot authenticate the machine or the run date.</p>
+ <input id="file" type="file" accept=".txt,text/plain" aria-label="Choose QNX transcript"><div id="status" role="status"></div><p>Files stay in this tab. Nothing is uploaded.</p><button id="return" class="outline">Back to evidence</button>`);
+ const status=$('status');
+ function update(){
+   status.className=record?'good':'';
+   status.textContent=record?'Rows match · reported QNX '+record.release+' / '+record.cpu+' · run '+record.run:'Awaiting a QNX 8 transcript.';
+ }
+ update();
+ $('file').onchange=async e=>{
+   const f=e.target.files[0];if(!f)return;
+   try{
+    if(f.size>40000)throw Error('File too large.');
+    record=verify(await f.text(),data.source);
+    update();
+   }catch(err){record=null;status.textContent='Rejected. '+err.message;status.className='bad'}
+   render();
+ };
+ $('return').onclick=evidence;
+}
+$('orders').onclick=()=>orders();$('viewC').onclick=viewC;
+$('target').onclick=target;$('evidence').onclick=evidence;
+checkpoint(0);
+</script>
+</body></html>

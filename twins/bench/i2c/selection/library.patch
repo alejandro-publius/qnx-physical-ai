@@ -1,0 +1,13 @@
+diff --git a/common/rpi_i2c/rpi_i2c.c b/common/rpi_i2c/rpi_i2c.c
+index 649edff..bc7e261 100644
+--- a/common/rpi_i2c/rpi_i2c.c
++++ b/common/rpi_i2c/rpi_i2c.c
+@@ -288,7 +288,7 @@ int smbus_cleanup(unsigned bus_number)
+         status = I2C_ERROR_CLEANING_UP;
+     }
+ 
+-    return I2C_SUCCESS;
++    return status;
+ }
+ 
+ 

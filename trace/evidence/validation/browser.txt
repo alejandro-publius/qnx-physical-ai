@@ -1,0 +1,8 @@
+PASS 1440×900 offline, policy, kernel lines, three captures, export, import, rejection and guest regression.
+PASS 1280×720 offline, policy, kernel lines, three captures, export, import, rejection and guest regression.
+PASS 768×1024 offline, policy, kernel lines, three captures, export, import, rejection and guest regression.
+PASS 390×844 offline, policy, kernel lines, three captures, export, import, rejection and guest regression.
+PASS 320×700 offline, policy, kernel lines, three captures, export, import, rejection and guest regression.
+PASS 720 event displays, two exact guest report and receipt downloads, fresh browser regression handoff.
+PASS Hub server, trace link, script policy, interactive repair and embedded FIFO.
+PASS no page exceptions, browser errors or off-device requests.

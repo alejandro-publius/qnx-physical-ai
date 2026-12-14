@@ -1,0 +1,16 @@
+{
+  "id": "pulse-delivery",
+  "name": "QNX pulse delivery",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Check the code and value of each local pulse. The example p99 delivery limit is 2 ms.",
+  "category": "Timing",
+  "steps": [
+    "clock",
+    "pulse"
+  ],
+  "samples": 500,
+  "budgetNs": {
+    "pulse": 2000000
+  }
+}

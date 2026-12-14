@@ -1,0 +1,66 @@
+<main class="wrap" id="sensor" aria-label="SHT31 sensor replay" hidden>
+  <header class="st-line">
+    <div class="st-sections"><a href="#compare">Service restart</a><a href="#lcd-compare">LCD writes</a><a href="#sensor" aria-current="page">Sensor data</a></div>
+    <div class="st-actions"><input id="stFile" type="file" hidden accept=".json,.gz"><button id="stOpen">Open result</button><button id="stCase">Save case ↓</button><button class="st-primary" id="stKit">Download C kit ↓</button></div>
+  </header>
+  <div id="stNotice" role="status" hidden></div>
+  <section id="stRevision" class="st-box" hidden aria-label="Imported host measurements">
+    <div class="st-line">
+      <h2 id="stVerdict"></h2>
+      <div class="st-actions"><button id="stBack">Previous</button><label for="stAt">Difference</label><input id="stAt" type="number" min="1" value="1"><button id="stNext">Next</button><button id="stClose">Close scan</button></div>
+    </div>
+    <p id="stOrigin"></p><p id="stDelta" role="status"></p>
+  </section>
+  <section class="st-hero" aria-live="polite">
+    <div class="st-meta"><span>QNX samples</span> / SHT3x <code>4d3db29</code> <b>Live C · WebAssembly</b></div>
+    <h1 id="stTitle">Starting three C clients…</h1><p id="stIntro"></p>
+  </section>
+  <div id="stContent" hidden>
+    <div class="st-grid">
+      <section class="st-box st-capture">
+        <div class="st-line"><h2>Sensor replay</h2><span id="stSource"></span></div>
+        <div class="st-actions" id="stScenarios" aria-label="Replay presets">
+          <button data-climate="TTTTTT">Persistent</button><button data-climate="TH..R.">Transient</button><button data-climate=".WRH..">Bus errors</button><button data-climate="......">Clean</button><button data-climate="stale">Stale</button>
+        </div>
+        <div id="stTimeline" aria-label="Choose a measurement"></div>
+        <div class="st-line st-select"><label id="stLabel" for="stFault">Input</label><select id="stFault"></select></div>
+        <div class="st-parts"><span>Temperature + CRC</span><span>Humidity + CRC</span></div>
+        <div id="stBytes"></div>
+        <div id="stBits" aria-label="Toggle a bit in the selected byte"></div>
+        <p id="stReading"></p>
+        <details><summary>Try your own measurements</summary><p>Paste one to six 6-byte readings in hexadecimal, one per line. Each includes two checksums.</p><textarea id="stPaste" rows="3" aria-label="SHT31 readings" spellcheck="false" placeholder="67 a2 e4 48 7f e9"></textarea><button id="stLoad">Run these readings</button></details>
+      </section>
+      <section class="st-box st-result">
+        <div class="st-line"><h2>What each client reported</h2><span id="stCount"></span></div>
+        <div id="stOutcomes"></div>
+        <div id="stWhy"></div>
+        <div class="st-line"><button id="stReduce">Find shortest replay</button><button id="stReset">Reset input</button></div>
+        <details id="stInspect"><summary>Inspect output and source hashes</summary><pre id="stObserved"></pre></details>
+      </section>
+    </div>
+    <section class="st-box st-tests">
+      <div class="st-line"><h2>Run the regression suite</h2><button id="stRun" class="st-primary">Test all 29,753 scenarios →</button></div>
+      <p id="stAudit" role="status">Compare all three C clients with saved macOS Arm64 and x86-64 results. The two builds ran on one Mac. QNX execution of this change is still pending.</p>
+      <progress id="stProgress" hidden max="3" value="0" aria-label="Clients checked"></progress>
+      <div id="stSummary" hidden></div>
+    </section>
+    <details class="st-info"><summary>Check another developer’s revision</summary>
+      <p>Download the C kit, extract it and run this command on a trusted local source file. Choose <b>Open result</b> above and select scan.json.gz. The viewer checks every recorded output against Hub’s policy. It never runs code from a report.</p>
+      <pre>node check.mjs candidate your-sample.c scan.json.gz</pre>
+      <p>Review a difference and choose <b>Save case</b>. To reproduce that input or the complete scan locally, run these commands with the same trusted source file.</p>
+      <pre>node check.mjs replay case.json your-sample.c
+node check.mjs recheck your-sample.c scan.json.gz</pre>
+      <p>A policy difference gives the candidate test exit code 1. Recheck tests reproducibility, so it succeeds when the same failures recur. Source ID and host are self-reported until you recompile the source.</p>
+    </details>
+    <section class="st-finish">
+      <div><h2>Review the patch</h2><p>Start from the QNX sample or extend the checksum change by Mohit242-bit. The seven-sample patch includes the library changes from PRs #3 and #13.</p></div>
+      <div class="st-actions"><button id="stPatch">SHT3x patch ↓</button><button id="stAdd">After PR #4 ↓</button><button id="stAll">All seven ↓</button></div>
+    </section>
+    <details class="st-info"><summary>Data, limits and reproduction</summary>
+      <p>Hub replays the six data bytes from a sigrok SHT31 capture at address 0x45 into the sample’s simulated 0x44 interface. The addresses and command sequences differ. No physical bus, driver timing or QNX kernel is running here. The controls inject faults locally.</p>
+      <p>The test ends normally after the final scheduled attempt unless the program stops earlier. A normal exit reports how the sample handles that stop. The three-failure policy is a configurable choice for supervised use. An intact replay can pass a checksum despite being stale.</p>
+      <p>Extract the kit and run <code>node check.mjs test result.json</code>. Verify that file with <b>Open result</b>. Run a saved case with <code>node check.mjs replay case.json</code>. See NOTICE.md for all source links and credits.</p>
+      <pre id="stCode"></pre>
+    </details>
+  </div>
+</main>

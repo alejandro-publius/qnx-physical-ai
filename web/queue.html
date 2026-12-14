@@ -1,0 +1,68 @@
+<main id="queue" class="wrap" aria-labelledby="q-title" hidden>
+ <div class="q-head">
+  <div><div class="label">Device lab &nbsp;/&nbsp; I²C job queue &nbsp;·&nbsp; v1.0</div>
+    <h1 id="q-title">One order. Two tickets.</h1>
+    <p>The service stopped mid-write. Both clients saw error −3. Only one order had reached the queue.</p></div>
+  <label class="q-boot">Recorded on QNX 8.0.0 · x86_64
+   <select id="q-boot" aria-label="QEMU guest recording"><option value="0">Boot 1 · QEMU · 2 CPUs</option><option value="1">Boot 2 · QEMU · 1 CPU</option></select>
+  </label>
+ </div>
+ <div class="q-stage">
+  <section class="q-pair" aria-label="Two recorded service exits">
+   <div class="q-meter"><span><i></i> QNX replay</span><span id="q-tag"></span></div>
+   <div id="q-scenes"></div>
+   <div class="q-outcome" id="q-outcome" role="status"></div>
+  </section>
+  <section class="q-settings" aria-labelledby="q-question">
+   <h2 id="q-question">Would you retry?</h2>
+   <div class="q-choices" role="group" aria-label="Client and queue policy">
+    <button data-policy="0"><span>Stop on error</span><small>Leave the first attempt alone.</small></button>
+    <button data-policy="1"><span>Retry the write</span><small>Queue every request that arrives.</small></button>
+    <button data-policy="3"><span>Check the order ID</span><small>Retry with the same ID. The queue remembers it.</small></button>
+   </div>
+   <div class="q-limits"><span>Test the limits</span>
+   <div><button data-policy="2">Change the ID</button><button data-policy="4">Erase history</button></div></div>
+  </section>
+ </div>
+ <div class="q-next"><div><strong id="q-stat"></strong> <span id="q-extra"></span></div>
+  <button type="button" id="q-explore">Inspect 15 sequences ↓</button>
+  <button class="q-primary" id="q-run">Run the test yourself ↓</button>
+ </div>
+ <section class="q-box" id="q-lab" aria-labelledby="q-more">
+  <div class="q-top"><div><div class="label">Failure explorer</div><h2 id="q-more">Which retries break the rule?</h2></div><button id="q-smallest">Find shortest duplicate</button></div>
+  <p>Each cell is a recorded test. Pick one to follow up to three attempts. A successful reply ends the sequence.</p>
+  <div class="q-legend"><span><i class="safe"></i>One confirmed</span><span><i class="double"></i>Duplicate</span><span><i class="none"></i>None queued</span><span><i class="pending"></i>One, reply lost</span></div>
+  <div id="q-tables"></div>
+  <div class="q-key"><b>B</b> Service exits before queueing &nbsp;&nbsp; <b>A</b> Exits after queueing &nbsp;&nbsp; <b>✓</b> Reply delivered</div>
+  <div id="q-detail"><div class="q-top"><h3 id="q-focus"></h3><span id="q-tally"></span></div>
+   <ol id="q-events"></ol><p id="q-verdict"></p>
+   <details id="q-serial"><summary>Inspect the QNX record</summary><pre id="q-line"></pre>
+    <p>JOB lists policy, sequence, starting ID and attempts. Each group is the ID, devctl status, library return and cleanup return. The last five fields count arrivals, jobs queued, duplicates ignored, memory resets and total jobs after one distinct control order. C marks a successful reply or padding after the client stops.</p>
+   </details>
+  </div>
+ </section>
+ <section class="q-box" id="q-share" aria-labelledby="q-share-title">
+  <div class="q-top"><div><div class="label">Hand off the test</div><h2 id="q-share-title">Can another checkout reproduce it?</h2></div><button class="q-primary" id="q-download">Download test kit ↓</button></div>
+  <p>Check the change from blind retries to checking the original ID. The kit includes both QNX recordings, the native C sources and a portable test for macOS or Linux.</p>
+  <div class="q-steps">
+   <div><h3>1 &nbsp; Build both versions</h3><p>Extract the ZIP. With Node 22.14+, Git and a C11 compiler, run this inside the folder.</p>
+    <code id="q-cmd">node check.mjs --id 42</code><p>The test applies the change in a temporary copy. It runs all 15 sequences for each ID from 1 to 240.</p></div>
+   <div><h3>2 &nbsp; Review a result</h3><p>Choose <b>review.json</b>, <b>review-gate.json</b> or a QNX log from either included plan. Files stay on this device.</p>
+    <input type="file" accept=".json,.txt,.log,text/plain,application/json" id="q-file" hidden><button id="q-import">Open result</button><button id="q-save">Save QNX log</button>
+    <div id="q-feedback" role="status"></div>
+   </div>
+  </div>
+  <details id="q-try"><summary>Test your own C change</summary>
+    <p>Copy <b>policy.h</b> to <b>candidate.h</b> and edit your copy. Run this in a fresh folder with the kit. Use only trusted local code. The command compiles and runs your header.</p>
+    <pre>node gate.mjs candidate.h</pre>
+    <p>Try changing job_key to return original + try_index for every policy. Open <b>review-gate.json</b> here to find the first duplicate. The check exits 1 for a regression and 2 for a setup error. An edited header has no QNX coverage until you run it on the target.</p>
+  </details>
+  <details><summary>What changed in C?</summary><p>The same C policy runs in the virtual queue and host exercise. The owner serializes this check and insert. Reuse the original ID for each retry.</p><pre id="q-code"></pre><p>The queue models ticket creation by incrementing a count. The ticket graphics visualize that count. No physical printer or I²C board was used.</p></details>
+  <details><summary>What does this establish?</summary>
+   <p>Two QNX boots ran the same C binaries, each with five policies and 15 schedules. The second reversed the order and changed the first job ID. The client uses the Raspberry Pi sample library with both cleanup changes. A QNX resource manager exits before or after sending a message to a separate queue process. The queue stays alive across service restarts.</p>
+   <p>The client only knows whether it received a reply. A separate observer reads the queue counts and tests a different ID. After three lost replies the client cannot infer the count. The history is in memory and scoped to a test. This demonstration makes no guarantee across queue loss or ID reuse.</p>
+   <p>Each return is checked against a specific release and expected observations. File checks cannot identify who made a recording. Portable C tests check policy logic. They perform no QNX IPC.</p><pre id="q-hashes"></pre>
+  </details>
+ </section>
+ <div class="q-tail"><span>QNX Hub · Independent developer project</span><a href="#select">Why the I²C client can reconnect →</a></div>
+</main>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/style.css" data-shared>
+<script type="module" src="/icons.mjs" data-shared></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hub-session" content="__SESSION_KEY__">
+<title>Release replay · QNX Hub</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/release/view.css">
+<script type="module" src="/release/view.mjs"></script>
+</head>
+<body>
+<header class="mast" data-hub-nav="release"><div class="mast-tools">
+<button class="action" id="kit"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download test kit</button>
+</div></header>
+<main>
+<nav aria-label="Release checks">
+<a href="#sign">Station sign</a><a href="#monitor">Instrument twins</a><a href="#light">Light sensor</a><a href="#ipc">IPC timing</a>
+</nav>
+<div id="status" role="status">Checking both QNX boot records…</div>
+<section id="view"></section>
+</main>
+</body>
+</html>

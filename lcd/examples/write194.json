@@ -1,0 +1,12 @@
+{
+  "schema": "hub.lcd.native/1",
+  "job": {
+    "schema": "hub.lcd.check/1",
+    "contract": "fe36ea5d40428001f5e1d9aba678f4e05b052a949dbc1cf20bacf19cf1163a6f",
+    "at": 194,
+    "id": "ad2dd3ca76cf7c512ae3c78c10aa0693"
+  },
+  "cpu": 2,
+  "build": "e08ca0c01b15a18512e8e4efe11646a0d70ba5da0ce287a63b919b072dac5d24  src/bin/hub-case-bus\nb0c60b254d00c21ed532e2052b83f4b8d59f7f925c5fd57ff083edfd8ef3d5e8  src/bin/hub-case-cleanup\n7a527df0f5339f8166ada4299a9606edf10e5cd21bcbdac5a98f227d36f52232  src/bin/hub-case-deferred\na450e06e71e341dad6d4495a834581d10fe3b3a654ca47103acfb037631a418d  src/bin/hub-case-env\n4b05b6713b89e64e825caa9d0d490ce14affd217db066809e86f9ed6f1ec8a5f  src/bin/hub-case-stop\nfbe783cf82fea6c9a7d691585c402dda4853b928e90fcf07eb0c640e7248bef0  src/observe.sh\n7b7b8eeaef40e04952b976e35c931ff6cd70ffcf4792169176475c98c4de8353  output/ifs.bin\n1966e21703435ab23154b0ca03bec032e399034743dd7f50c622f0e2e469537d  output/disk-qemu.vmdk\n",
+  "serial": "HUB-START ad2dd3ca76cf7c512ae3c78c10aa0693 0144187dc1368b7aee9a4c0dc1ee5654c4388d2af5fbdc74ad52eb97c8303530\nQNX 8.0.0 x86_64\nKERNEL 2026/10/30-09:10:05EDT\nCOMPILER qcc -Vgcc_ntox86_64 GCC 12.2.0\nGUEST cpus=2 parent=10\ncleanup 0 0 LCD 7794 0 0 7794 cc475495 0 1 0 0 0 0 0 0\ndeferred 0 0 LCD 7794 0 0 7794 cc475495 0 1 0 0 0 0 0 0\nstop 0 0 LCD 7794 0 0 7794 cc475495 0 1 0 0 0 0 0 0\ncleanup 194 0 LCD 7794 194 45 7793 cc475495 -3 1 0 0 0 0 0 0\ndeferred 194 0 LCD 7794 194 45 7793 cc475495 -3 1 0 0 0 0 1 1\nstop 194 0 LCD 194 194 45 193 8ff57b1b -3 1 0 0 0 0 1 1\ncleanup 0 1 LCD 7794 0 0 7794 cc475495 0 1 -4 9 0 0 1 1\ndeferred 0 1 LCD 7794 0 0 7794 cc475495 0 1 -4 9 0 0 1 1\nstop 0 1 LCD 7794 0 0 7794 cc475495 0 1 -4 9 0 0 1 1\ncleanup 194 1 LCD 7794 194 45 7793 cc475495 -3 1 -4 9 0 0 1 1\ndeferred 194 1 LCD 7794 194 45 7793 cc475495 -3 1 -4 9 0 0 1 1\nstop 194 1 LCD 194 194 45 193 8ff57b1b -3 1 -4 9 0 0 1 1\nHUB-END ad2dd3ca76cf7c512ae3c78c10aa0693\n"
+}

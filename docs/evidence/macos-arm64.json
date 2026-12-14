@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "target": "host",
+  "system": "Darwin",
+  "arch": "arm64",
+  "samples": 500,
+  "recipeId": "posix-baseline",
+  "version": "1.0.0",
+  "digest": "1a69933f9efb84fb9921f73398d610bd8bab8e9208d5d346f87dbc91aece296a",
+  "createdAt": "2026-12-12T01:35:00.829Z",
+  "passed": true,
+  "results": [
+    {
+      "id": "clock",
+      "status": "pass",
+      "p50_ns": 0,
+      "p99_ns": 42,
+      "max_ns": 42,
+      "budgetNs": null,
+      "withinBudget": true,
+      "passed": true
+    },
+    {
+      "id": "mutex",
+      "status": "pass",
+      "p50_ns": 41,
+      "p99_ns": 42,
+      "max_ns": 42,
+      "budgetNs": null,
+      "withinBudget": true,
+      "passed": true
+    },
+    {
+      "id": "pipe",
+      "status": "pass",
+      "p50_ns": 708,
+      "p99_ns": 875,
+      "max_ns": 2959,
+      "budgetNs": null,
+      "withinBudget": true,
+      "passed": true
+    },
+    {
+      "id": "shm",
+      "status": "pass",
+      "p50_ns": 41,
+      "p99_ns": 42,
+      "max_ns": 42,
+      "budgetNs": null,
+      "withinBudget": true,
+      "passed": true
+    }
+  ]
+}

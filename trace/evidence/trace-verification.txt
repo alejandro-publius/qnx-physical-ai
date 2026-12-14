@@ -1,0 +1,16 @@
+LINUX 6.18.64 x86_64 892c5814f45e0ae8392a92428e7e2f71
+240 application events, 60 sends, 60 receives, 60 verified decisions.
+cycle     13 D R1 tag 0 active 3 
+cycle     14 O R5 tag 0 active 0 
+cycle     15 K R1 tag 0 active 0 expected 0 observed 1
+cycle     19 K R5 tag 0 active 0 expected 1 observed 1
+receive   13 D R1 tag 0 active 3 
+receive   14 O R5 tag 0 active 0 
+receive   15 K R1 tag 0 active 0 expected 0 observed 1
+receive   19 K R5 tag 0 active 0 expected 1 observed 1
+check     13 D R1 tag 0 active 3 
+check     14 O R5 tag 1 active 1 
+check     15 K R1 tag 0 active 1 expected 0 observed 0
+check     19 K R5 tag 1 active 1 expected 1 observed 1
+Linux POSIX message queues. No QNX or kernel trace.
+Consistency check only. A saved file cannot establish execution origin.

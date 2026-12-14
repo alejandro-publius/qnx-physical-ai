@@ -1,0 +1,7 @@
+diff --git a/choice.h b/choice.h
+--- a/choice.h
++++ b/choice.h
+@@ -1,2 +1,2 @@
+ /* Which policy will this subscriber use? */
+-#define HUB_POLICY RETRY
++#define HUB_POLICY KEEP

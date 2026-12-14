@@ -1,0 +1,16 @@
+{
+  "id": "lock-path",
+  "name": "Mutex timing",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Measure clock reads alongside uncontended lock and unlock cycles. The example mutex limit is 1 ms.",
+  "category": "Concurrency",
+  "steps": [
+    "clock",
+    "mutex"
+  ],
+  "samples": 1000,
+  "budgetNs": {
+    "mutex": 1000000
+  }
+}

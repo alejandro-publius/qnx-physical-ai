@@ -1,0 +1,79 @@
+<main class="wrap" id="finder" aria-labelledby="find-title">
+<div class="fh">
+  <div><div class="label">Raspberry Pi samples &nbsp; / &nbsp; QNX 8.0 · x86_64</div>
+    <h1 id="find-title">Which fixes do you need?</h1>
+    <p id="flead">Pick the apps you ship. Test what happens when their I²C service stops. <a href="#queue">Is a retry safe? →</a></p>
+  </div>
+  <div class="fchoice"><span id="fgoal">What should the patch do?</span>
+    <div role="group" class="fpresets" aria-labelledby="fgoal">
+      <button id="freport" type="button">Report errors</button>
+      <button id="frestart" type="button">Report + reconnect</button>
+    </div>
+  </div>
+</div>
+<div class="fgrid">
+  <section class="panel fleft" aria-labelledby="f-apps">
+    <div class="ftop"><h2 id="f-apps">Your applications</h2><div class="fpresets" role="group" aria-label="Sample groups"><button data-want="7">PCF8591</button><button data-want="64">Controller</button><button data-want="127">All 7</button></div></div>
+    <div class="frow fhead"><span>Sample program</span><span id="fcol1">Error</span><span id="fcol2">Next read</span></div>
+    <div id="fsamples"></div>
+    <div class="fnote"><span class="fled"></span><span id="fclean"></span></div>
+  </section>
+  <section class="fright" aria-label="Selected changes">
+    <div class="fnav"><span id="fmode">Service restart</span><span>Recorded in QEMU</span></div>
+    <div class="fbody">
+      <div id="fresult" role="status"><div class="fline"><h2 id="fscore"></h2><div id="fbar" aria-hidden="true"></div></div><p id="fwhy"></p></div>
+      <div class="flabel"><span id="fcount"></span><button type="button" class="freset" id="frestore">Restore minimum</button></div>
+      <div id="fchanges"></div>
+      <p id="fhint">Remove a change to replay the failure it prevents.</p>
+      <div class="fbuttons"><button id="fexport">Download patch + test ↓</button><button id="fdiff">View diff</button></div>
+    </div>
+  </section>
+</div>
+<div class="ffacts" id="ffacts"></div>
+<section class="panel fproof" id="fwalk">
+  <div class="ftop"><div><div class="label">Inside the library</div><h2>Why do we need both changes?</h2></div>
+    <label class="fscenario">Test case <select id="fcase" aria-label="Library scenario">
+      <option value="3">Service exits</option><option value="1">Service absent at first</option>
+      <option value="2">Already closed</option><option value="0">Clean close</option></select></label></div>
+  <p id="fscenario"></p>
+  <div class="fpresets fcompare" role="group" aria-label="Compare library revisions">
+    <button data-library="0">Original</button><button data-library="1">PR #3</button><button data-library="2">PR #13</button><button data-library="3">Both</button>
+  </div>
+  <div role="status"><ol class="fsteps" id="fsteps"></ol><p id="freadout"></p></div>
+  <p class="tiny"><a href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3" target="_blank" rel="noopener">Mohit242-bit’s PR #3 ↗</a> releases the lock.
+   <a href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13" target="_blank" rel="noopener">Our PR #13 ↗</a> returns the error. The comparison combines pinned sources locally. The four buttons only change this library example.</p>
+  <details><summary>Inspect the three repeats</summary><pre id="flines"></pre>
+  <p>Fields after READ show the first status, first byte, open and close errors, cleanup status, cached handle flag, lock result, retry status, second byte, final cleanup, opens and process exit. Code 99 means skipped. Zero in an unread byte field is a placeholder.</p></details>
+</section>
+<section class="panel fproof" id="fplan">
+  <div class="ftop"><div><div class="label">Build once for identical inputs</div><h2>How many runs can we skip?</h2></div><button id="fscope">Show all seven</button></div>
+  <p id="fwork" role="status"></p>
+  <div class="fscale" aria-hidden="true"><span id="fpercent"></span></div>
+  <div class="fkey"><span id="fneeded"></span><span id="favoided"></span></div>
+  <div class="frerun">
+    <div><h3>Compare an archived log</h3><p>Compare a legacy 88 or 896 row recording. Use Samples to issue a new run.</p></div>
+    <button id="fconsole">Open guest log</button><input id="flog" type="file" accept=".txt,.log,text/plain" hidden>
+  </div>
+  <div role="status" id="fchecked"></div>
+  <details><summary>Check the shorter run against the full sweep</summary>
+    <p>Each of the 64 combinations has two cases per app. Within this fixed build, identical C inputs and compile settings share a binary. Run each binary twice, once with a clean close and once with a stopped service. A separate QNX boot repeated those cases. All compared fields agreed across the full schedule, including status, cached handle, lock state, follow-up byte and exit.</p>
+    <p id="fbuilds"></p><pre id="fjoblist"></pre>
+    <p>The saving counts executions in this test set. Changes to the target, flags, fixtures or inputs require a new comparison. Timing and physical hardware behavior are outside the test.</p>
+  </details>
+</section>
+<section class="panel fproof" id="proof-panel">
+ <div class="ftop"><div><div class="label">From source to process exit</div><h2>Check the evidence</h2></div><a href="#patch" id="fpath">Follow the wrapper error →</a></div>
+ <p id="foriginal">The full I²C library sent 500,544 requests to a QNX resource manager on a virtual bus. Each program ran with a clean close and an already closed descriptor. We shortened waits and simulated device data. The LCD example accounts for 498,816 of the requests. No physical board was involved.</p>
+ <p id="fnative">The full sample library sends devctl requests to a virtual QNX resource manager. In the failure case the service exits before cleanup. The harness waits for the process to end. A second thread tests the mutex. If it is free and the old handle is gone, the harness reads from a new service in the same client process. The sample itself does not retry. Its recorded return is preserved as the process exit.</p>
+ <details id="ftrace"><summary>Show guest output for this combination</summary><div id="fsource"></div><pre id="fraw"></pre>
+ <p id="fschema">Each row shows the edit mask, binary index, fault flag, sample ID after ROW, client and server request counts, EBADF flag, cleanup status, program return and process exit.</p></details>
+ <details id="fpatch"><summary>Inspect the patch against main at 4d3db29</summary><p>The library return comes from <a href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13" target="_blank" rel="noopener">PR #13</a>. Reconnect mode also uses <a href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3" target="_blank" rel="noopener">PR #3 by Mohit242-bit</a>. Caller and wrapper changes are local proposals. The minimum counts groups of edits within the selected test. The wrapper group includes its header, implementation and caller.</p><pre id="fdiffcode"></pre><button id="fplain">Save patch only ↓</button></details>
+</section>
+<section class="panel fproof" id="fshare">
+  <div class="ftop"><h2>Test another revision</h2><button id="fopen">Open result</button><input hidden type="file" id="ffile" accept=".json,application/json"></div>
+  <p>Extract your kit, run <code>node selection/check.mjs</code> and open <code>review.json</code> here. For a later revision, append <code>--check /path/to/trusted/samples</code> and run from a fresh folder.</p>
+  <p class="tiny">Requires Node 22.14+, Git and a C11 compiler on macOS or Linux. The host check runs C locally. Host checks cover reporting only. Reconnection evidence comes from recorded QNX runs with matching sources. Reports stay in your browser and cannot authenticate a tester.</p>
+  <div role="status" id="fimport"></div>
+</section>
+<div class="fend"><span>QNX Hub · Independent developer tool</span><a href="#pulses">Explore another failure in a QNX pulse trace →</a></div>
+</main>

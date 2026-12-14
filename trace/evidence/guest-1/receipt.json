@@ -1,0 +1,43 @@
+{
+  "schema": "hub/priority-proof/1",
+  "environment": "QEMU TCG · QNX 8.0.0 x86_64",
+  "physicalBoard": false,
+  "vcpus": 1,
+  "run": "2248a6d344e212b6e2777b56251e87d8",
+  "started": "2026-12-14T03:33:43Z",
+  "finished": "2026-12-14T03:34:42Z",
+  "focusedChecks": 60,
+  "profileSummaries": 96,
+  "totals": {
+    "cycle": {
+      "cases": 640512,
+      "required": 449432,
+      "falseAlerts": 2584,
+      "missed": 0
+    },
+    "receive": {
+      "cases": 640512,
+      "required": 449432,
+      "falseAlerts": 1908,
+      "missed": 0
+    },
+    "check": {
+      "cases": 640512,
+      "required": 449432,
+      "falseAlerts": 0,
+      "missed": 0
+    }
+  },
+  "sha256": {
+    "source": "d1bb121551892033f1fd0573e91feec107125613d748f6d59102ab74dd2f2987",
+    "host": "cf7fb31dfe8f1f94b4c6fd82fe9f8e8e8784f0a196cb1915335071eb46b37cea",
+    "programManifest": "06b17d0eddcd4286893132b73780a2e875f7239c2643d49fa53634bf0b57554f",
+    "binary": "faf2a58ef19ddc8da2087abfd0f059eb6d63a1c0bdde464eb3c09a8714753d0c",
+    "kernel": "c9cd8ce0196553f3360bc979ca9695350ca5bc106703f99ba01ab6a0a2a09b74",
+    "disk": "b7017d38643a10acc805f68772b51f066ad4619b38b74dbbb701b36578991481",
+    "serial": "ddb4e054ad0ee32453252e7221b3c2d0e3f1cced861ba188081979e0c0d64bb5",
+    "quick": "7ebc3869b1ec8efe635fdfc003b363f29d0d4d7d13239da96623358345c918bf",
+    "full": "1c1489721cbc24965607e7824704935634f520f609709d63ae8e6bc7e6451d11"
+  },
+  "scope": "Scripted single-thread pulse order and alert decisions. No device I/O, timing guarantee or hardware attestation. Image and binary digests are build records."
+}

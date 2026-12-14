@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse review · QNX Hub</title>
+<!--shared-->
+<style>/*css*/</style>
+</head>
+<body>
+<!--nav-->
+<main class="pulse">
+  <section class="lead">
+    <div><div class="label">Verification &nbsp; / &nbsp; Pulse review</div>
+      <h1>Same ID. Wrong request.</h1>
+      <p>Follow a delayed alert through a simulated display. See why a reused ID can fool two checks, then test a fix.</p>
+    </div>
+    <div class="actions"><!--priority-->
+      <button id="import">Check a file</button>
+      <input type="file" id="file" hidden accept=".json,.txt">
+      <button class="primary" id="export"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export C + VS Code</button>
+    </div>
+  </section>
+  <div id="feedback" role="status"></div>
+  <div class="settings">
+    <div class="seg" aria-label="Experiments">
+      <button id="base">Two requests</button><button id="reuse">Reuse an ID</button><button id="stress">16 requests</button>
+    </div>
+    <div class="params"><label>Requests <select id="n"></select></label><label>IDs <select id="pool"></select></label></div>
+  </div>
+  <div class="grid">
+    <section class="frame">
+      <div class="top"><h2>Display twin</h2><span id="sim">Simulation · Drag to rotate</span></div>
+      <div id="scene">
+        <canvas id="monitor" aria-label="3D display of the pulse in hand and the current request"></canvas>
+        <div id="fallback" hidden><small>Synthetic display</small><strong id="fallbackText"></strong></div>
+        <button id="reset" aria-label="Reset camera" title="Reset camera">↺</button>
+      </div>
+      <div id="pair"></div>
+    </section>
+    <section class="frame verdict">
+      <div class="top"><h2>Which check works?</h2><span>Failed orders</span></div>
+      <div id="count"></div>
+      <div id="policies"></div>
+      <div id="explain" aria-live="polite"></div>
+      <div class="line"><button id="jump">Find a failure</button><button id="fix">Apply generation check →</button></div>
+    </section>
+  </div>
+  <section class="frame timeline">
+    <div class="top">
+      <h2 id="stepHead"></h2>
+      <div class="stepper"><button id="prev" aria-label="Previous step">←</button><button id="play">Play</button><button id="next" aria-label="Next step">→</button></div>
+    </div>
+    <div id="track" aria-label="Ordered events"></div>
+    <div class="line">
+      <div class="order"><label>Order <input id="order" inputmode="numeric" maxlength="18" aria-label="Order number"></label><button id="go">Go</button><span id="ordinal"></span></div>
+      <div class="actions"><button id="other">Next failure</button><button id="link">Copy replay link</button></div>
+    </div>
+  </section>
+  <section class="frame proof">
+    <div><div class="label">Smallest sufficient check</div><h2 id="rule"></h2>
+    <p id="reason"></p><small>The export includes this rule in minimum.h for the selected request and ID limits.</small></div>
+    <div id="pairActions"><button id="valid">Valid pulse</button><button id="old">Stale pulse</button></div>
+  </section>
+  <div class="grid lower">
+    <section class="frame"><h2>What the receiver knows</h2><p id="decision"></p><div id="queue"></div></section>
+    <section class="frame"><h2>Keep the regression</h2><p>The exported folder remembers this exact order, policy and step. Run both checks from its directory or rewind in VS Code.</p>
+      <pre>node verify.mjs
+node verify.mjs 3</pre><small>Host C11 · Optional QNX 8 build instructions inside</small>
+    </section>
+  </div>
+  <details id="methods"><summary>Evidence, assumptions and independent comparison</summary>
+    <p>One publisher opens and closes requests. Each open queues a pulse. A FIFO reader receives and checks each pulse separately. Select any legal interleaving using its order number. The count includes all interleavings preserving these rules. It measures possibilities, not likelihood. Playback speed is illustrative.</p>
+    <p>The reference asks whether the original request is still open. The versioned check carries the full request number in the pulse and compares the slot and generation while open. Generations must remain unique until delayed pulses expire. This model excludes delivery loss, scheduler latency and generation wrap.</p>
+    <p id="states"></p>
+    <p>The two-request baseline follows ECG Replay Lab’s public experiment with distinct IDs. Hub recomputed both checks in all 22 orders from their three recordings. Slot reuse extends the experiment. It makes no claim about their original application.</p>
+    <p id="sources"></p>
+    <p>Choose <b>Check a file</b> to verify a raw recording above or a JSON receipt from the exported C workspace. Your file stays in this tab. The built-in examples are model results cross-checked on the host. No new QNX or clinical measurements are presented.</p>
+  </details>
+</main>
+<noscript>Enable JavaScript to explore the replay.</noscript>
+<script type="application/json" id="source"><!--data--></script>
+<script>/*js*/</script>
+</body>
+</html>

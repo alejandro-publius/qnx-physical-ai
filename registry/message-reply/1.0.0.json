@@ -1,0 +1,15 @@
+{
+  "id": "message-reply",
+  "name": "QNX message round trip",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Time a MsgSend request and reply between threads on a private channel. The example p99 limit is 5 ms.",
+  "category": "IPC",
+  "steps": [
+    "ipc"
+  ],
+  "samples": 500,
+  "budgetNs": {
+    "ipc": 5000000
+  }
+}

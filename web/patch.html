@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/style.css" data-shared>
+<script type="module" src="/icons.mjs" data-shared></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="hub-session" content="__SESSION_KEY__">
+<title>Patch review · QNX Hub</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/patch.css">
+<script type="module" src="/patch.mjs"></script>
+</head>
+<body>
+<header class="mast" data-hub-nav="patch"><div class="mast-tools">
+<button id="kit" title="Download test kit" aria-label="Download test kit" disabled><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Test kit</button>
+  <button id="repeat" class="primary" disabled>Run on host</button>
+</div></header>
+<main class="wrap">
+<div class="intro">
+  <div><div class="label">QNX 8.0 &nbsp; / &nbsp; I²C samples</div>
+  <h1>Did the fix reach the app?</h1>
+  <p>Seven C programs. Six revisions. Follow a failed close all the way to the process exit.</p></div>
+  <div class="context"><span id="platform"></span><span id="native"></span></div>
+</div>
+<p role="status" id="status">Checking the saved run…</p>
+<div id="panel" hidden>
+<section class="story" aria-labelledby="answer">
+  <div class="trace-top">
+    <div class="trace-name"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M1 12h5l3-9 5 18 3-9h6"/></svg> Return path</div>
+    <div class="score"><span id="bars" aria-hidden="true"></span><span id="score"></span></div>
+  </div>
+  <div class="headline"><div><div class="label" id="stage"></div><h2 id="answer" tabindex="-1"></h2></div>
+    <button id="swap"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 7h17l-5-5M21 17H4l5 5"/></svg><span id="swap-name"></span></button></div>
+  <div class="chain" id="chain"></div>
+  <p id="explain" aria-live="polite"></p>
+</section>
+<div class="tools">
+  <div><h2>Compare revisions</h2><p>Select an exit code to inspect the return path.</p></div>
+  <label>Target <select id="target"><option value="host">Host</option><option value="guest" disabled>QNX 8</option></select></label>
+  <label>Close <select id="mode"><option value="os">OS descriptor</option><option value="mock">Simulated</option></select></label>
+  <label>Case <select id="fault"><option value="failed">Forced error</option><option value="clean">Clean control</option></select></label>
+</div>
+<section class="panel">
+  <div class="scroll" tabindex="0" role="region" aria-label="Experiment results by application and patch">
+    <table>
+      <caption>Process exits by program and source revision. Select a cell to follow its return path.</caption>
+      <thead id="heads"></thead><tbody id="results"></tbody>
+    </table>
+  </div>
+  <div class="key"><button class="link" id="return-path"></button><div id="legend"></div><button class="link" id="csv">Export CSV ↓</button></div>
+</section>
+<section class="panel details retain" id="retain" aria-labelledby="keep-heading">
+  <div class="keep-row"><div><div class="label">Regression test &nbsp; / &nbsp; Host C</div><h2 id="keep-heading">Will the next revision catch it?</h2></div>
+  <div class="keep-actions"><button id="example">Replay later edit</button><button id="choose" class="ink">Open result</button><input hidden type="file" accept=".json" id="import"></div></div>
+  <p>Download the <button class="link" id="get">test kit</button>, unzip it and run <code>node keep.mjs --demo</code>. Open the resulting <code>review.json</code> here.</p>
+  <div id="review-error" role="alert"></div><div id="review-output" aria-live="polite"></div>
+  <details id="repo-guide"><summary>Check changes in your own sample checkout</summary>
+  <p>From a fresh folder, point the kit at a trusted local copy of the QNX hardware samples. This compiles and runs C on your computer. The browser only reads the result.</p>
+  <pre>node /path/to/kit/keep.mjs --check /path/to/samples</pre>
+  <p>Keep the kit in a separate directory. A failure returns exit 1. An unsupported file layout or incomplete run returns exit 2. Check the source digest against your copy before relying on someone else’s report.</p></details>
+</section>
+<div class="bottom">
+  <section class="panel details"><h3>What changed?</h3><p id="detail"></p>
+  <div id="sources"></div><div id="patches"></div></section>
+  <section class="panel details"><h3>What counts as a pass?</h3>
+    <p>A failed close must produce cleanup status −4 and a nonzero application exit. Clean runs must return zero at both steps. This is the review policy for this demo.</p>
+    <p id="scope"></p><p id="control"></p>
+    <p><a href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3" target="_blank" rel="noopener">PR #3 ↗</a> addresses recovery after a restart. The status issue already existed upstream. No hardware is connected.</p>
+    <small id="digest"></small><p><a href="/trace.html" id="pulse-link">Explore a QNX pulse trace →</a></p><p><a href="/select.html">Find the smallest tested patch →</a></p>
+  </section>
+</div>
+</div>
+</main>
+</body></html>

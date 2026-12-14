@@ -1,0 +1,71 @@
+<main id="writes" class="wrap" hidden>
+  <div class="w-head">
+    <div class="w-line"><div class="w-crumb"><a href="#samples">← Seven samples</a><span>/</span> LCD 1602</div><span class="w-machine">QNX OS 8.0.0 &nbsp; · &nbsp; x86_64 QEMU</span></div>
+    <h1 id="wTitle">One failed write. 7,750 more followed.</h1>
+    <p id="wLead"></p>
+  </div>
+  <div class="w-grid">
+    <section class="w-scope" aria-label="LCD write explorer">
+      <div class="w-line"><b class="w-kicker">LCD 1602 &nbsp; / &nbsp; 0x27</b><span id="wPosition"></span></div>
+      <div class="w-panel"><canvas id="wScreen" width="1136" height="210" role="img" aria-label="LCD instruction preview"></canvas></div>
+      <div class="w-line w-caption"><span id="wInstruction"></span><span>Intended display</span></div>
+      <div id="wHex" role="group" aria-label="Choose one of six I²C writes"></div>
+      <div class="w-caption" id="wByte"></div>
+      <div class="w-line w-range">
+        <label for="wAt">Write</label>
+        <input type="number" id="wAt" min="1" max="7794" value="44" step="1" aria-label="Write number">
+        <span>of 7,794</span>
+        <div class="w-nudge"><button id="wPrev" aria-label="Previous write">−</button><button id="wNext" aria-label="Next write">+</button></div>
+      </div>
+      <input id="wSlide" aria-label="Choose the write to fail" type="range" min="1" max="7794" step="1" value="44">
+      <div class="w-line w-scenes">
+        <button data-write="1">Setup</button><button data-write="44">First letter</button>
+        <button data-write="3897">Scrolling</button><button data-write="7794">Last write</button>
+      </div>
+    </section>
+    <section class="w-results w-card" aria-labelledby="wCompare">
+      <div class="w-line"><h2 id="wCompare">What the caller sees</h2>
+        <select id="wScenario" aria-label="Fault scenario">
+          <option value="write">Write fails</option><option value="dual">Both fail at 44</option>
+          <option value="close">Cleanup fails</option><option value="clean">Clean control</option>
+        </select>
+      </div>
+      <p id="wScenarioText"></p>
+      <div class="w-columns w-labels"><span>Implementation</span><span>Exit</span><span>Later writes</span><span>Cleanups</span></div>
+      <div id="wOutcomes"></div>
+      <p id="wInterpret"></p>
+      <div class="w-origin"><span class="w-kicker" id="wOrigin"></span><span id="wDetail"></span></div>
+      <div class="w-line w-bottom"><button id="wView">Inspect raw rows</button><button id="wSave">Save this replay ↓</button></div>
+    </section>
+  </div>
+  <section id="wProof" hidden class="w-card">
+    <div class="w-line"><h2>Trace this comparison</h2><button id="wHide">Close</button></div>
+    <p id="wRawLegend"></p><pre id="wRaw"></pre>
+    <details><summary>Coverage and limits</summary><p id="wCoverage"></p></details>
+  </section>
+  <section class="w-gate w-card" id="wGate">
+    <div class="w-line"><div><div class="w-kicker">Test a change</div>
+      <h2 id="wCheckTitle"></h2></div>
+      <div class="w-buttons"><button id="wKit">Download patch + test ↓</button>
+      <button id="wOpen">Open result</button><input type="file" id="wFile" hidden></div>
+    </div>
+    <p>Extract the kit. Run <code>node run.mjs</code> using Git, Node 22.14+ and a C compiler. Open <code>return.json</code> here. No SDK needed for the host test.</p>
+    <div id="wReturn" role="status"></div>
+    <div id="wChecked"></div>
+    <details><summary>Run this exact write on QNX 8</summary>
+      <p>Use a configured QNX SDP 8 runner with the downloaded kit. This new boot tests the chosen write and three controls across all three clients. The guide includes a Linux alternative.</p>
+      <pre>node guest.mjs stage run 2 --case
+bash mac-guest.sh run
+node verify.mjs --guest run native.json</pre>
+      <p>Open native.json above. Hub checks the issued request, five executable hashes, observer and 12 guest rows. Save the replay to share those rows offline. The report checks consistency. It cannot authenticate the author.</p>
+    </details>
+    <details id="wPatch"><summary>Inspect the LCD patch</summary><pre id="wDiff"></pre></details>
+    <p><a href="#regression">Test your own C code across all 7,794 writes and replay a failure on QNX →</a></p>
+    <details><summary>How to test your own LCD source</summary>
+      <p>Use a trusted revision with the same LCD program, driver calls and intended message. Run the host check in a fresh output folder, then open its JSON here. The browser reads data only.</p>
+      <pre>node run.mjs --client /path/to/lcd-1602.c --out mine.json</pre>
+      <p>Try <code>node run.mjs --client deferred.c --out late.json</code> for a comparison that reports the error but keeps writing. This check should fail at most positions. Run <code>node run.mjs --sweep</code> to check the three included versions at every position.</p>
+    </details>
+  </section>
+  <footer><b>What is real?</b> The virtual QNX service deliberately rejects one I²C transaction. The LCD preview decodes the intended instructions. It cannot show the state of physical hardware after an error. Delays are suppressed. This is a functional comparison, with no timing or hardware guarantee. <a href="#samples">See the earlier cleanup study →</a></footer>
+</main>

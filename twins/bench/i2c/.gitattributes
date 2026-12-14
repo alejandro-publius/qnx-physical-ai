@@ -1,0 +1,9 @@
+# Hashes cover the original bytes, including upstream spaces and diff context.
+sources/* -text whitespace=-blank-at-eol
+*.patch -text whitespace=-blank-at-eol
+*.mjs text eol=lf
+*.sh text eol=lf
+*.command text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+bench.c text eol=lf

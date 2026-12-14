@@ -1,0 +1,15 @@
+{
+  "id": "pipe-drill",
+  "name": "Pipe timing drill",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Intentionally low budget for the codelab.",
+  "category": "IPC",
+  "steps": [
+    "pipe"
+  ],
+  "samples": 500,
+  "budgetNs": {
+    "pipe": 1
+  }
+}

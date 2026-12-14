@@ -1,0 +1,86 @@
+#regression{--rg-sub:#546176;--rg-ok:#00614e;--rg-red:#a53514;--rg-soft:#edf2ff;--rg-deep:#1c46c5;padding:26px 0 42px;min-width:0}
+#regression :is(p,small,footer){color:var(--rg-sub);line-height:1.5}
+#regression :is(h2,h3){font-size:21px;font-weight:650}
+#regression :is(a,button){transition:background .13s,border-color .13s}
+#regression button:enabled:hover{border-color:#8ea6ee}
+#regression button[aria-pressed=true]{background:var(--rg-soft);border-color:#7593ec}
+#regression :is(section,div,button,pre,code,p){min-width:0}
+#regression button{min-height:38px;overflow-wrap:anywhere}
+.rg-between,.rg-actions,.rg-switch,.rg-controls,#rgJumps{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.rg-between{justify-content:space-between}
+.rg-head{gap:16px}
+.rg-switch{padding:4px;gap:2px;border-radius:10px;background:#e9edf4}
+.rg-switch a{color:#45536b;padding:7px 16px;font-size:14px;font-weight:600;border-radius:7px}
+.rg-switch a[aria-current=page]{background:white;color:var(--rg-deep);box-shadow:0 1px 3px #1825461a}
+#regression .rg-primary,.rg-jump{background:var(--blue);color:white;border:1px solid var(--blue)}
+.rg-jump{font-size:13px;display:inline-block;padding:8px 14px;border-radius:7px;margin:8px 0 0 6px}
+#regression .rg-primary:hover,.rg-jump:hover{background:#1743ca;text-decoration:none}
+#rgNotice,.rg-label,#rgKind,.rg-columns{font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--rg-deep)}
+#rgNotice{margin:25px 0 9px}
+#rgNotice[data-error=true]{text-transform:none;font:550 14px var(--hub-type);color:var(--rg-red);letter-spacing:0;background:#fff2e9;padding:12px}
+.rg-hero{margin-bottom:22px}
+.rg-hero h1{font-size:clamp(30px,3.2vw,46px);font-weight:655;letter-spacing:-.045em;line-height:1.08}
+.rg-hero p{margin-top:10px;font-size:16px;max-width:790px}
+.rg-field{display:grid;gap:6px;font-size:13px;font-weight:570;color:var(--rg-sub)}
+.rg-field select{height:39px}
+#rgStory,.rg-grid,#rgGuestCases,#rgCode{display:grid;gap:14px}
+#rgStory{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+#rgStory button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;text-align:left;border-radius:12px;padding:16px 19px}
+#rgStory :is(span,small){grid-column:1/-1;color:var(--rg-sub)}
+#rgStory span,.rg-halves{font:600 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.055em}
+#rgStory strong{font-size:19px;letter-spacing:-.03em}
+#rgStory b{font:640 20px/1.3 var(--mono)}
+#rgStory small{font-size:13px;font-weight:450}
+.rg-grid{grid-template-columns:1.06fr 1fr}
+.rg-panel{background:white;border:1px solid var(--line);border-radius:13px;padding:22px 24px;scroll-margin-top:138px}
+#regression :is(.rg-panel p,#rgScope){font-size:14px;margin:7px 0}
+#regression :is(#rgPair,#rgTry,#rgRaw,#rgSuite .rg-panel+.rg-panel){margin-top:14px}
+#rgCount,#rgPairMeta,#rgCoverage,#rgSuiteSource,#rgPairSummary{font:500 12px/1.55 var(--mono);color:var(--rg-sub);overflow-wrap:anywhere}
+#regression .rg-bad{color:var(--rg-red)}
+#regression .rg-good{color:var(--rg-ok)}
+#rgHeadline{margin-top:12px}
+.rg-halves,#rgSteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.rg-halves span{grid-column:span 3;padding:5px;text-align:center;border-bottom:1px solid var(--line);margin:4px 0 7px;color:var(--rg-sub)}
+#rgSteps button{display:grid;padding:10px 1px;gap:4px;justify-items:center;background:#f6f8fb}
+#rgSteps strong{font:620 clamp(13px,1.3vw,19px)/1.3 var(--mono)}
+#rgSteps button.rg-hot{color:var(--rg-red);border-color:#f2c29c;background:#fff1e6}
+#rgSteps button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+#rgSteps span,#rgStepNote{font-size:12px;color:var(--rg-sub)}
+#rgStepNote{margin:8px 0 16px}
+.rg-controls,#rgJumps,.rg-bottom{font-size:13px;gap:7px}
+#rgAt{width:80px;min-height:38px;border:1px solid var(--line);border-radius:7px;padding:6px;font:550 14px var(--mono)}
+#rgJumps button{padding:5px 10px;font-family:var(--mono)}
+#rgScope{color:var(--rg-sub)}
+#rgMetrics>div{display:grid;grid-template-columns:1.5fr 1fr 1fr;border-bottom:1px solid #edf0f5;padding:8px 0;align-items:center;text-align:right}
+#rgMetrics>div>*:first-child{text-align:left}
+#rgMetrics>div:first-child{font-size:12px;color:var(--rg-sub)}
+#rgMetrics b{font:560 15px var(--mono)}
+#rgMetrics p{font-weight:590}
+.rg-link{border:none;background:transparent;color:var(--rg-deep);padding:5px}
+#rgEnd{accent-color:var(--blue)}
+#rgGuestCases{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:17px 0}
+#rgGuestCases button{text-align:left;display:grid;gap:4px;font-size:13px}
+#rgGuestCases b{font-size:12px;font-weight:570}
+#rgCode{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#rgCode code{padding:11px;border-radius:6px;font:12px/1.6 var(--mono);background:#fff2ea;color:#852c0a;overflow-wrap:anywhere}
+#rgCode code+code{background:#e6f6f0;color:var(--rg-ok)}
+#regression pre{background:#172337;color:#e9effc;padding:16px;border-radius:8px;font:12px/1.68 var(--mono);white-space:pre;overflow:auto}
+.rg-summary{padding-top:10px}
+.rg-table{margin-top:15px}
+.rg-tablerow{display:grid;grid-template-columns:1.65fr .65fr .65fr .95fr 1.35fr;gap:8px;align-items:center;width:100%;text-align:left;border-radius:0;border:1px solid transparent;border-bottom-color:var(--line);padding:12px 14px;font-size:14px}
+.rg-columns{font-size:11px;color:var(--rg-sub)}
+#rgDetail{margin-top:14px;background:#f5f7fc;border-radius:10px;padding:15px 17px}
+#rgDetail details{margin:9px 0}
+#rgDetail summary{cursor:pointer;font-size:13px;color:var(--rg-deep)}
+#rgDetail pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#regression footer{font-size:13px;padding:21px 0;max-width:900px}
+@media(max-width:980px){.rg-grid{grid-template-columns:1fr}.rg-hero{align-items:end}.rg-field{display:flex;align-items:center;flex-wrap:wrap}.rg-panel{padding:17px}#rgStory button{padding:14px}.rg-tablerow{font-size:13px;padding:10px 6px}}
+@media(max-width:680px){#regression{width:92%;padding-top:15px}.rg-actions{gap:5px}.rg-actions button{font-size:12px;padding:6px 9px}.rg-actions .rg-primary{order:-1}
+#rgStory{grid-template-columns:1fr;gap:6px}#rgStory button{grid-template-columns:1fr 1fr auto;gap:4px;padding:10px}
+#rgStory span{grid-column:1;font-size:10px}#rgStory strong,#rgStory b{font-size:15px}#rgStory small{display:none}
+#rgGuestCases{grid-template-columns:repeat(2,minmax(0,1fr))}#rgCode{grid-template-columns:1fr}
+#rgSteps{gap:3px}#rgSteps strong{font-size:12px}#rgSteps span,#rgSteps small{font-size:10px}
+#regression .rg-tablerow{grid-template-columns:1.6fr 1fr 1fr 1fr;gap:6px;padding:11px 5px;font-size:12px}
+#regression .rg-columns{font-size:9px;letter-spacing:0}#regression .rg-columns span:last-child{display:none}
+#rgSuiteRows .rg-tablerow span:last-child{grid-column:1/-1;font-size:11px;color:var(--rg-sub)}
+.rg-grid{gap:10px}.rg-panel{padding:14px}.rg-hero p{font-size:15px}.rg-jump{margin-left:0}}

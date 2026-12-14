@@ -1,0 +1,678 @@
+[
+  [
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 200,
+      "recipeId": "clock-check",
+      "version": "1.1.0",
+      "digest": "2e4f8eebc290be7b290a660d459c7ef2e00b81d623f75193dbc67c3803489b52",
+      "createdAt": "2026-12-12T07:21:07.264Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 208,
+          "p99_ns": 251,
+          "max_ns": 9583,
+          "budgetNs": 1000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 200,
+      "recipeId": "board-bringup",
+      "version": "1.0.0",
+      "digest": "95678dbf6c9b4b9e955994a19db173dd3f9a9cd8a1e7c6351823a36b2ac92e6d",
+      "createdAt": "2026-12-12T07:21:07.264Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 208,
+          "p99_ns": 251,
+          "max_ns": 10335,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "mutex",
+          "status": "pass",
+          "p50_ns": 292,
+          "p99_ns": 334,
+          "max_ns": 31794,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pipe",
+          "status": "pass",
+          "p50_ns": 106672,
+          "p99_ns": 215552,
+          "max_ns": 258430,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "shm",
+          "status": "pass",
+          "p50_ns": 209,
+          "p99_ns": 251,
+          "max_ns": 15375,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "ipc",
+          "status": "pass",
+          "p50_ns": 16500,
+          "p99_ns": 55128,
+          "max_ns": 281846,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pulse",
+          "status": "pass",
+          "p50_ns": 5000,
+          "p99_ns": 10334,
+          "max_ns": 112338,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 1000,
+      "recipeId": "lock-path",
+      "version": "1.0.0",
+      "digest": "5a608728b08063c83c8ab5ec40c6f33bae6fcc5fc3e559e6a51946823373337e",
+      "createdAt": "2026-12-12T07:21:07.264Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 209,
+          "p99_ns": 251,
+          "max_ns": 10500,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "mutex",
+          "status": "pass",
+          "p50_ns": 292,
+          "p99_ns": 334,
+          "max_ns": 65879,
+          "budgetNs": 1000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "mailbox-pair",
+      "version": "1.0.0",
+      "digest": "7065c59aa509c40da2333ac048021868715e005d3202e15aefb8541aba4cead4",
+      "createdAt": "2026-12-12T07:21:07.264Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "ipc",
+          "status": "pass",
+          "p50_ns": 16376,
+          "p99_ns": 72045,
+          "max_ns": 236720,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pulse",
+          "status": "pass",
+          "p50_ns": 5042,
+          "p99_ns": 17000,
+          "max_ns": 230053,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "message-reply",
+      "version": "1.0.0",
+      "digest": "dda4f02f41ac49669b7e925828ab6ef75c4335225605a8fb409e729eb3d0334a",
+      "createdAt": "2026-12-12T07:21:07.264Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "ipc",
+          "status": "pass",
+          "p50_ns": 16751,
+          "p99_ns": 60711,
+          "max_ns": 209303,
+          "budgetNs": 5000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "pipe-check",
+      "version": "1.0.0",
+      "digest": "b29d1854c9ece22412ac3421d1133778e81aab95a8ff3050d7977343559320b3",
+      "createdAt": "2026-12-12T07:21:07.264Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "pipe",
+          "status": "pass",
+          "p50_ns": 105713,
+          "p99_ns": 209928,
+          "max_ns": 327683,
+          "budgetNs": 2000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "posix-baseline",
+      "version": "1.0.0",
+      "digest": "e39db0ccd6fae2df53dd0ef7b810542609fa8e3517ac4311e98f086d31b0c1c8",
+      "createdAt": "2026-12-12T07:21:07.264Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 208,
+          "p99_ns": 251,
+          "max_ns": 10792,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "mutex",
+          "status": "pass",
+          "p50_ns": 292,
+          "p99_ns": 334,
+          "max_ns": 31084,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pipe",
+          "status": "pass",
+          "p50_ns": 105463,
+          "p99_ns": 216344,
+          "max_ns": 787413,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "shm",
+          "status": "pass",
+          "p50_ns": 208,
+          "p99_ns": 250,
+          "max_ns": 15626,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "pulse-delivery",
+      "version": "1.0.0",
+      "digest": "b6e9c702ccc1ac459f9c03dc546d3eb4723a5fe975ec0db6a04952cf55639a19",
+      "createdAt": "2026-12-12T07:21:07.264Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 209,
+          "p99_ns": 251,
+          "max_ns": 10209,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pulse",
+          "status": "pass",
+          "p50_ns": 5083,
+          "p99_ns": 15167,
+          "max_ns": 107006,
+          "budgetNs": 2000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 1000,
+      "recipeId": "shared-memory",
+      "version": "1.0.0",
+      "digest": "502d2176608bf4cff421e64076c11e4895147c3897e1dc3e40507f066f5e47c5",
+      "createdAt": "2026-12-12T07:21:07.264Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "mutex",
+          "status": "pass",
+          "p50_ns": 292,
+          "p99_ns": 334,
+          "max_ns": 100629,
+          "budgetNs": 1000000,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "shm",
+          "status": "pass",
+          "p50_ns": 208,
+          "p99_ns": 251,
+          "max_ns": 14667,
+          "budgetNs": 1000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 200,
+      "recipeId": "clock-check",
+      "version": "1.1.0",
+      "digest": "2e4f8eebc290be7b290a660d459c7ef2e00b81d623f75193dbc67c3803489b52",
+      "createdAt": "2026-12-12T07:22:58.607Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 209,
+          "p99_ns": 251,
+          "max_ns": 18033,
+          "budgetNs": 1000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 200,
+      "recipeId": "board-bringup",
+      "version": "1.0.0",
+      "digest": "95678dbf6c9b4b9e955994a19db173dd3f9a9cd8a1e7c6351823a36b2ac92e6d",
+      "createdAt": "2026-12-12T07:22:58.607Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 209,
+          "p99_ns": 293,
+          "max_ns": 11087,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "mutex",
+          "status": "pass",
+          "p50_ns": 293,
+          "p99_ns": 335,
+          "max_ns": 30290,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pipe",
+          "status": "pass",
+          "p50_ns": 109490,
+          "p99_ns": 198645,
+          "max_ns": 277091,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "shm",
+          "status": "pass",
+          "p50_ns": 210,
+          "p99_ns": 252,
+          "max_ns": 15647,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "ipc",
+          "status": "pass",
+          "p50_ns": 16986,
+          "p99_ns": 57736,
+          "max_ns": 251694,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pulse",
+          "status": "pass",
+          "p50_ns": 5020,
+          "p99_ns": 18659,
+          "max_ns": 98235,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 1000,
+      "recipeId": "lock-path",
+      "version": "1.0.0",
+      "digest": "5a608728b08063c83c8ab5ec40c6f33bae6fcc5fc3e559e6a51946823373337e",
+      "createdAt": "2026-12-12T07:22:58.607Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 210,
+          "p99_ns": 252,
+          "max_ns": 11087,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "mutex",
+          "status": "pass",
+          "p50_ns": 293,
+          "p99_ns": 335,
+          "max_ns": 30249,
+          "budgetNs": 1000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "mailbox-pair",
+      "version": "1.0.0",
+      "digest": "7065c59aa509c40da2333ac048021868715e005d3202e15aefb8541aba4cead4",
+      "createdAt": "2026-12-12T07:22:58.607Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "ipc",
+          "status": "pass",
+          "p50_ns": 16819,
+          "p99_ns": 74219,
+          "max_ns": 204126,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pulse",
+          "status": "pass",
+          "p50_ns": 5104,
+          "p99_ns": 17195,
+          "max_ns": 218099,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "message-reply",
+      "version": "1.0.0",
+      "digest": "dda4f02f41ac49669b7e925828ab6ef75c4335225605a8fb409e729eb3d0334a",
+      "createdAt": "2026-12-12T07:22:58.607Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "ipc",
+          "status": "pass",
+          "p50_ns": 17112,
+          "p99_ns": 61334,
+          "max_ns": 235587,
+          "budgetNs": 5000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "pipe-check",
+      "version": "1.0.0",
+      "digest": "b29d1854c9ece22412ac3421d1133778e81aab95a8ff3050d7977343559320b3",
+      "createdAt": "2026-12-12T07:22:58.607Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "pipe",
+          "status": "pass",
+          "p50_ns": 108569,
+          "p99_ns": 228015,
+          "max_ns": 385701,
+          "budgetNs": 2000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "posix-baseline",
+      "version": "1.0.0",
+      "digest": "e39db0ccd6fae2df53dd0ef7b810542609fa8e3517ac4311e98f086d31b0c1c8",
+      "createdAt": "2026-12-12T07:22:58.607Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 209,
+          "p99_ns": 251,
+          "max_ns": 9538,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "mutex",
+          "status": "pass",
+          "p50_ns": 293,
+          "p99_ns": 294,
+          "max_ns": 29664,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pipe",
+          "status": "pass",
+          "p50_ns": 106853,
+          "p99_ns": 196428,
+          "max_ns": 829765,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "shm",
+          "status": "pass",
+          "p50_ns": 209,
+          "p99_ns": 251,
+          "max_ns": 14935,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 500,
+      "recipeId": "pulse-delivery",
+      "version": "1.0.0",
+      "digest": "b6e9c702ccc1ac459f9c03dc546d3eb4723a5fe975ec0db6a04952cf55639a19",
+      "createdAt": "2026-12-12T07:22:58.607Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "clock",
+          "status": "pass",
+          "p50_ns": 209,
+          "p99_ns": 251,
+          "max_ns": 12467,
+          "budgetNs": null,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "pulse",
+          "status": "pass",
+          "p50_ns": 5271,
+          "p99_ns": 13346,
+          "max_ns": 136516,
+          "budgetNs": 2000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "schema": 1,
+      "target": "x86_64",
+      "system": "QNX",
+      "arch": "x86_64",
+      "samples": 1000,
+      "recipeId": "shared-memory",
+      "version": "1.0.0",
+      "digest": "502d2176608bf4cff421e64076c11e4895147c3897e1dc3e40507f066f5e47c5",
+      "createdAt": "2026-12-12T07:22:58.607Z",
+      "passed": true,
+      "results": [
+        {
+          "id": "mutex",
+          "status": "pass",
+          "p50_ns": 460,
+          "p99_ns": 503,
+          "max_ns": 107900,
+          "budgetNs": 1000000,
+          "withinBudget": true,
+          "passed": true
+        },
+        {
+          "id": "shm",
+          "status": "pass",
+          "p50_ns": 418,
+          "p99_ns": 461,
+          "max_ns": 13513,
+          "budgetNs": 1000000,
+          "withinBudget": true,
+          "passed": true
+        }
+      ]
+    }
+  ]
+]

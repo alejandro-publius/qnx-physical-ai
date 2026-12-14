@@ -1,0 +1,62 @@
+<div class="group">
+<div class="viz-row"><span class="viz-badge">Scripted replay</span><span class="text-muted text-small" id="pri"></span></div>
+<div class="viz-controls">
+<label class="form-label">Case<select class="form-select" id="sample">
+<option value="0">1 · Equal priority</option>
+<option value="1" selected>2 · Shortest failure</option>
+<option value="2">3 · Held past receipt</option>
+<option value="3">4 · Still queued</option>
+<option value="4" disabled>Custom priorities</option>
+</select></label>
+<label class="form-label">Tag policy<select class="form-select" id="policy">
+<option value="0">Cycle through four tags</option>
+<option value="1">Release at receipt</option>
+<option value="2">Release after checking</option>
+</select></label></div>
+</div>
+<div class="group outcome" aria-live="polite" aria-atomic="true">
+<div class="record"><h3 id="decision"></h3><span id="stepName" class="text-small text-muted"></span></div>
+<div class="summary" id="detail"></div>
+</div>
+<div class="group">
+<div class="tracks" id="tracks" role="img" aria-label="Pulse queue and check order"></div>
+<div class="record text-small">
+<div class="short"><span><i class="swatch waiting"></i>Queued</span><span><i class="swatch holding"></i>Held</span><span>● Checked</span></div>
+<span class="text-muted">Vertical line · selected step</span>
+</div>
+</div>
+<div class="group">
+<div class="action">
+<button type="button" class="btn" id="back" aria-label="Previous step">Back</button>
+<label class="form-label"><span class="sr-only">Replay step</span><input aria-label="Replay step" id="step" type="range" min="1" max="20" value="15" step="1" class="form-range"></label>
+<button type="button" class="btn" id="forward" aria-label="Next step">Next</button>
+</div>
+<div class="viz-row">
+<button type="button" class="btn btn-primary" id="apply">Apply fix</button>
+<button type="button" class="btn" id="focus">Inspect pulse 1</button>
+<button type="button" class="btn" id="valid">Valid alert</button>
+</div>
+<div class="text-small" id="score"></div>
+</div>
+<hr>
+<details id="patterns"><summary class="cursor-interaction">Change which pulses take priority</summary>
+<div class="io"><div class="text-small text-muted">Select the requests that should go first. Equal priorities keep their arrival order.</div>
+<div class="viz-row" role="group" aria-label="High priority requests">
+<button class="btn" type="button" aria-pressed="false" id="request1">R1</button>
+<button class="btn" type="button" aria-pressed="false" id="request2">R2</button>
+<button class="btn" type="button" aria-pressed="false" id="request3">R3</button>
+<button class="btn" type="button" aria-pressed="false" id="request4">R4</button>
+<button class="btn" type="button" aria-pressed="false" id="request5">R5</button>
+<button type="button" id="resetPriorities" class="btn btn-ghost">Reset</button></div>
+</div></details>
+<details id="more"><summary class="cursor-interaction">Check a return or get the test</summary>
+<div class="io">
+<div class="viz-row">
+<button type="button" class="btn" id="js">Save Node test</button>
+<button type="button" class="btn" id="cpp">Save C runner</button>
+</div>
+<div class="text-small text-muted">Run the C test locally, then load its text output to check each decision.</div>
+<label class="form-label">C output · local text file<input class="form-control" id="capture" type="file" accept="text/plain,.txt,.log"></label>
+<div id="checked" role="status" class="text-small">Quick and full runs accepted. File contents stay on this device.</div>
+</div></details>
+</div>

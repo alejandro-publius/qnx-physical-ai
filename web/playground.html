@@ -1,0 +1,78 @@
+<main id="playground" class="wrap" aria-label="LCD Playground" hidden>
+  <div class="pg-breadcrumb">
+    <div class="pg-path"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M4 4v12m12-10v4a4 4 0 0 1-4 4H8"/><circle cx="4" cy="4" r="2" fill="white"/><circle cx="4" cy="16" r="2" fill="white"/><circle cx="16" cy="4" r="2" fill="white"/></svg><a href="#samples">Raspberry Pi samples</a><span>/</span><strong>LCD 1602</strong><code>4d3db29</code></div>
+    <div class="pg-actions">
+      <input id="pgFile" type="file" hidden accept=".json,application/json">
+      <button id="pgOpen" disabled>Open result</button>
+      <button id="pgReplay" disabled>Save replay ↓</button>
+      <button class="pg-solid" id="pgKit" disabled>Download test kit ↓</button>
+    </div>
+  </div>
+  <div id="pgMessage" role="status" hidden></div>
+  <section class="pg-hero" aria-live="polite">
+    <h1 id="pgTitle">Running the LCD sample…</h1>
+    <p id="pgLead">Two C clients run locally in WebAssembly against the same simulated bus.</p>
+  </section>
+  <div id="pgBody" hidden>
+    <div class="pg-grid">
+      <section class="pg-lab" aria-label="Inject a transfer failure">
+        <div class="pg-row"><h2>Fault injection</h2><span class="pg-live"><i></i>Local WebAssembly</span></div>
+        <label class="pg-select" for="pgPolicy">Compare with the repair</label>
+        <select id="pgPolicy">
+          <option value="stock">Original QNX sample</option>
+          <option value="cleanup" selected>Check cleanup only</option>
+          <option value="deferred">Report the error at the end</option>
+          <option value="miss">One unchecked transfer</option>
+          <option value="changed">Wrong character</option>
+        </select>
+        <div class="pg-position"><label for="pgAt">Reject write</label><div><button id="pgPrev" aria-label="Previous write">−</button><input type="number" min="1" max="7794" step="1" id="pgAt" value="44" inputmode="numeric"><button id="pgNext" aria-label="Next write">+</button></div></div>
+        <input type="range" min="1" max="7794" value="44" aria-label="Write to reject" id="pgRange">
+        <div class="pg-marks"><span>1</span><span>7,794</span></div>
+        <div id="pgPresets" aria-label="Examples"><button data-pg="cleanup/44">First letter</button><button data-pg="miss/194">Hidden bug</button><button data-pg="deferred/3897">Mid-scroll</button><button data-pg="cleanup/7794">Last write</button></div>
+        <label class="pg-close"><input id="pgEnd" type="checkbox">Also fail cleanup</label>
+      </section>
+      <section class="pg-scope" aria-label="I²C transfer trace">
+        <div class="pg-row pg-caption"><span>I²C bus 1 &nbsp; / &nbsp; 0x27</span><span id="pgFrame"></span></div>
+        <div class="pg-row pg-instruction"><div><h2 id="pgChar"></h2><p id="pgWhich"></p></div><div class="pg-chip" aria-hidden="true"><span id="pgHex"></span></div></div>
+        <div class="pg-halves"><span>High 4 bits</span><span>Low 4 bits</span></div>
+        <div id="pgSteps" role="group" aria-label="Select a transfer to reject"></div>
+        <div class="pg-row pg-wire"><strong id="pgFocus"></strong><span id="pgRejected"></span></div>
+        <p id="pgCaption">Select any of the six transfers to rerun both clients.</p>
+      </section>
+    </div>
+    <section class="pg-observe">
+      <div class="pg-row pg-ob-head"><h2>Measured behavior</h2><div id="pgCaseLabel"></div></div>
+      <div class="pg-table" role="table" aria-label="Results from the two programs">
+        <div class="pg-th" role="row"><span role="columnheader">Client</span><span role="columnheader">Writes attempted</span><span role="columnheader">Later writes</span><span role="columnheader">Cleanups</span><span role="columnheader">Exit</span><span role="columnheader">Result</span></div>
+        <div id="pgResults" role="rowgroup"></div>
+      </div>
+      <div class="pg-rule">The client must stop on the rejected write, clean up once and return 1. A clean run must return 0.</div>
+      <div class="pg-foot">
+        <div><span id="pgProof"></span><button id="pgEvidence" aria-expanded="false" aria-controls="pgLogs">Inspect measurements ↓</button></div>
+        <button id="pgScan" class="pg-solid">Scan all 7,794 writes →</button>
+      </div>
+      <div id="pgLogs" hidden><p id="pgSources"></p><pre id="pgRaw"></pre><button id="pgCase">Save this case ↓</button></div>
+    </section>
+    <section id="pgSummary" aria-label="Scan results" hidden>
+      <div class="pg-row"><h2 id="pgHeading">Scanning both clients</h2><span id="pgDone"></span></div>
+      <progress id="pgProgress" value="0" max="31180"></progress>
+      <p id="pgDescription" role="status"></p>
+      <div id="pgHistogram"></div>
+      <div id="pgScanEvidence" hidden></div>
+    </section>
+    <section class="pg-next">
+      <div><h2>Review the repair</h2><p id="pgFix"></p><div class="pg-links"><button id="pgDiff" aria-expanded="false" aria-controls="pgCode">View patch</button><button id="pgPatch">Save patch ↓</button><a href="#regression">Test your own C file →</a></div></div>
+      <div><h2>Reproduce it on another machine</h2>
+        <p>Extract the test kit. From its root, run the command below with Node 22.14+, Git and a C compiler. Open <code>host-return.json</code> above to compare all eight observations.</p>
+        <pre>node playground/recheck.mjs</pre>
+        <p id="pgPending">The kit includes the patch, source, selected test and QNX guest instructions.</p>
+      </div>
+    </section>
+    <pre id="pgCode" hidden></pre>
+    <div class="pg-read">
+      <span>QNX OS 8.0.0 · x86_64 QEMU · virtual I²C service</span>
+      <div class="pg-links"><a href="#compare">Compare revisions</a><a href="#writes">LCD replay</a><a href="#checkouts">Seven samples</a><a href="#select">Find a fix</a></div>
+    </div>
+    <footer>These C clients run in your browser with a simulated I²C bus. Saved QNX runs cover the application logic and selected service faults. No physical hardware or timing is measured. The original LCD sample is from QNX under Apache 2.0. The patch includes library work by Mohit242-bit and alejandro-publius. Files stay on this device.</footer>
+  </div>
+</main>

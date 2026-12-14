@@ -1,0 +1,13 @@
+{
+  "id": "clock-check",
+  "name": "Clock check",
+  "version": "1.0.0",
+  "author": "Hub maintainers",
+  "description": "Check that consecutive monotonic clock reads never go backward and record their latency.",
+  "category": "Timing",
+  "steps": [
+    "clock"
+  ],
+  "samples": 200,
+  "budgetNs": {}
+}

@@ -1,0 +1,48 @@
+diff --git a/lcd-1602/c/src/lcd-1602.c b/lcd-1602/c/src/lcd-1602.c
+--- a/lcd-1602/c/src/lcd-1602.c
++++ b/lcd-1602/c/src/lcd-1602.c
+@@ -39,6 +39,9 @@
+ #define E_PULSE_US 500
+ #define E_DELAY_US 500
+ 
++// Comparison control. Record the error and continue sending.
++static int write_error;
++
+ // Function declarations
+ void lcd_toggle_enable(uint8_t bits);
+ void lcd_byte(uint8_t bits, uint8_t mode);
+@@ -63,8 +66,8 @@
+     lcd_byte(0x01, LCD_CMD);  // Clear display
+ 
+     // Clean up I2C
+-    smbus_cleanup(BUS);
+-    return 0;
++    if (smbus_cleanup(BUS)) return 1;
++    return write_error != 0;
+ }
+ 
+ // Initialize the LCD with standard commands
+@@ -83,19 +86,19 @@
+     uint8_t bits_high = mode | (bits & 0xF0) | LCD_BACKLIGHT;
+     uint8_t bits_low = mode | ((bits << 4) & 0xF0) | LCD_BACKLIGHT;
+ 
+-    smbus_write_byte_data(BUS, I2C_ADDR, 0, bits_high);
++    write_error |= smbus_write_byte_data(BUS, I2C_ADDR, 0, bits_high);
+     lcd_toggle_enable(bits_high);
+ 
+-    smbus_write_byte_data(BUS, I2C_ADDR, 0, bits_low);
++    write_error |= smbus_write_byte_data(BUS, I2C_ADDR, 0, bits_low);
+     lcd_toggle_enable(bits_low);
+ }
+ 
+ // Toggle the enable bit to latch data into the LCD
+ void lcd_toggle_enable(uint8_t bits) {
+     usleep(E_DELAY_US);
+-    smbus_write_byte_data(BUS, I2C_ADDR, 0, bits | ENABLE);
++    write_error |= smbus_write_byte_data(BUS, I2C_ADDR, 0, bits | ENABLE);
+     usleep(E_PULSE_US);
+-    smbus_write_byte_data(BUS, I2C_ADDR, 0, bits & ~ENABLE);
++    write_error |= smbus_write_byte_data(BUS, I2C_ADDR, 0, bits & ~ENABLE);
+     usleep(E_DELAY_US);
+ }
+ 

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 102" fill="none">
+  <defs>
+    <linearGradient id="end">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".17" stop-color="white"/>
+      <stop offset=".83" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="edge"><path fill="url(#end)" d="M0 0h310v102H0z"/></mask>
+    <g id="strand" stroke-width="4" stroke-linecap="round" stroke-dasharray=".2 6">
+      <path d="M0 51Q39 -10 78 51T156 51T234 51T312 51"/>
+      <path opacity=".48" d="M0 46Q39 -15 78 46T156 46T234 46T312 46"/>
+      <path opacity=".7" d="M0 56Q39 -5 78 56T156 56T234 56T312 56"/>
+    </g>
+    <path id="rungs" stroke="#1b6a8f" stroke-width="2" stroke-linecap="round"
+      stroke-dasharray=".1 5" d="M9 44v14M19 34v34M29 29v44M39 27v48M49 29v44M59 34v34M69 44v14"/>
+  </defs>
+  <g mask="url(#edge)">
+    <g opacity=".55">
+      <use href="#rungs"/><use href="#rungs" x="78"/>
+      <use href="#rungs" x="156"/><use href="#rungs" x="234"/>
+    </g>
+    <use href="#strand" stroke="#078675"/>
+    <use href="#strand" stroke="#3469d5" transform="translate(0 102) scale(1 -1)"/>
+  </g>
+</svg>

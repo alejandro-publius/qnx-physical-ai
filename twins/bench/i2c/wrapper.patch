@@ -1,0 +1,45 @@
+diff --git a/pca9685-servo-controller/c/public/pca9685.h b/pca9685-servo-controller/c/public/pca9685.h
+--- a/pca9685-servo-controller/c/public/pca9685.h
++++ b/pca9685-servo-controller/c/public/pca9685.h
+@@ -48,4 +48,7 @@
+ void pwm_driver_pca9685_destroy(pwm_driver_pca9685_t* driver);
+ 
++/** Return the bus cleanup status, or EINVAL for a null driver. */
++int pwm_driver_pca9685_destroy_checked(pwm_driver_pca9685_t* driver);
++
+ /**
+  * @brief Software reset the PCA9685 to it's initial state.
+diff --git a/pca9685-servo-controller/c/lib/pca9685.c b/pca9685-servo-controller/c/lib/pca9685.c
+--- a/pca9685-servo-controller/c/lib/pca9685.c
++++ b/pca9685-servo-controller/c/lib/pca9685.c
+@@ -108,7 +108,7 @@
+ }
+ 
+-void pwm_driver_pca9685_destroy(pwm_driver_pca9685_t *driver) {
++int pwm_driver_pca9685_destroy_checked(pwm_driver_pca9685_t *driver) {
+   if (driver == NULL) {
+-    return;
++    return EINVAL;
+   }
+ 
+@@ -117,5 +117,9 @@
+   pwm_driver_pca9685_soft_reset(driver);
+ 
+-  smbus_cleanup(driver->i2c_bus);
++  return smbus_cleanup(driver->i2c_bus);
++}
++
++void pwm_driver_pca9685_destroy(pwm_driver_pca9685_t *driver) {
++  (void)pwm_driver_pca9685_destroy_checked(driver);
+ }
+ 
+diff --git a/pca9685-servo-controller/c/bin/pca9685-servo-controller.c b/pca9685-servo-controller/c/bin/pca9685-servo-controller.c
+--- a/pca9685-servo-controller/c/bin/pca9685-servo-controller.c
++++ b/pca9685-servo-controller/c/bin/pca9685-servo-controller.c
+@@ -135,5 +135,4 @@
+    * important to destroy it to release the i2c resources.
+    */
+-  pwm_driver_pca9685_destroy(&driver);
+-  return 0;
++  return pwm_driver_pca9685_destroy_checked(&driver) != EOK;
+ }

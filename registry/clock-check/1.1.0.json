@@ -1,0 +1,15 @@
+{
+  "id": "clock-check",
+  "name": "Clock check",
+  "version": "1.1.0",
+  "author": "Hub maintainers",
+  "description": "Check that monotonic time never goes backward. Try a 1 ms example limit for p99 read latency.",
+  "category": "Timing",
+  "steps": [
+    "clock"
+  ],
+  "samples": 200,
+  "budgetNs": {
+    "clock": 1000000
+  }
+}

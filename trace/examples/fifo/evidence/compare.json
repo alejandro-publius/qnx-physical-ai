@@ -1,0 +1,38 @@
+{
+  "commit": "d868d622dce7bc626cfeaf0181481c9a3d2b15f5",
+  "files": [
+    {
+      "path": "evidence/pulse-race-host.txt",
+      "sha256": "940d85fff485e89b54314f04971c3c94806583db205d5fe6b167d75bd604ad05",
+      "comparison": {
+        "which": "host",
+        "orders": 22,
+        "checks": 44,
+        "required": 9,
+        "extraPending": 9
+      }
+    },
+    {
+      "path": "evidence/pulse-race-1.txt",
+      "sha256": "928c577c2729f103bffb5a00823f53f8ce6a7235b5b5a036c8c6b24002c2ebc5",
+      "comparison": {
+        "which": "1",
+        "orders": 22,
+        "checks": 44,
+        "required": 9,
+        "extraPending": 9
+      }
+    },
+    {
+      "path": "evidence/pulse-race-2.txt",
+      "sha256": "1c23e28ad74f4c217a6feb3202e05486e86557125269005a3630e1fe64107817",
+      "comparison": {
+        "which": "2",
+        "orders": 22,
+        "checks": 44,
+        "required": 9,
+        "extraPending": 9
+      }
+    }
+  ]
+}

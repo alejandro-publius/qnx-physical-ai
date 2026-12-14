@@ -1,0 +1,9 @@
+Chromium 158.0.8127.0 offline mode
+PASS  1440 900 catalog search, false alert, repair, genuine alert, all views and embedded FIFO
+PASS  1280 720 catalog search, false alert, repair, genuine alert, all views and embedded FIFO
+PASS  768 1024 catalog search, false alert, repair, genuine alert, all views and embedded FIFO
+PASS  390 844 catalog search, false alert, repair, genuine alert, all views and embedded FIFO
+PASS  320 700 catalog search, false alert, repair, genuine alert, all views and embedded FIFO
+PASS  120 replay states, exact kit bytes, reject changed report, digest, decision, truncation and invalid checkpoint
+PASS  Local save, reload, case export and import into a fresh isolated browser context
+PASS  Synthetic log, corrected decisions, invalid log, no script errors or HTTP requests

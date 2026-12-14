@@ -1,0 +1,12 @@
+diff --git a/lcd-1602/c/src/lcd-1602.c b/lcd-1602/c/src/lcd-1602.c
+--- a/lcd-1602/c/src/lcd-1602.c
++++ b/lcd-1602/c/src/lcd-1602.c
+@@ -63,7 +63,7 @@
+     lcd_byte(0x01, LCD_CMD);  // Clear display
+ 
+     // Clean up I2C
+-    smbus_cleanup(BUS);
++    if (smbus_cleanup(BUS)) return 1;
+     return 0;
+ }
+ 

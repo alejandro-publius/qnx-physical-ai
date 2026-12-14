@@ -1,0 +1,6 @@
+PASS all 240 captured events show the matching application line.
+PASS 1440 900 offline trace, policy switch, positive control, raw rows, exports, import and rejection
+PASS 1280 720 offline trace, policy switch, positive control, raw rows, exports, import and rejection
+PASS 768 1024 offline trace, policy switch, positive control, raw rows, exports, import and rejection
+PASS 390 844 offline trace, policy switch, positive control, raw rows, exports, import and rejection
+PASS 320 700 offline trace, policy switch, positive control, raw rows, exports, import and rejection

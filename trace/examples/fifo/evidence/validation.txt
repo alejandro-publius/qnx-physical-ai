@@ -1,0 +1,22 @@
+v24.24.0
+cc (Debian 14.2.0-19) 14.2.0
+linux x64 • fresh host C and JS agree on every decision
+SUMMARY 2 22 0 0 9 9
+SUMMARY 3 211 25 0 93 93
+919 negative checks passed
+PASS order invariants, interval oracle and parser fixtures. No native execution.
+Matches model. Self-reported target only. {"reported":"HOST","mode":"ALL","checks":60,"summaries":96}
+
+host.txt 44 shared decisions also agree with the generation harness
+1.txt 44 shared decisions also agree with the generation harness
+2.txt 44 shared decisions also agree with the generation harness
+{"which":"host","orders":22,"checks":44,"required":9,"extraPending":9}
+{"which":"1","orders":22,"checks":44,"required":9,"extraPending":9}
+{"which":"2","orders":22,"checks":44,"required":9,"extraPending":9}
+
+PASS workspace JSON
+PASS offline 1400 x 900 | guide, breakpoints, replay, source download, order filter, rejection
+PASS offline 1280 x 720 | guide, breakpoints, replay, source download, order filter, rejection
+PASS offline 768 x 1024 | guide, breakpoints, replay, source download, order filter, rejection
+PASS offline 390 x 844 | guide, breakpoints, replay, source download, order filter, rejection
+PASS offline 320 x 700 | guide, breakpoints, replay, source download, order filter, rejection

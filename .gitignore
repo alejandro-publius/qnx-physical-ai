@@ -1,0 +1,56 @@
+node_modules/
+.DS_Store
+.hub-local/
+*.zip
+coverage/
+*.pem
+.env*
+*.key
+*.qvm
+*.qcow2
+*.img
+*.iso
+*.ifs
+*.core
+*.o
+*.dSYM/
+*.log
+qnx-hub-report.json
+
+# Only the two reviewed full sweep console logs are part of the evidence.
+!trace/evidence/guest-*/serial.log
+*.kev
+*.trace
+trace/capture/sweep/runs/
+
+# User-generated checkout reports
+/review.json
+/twins/bench/i2c/review.json
+review-gate.json
+/twins/bench/i2c/queue/review.json
+
+# Local recovery exercise outputs
+recovery.json
+recovery.xml
+
+# Local LCD trials
+/lcd-result.json
+/lcd/return.json
+/lcd/native.json
+/lcd/run/
+/lcd/app/
+
+# Local experiments and guest stages
+/miss.json
+/guard.json
+/scan.json
+/before/
+/after/
+/twins/bench/i2c/before/
+/twins/bench/i2c/after/
+/twins/bench/i2c/new-run/
+/twins/bench/i2c/*.xml
+/twins/bench/i2c/before.json
+/twins/bench/i2c/after.json
+/twins/bench/i2c/reverted.json
+/twins/bench/i2c/review.md

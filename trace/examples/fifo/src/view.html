@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>QNX Hub · The reused slot</title>
+<style>/*CSS*/</style></head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><svg width="32" height="34" viewBox="0 0 36 38" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M18 2 33 10.5 18 19 3 10.5Z" fill="#2564ee"/><path d="M3 17 18 25.5 33 17M3 24.5 18 33 33 24.5" stroke="#2564ee" stroke-width="4.5"/></svg>QNX Hub</div>
+ <span class="crumb">Replay debugger</span>
+ <div class="grow"></div>
+ <span class="host" id="host"><i></i>Host C checked</span>
+ <button class="outline" id="evidence"><span data-icon="doc"></span>Evidence</button>
+</div></header>
+<main class="wrap">
+ <div class="intro"><div><div class="kicker">GUIDED INVESTIGATION &nbsp;/&nbsp; PULSE DELIVERY</div>
+ <h1>Can a stale pulse look current?</h1></div>
+ <button id="reset" class="plain"><span data-icon="reset"></span>Restart</button></div>
+ <div class="layout">
+  <section class="lab">
+   <div class="scene">
+    <div class="scene-top"><span class="live" id="label"></span><button id="orders">Order 16</button></div>
+    <div id="diagram"></div>
+    <div id="decision"></div>
+   </div>
+   <div class="trace">
+     <div class="tracehead"><b>Event trace</b><span id="position"></span><div class="grow"></div>
+      <button id="prev" aria-label="Previous event" title="Previous event (←)"><span data-icon="prev"></span></button>
+      <button id="play" aria-label="Play" title="Play (space)"></button>
+      <button id="next" aria-label="Next event" title="Next event (→)"><span data-icon="next"></span></button>
+      <button id="break" aria-pressed="true" title="Pause when the observer checks a pulse"><i></i>Break on check</button>
+     </div>
+     <div id="timeline"></div>
+     <div id="detail"></div>
+   </div>
+  </section>
+  <section class="guide">
+   <nav id="chapters" aria-label="Guide checkpoints"></nav>
+   <div id="instruction" aria-live="polite"></div>
+   <div class="foot"><button id="back" aria-label="Previous checkpoint" title="Previous checkpoint"><span data-icon="left"></span></button><button id="go" class="primary"></button></div>
+  </section>
+ </div>
+ <section class="source">
+   <div class="sourcehead"><div><span data-icon="code"></span><b>Decision rule</b></div>
+     <div class="toggle"><button id="old">Slot only</button><button id="fix">Slot + generation</button></div>
+     <button id="viewC" class="plain">View C <span data-icon="right"></span></button>
+   </div>
+   <div id="expression"></div>
+ </section>
+ <footer><span>Scripted FIFO replay · Two slots · Equal priority</span><button id="target" class="plain">QNX capture <span data-icon="upload"></span></button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle"><div class="modalHead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close"><span data-icon="close"></span></button></div><div id="content"></div></dialog>
+<script>/*JS*/</script>
+</body></html>

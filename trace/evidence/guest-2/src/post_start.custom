@@ -1,0 +1,11 @@
+(
+echo
+echo PRIORITY-188b1280f471b539ddcba899e7ddf170-BEGIN
+uname -s
+uname -r
+uname -p
+/system/bin/hub-priority || exit 1
+echo PRIORITY-188b1280f471b539ddcba899e7ddf170-QUICK-END
+/system/bin/hub-priority --all || exit 1
+echo PRIORITY-188b1280f471b539ddcba899e7ddf170-END
+) || echo PRIORITY-188b1280f471b539ddcba899e7ddf170-FAILED

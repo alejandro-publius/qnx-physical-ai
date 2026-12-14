@@ -1,0 +1,25 @@
+#hubPriority {display:grid;gap:var(--font-size-base);min-width:0;color:var(--foreground);overflow-wrap:anywhere}
+#hubPriority .group {display:grid;gap:calc(var(--font-size-base)*.45);min-width:0}
+#hubPriority .record {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:calc(var(--font-size-base)*.4)}
+#hubPriority .short {display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--font-size-base)*.5)}
+#hubPriority .swatch {width:.75em;height:.75em;display:inline-block;vertical-align:baseline;margin-right:.33em}
+#hubPriority .waiting {background:color-mix(in srgb,var(--viz-series-1) 36%,transparent)}
+#hubPriority .holding {background:var(--viz-series-2)}
+#hubPriority .tracks {display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:calc(var(--font-size-base)*.7);row-gap:calc(var(--font-size-base)*.35);align-items:center}
+#hubPriority .lane {display:grid;grid-template-columns:repeat(20,minmax(0,1fr));align-items:center;height:1.6em;position:relative}
+#hubPriority .lane > * {grid-row:1}
+#hubPriority .lane .rail {grid-column:1/-1;height:2px;background:var(--border)}
+#hubPriority .lane .waiting,#hubPriority .lane .holding {height:.62em}
+#hubPriority .lane .mark {width:.66em;height:.66em;justify-self:center;background:var(--foreground);border-radius:50%}
+#hubPriority .lane .pointer {height:2.2em;justify-self:center;width:2px;background:var(--foreground);z-index:2}
+#hubPriority .lane .future {opacity:.35}
+#hubPriority .lane .number {justify-self:center;white-space:nowrap}
+#hubPriority .lane .pin {justify-self:center;border-radius:50%;width:.87em;height:.87em;background:var(--foreground);box-shadow:0 0 0 2px var(--background);z-index:3}
+#hubPriority .focusrow {font-weight:500}
+#hubPriority .action {display:flex;gap:calc(var(--font-size-base)*.5);align-items:center;flex-wrap:wrap}
+#hubPriority .action > label {flex:1 1 8em;min-width:0}
+#hubPriority .io {display:grid;gap:calc(var(--font-size-base)*.5);margin-top:calc(var(--font-size-base)*.6)}
+#hubPriority .io > *,#hubPriority .viz-controls > * {min-width:0;max-width:100%}
+#hubPriority summary {font-weight:500}
+#hubPriority .summary {margin:0;max-width:100%}
+#hubPriority .statusline {font-weight:500}

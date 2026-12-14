@@ -1,20 +1,282 @@
-# QNX Physical AI
+# QNX Hub
 
-A simulation-first QNX Global Hackathon project for robotics. Working baseline: replay a small simulated sensor stream through a native QNX process and show an explicit pause when its input goes stale. No physical actuators, cloud AI services, or robot hardware are needed for the first demo. This repository is private while the project is scoped.
+**A maintainer can test a change to a QNX sample, find the first missed error and return a reproducible comparison.** The reviewer works offline. It includes the source, the recorded QNX observations and the host checks needed to try another revision.
 
-## First target run
+[Run the SHT31 case](QNX-Hub-Review.html#sensor) · [Check a C revision](climate/README.md) · [Investigate a missed write](QNX-Hub-Review.html#regression) · [Compare seven samples](QNX-Hub-Review.html#checkouts) · [Run the LCD checks](contribute/README.md) · [Test a checkout](twins/bench/i2c/checkout/README.md) · [Build the catalog](HUB-GUIDE.md)
 
-1. Request and activate a [free non-commercial QNX SDP 8.0 license](https://www.qnx.com/getqnx) in myQNX.
-2. Install [QNX Software Center](https://www.qnx.com/download/) and the QNX SDP 8.0 tools. Use the [official macOS build workflow](https://qnx.software/en/blog/2026/how-to-use-macos-to-develop-for-qnx) on Apple Silicon or a supported Ubuntu host.
-3. Boot an official [QNX 8.0 Quick Start Target Image for QEMU](https://qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti_qemu/about.html). The official QEMU host path specifies Ubuntu 22.04 or 24.04. Validate the image and host before choosing a graphics stack.
-4. Capture the guest version and a successful native build and run. A build on the Mac alone is not proof of a working guest.
+## When a sensor keeps returning bad data
 
-## Before submission
+The sample prints a reading with a corrupted bit. [PR #4 by Mohit242-bit](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/4) rejects it. What should a supervisor see when no good data gets through? **Sensor data** runs the original, PR #4 and a proposal for supervised applications. The proposal exits with an error after three consecutive failures, while a good reading resets the counter.
 
-- See the [official Devpost rules](https://qnx.devpost.com/rules) and [deadline](https://qnx.devpost.com/details/dates): December 15, 2026, 11 a.m. Pacific.
-- Choose one category after the prototype is working. Publish an open-source license and reproducible version, toolchain, and target instructions. The repository must be public by submission.
-- Record a public YouTube demo under three minutes showing the project functioning, with QNX evidence and any limitations obvious.
-- Keep QNX installers, images, license material, and credentials out of Git. Use authorized media and authored test data.
+Try **Reduce to 3 readings**, then **Save case**. A second developer can recompile a trusted change, return all measured outcomes as a compressed file and review the first disagreement in the browser. The capture supplies 12 real sensor responses. Faults and bus operations are simulated. The test covers 29,753 scenarios per client with macOS Arm64, translated x86-64 and WebAssembly. The modified sensor code still needs a new QNX run.
 
-**Status:** setup only; no working QNX run, prototype result, or hackathon submission claimed.
+~~~sh
+node climate/check.mjs replay climate/example.json
+node scripts/check-sensor-stack.mjs host ../sensor-results
+node --test tests/sensor.test.mjs
+~~~
 
+The stack command creates a fresh sample tree, applies the combined local patch, checks the SHT3x C file against the policy, verifies its full scan, runs all seven service tests and writes JUnit results. Use **stage** instead of **host** to also prepare two separate target jobs. With an existing local [guest runner](twins/bench/i2c/checkout/README.md), **qnx** executes the seven-client service job. The [sensor job](climate/README.md) is built and collected separately. Both require configured QNX tools. The kit includes no guest or SDK.
+
+For local interaction tests with jsdom available, run **node scripts/sensor-dom.cjs** and **node --experimental-vm-modules scripts/marketplace-dom.cjs**. The latter directly calls the server's read handlers in memory. It tests marketplace search, target filters and export without opening a port.
+
+## What broke while the pass count stayed the same?
+
+[Open Compare offline](QNX-Hub-Review.html#compare) · [Check the native evidence](twins/bench/i2c/recovery/README.md) · [Test your own LCD patch](contribute/README.md)
+
+Both candidate builds pass **four of seven** programs after a service restart. The second gains error reporting on the BH1750 and silently loses it on the LCD. Select the LCD row, expand **Inspect measurements**, then choose **Compare repair**. Adding only the LCD caller edit preserves both fixes. Five programs now pass. The two remaining callers have separate edits.
+
+This comparison uses 896 recorded QNX OS 8.0.0 x86_64 QEMU observations. The edits combine the pinned library proposals with controlled caller variants. With both library changes fixed, 16 caller combinations produce 120 unordered pairs. All 27 ties in that set cover different samples. The comparison checks both reporting and recovery separately even if a sample fails overall.
+
+The **LCD writes** view runs two deliberately flawed C programs locally. Each passes 12,992 of 15,590 simulated cases. A per-input comparison detects **2,598 new failures** and **2,598 fixes**. Use the host CLI to check trusted patches, export JUnit and reopen the scans without sharing source code.
+
+## Run the Playground
+
+[Run the LCD sample offline](QNX-Hub-Review.html#play) · [Inspect the C adapter](playground/device.c) · [Rebuild and return a result](playground/README.md)
+
+A failure on write 44 leaves a client that only checks cleanup sending 7,750 more writes. Another version returns an error but still sends them. The repair stops at write 44 and cleans up once. Select any of 7,794 transfers to run the comparison, or choose **Hidden bug** and start the full scan to expose a missed check in one of the six transfers. The latter is a controlled regression.
+
+The eight C programs run in the browser through WebAssembly with simulated I²C transfers. The page shows recorded QNX guest observations separately. **Save replay** creates a self-contained copy that reruns the selected case. **Download test kit** includes the upstream patch and a reproducible host test. Rebuild both clients and open the returned measurements to check the source hashes and all eight trials.
+
+## Test a fix
+
+1. A deliberately unchecked transfer passes eight QNX guest cases in the initial LCD example. Run the host scan across all 7,794 writes. It catches **1,299 failing positions**. Inspect write 4 and compare the two saved QNX runs. After the repair, later writes fall from 7,790 to zero and the app reports failure. All eight retest cases pass.
+2. Open **Seven samples**. The two proposed library changes leave four of seven clients reporting success on a failed close. Client fixes move the result from **3/7 to 7/7**. Inspect a row to see its changed inputs and both observations. Choose **Save review** for a Markdown comparison.
+3. Download either kit, run it against trusted code, and return the JSON files through **Open results**. A source change removes the corresponding match to archived QNX inputs, even when the new host run passes. Verify any returned record against your source before using it.
+
+The LCD example is a controlled regression. The seven-sample case uses the upstream applications at the pinned revision below. Host transfers are simulated. The archived QNX guest used a virtual service. The new seven-client launcher has been staged but still needs a live guest run. No physical timing or third-party use is inferred.
+
+## When the write itself fails
+
+[Try the LCD replay](QNX-Hub-Review.html#writes) · [Run the write codelab](lcd/README.md) · [Inspect the returned case](lcd/examples/write194.json)
+
+Catching cleanup is only the first step. At write 44 the virtual I²C service rejects an enable pulse. The application can signal failure and still send another **7,750 writes**. Open the local reviewer, choose the LCD replay and compare the same error across three implementations.
+
+| LCD implementation | Exit | Total write attempts | Later writes | Cleanup attempts |
+| --- | ---: | ---: | ---: | ---: |
+| Check cleanup only | 0 | 7,794 | 7,750 | 1 |
+| Remember the error until the end | 1 | 7,794 | 7,750 | 1 |
+| Stop and propagate the error | 1 | 44 | **0** | 1 |
+
+Open the raw [two-CPU guest rows](lcd/evidence/qnx2.txt#L33-L35) and [four-CPU guest rows](lcd/evidence/qnx4.txt#L72-L74). The QNX service counted the attempts independently. Together these two boots cover 168 trials with 28 distinct single-write injection positions and control scenarios. The application-level double covers **all 7,794 positions** plus four controls per client. All 23,394 application rows match byte for byte between a host run and a separate QNX x86_64 guest. The ARM64 test programs were built only.
+
+Try position 194, outside that service set. Export the patch and test. The kit can compile your own trusted LCD source on the host or run a 12-row QNX case with the three supplied clients. The source folder includes a [saved return](lcd/examples/write194.json) from that new case. Use Open result on a fresh page to check it without a toolchain.
+
+~~~sh
+node lcd/evidence.mjs
+node lcd/run.mjs --sweep
+node lcd/run.mjs --at 194 --out lcd-result.json
+~~~
+
+![The returned LCD test at write 194](docs/lcd-result.png)
+
+## Both open PRs applied locally · 3 of 7 report the failure
+
+The application should exit 1 on this fault. Every clean control should exit 0. The sample library should also permit another read after the driver exits. The test harness makes that read and expects 73 from the replacement service.
+
+| Official sample at 4d3db29 | Exit with #3 | Exit with both | Smallest passing mask | Missing check |
+| --- | ---: | ---: | ---: | --- |
+| LCD 1602 | 0 | [0](twins/bench/i2c/recovery/apps.txt#L472) | 35 | [LCD caller, line 66](twins/bench/i2c/sources/program2.c#L66) |
+| BH1750 light sensor | 0 | [0](twins/bench/i2c/recovery/apps.txt#L474) | 37 | [Light sensor caller, line 93](twins/bench/i2c/sources/program4.c#L93) |
+| SHT3x sensor | 0 | [0](twins/bench/i2c/recovery/apps.txt#L476) | 41 | [Sensor caller, line 142](twins/bench/i2c/sources/program7.c#L142) |
+| PCA9685 controller | 0 | [0](twins/bench/i2c/recovery/apps.txt#L478) | 49 | [Wrapper, line 119](twins/bench/i2c/sources/pca9685.c#L119) and its caller |
+| 10K potentiometer | 0 | [1](twins/bench/i2c/recovery/apps.txt#L466) | 33 | Already checked |
+| GG board | 0 | [1](twins/bench/i2c/recovery/apps.txt#L468) | 33 | Already checked |
+| LED control | 0 | [1](twins/bench/i2c/recovery/apps.txt#L470) | 33 | Already checked |
+
+[PR #3 by Mohit242-bit](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3) clears the descriptor and releases the lock. [PR #13 by alejandro-publius](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13) exposes the cleanup status. Both were open when checked on December 14, 2026. Hub combines the I²C changes locally. Masks add 32 for #3, 1 for #13 and 2, 4, 8 or 16 for each of the four caller changes above. Each minimum is unique among the 64 tested sets. No upstream merge is assumed.
+
+![The seven applications and the three changes needed for LCD recovery](docs/samples.png)
+
+### Reproduce the result
+
+1. Open the downloaded HTML locally. Choose **Original**, **PR #3** and **Both PRs**. Select **LCD 1602** and remove any edit on the right. The evidence below the table comes from the guest log. Select **Restore edits** to get the passing version.
+2. To test without an SDK, scroll to **Recheck a saved run** and choose either guest. The [two-vCPU recording](twins/bench/i2c/recovery/evidence/two.json) and [four-vCPU recording under load](twins/bench/i2c/recovery/evidence/four.json) each match 88/88 observations including all 16 LCD rows. All 46 executable hashes match. This compares functional outcomes under two conditions. It makes no timing guarantee.
+3. To try a new build, use **Download patch + test**. Follow [the codelab](docs/find-a-fix.md) with a clean upstream checkout, Git, Node 22.14+, QNX SDP 8 and QEMU. The guest is QNX OS 8.0.0 x86_64, built with qcc -Vgcc_ntox86_64 and GCC 12.2.0. The Linux SDK builder ran in the private Mac-QNX setup. The standalone Linux launcher is provided for reproduction and has not been exercised end to end here.
+
+The QNX resource manager at /dev/hub-i2c-test is a software device. Actual QNX processes handle devctl calls, exits, cleanup, the mutex check and the follow-up read. A fixed schedule compares 44 distinct application builds in two scenarios. Hub also checks the 896-row sweep for agreement among repeated builds. Reusing this reduction for a different toolchain, workload or target requires a new full sweep. Physical Raspberry Pi hardware and ARM64 runtime behavior remain unverified.
+
+### Check both records from source
+
+~~~sh
+node twins/bench/i2c/recovery/challenge.mjs receipt twins/bench/i2c/recovery/evidence/two.json
+node twins/bench/i2c/recovery/challenge.mjs receipt twins/bench/i2c/recovery/evidence/four.json
+npm test
+npm run check
+~~~
+
+A saved record contains the requested revision, client, target, compiler and workload, a build manifest, and the relevant serial lines. The reviewer compares executable hashes with a pinned build and validates the observer, source manifest and output rows. It records the two image hashes as supplied. A token prevents accidental reuse in a review session. The files do not authenticate their author or prove third-party adoption.
+
+## What happens when a queue process exits?
+
+
+**Did my order survive?** A queue process stops twice. The same packing order produces zero tickets, two tickets or one. The difference is where the receiver saves the ID.
+
+[Open the offline reviewer](QNX-Hub-Review.html) · [Run the recovery codelab](continuity/README.md) · [Build the catalog](HUB-GUIDE.md) · [Contribute](CONTRIBUTING.md)
+
+![QNX job queue recovery, with the number of failed trials for each design](docs/recovery.png)
+
+QNX Hub is a Git-backed catalog where a developer can share a reproducible failure, test a change and return a case another developer can open without an SDK. The recovery experiment is built for developers maintaining QNX services. The client, worker processes and on-disk observations run inside QNX 8. The job record stands for queued work at a virtual packing station.
+
+### Try the queue experiment
+
+1. Open **QNX-Hub-Review.html** in a browser and choose **Recovery**. Download the file first if your source host shows HTML text. The opening view runs offline.
+2. Select **No fault** and see all three versions pass. Select **Both failures → Replay exits**. A partial record is discarded. The next worker exits after it saves the work. Only one design keeps exactly one job through both failures.
+3. Choose **Duplicate**. Under **Inspect the actual process records**, compare the worker PIDs and counts. Click **Save replay** to take this exact selection to another computer.
+4. Choose **Test your C change** to export a portable test. A teammate can return recovery.json or a single-file offline replay. An edited header gets its own identifier. Only the native recordings establish the QNX results.
+
+## The controlled experiment
+
+| Receiver design | Missing | Duplicate | Correct job and all controls |
+|---|---:|---:|---:|
+| Save the ID before the work | 42 | 0 | 43 / 85 |
+| Save the ID after the work | 0 | 35 | 50 / 85 |
+| Recover the ID from the work record | 0 | 0 | **85 / 85** |
+
+Each column in the image is a different scheduled sequence, with up to three controlled exits followed by a reply. Both [boot 1](continuity/native.txt) and [boot 2](continuity/reverse.txt) ran all 255 trials on QNX OS 8.0.0 x86_64 QEMU. In the second boot we reversed the trial order, changed order 42 to 137 and reduced virtual CPUs from two to one. The executable SHA-256 is the same. These are controlled outcomes, not probabilities.
+
+Read [trial.c](continuity/trial.c) from `exchange` to see ChannelCreate, ConnectAttach, MsgSend, MsgReceive and MsgReply. Every attempt starts a new process. The single-writer temporary file survives process exit. A short final record is trimmed. A malformed full record fails the check. A prior order, conflicting payload and distinct later order catch shortcuts that might look like a fix. The scope excludes concurrent writers, power loss, physical fulfillment and timing guarantees.
+
+## Reproduce locally
+
+Use macOS or Linux, Node.js 22.14+, Git and a C11 compiler named cc. Start in the source root. These commands use a fresh directory for each result.
+
+~~~sh
+node continuity/verify.mjs
+mkdir baseline regression
+(cd baseline && node ../continuity/check.mjs)
+(cd regression && node ../continuity/check.mjs --candidate ../continuity/late.h)
+~~~
+
+The last command intentionally exits 1 and saves JSON and JUnit reports. Load `regression/recovery.json` under **Open result** in the reviewer. The earliest duplicate is QC. Reproduce that case in a fresh directory with `--case QC`. Exit 0 means the candidate passed. Exit 2 indicates a setup or data error. Only compile trusted code. Host worker communication uses pipes.
+
+For a fresh guest run, use QNX SDP 8, `qcc -Vgcc_ntox86_64` and QEMU. [Follow the target instructions](continuity/README.md#5-repeat-on-qnx-8). The [test suite](tests/continuity.test.mjs) also extracts the same kit that the browser downloads. Run `node scripts/recovery-browser.cjs` with Playwright, Chromium and WebKit for the offline handoff checks.
+
+## Where the problem started
+
+The **Job queue** tab asks what happens if a QNX I²C service stops while a different process still remembers accepted orders. The **Recovery** tab above asks what happens if the queue process itself stops. The former uses the QNX Raspberry Pi sample library. The latter uses a direct QNX message and a file of work records. They are separate experiments.
+
+[Three-minute interactive lesson](QNX-Retry-Lab.html) · [Original queue codelab](twins/bench/i2c/queue/README.md) · [I²C patch finder](docs/find-a-fix.md)
+
+### Try the original Job queue tab
+
+1. **Retry the write.** In both trials the I²C write returned −3. The service exited before accepting the order in one trial and after accepting it in the other. A blind retry creates one ticket on the left and two on the right.
+2. **Check the order ID.** The client reuses the original key. The queue checks its in-memory history before accepting a job. Both clients receive a reply and both queues contain one job.
+3. **Erase history.** The extra ticket comes back. Next, compare AAA with BBB in the grid. Three lost replies can hide either a completed job or a missing one. The client must surface uncertainty.
+4. **Return a result.** Choose **Download test kit**. Extract it and run `node check.mjs` with Node 22.14+, Git and a C11 compiler on macOS or Linux. Open **review.json** in another browser. To check a trusted local edit, follow **Test your own C change**.
+
+## I²C service results
+
+| Policy | Sequences with duplicates out of 15 | One confirmed job when a reply is available within 3 attempts | No reply to the client |
+| --- | ---: | ---: | ---: |
+| Stop on error | 0 | 1/7 | 14/15 |
+| Retry every failed write | 8 | 3/7 | 8/15 |
+| Check IDs but use a new one each time | 8 | 3/7 | 8/15 |
+| Keep the ID and remember accepted jobs | **0** | **7/7** | **8/15** |
+| Keep the ID and clear history at service exit | 8 | 3/7 | 8/15 |
+
+These are counts on a bounded set of test paths. They measure neither field incidence nor throughput. On one path the service always stops before acceptance. Even the guarded policy cannot enqueue that order.
+
+**Target.** QNX OS 8.0.0 x86_64 under QEMU, built with QNX SDP 8 and qcc. The [client](twins/bench/i2c/queue/client.c) uses the sample library to send a real I²C devctl. The [resource manager](twins/bench/i2c/queue/service.c) exits on either side of a MsgSend to a separate queue process. The queue increments a counter for each accepted job. Tickets illustrate that counter. The setup uses no physical printer. The queue itself stays alive and serializes admission. It has no persistent storage.
+
+**Reproduction.** [Boot 1](twins/bench/i2c/queue/native.txt) exercised five policies across fifteen sequences. [Boot 2](twins/bench/i2c/queue/repeat.txt) changed the order number, reversed the sequence order and used one virtual CPU instead of two. All 75 outcomes agreed after normalizing job IDs. The portable exercise separately rebuilt the before and after policies and enumerated 240 IDs × 15 sequences per version.
+
+~~~sh
+node twins/bench/i2c/queue/verify.mjs
+node twins/bench/i2c/queue/check.mjs
+node twins/bench/i2c/queue/gate.mjs
+~~~
+
+Run the last two commands from a fresh working directory using absolute paths if you already have reports. They preserve earlier output. A failing policy returns exit 1 with the first counterexample. An invalid input returns 2. Only run local C code you trust. A matching file checks consistency, not authorship. See the [codelab](twins/bench/i2c/queue/README.md) for clean guest runs and failure controls.
+
+## The connection underneath it
+
+The queue experiment relies on a working connection after a service restart. The **Find a fix** tab isolates this prerequisite in seven Raspberry Pi sample programs. The **Patch review** tab follows an error from the library through a wrapper. The **Pulse trace** tab demonstrates a separate timing case.
+
+Select **Find a fix** to run the following exercise.
+
+1. Under **Report + reconnect**, uncheck **Unlock + clear handle**. All seven apps still report the failure. Every follow-up read is skipped because a second thread finds the lock busy.
+2. Choose **Restore minimum**. Each process now reads 73 from a replacement QNX service. The original service supplied 42. The test performs the read after each sample returns and before its process exits. The patch does not automatically retry operations.
+3. Choose **PCF8591** and add **PCA9685 controller**. Remove the wrapper change. Now the controller can read again, but it incorrectly exits zero on a failed close. A supervisor sees success.
+4. Restore the minimum and choose **Download patch + test**. Extract the kit and run `node selection/check.mjs`. Import `review.json` with **Open result**. The host measures app reporting. Follow-up reads come from QNX records for matching source only.
+5. For the native comparison, click **Show all seven**, then **Open guest log**. Choose [focused.txt](twins/bench/i2c/recovery/focused.txt). Try a [fresh guest boot](twins/bench/i2c/recovery/README.md) to compare an independent measurement. The browser never executes imported code.
+
+## What the two pull requests do
+
+The original [Raspberry Pi samples](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/tree/4d3db29046f3a732508f976bcb94970326838aba) lose a cleanup error and can leave the bus mutex held. We can expose either problem while the other remains.
+
+| Tested source | Apps reporting service loss | Successful test reads after service loss |
+| --- | ---: | ---: |
+| Original | 0/7 | 0/7 |
+| [PR #3 by Mohit242-bit](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3) alone | 0/7 | 7/7 |
+| [Our PR #13](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13) alone | 3/7 | 0/7 |
+| Both PRs applied locally | 3/7 | 7/7 |
+| Both plus four caller and wrapper changes | **7/7** | **7/7** |
+
+All seven clean controls pass at each step. A zero in the last column means the guard skipped the read with the lock busy. The original public source and the two pull requests are pinned. The combined changes are local experiments. Neither upstream acceptance nor independent adoption is assumed.
+
+The library and app outcomes come from distinct tests. [48 library checks](twins/bench/i2c/recovery/guest.txt) isolate the four revisions under four conditions with three repeats. [896 QNX app runs](twins/bench/i2c/recovery/apps.txt) cover all 64 combinations of six edit groups, seven samples and two service conditions. The selector finds the smallest number of groups meeting both requirements for each of 127 nonempty app selections. Each recommended group has a measured counterexample when removed.
+
+## Can we reduce repeat work?
+
+Within this fixed target, compiler and fixture, the 64 revisions share **44 distinct client binaries**. The [planner](twins/bench/i2c/recovery/focused.mjs) uses build inputs alone to pick one clean run and one service exit per binary. A second QNX boot ran those **88 cases**. All 45 binary hashes, including the service, matched across builds. The 88 rows predicted all 896 outcomes including exit code, error, lock, handle and retry result. That removes **808 repeated executions (90.2%)** in this matrix. It does not measure elapsed time or justify skipping timing tests.
+
+The test uses QNX OS 8.0.0 x86_64 in QEMU and QNX SDP 8 with qcc. A virtual resource manager receives real devctl messages and acknowledges request counts. In the failure case it exits before cleanup. The client waits for that process, observes the actual failed close and checks the lock from a separate thread. The sample return becomes the process exit. The data and delays are modeled. The tests make no claims about physical bus behavior.
+
+## Reporting-only comparison
+
+The **Report errors** option isolates the exit path with the earlier preclosed-handle experiment. For the three PCF8591 programs, PR #13 alone is sufficient to report the error. The controller requires the checked PCA9685 wrapper too. This comparison uses five edit groups and has its own source manifest.
+
+- **x86_64 execution.** The [client](twins/bench/i2c/selection/client.c) compiles the full public I²C implementation into the sample test. The sample sends real devctl requests through QNX to a separate [resource manager](twins/bench/i2c/selection/bus.c). It receives a transfer count from the service before cleanup. An already closed test descriptor produces a real EBADF. The fault and control run in separate processes.
+- **448 guest runs.** The [recording](twins/bench/i2c/selection/guest.txt) covers 32 combinations × seven programs × two close cases in QNX 8.0.0 on QEMU. The client and server agreed on 500,544 requests. The LCD loop alone accounts for 498,816. These counts describe workload, not independent bugs or performance. Device data and delay behavior are simulated. No physical bus is opened.
+- **Host comparison.** Two host modes reproduced the same cleanup and application outcomes, with 896 observations on macOS arm64. This comparison uses extracted helpers and simulated transfers, locks and delays. Only the native guest exercises the resource manager.
+- **ARM64 builds.** QNX SDP 8 cross-compiled the 22 distinct application binaries and one resource manager for aarch64le. [Build hashes](twins/bench/i2c/selection/arm.sha256) are available. No ARM64 guest run is claimed.
+
+The [five-minute codelab](docs/find-a-fix.md) includes a regression exercise. See [native reproduction](twins/bench/i2c/selection/selection.md), [guest input manifest](twins/bench/i2c/selection/inputs.sha256) and [x86_64 build hashes](twins/bench/i2c/selection/build.sha256). Recordings support inspection and internal consistency checks. They cannot authenticate their author.
+
+## Run locally
+
+Use Node 22.14+, Git, Bash, unzip and a C11 compiler named cc on macOS or Linux. No package install is needed. The browser can open recorded evidence without an SDK. QNX SDP 8 is needed for fresh guest runs.
+
+~~~sh
+node twins/bench/i2c/recovery/verify.mjs
+node twins/bench/i2c/selection/verify.mjs
+node twins/bench/i2c/selection/check.mjs
+node trace/tests/qnx.mjs
+npm start
+~~~
+
+Open the [catalog](http://127.0.0.1:4173/) or [patch finder](http://127.0.0.1:4173/select.html). The check command writes `review.json` into the current directory and refuses to overwrite an earlier report. With no kit selection it checks reporting in all seven programs. To rerun the entire host sweep, use `node twins/bench/i2c/selection/sweep.mjs fresh.json` and then `node twins/bench/i2c/selection/verify.mjs fresh.json`.
+
+## Separate six-revision replay in Patch review
+
+This older study includes [PR #3](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3), a recovery proposal by Mohit242-bit, and uses a simulated bus. It explains how we isolated the wrapper error. Its 168 recorded rows are separate from the 448 runs above. Follow [the wrapper exercise](docs/keep-the-test.md) to test a later regression.
+
+| QNX 8.0.0 guest revision | Programs reporting a forced OS close error | Clean exits |
+| --- | ---: | ---: |
+| Original sources | 0/7 | 7/7 |
+| PR #3 recovery change | 0/7 | 7/7 |
+| Recovery and library return fix | 3/7 | 7/7 |
+| Recovery and application edits only | 0/7 | 7/7 |
+| Recovery, library and direct callers | 6/7 | 7/7 |
+| All of the above plus checked wrapper | **7/7** | **7/7** |
+
+Each of the six revisions ran seven programs in two modes, each with and without the fault. **All 168 guest observations matched the host.** One mode simulated the close. The other used a private OS descriptor for /dev/null. Both simulated the I²C bus, locks and timing. The review policy requires a nonzero process exit on failed cleanup. A maintainer can decide whether that policy fits their program.
+
+The [three patch files](twins/bench/i2c/README.md) were also checked directly on the 11 selected files from upstream `4d3db29` without the PR #3 recovery changes. The [host reports](docs/checkouts) show 0, 12 and 14 reported errors out of 14 across both modes. All 14 clean controls passed at each stage. The library change is in PR #13. Caller and wrapper changes remain local.
+
+## A second case in Pulse trace
+
+A receiver may hold a low-priority notification while a new request reuses the same small identifier. The [C probe](trace/capture/transport.c) sends and receives pulses through QNX channels. Hub aligns kernel communication events with application decisions. A developer can see which pulse arrived, which request was active and why the application raised the wrong warning.
+
+Two QNX 8.0.0 x86_64 QEMU guests, one with one virtual CPU and one with two, each ran **640,512 scripted cases per policy**. Keeping tags reserved through the check reduced false alerts from **2,584 to 0** and kept **449,432 required alerts** per guest. Two additional boots captured focused traces. The count describes the bounded workload. It says nothing about field failure rates or hardware timing.
+
+To produce new recordings, use QNX SDP 8.0 and `qcc -Vgcc_ntox86_64` for an x86_64 QEMU guest. Follow the [I²C build and run guide](twins/bench/i2c/README.md#qnx-8-guest-path) and [pulse guide](trace/README.md#run-the-c-sweep-on-a-configured-qnx-guest). SDKs, licenses and system images are external.
+
+## Share a test
+
+Hub is a Git-backed catalog. A developer can find a workflow, fork it and return a versioned change with a test report. Run `node scripts/handoff.mjs` for a local rehearsal in three checkouts. For a real sample checkout, the [codelab](docs/keep-the-test.md) shows how to test a revision and hand back the result. Sharing is manual.
+
+Run `npm test` for the suite, `npm run check` to check the registry and `node scripts/build-review.mjs` to rebuild the offline page. The optional [browser checks](scripts/review-browser.cjs) require Playwright with Chromium or WebKit.
+
+QNX Hub is an independent developer tool. [MIT](LICENSE) covers Hub code. The [original sample notices](twins/bench/i2c/README.md#sources-and-notices) and [Apache 2.0 terms](twins/bench/i2c/Apache-2.0.txt) remain with the public samples. Other included material retains its own notices.

@@ -1,0 +1,6 @@
+PASS  QNX 8.0.0 x86_64 guest · 1 vCPU · 640,512 cases per policy · 60 decisions · 96 matching summaries.
+PASS  QNX 8.0.0 x86_64 guest · 2 vCPU · 640,512 cases per policy · 60 decisions · 96 matching summaries.
+PASS  QNX 8 trace 101910c84b34 · 240 application rows · 241 markers · 60 sends · 60 receives.
+PASS  QNX 8 trace 31ef59e1ae40 · 240 application rows · 241 markers · 60 sends · 60 receives.
+PASS  Rejected 1202 changed application rows, kernel operations and marker payloads with recomputed digests.
+Recorded QEMU runs only. No board, new boot or hardware timing claim.
