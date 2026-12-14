@@ -1,6 +1,6 @@
 import {sensorBundle} from '../lib/climate.mjs';
 import {playgroundData} from '../lib/playground.mjs';
-import {gzipSync} from 'node:zlib';
+import {reviewGzip} from './review-gzip.mjs';
 import {contributionKit} from '../lib/contribution.mjs';
 import {checkoutModel} from '../twins/bench/i2c/checkout/suite.mjs';
 import {writeLab} from '../lib/lcd.mjs';
@@ -20,10 +20,7 @@ const script=file=>get(file).match(/<script>([\s\S]*?)<\/script>/)[1];
 export function buildReview() {
   const selected=selectionData(), custom=contributionKit();
   // Store each offline kit once. Keep the uncompressed bytes intact for ZIP ranges.
-  const packed=body=>{
-    const raw=gzipSync(body,{level:9});raw[9]=255;
-    return raw.toString('base64');
-  };
+  const packed=body=>reviewGzip(body).toString('base64');
   const embed=payload=>JSON.stringify(payload).replaceAll('<','\\u003c');
   const checkout='twins/bench/i2c/checkout/';
   const pair=['library','fixed'].map(k=>JSON.parse(get(checkout+k+'.json')));
