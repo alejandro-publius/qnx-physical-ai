@@ -119,14 +119,16 @@ test('relay wrapper preserves host stdin and JSON bytes through the transport li
 
 test('relay rejects files, extra arguments, unsafe destinations and nonnumeric data before sending', t => {
   const { run, has } = fixture(t);
-  reject(run([]), /Usage/);
-  reject(run(['host', 'file']), /Usage/);
-  reject(run(['x86_64;id']), /Target/);
+  // Argument and destination checks exit before reading stdin. Writing to
+  // that closing pipe can race the expected diagnostic and raise EPIPE.
+  reject(run([], ''), /Usage/);
+  reject(run(['host', 'file'], ''), /Usage/);
+  reject(run(['x86_64;id'], ''), /Target/);
   for (const text of ['', '1'.repeat(65536) + '\n', input + '\0', 'abc\n', '1 1\n$(id)\n', '1 1']) {
     reject(run(['x86_64'], text), /stdin|numeric counters/);
   }
   for (const destination of ['', '-oProxyCommand=x', 'qnx -p 2222', 'guest;id', 'u@a@b']) {
-    reject(run(['x86_64'], input, { QNXHUB_SSH: destination }), /QNXHUB_SSH/);
+    reject(run(['x86_64'], '', { QNXHUB_SSH: destination }), /QNXHUB_SSH/);
   }
   assert.equal(has('variant'), false);
   assert.equal(has('command'), false);
