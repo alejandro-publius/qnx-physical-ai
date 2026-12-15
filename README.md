@@ -1,115 +1,176 @@
 # QNX Hub
 
-**QNX Hub puts a floating map of a QNX project beside VS Code. Open a file, see which devices depend on it, and switch between two versions at the moment something broke.**
+**See which QNX programs your edit affects and share a fix another engineer can test.**
 
-Pick up someone else’s QNX 8 project in the local marketplace. Reproduce a failure and give the maintainer a fix with a test they can run. The map follows your editor. The device results come from labeled recordings of the selected code and target.
+QNX Hub pairs a local marketplace for QNX 8 projects with a floating map that follows you through VS Code. Pick a project by industry, trace a dependency and compare two versions. In the display example below, one line hides a device failure from the program’s supervisor.
 
-**[Download the source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip)** · [Use the floating map](docs/project-map.md) · [Try the repair codelab](docs/repair-codelab.md) · [Browse industries](docs/industries.md) · [Build and run](HUB-GUIDE.md) · [Contribute](CONTRIBUTING.md)
+**[Download the source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip)** · [Two-minute tour](#two-minute-tour) · [Architecture](#architecture) · [Connect VS Code](#run-the-marketplace) · [Verify the results](#verify-the-results) · [Contribute](CONTRIBUTING.md)
 
-[![The floating project map follows QNX’s LCD example in VS Code at line 66. Both programs report success even though the service stopped.](docs/floating-map.png)](docs/project-map.md)
+[![VS Code at line 66 of the LCD program. The floating map shows the QNX service stopped while both the display and light sensor report success.](docs/floating-map.png)](docs/project-map.md)
 
-*VS Code and the installed QNX Hub Companion on Linux. The floating Chromium window shows the saved QNX 8 run. The [setup guide](docs/project-map.md#use-a-floating-window) covers the local connection and what the extension sends.*
+*The I²C service has stopped. Why does the program report success? The editor selection is live. The map shows a recorded QNX 8 test on a simulated I²C bus.*
 
-## A display loses its connection. Why does the program report success?
+## Two-minute tour
 
-Imagine you’re adapting QNX’s display example for a factory panel. On QNX, the service that handles a device can stop while your program keeps running. A replacement service comes up. Your test can read from it. The old connection still failed to close, and the display program just told its supervisor everything went fine.
+Extract the ZIP and open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) in your browser. Choose **Play** if it starts paused. The tour works offline without an account, board or SDK.
 
-**Try it in about two minutes.** Extract the ZIP and open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) in a current browser. It runs offline without a board, account or SDK. Choose **Play** if it starts paused. For the interactive version choose **Exit tour → Open the floating project map**. Compare **Before**, **After** and **Revert** at the same failure.
+To try the failure yourself, choose **Exit tour → Open the floating project map**.
 
-Select **I²C library → All 7 programs**. Read across the LCD row. The original program reports success. Fixing the library alone leaves that answer unchanged. Only the last version tells its supervisor the close failed. Switch to **Normal close** to check that all seven programs still succeed when the service stays up.
+1. Select **Stop service**. The LCD program exits with code `0`. To the supervisor watching that program, shutdown looks normal.
+2. Choose **I²C library → All 7 programs**. Follow the LCD row across the three versions. Fixing the shared library still leaves four programs hiding the error.
+3. Select **LCD display → After**. The exit changes to `1`. Switch to **Normal close** and it returns to `0`. **Revert** restores the preview and leaves your files untouched.
 
-Choose **Review and send the patch** to try the repairs one at a time. This starts with both library changes already applied.
+### Why four programs still reported success
 
-1. Compare **Normal close** and **Service stopped**. The LCD exits with code 0 in both cases. On failure the library returns −4. [Lines 66 and 67](twins/bench/i2c/sources/program2.c#L66-L67) throw that result away.
-2. Choose **Fix the display program**. The failure now produces exit 1. A normal close still produces exit 0. Three other programs ignore the same error.
-3. Choose **Fix the other 3 programs**, then **Download repair kit**. A maintainer can choose **Open repair kit** in a fresh copy of Hub and review the complete patch before adding a local version.
+On QNX, a device service can stop while its clients keep running. In this test, the display tries to close its old connection. QNX reports `EBADF`. With both library fixes applied, `smbus_cleanup` returns `-4`. The [original display code](twins/bench/i2c/sources/program2.c#L66-L67) discards that result.
 
-[![The library returns an error, the LCD exits successfully, and the test harness reads 73 from the replacement service. Four programs miss the error.](docs/service-restart.png)](docs/repair-codelab.md)
+```diff
+-    smbus_cleanup(BUS);
++    if (smbus_cleanup(BUS)) return 1;
+     return 0;
+```
 
-The test ran on **QNX OS 8.0.0 in x86-64 QEMU** with a simulated I²C bus. The browser checks recorded results against the selected source. The harness makes the follow-up read. The display program’s exit answers a different question. [Inspect the guest observations](twins/bench/i2c/recovery/apps.txt) or [build a fresh QNX run](twins/bench/i2c/checkout/README.md#run-a-new-qnx-comparison).
+| Version | LCD exit after service loss | Programs reporting the error | Normal exits |
+| --- | ---: | ---: | ---: |
+| Before · original QNX sample | `0` | 0 of 7 | 7 of 7 |
+| Library · both library fixes | `0` | 3 of 7 | 7 of 7 |
+| After · four callers repaired too | `1` | **7 of 7** | **7 of 7** |
 
-The [QNX samples](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/tree/4d3db29046f3a732508f976bcb94970326838aba) are Apache-2.0. The comparison uses the I²C portion of [Mohit242-bit’s PR #3](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3) and [alejandro-publius’s PR #13](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13). Hub adds the caller repairs and tests the combinations locally. [Source credits](twins/bench/i2c/checkout/NOTICE.md) · [Where the code was copied](docs/reuse.md) · [Sensor follow-up](climate/NOTICE.md)
+With both library fixes, the test harness reads `73` from the replacement service [before](twins/bench/i2c/recovery/apps.txt#L471-L472) and [after](twins/bench/i2c/recovery/apps.txt#L499-L500) the LCD edit. A test that checked only the next read would miss the bug.
+
+These runs used **QNX OS 8.0.0 in x86-64 QEMU**, a [QNX resource manager](twins/bench/i2c/selection/bus.c#L26-L65) and a simulated I²C bus.
+
+[Library patch](twins/bench/i2c/recovery/pair.patch) · [Three direct callers](twins/bench/i2c/clients.patch) · [Servo controller wrapper](twins/bench/i2c/wrapper.patch) · [Repeat the QNX test](twins/bench/i2c/checkout/README.md#run-a-new-qnx-comparison)
+
+### Give the repair to a maintainer
+
+Choose **Review and send the patch**. The workbench starts with both library fixes applied. Choose **Fix the display program → Fix the other 3 programs → Download repair kit**.
+
+In a second browser tab, open the tour, choose **Exit tour → Try a repair → Open repair kit** and select the ZIP. Review the patch and choose **Keep v1 in this tab**.
+
+Choose **Try the next sensor edit → Compare the host result**. All seven programs pass on a laptop. Only six still match their recorded QNX builds. Choose **Check the QNX rerun** to see the separate run that covers the edited sensor.
+
+[Eight-minute repair codelab](docs/repair-codelab.md) · [Review a different patch with the CLI](CONTRIBUTING.md#return-a-sample-repair)
+
+## Architecture
+
+The editor tells Hub **where you are**. The source files and test records determine **which results still apply**.
+
+```mermaid
+flowchart TD
+    accTitle: How QNX Hub reviews a display repair
+    accDescr: VS Code selects a line through a local server. The browser maps source dependencies and matches each build to recorded QNX tests. A maintainer can recheck the repair in a second copy of Hub.
+    editor("VS Code companion") --> server["Local Node.js server"]
+    source("Sample and patch") --> deps["Build inputs per program"]
+    guest("QNX 8 in QEMU") --> results["Recorded tests"]
+    server -->|"Active file and line"| map("Floating project map")
+    deps -->|"Source hashes"| map
+    results -->|"Exit codes and reads"| map
+    map -->|"Review all seven programs"| kit("Patch and test results")
+    kit --> review("Maintainer rechecks the kit")
+    classDef origin fill:#eef4ff,stroke:#7499d6,color:#152f58
+    classDef local fill:#f0f4f8,stroke:#8396af,color:#24364d
+    classDef focus fill:#1649a5,stroke:#679eff,color:#ffffff,stroke-width:2px
+    classDef checked fill:#def7ed,stroke:#16836b,color:#103e36
+    class editor,source,guest origin
+    class server,deps,results local
+    class map focus
+    class kit,review checked
+```
+
+The [browser](web/project-model.mjs) compares each program’s inputs with the recorded builds. A changed input without a match needs a new run. The [local runner](lib/reproduce.mjs) can compile the display and monitor examples on your computer. With the server running, use **Get source → Fetch and test from GitHub** to verify and compile the pinned files. A host run cannot fill a gap in QNX coverage.
+
+[System design](docs/architecture.md) · [How Hub chooses what to retest](docs/impact-trial.md) · [How a maintainer checks a repair](docs/architecture.md#two-exchange-formats)
 
 ## Run the marketplace
 
-On macOS or Linux, use Node.js 22.14 or newer. Run the following from the extracted folder. The server uses built-in Node.js modules.
+From the extracted folder on macOS or Linux, use **Node.js 22.14 or newer**. The server uses built-in Node.js modules.
 
-~~~sh
+```sh
 node hub.mjs serve
-~~~
+```
 
-Open the local address it prints. Saving a repair there adds a file under `sample-releases/`. In the single-file offline app, changes stay in that tab until reload. Neither version sends a change upstream.
+Open the address printed in the terminal. The local marketplace stores accepted repairs in `sample-releases/`. The offline tour keeps them in the tab until reload. Neither sends patches upstream.
 
-| What you need | Where to start |
-|---|---|
-| A comparison you can repeat | Choose **Open the floating project map → Get source → Fetch and test from GitHub**. Hub checks pinned inputs and runs the C test on your computer. **Share test** saves a ZIP with both versions. |
-| An example outside the display project | Choose **Bedside monitor**. Reproduce [Ebenworks Systems’ alarm fix](docs/project-map.md#try-another-teams-alarm-code) against two versions of Phila’s portable C code. The readings are synthetic. This is a host test with no clinical use. |
-| An automotive project | Choose **Automotive → Map the cockpit files**. [Compare the checkout with the author’s Momentics layout](docs/project-map.md#inspect-an-automotive-cockpit). Nine unresolved includes become local paths. Select `common/cpu.h` to see the four programs that include it. |
-| Package versions for your CPU | Choose **Workspace → QNX packages**. Search 2,417 names across QNX 8.0.3 and 8.0.5 on x86-64 and Arm64. [Check the indexes](docs/project-map.md#check-package-availability-before-you-build) before sharing a result. |
-| A project, an issue or a tutorial | Choose an [industry](docs/industries.md) or search for `rail open issues`, `medical device projects` or `robotics PRs`. Choose **Technologies and tutorials** for the QNX product and codelab directories. |
-| A file to review with a teammate | Find **ROS 2 graph** and choose **Map this project**. On the local server, fetch the two pinned files. Choose a call and **Save map**. A teammate can [open that line](docs/project-map.md#give-a-teammate-the-same-view) after checking a copy of the source. |
-| Tests for code you inherited | Search for `ros2graphd.cpp`. Follow the message and shared memory calls to source. **Compare my copy** shows which tests a local edit adds or removes. |
-| A repeatable review | Run `node scripts/repair-roundtrip.mjs`. Three temporary copies check the display repair, reject a host-only result and accept the sensor revision with a matching QNX recording. |
-| A way to contribute | In **Marketplace**, choose **Contribute**. [List a project, fork a workflow or review a release](CONTRIBUTING.md). |
-| A fresh build | [Build the offline app](tools/tour/README.md), [install a workflow](HUB-GUIDE.md) or [review a Git patch](docs/patch-ci.md). |
+### Float the map over VS Code
 
-## What counts as a pass?
+1. Choose **Open the floating project map → Save copy**. Extract the sample and open its root folder in a trusted local VS Code window.
+2. In Hub, choose **Connect VS Code → Download extension**. In VS Code, use **Extensions → … → Install from VSIX** and open `lcd-1602/c/src/lcd-1602.c`.
+3. Run **QNX Hub: Follow Active File** from the command palette. Enter the pairing code from Hub and choose **Pop out project map** in Hub.
+4. Edit the LCD file without saving. One program needs a retest. Undo the edit and change `common/rpi_i2c/rpi_i2c.c` instead. All seven depend on it.
 
-Hub checks each program in both conditions. Two different patches can each pass six programs and disagree about the LCD. The [seven-program challenge](QNX-Hub-Challenge.html) shows which pass was lost. You can also [compare your own JUnit reports](tools/port-review/README.md#check-your-own-project) by test name.
+[Keep the map on top](docs/project-map.md#use-a-floating-window) in Chrome or Edge with Document Picture-in-Picture. Other browsers can use a regular window.
 
-Now change the sensor program. Six saved builds still match. A Mac run passes all seven, but the changed program needs a separate QNX result. The [repair codelab](docs/repair-codelab.md) walks through that decision. The [build audit](docs/impact-trial.md) checks every proposed reuse against a fresh host build.
+The [companion](tools/companion/README.md) sends the line number, unsaved flag and SHA-256 fingerprints of the active file’s path and text to `127.0.0.1`. It sends no source text or debugger values. Click **QNX Hub** in the VS Code status bar to stop sharing.
 
-## Can a delayed alert reach the wrong request?
+### Explore another project
 
-A receiver holds an alert from request 41. By the time it checks the alert, request 553 has taken the same slot. Both counters read 1. Giving the counter an extra bit fixes this pair. How long before the same mistake returns?
+Browse [all eight industries](docs/industries.md) for projects, issues, pull requests and tutorials. Try `rail open issues` or `robotics PRs` in search.
 
-[![QNX Hub displays R41 and R1065 with the same nine-bit value. Both QNX guests reproduced the false alert in every trial.](docs/pulse-review.png)](docs/pulse-codelab.md)
+| Start in Hub | What to inspect |
+| --- | --- |
+| [Automotive → Map the cockpit files](docs/project-map.md#inspect-an-automotive-cockpit) | Preview the author’s Momentics layout. Nine missing include paths resolve. Follow `common/cpu.h` to four programs. This compares source layouts only. |
+| [Medical devices → Unplug a simulated probe](docs/project-map.md#try-another-teams-alarm-code) | Compare two versions of Ebenworks Systems’ Phila monitor. Watch the alarm clear or stay on when the probe disconnects. The host test uses synthetic readings. |
+| [ROS 2 graph → Map this project](docs/project-map.md#give-a-teammate-the-same-view) | Select a shared memory call in `ros2graphd.cpp`. Save the map so a teammate with matching files can open the same line. |
+| [Workspace → QNX packages](docs/project-map.md#check-package-availability-before-you-build) | Compare 2,417 package names across QNX 8.0.3 and 8.0.5 on Arm64 and x86-64. The index shows availability. Check the version installed on your target separately. |
 
-**Try it in a minute.** Extract the ZIP and open [QNX-Hub-Review.html](QNX-Hub-Review.html) in a browser. The reviewer runs offline without a board or SDK.
+For your own C or C++ project, use **Open folder** to inspect files locally, then **Open second folder** to compare revisions. Hub follows literal includes and recognizes calls such as `name_open` and `MsgReceivePulse`. Generated headers, macros and compiler flags can change the actual dependencies. [See what the map can infer](docs/project-map.md#other-c-and-c-folders).
 
-1. Open the **Patch review** menu next to QNX Hub. Select **Pulse patch**.
-2. Choose **Test past R553**. At R1065 the extra bit runs out. Select **View log** to check the guest’s decision.
-3. Choose **Try reserved tickets**. R41 keeps its ticket until the observer replies. The receiver rejects the old alert and keeps the current one.
+## When does an old alert look new?
 
-The longer test ran 100 times on each of two QNX 8.0.0 x86_64 QEMU guests. **The nine-bit rule failed in every trial. The ticket rule passed all 200.** The tradeoff is that a sender must wait when both tickets for a slot are busy.
+A QNX pulse is a small notification. In this [two-process test](tools/pulse-guard/target/README.md#how-the-sender-and-observer-coordinate), the receiver keeps a copy of the pulse for request 41. The sender reuses the same slot every other request. How long can the receiver tell the old alert from the current one?
 
-**Would ten bits fix it?** Choose **Automotive → Catch a stale alert** on the home page. The ten-bit rule passes through R1067 and fails at R2089. [Repeat the mutation test](tools/pulse-guard/mutations/README.md) or download its rows and JUnit. The Linux run caught 11 planted changes across alert identity, ticket ownership and the 1 ms deadline. The new range and fault cases have no fresh QNX recording.
+[![The pulse reviewer shows requests 41 and 1065 with the same nine-bit value. The application accepts both alerts.](docs/pulse-review.png)](docs/pulse-codelab.md)
 
-[Open the one-vCPU log](tools/pulse-guard/evidence/x86_64-1/serial.log#L1049) · [Open the two-vCPU log](tools/pulse-guard/evidence/x86_64-2/serial.log#L1049) · [Compare all three rules](docs/pulse-boundary.svg) · [Test your own C rule](tools/pulse-guard/README.md#send-one-editable-c-test)
+On the home page, choose **Test a pulse patch → Test past R553**. The nine-bit check works at request 553. At request 1065 the slot reaches generation 513. The low nine bits of 513 and 1 are identical. The application accepts the old alert in **all 200 recorded QNX trials**, 100 each on [one vCPU](tools/pulse-guard/evidence/x86_64-1/serial.log#L1049) and [two vCPUs](tools/pulse-guard/evidence/x86_64-2/serial.log#L1049).
 
-## Which tests fit your code?
+Choose **Try reserved tickets**. The sender holds each ticket until the observer replies. The receiver rejects the old alert and keeps the current one in all 200 trials through request 1067. When both tickets for a slot are busy, the sender has to wait.
 
-Open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) from the ZIP. Choose **Exit tour** on the first screen, **Find tests for your code**, then **Try mailbox.c**. Or choose a C or C++ file. Hub reads it in your browser.
+**Would ten bits last?** Try **Automotive → Catch a stale alert → First miss**. The first error moves to request 2089. This [extended Linux test](tools/pulse-guard/mutations/README.md) caught 11 of 11 planted defects using POSIX pipes. The QNX recordings cover the shorter range.
 
-[![The matcher suggests message and pulse tests for mailbox.c. Two message runs missed the example limit.](docs/probe-timing.png)](tools/probe-matrix/README.md)
+## Verify the results
 
-At 100 µs, two message runs missed the limit. Select the longest bar and check [line 624 in the guest log](tools/probe-matrix/evidence/x86_64-2/serial.log#L624). Try `192.435`, then `192.436`. One nanosecond changes the verdict. **Use limit in workflow** saves the limit in a draft for your own target.
+Run these commands from the repository root with Node.js and Git. They check saved evidence offline.
 
-The timings come from Hub’s probes. Your application never runs in this step. We ran [all 63 combinations of six probes](tools/probe-matrix/README.md#what-ran-on-qnx) ten times each on QNX. In [19 public files](tools/probe-matrix/SOURCES.md), the closest preset missed an operation four times. Hub suggests a test for each operation it recognizes.
-
-## Check the results
-
-From the extracted root on macOS or Linux, use Node.js 22.14+ and Git. These commands read the saved results offline.
-
-~~~sh
+```sh
 node hub.mjs check
 node scripts/repair-roundtrip.mjs
 node tools/pulse-guard/check.mjs --target qnx
-node tools/probe-matrix/target/verify.mjs
-node scripts/field-qnx.mjs verify
-node tools/port-review/retest/check.mjs
-~~~
+```
 
-| Experiment | What to look for |
+The repair check uses three temporary copies of Hub. It rejects a changed observation, accepts the first repair once and requires a separate QNX result for the sensor revision. The pulse check confirms the recorded nine-bit failure and the passing ticket rule.
+
+To **compile fresh host tests**, add Bash and a C11 compiler named `cc`. Both commands use bundled source. A match includes reproducing the original failure.
+
+```sh
+node scripts/reproduce.mjs display
+node scripts/reproduce.mjs phila
+```
+
+<details>
+<summary>More experiments and raw results</summary>
+
+| Experiment | What you can check |
 | --- | --- |
-| [Pulse delivery](tools/pulse-guard/target/README.md) | The same old alert slips through at R1065 in both guests. The ticket rule passes all 4,104 distinct checks. Repetitions share the same test names. |
-| [Three programs from VActTechnologies](twins/bench/field/protocol.md) | After the I²C library returned −4, all three programs still exited 0. Fixing each caller changed its exit to 1. All 18 observations matched on QNX, macOS and Linux. |
-| [Two library upgrades](tools/port-review/RELEASES.md) | Eight JPEG encodes matched the earlier checksums. All six XML runs reported 500 passes each. Four wrote diagnostics to stderr. Hub flags them for review. |
+| [Three downstream programs](twins/bench/field/protocol.md) | The same error appeared in three VActTechnologies callers. All 18 observations agreed across QNX, macOS and Linux. |
+| [Timing probes](tools/probe-matrix/README.md#what-ran-on-qnx) | All 63 nonempty combinations of six probes ran on QNX. Inspect a [guest measurement](tools/probe-matrix/evidence/x86_64-2/serial.log#L624) and try limits of 192.435 and 192.436 µs in **Find tests for your code → Try mailbox.c**. |
+| [Library upgrades](tools/port-review/RELEASES.md) | Eight JPEG checksums matched. Six XML runs each reported 500 passes, yet four wrote diagnostics to standard error. |
+| [Your own test reports](tools/port-review/README.md#check-your-own-project) | Compare JUnit files by test name to find a regression hidden by an unchanged pass count. |
 
-The [pulse probe](tools/pulse-guard/sweep.c) uses [two processes](trace/examples/fifo/src/bridge.c) and real `MsgSendPulse`, `MsgReceivePulse`, `MsgSend` and `MsgReply` calls. The [I²C harness](twins/bench/i2c/selection/bus.c) uses a QNX resource manager and `devctl` with a simulated bus. The QNX runs used **QNX SDP 8.0**, `qcc -Vgcc_ntox86_64` and GCC 12.2.0. [Build a fresh guest and capture the console](tools/pulse-guard/target/README.md#make-a-new-recording).
+```sh
+node scripts/field-qnx.mjs verify
+node tools/probe-matrix/target/verify.mjs
+node tools/port-review/retest/check.mjs
+```
 
-The browser replays recorded decisions. The pulse and timing recordings include full console logs. The downstream and library retests include summaries and reproduction steps. We tested external code ourselves. We have no independent adoption or physical hardware measurements.
+</details>
 
-The [developer guide](HUB-GUIDE.md) lists platform requirements. Fresh host tests need Git, Bash and a C11 compiler named `cc`. The [reproduction notes](EXPERIMENTS.md) distinguish target measurements, host trials and simulations.
+For new target measurements, use QNX SDP 8.0 and follow the [display](twins/bench/i2c/checkout/README.md#run-a-new-qnx-comparison) or [pulse](tools/pulse-guard/target/README.md#make-a-new-recording) instructions. The [experiment notes](EXPERIMENTS.md) identify the target and inputs for each run. We ran the external examples ourselves. Physical hardware performance and independent adoption remain unverified.
 
-[Share a workflow](docs/share-a-workflow.md) · [Find copied drivers](docs/copy-codelab.md) · [Sensor codelab](docs/sensor-codelab.md) · [Source map](docs/architecture.md) · [License](LICENSE) · [Credits](climate/NOTICE.md)
+## Contributing and licenses
+
+[Add a project](CONTRIBUTING.md#list-a-project) · [Share a workflow](docs/share-a-workflow.md) · [Review a release](CONTRIBUTING.md#review-a-release) · [Developer guide](HUB-GUIDE.md) · [Build the offline app](tools/tour/README.md)
+
+QNX Hub is available under the [MIT license](LICENSE). The [QNX Raspberry Pi samples](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/tree/4d3db29046f3a732508f976bcb94970326838aba) use Apache-2.0. The display comparison combines I²C changes from [Mohit242-bit’s PR #3](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3) and [alejandro-publius’s PR #13](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13) with local caller repairs. [Ebenworks Systems](tools/reproduce/phila/LICENSE) wrote both Phila revisions and the alarm fix.
+
+[Sample credits](twins/bench/i2c/checkout/NOTICE.md) · [Sensor credits](climate/NOTICE.md) · [Source reuse](docs/reuse.md)
