@@ -24,7 +24,9 @@ Choose **Counter wrap**, **1 vCPU**, **No pause** and **8-bit counter**. The obs
 - Select **R553**. Now the generation is 257. The low byte is 1 again. Both R41 and R553 present the same slot and low byte. The old pulse passes.
 - Select **Inspect record**. Find the raw PAIR row. The collision mask is 511. Bits 0 through 8 are set, showing which widths accept the old pulse. Zero bits means slot alone. Check the other guest too.
 
-**Try an unseen boundary by reasoning.** If the receiver kept the pulse indefinitely, would nine bits be safe? Every second new request consumes the same slot. With b generation bits the first collision is 2 × 2^b later requests. For nine bits that predicts R1065. The recorded sweep stops at R553. R1065 is a prediction.
+**Predict the next failure.** Switch to **9-bit counter** and open **Review in CI** with timing off. All 64 decisions pass. Every second new request consumes the same slot. With b generation bits the first collision is 2 × 2^b later requests. For nine bits that predicts R1065. The QNX recordings stop at R553.
+
+**Try it on the host.** From the source root, run `node tools/pulse-guard/check.mjs --rule 9`. Expect exit 1 and `R1065.stale`. The two-process C test checks every request through R1067 using POSIX pipes. Repeat with `--rule lease` and expect all 2,052 decisions to pass. [Test your own guard and compare the reports](../tools/pulse-guard/README.md). Close the dialog before continuing.
 
 ## 3. Protect the real alert
 

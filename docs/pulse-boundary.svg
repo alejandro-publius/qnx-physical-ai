@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 328" width="1080" height="328" role="img" aria-labelledby="title desc">
+  <title id="title">When does R41 look current again?</title>
+  <desc id="desc">At request 553 the eight-bit counter matches the old pulse. At 1065 both eight and nine bits match. A reserved ticket distinguishes the requests at both points. The QNX recordings end at 553. The two-process host check continues through 1067.</desc>
+  <defs>
+    <linearGradient id="panel" x1="0%" y1="0%" x2="100%" y2="60%">
+      <stop stop-color="#14294a"/>
+      <stop offset="1" stop-color="#0d1b31"/>
+    </linearGradient>
+    <g id="pass">
+      <circle r="11" fill="#173e43" stroke="#52d4bd"/>
+      <path d="m-5 0 3.2 3.2 6.6-7" stroke="#82efd8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="fail">
+      <circle r="11" fill="#532f35" stroke="#ef946f"/>
+      <path d="M-4-4 4 4M4-4-4 4" stroke="#ffb590" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1080" height="328" rx="18" fill="url(#panel)"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#f5f9ff">
+    <path d="M32 106H1048 M32 162H1048 M32 218H1048 M32 274H1048" stroke="#304566"/>
+    <path d="M330 24V274 M708 24V274" stroke="#304566"/>
+    <g font-size="15" font-weight="bold" letter-spacing="1.8" fill="#9abcf0">
+      <text x="34" y="40">HELD PULSE</text>
+      <text x="362" y="40">QNX 8 + HOST</text>
+      <text x="740" y="40">HOST ONLY</text>
+    </g>
+    <g font-size="33" font-weight="bold">
+      <text x="32" y="82">R41</text>
+      <text x="360" y="82">R553</text>
+      <text x="738" y="82">R1065</text>
+    </g>
+    <g font-size="19" fill="#bed0e8">
+      <text x="111" y="81">Generation 1</text>
+      <text x="458" y="81">256 slot reuses</text>
+      <text x="855" y="81">512 slot reuses</text>
+    </g>
+    <g font-size="22" font-weight="bold">
+      <text x="33" y="142">8-bit counter</text>
+      <text x="33" y="198">9-bit counter</text>
+      <text x="33" y="254">Reserved ticket</text>
+    </g>
+    <use href="#fail" x="373" y="134"/>
+    <use href="#pass" x="373" y="190"/>
+    <use href="#pass" x="373" y="246"/>
+    <use href="#fail" x="751" y="134"/>
+    <use href="#fail" x="751" y="190"/>
+    <use href="#pass" x="751" y="246"/>
+    <g font-size="21" fill="#ffb590">
+      <text x="397" y="141">Accepts R41 by mistake</text>
+      <text x="775" y="141">Accepts R41 by mistake</text>
+      <text x="775" y="197">Accepts R41 by mistake</text>
+    </g>
+    <g font-size="21" fill="#82efd8">
+      <text x="397" y="197">Rejects R41</text>
+      <text x="397" y="253">Rejects R41</text>
+      <text x="775" y="253">Rejects R41</text>
+    </g>
+    <text x="33" y="309" fill="#c0d3ec" font-size="18">All three rules keep the current alert. The QNX recordings end at R553. The host run ends at R1067.</text>
+  </g>
+</svg>

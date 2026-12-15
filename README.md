@@ -1,14 +1,22 @@
 # QNX Hub
 
-QNX Hub is a local marketplace for open source QNX projects. Find a project, fork its test workflow and send a patch back with results the maintainer can check offline.
+QNX Hub helps maintainers review patches for open source QNX projects. Find a project in the local marketplace, fork its tests and send back a fix with evidence anyone can check offline.
 
-## Try an offline QNX review
+## Would you approve a fix that passed all 64 checks?
 
-**[Replay the counter wrap](trace/examples/fifo/QNX-Hub-Replay.html)** · [Five-minute codelab](docs/pulse-codelab.md) · [Full offline Hub](QNX-Hub-Guided-Tour.html)
+An observer holds a notification from request 41. At request 553, the eight-bit counter reads 1 again and the old notification looks current. A nine-bit counter passes all 64 identity checks on the inputs from two QNX recordings. **It fails at request 1065** when we keep the same sender running longer on the host.
 
-An observer still holds request 41’s pulse when 553 reuses its slot and eight-bit counter. Choose **Hold ticket until checked** to reject 41 and keep 553. Try **Add 3 ms**. The identity is correct, but the alert misses its budget. Export the failing C case, save JUnit and check the result in **compare test results → Your files**. Everything opens from the extracted source.
+[![The old pulse fools eight bits at R553 and nine bits at R1065. Holding the ticket rejects it at both points. R1065 is a host result.](docs/pulse-boundary.svg)](tools/pulse-guard/README.md)
 
-The C tests ran on four QNX 8.0.0 x86-64 QEMU boots. The two-process test uses real pulses and synchronous acknowledgments. The separate ordering test covers slot reuse. AArch64 builds are compile-only. On macOS or Linux with Node.js 22.14+ and Python 3, run the offline verification from the project root.
+**[Download the source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip)** · [Five-minute codelab](docs/pulse-codelab.md) · [Test your own C guard](tools/pulse-guard/README.md)
+
+1. Extract the ZIP and open [QNX-Hub-Replay.html](trace/examples/fifo/QNX-Hub-Replay.html) from `trace/examples/fifo/`. No SDK or board required.
+2. Choose **Hold ticket until checked**. The observer rejects the old pulse and keeps the real alert. Choose **Add 3 ms** to see a correct decision miss its time budget.
+3. To test beyond the recordings, run `node tools/pulse-guard/check.mjs` from the project root on macOS or Linux with Node.js 22.14+ and a C11 compiler. The ticket rule passes 2,052 decisions in a fresh two-process run using POSIX pipes.
+
+The four recorded QNX 8.0.0 x86-64 QEMU boots cover two experiments. One checks event orderings. The other uses pulses and synchronous acknowledgments between two processes. See the R553 rows for [one vCPU](trace/examples/fifo/evidence/bridge-1/serial.log#L40-L41) and [two vCPUs](trace/examples/fifo/evidence/bridge-2/serial.log#L40-L41). AArch64 builds are compile-only.
+
+Verify the recordings and compare the three JUnit reports locally with Node.js 22.14+ and Python 3.
 
 ~~~sh
 node trace/examples/fifo/native/verify.mjs
@@ -17,7 +25,7 @@ node scripts/verify-pulse-review.mjs
 
 [How to build and capture on QNX](trace/examples/fifo/native/README.md) · [Compare results in CI](tools/port-review/GATE.md)
 
-## Would you approve a patch that takes a project from 4/7 to 6/7?
+## Find the regression hidden in a jump from 4/7 to 6/7
 
 A service stops. All seven programs can read again. Can the supervisor still tell which cleanup calls failed?
 
