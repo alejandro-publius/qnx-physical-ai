@@ -42,7 +42,7 @@ jobs:
           node tools/port-review/gate.mjs "$reports/set-35.xml" "$reports/set-61.xml" || result=$?
           test "$result" = 1
           node tools/port-review/gate.mjs "$reports/set-35.xml" "$reports/set-61.xml" --rerun "$reports/set-63.xml"
-          node --test tools/guest-proof/decision-audit.test.mjs tools/guest-proof/upstream.test.mjs tools/guest-proof/export-junit.test.mjs tools/port-review/*.test.mjs
+          node --test tools/guest-proof/decision-audit.test.mjs tools/guest-proof/reuse-audit.test.mjs tools/guest-proof/upstream.test.mjs tools/guest-proof/export-junit.test.mjs tools/port-review/*.test.mjs
           python3 tools/guest-proof/sensor.py
           node tools/review-challenge/build.mjs --check
           node tools/review-challenge/replay.mjs --audit

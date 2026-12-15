@@ -174,6 +174,9 @@ async function main(){
     }
     for(const [term,href] of [['LCD','/select.html#play'],['Playground','/select.html#play'],
       ['Raspberry Pi','/#project/raspberry-pi'],['sqlite','/#project/sqlite'],['queue restart','/select.html#restart'],
+      ['open issues for heavy machinery','/#industry/heavy-machinery?type=Issues&report=open'],
+      ['workflows for robotics','/#industry/robotics?type=Workflows'],
+      ['QNX projects for medical devices','/#industry/medical-devices?type=Projects'],
       ['QNX 8 message passing','/#workflow/message-reply/1.0.0'],['clock-check@1.0.0','/#workflow/clock-check/1.0.0']]){
       quick.value=term;quick.dispatchEvent(new w.Event('input',{bubbles:true}));
       assert.equal($('.hub-options a.highlight').href,origin+href,term);
@@ -198,6 +201,10 @@ async function main(){
     change('industry','medical-devices','change');
     assert.equal(w.location.hash,'#industry/medical-devices');
     assert.equal(links()[0],origin+'/release.html#monitor');
+    doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+    quick.value='open issues';quick.dispatchEvent(new w.Event('input',{bubbles:true}));
+    assert.equal($('.hub-options a.highlight').hash,'#industry/medical-devices?type=Issues&report=open');
+    $('.hub-search').close();
     change('problem','stale','change');
     assert(links().includes(origin+'/release.html#monitor'));
     assert(!links().includes(origin+'/select.html#field'));
@@ -222,11 +229,25 @@ async function main(){
     for(const field of industries){
       change('search',field.name+' open issues');
       assert(links().length,field.name);
+      const scoped=links();
       for(const link of links()){
         const record=references.find(x=>x.url===new URL(link).hash);
         assert.equal(record.state,'open');
         assert(record.source.includes('/issues/'));
       }
+      change('search','open issues in '+field.name);
+      assert.deepEqual(links(),scoped);
+      assert.equal($('#cards').children.length,0);
+      change('search','workflows for '+field.name);
+      assert.equal(links().length,0);
+      const workflows=all('#cards article').map(a=>a.dataset.id);
+      assert(workflows.length,field.name);
+      change('search','');
+      change('industry',field.id,'change');
+      assert.deepEqual(all('#cards article').map(a=>a.dataset.id),workflows);
+      change('search','open issues');
+      assert.deepEqual(links(),scoped);
+      change('industry','','change');
     }
     change('search','medical device projects');
     assert(links().includes(origin+'/#reference/praxis'));

@@ -196,8 +196,11 @@ const libraries = libraryUI({
   openResults: () => openBatch({ dlg, modal, h, chooseFile, request, download, fail }).catch(fail),
 });
 const searchWorkflows = query => query.workflows(catalog, exchange.boots, order);
+const searchScope = () => location.hash.startsWith('#industry/') ? industry : undefined;
 const showPage = mountNavigation('workspace', { bedside: 'bedside' in views,
-  searchProjects: query=>[...directorySuggestions(searchQuery(query)),...searchProjects(query)], searchWorkflows });
+  searchProjects: query=>[...directorySuggestions(searchQuery(query),searchScope()),...searchProjects(query,searchScope())],
+  // Put the industry shortcut first. Its destination includes the matching workflows.
+  searchWorkflows: query=>industryIntent(query.term,searchScope()) ? [] : searchWorkflows(query) });
 function render() {
   lab.leave();
   ++compileId;
@@ -411,7 +414,7 @@ const hardware = {
 };
 const projectIndex = directory([sampleReview, guestRerun, downstreamReview, ...projects, external, hardware, ...sampleTools, ...libraryProjects, ...portRetests]);
 const listings = contributions({index:projectIndex,modal,dlg,h,chooseFile,readJSON,jsonFile,go});
-function searchProjects(query) {
+function searchProjects(query,within) {
   const { term, normalize, matches } = searchQuery(query);
   // Keep exact titles unambiguous, and keep the default order when browsing a category.
   const exact = projectIndex.filter(p => normalize(p.name) === term);
@@ -420,11 +423,11 @@ function searchProjects(query) {
     : term !== 'i2c' && normalize(p.name).includes(term) ? 1 : 0;
   const fields = p => [p.name, p.description, p.keywords, p.label,
     p.qemu ? 'x86_64 QEMU' : '', p.host ? 'host' : '', p.native ? 'native' : '', p.browser ? 'browser' : '', p.type];
-  const intent=industryIntent(term);
+  const intent=industryIntent(term,within);
   if(intent) {
     const {field,type,report}=intent;
     const filter=reportTypes.find(t=>t.id===report);
-    return projectIndex.filter(p=>p.fields.includes(field) && (!type || p.type===type) && (!filter || filter.match(p)))
+    return projectIndex.filter(p=>(!field || p.fields.includes(field)) && (!type || p.type===type) && (!filter || filter.match(p)))
       .sort((a,b)=>rank(b)-rank(a));
   }
   // Treat API and source names as searchable tokens. A search for "patch"
@@ -785,20 +788,23 @@ function workflowResult({ r, target, boots }) {
 function showCards() {
   const terms = searchQuery(q);
   const query = terms.term;
+  const intent=industryIntent(query,industry);
   // Counts describe the result of choosing each filter for this search and target.
   syncFilters();
   const preferred = industry && filter==='Issues' ? [industryReports[industry.id][0]] : industry?.start ?? [];
   const rank = x => preferred.includes(x.id) ? preferred.indexOf(x.id) : preferred.length;
-  const projectsFor = value => searchProjects(value).filter(p =>
+  const projectsFor = value => searchProjects(value,industry).filter(p =>
     (!industry || p.fields.includes(industry)) && (!problem || p.issues.includes(problem)) &&
     (compat === 'all' || p[compat]));
   const projects = projectsFor(query);
   if (industry && !query) projects.sort((a,b)=>rank(a)-rank(b));
-  const i2c = projectsFor('I²C ' + query);
-  $('#field-focus').innerHTML = filter==='Issues' ?
-    reportNote(industry,projects.filter(p=>!report || report.match(p))) :
+  const i2c = intent ? projectsFor('I²C').filter(p=>projects.includes(p)) : projectsFor('I²C ' + query);
+  $('#field-focus').innerHTML = filter==='Issues' || (filter==='All' && intent?.type==='Issues') ?
+    reportNote(industry || intent?.field,projects.filter(p=>!report || report.match(p))) :
     !query && !problem && compat === 'all' && filter === 'All' && !onlySaved ? spotlight(industry,projectIndex) : '';
-  const workflows = searchWorkflows(terms)
+  const matchedWorkflows = !intent ? searchWorkflows(terms) : intent.type && intent.type!=='Workflows' ? [] :
+    searchWorkflows(searchQuery('')).filter(({r})=>fitsWorkflow(r,intent.field));
+  const workflows = matchedWorkflows
     .filter(({ r }) => (!onlySaved || saved.has(r.id)) && fitsWorkflow(r,industry,problem))
     .filter(({ native: requiresQnx, boots }) => {
       if (compat === 'host') return !requiresQnx;

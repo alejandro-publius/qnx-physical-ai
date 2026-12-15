@@ -70,16 +70,33 @@ const sectorNames = {
   robotics: ['robot','robots','robotic','ros','ros 2','ros2','warehouse robotics','mobile robots','cobot','lab automation'],
 };
 
-export function industryIntent(term) {
-  const match=term.match(/^(.*?)(?: (open issues?|closed issues?|issues?|pull requests?|prs?|tests?|projects?|guides?|tutorials?))?$/);
-  if(!match)return;
-  const [,name,kind='']=match;
-  const field=industries.find(f=>f.name.toLowerCase()===name || sectorNames[f.id].includes(name));
-  if(!field)return;
-  const report=kind.startsWith('open')?'open':kind.startsWith('closed')?'closed':/^(pull requests?|prs?)$/.test(kind)?'pull':'';
-  const type=!kind?'':kind.startsWith('test')?'Tests':kind.startsWith('project')?'Projects':
-    /^(guide|tutorial)/.test(kind)?'Guides':'Issues';
-  return {field,type,report};
+// Match whole phrases only. A filename, an issue number or extra search
+// terms must still go to the ordinary source and project search.
+const byName=new Map(industries.flatMap(field=>[field.name.toLowerCase(),...sectorNames[field.id]]
+  .map(name=>[name,field])));
+const kinds=[
+  ['Issues','open',['open issue','open issues']],
+  ['Issues','closed',['closed issue','closed issues']],
+  ['Issues','pull',['pull request','pull requests','pr','prs']],
+  ['Issues','',['issue','issues','bugs']],
+  ['Tests','',['test','tests']],
+  ['Projects','',['project','projects']],
+  ['Guides','',['guide','guides','tutorial','tutorials','codelab','codelabs']],
+  ['Workflows','',['workflow','workflows']],
+];
+export function industryIntent(term,within) {
+  if (!term) return;
+  const text=term.replace(/\s+/g,' ').replace(/^qnx (?:8 )?/,'');
+  const field=byName.get(text);
+  if(field)return {field,type:'',report:''};
+  for(const [type,report,words] of kinds)for(const word of words){
+    if(text===word && (within || type==='Issues'))return {field:within,type,report};
+    let name;
+    if(text.endsWith(' '+word))name=text.slice(0,-word.length-1);
+    else if(text.startsWith(word+' '))name=text.slice(word.length+1).replace(/^(?:for|in|on) /,'');
+    const match=byName.get(name);
+    if(match)return {field:match,type,report};
+  }
 }
 
 // Associations point to the existing tools and their actual evidence.

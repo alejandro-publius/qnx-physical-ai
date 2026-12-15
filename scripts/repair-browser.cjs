@@ -212,6 +212,17 @@ async function exercise(browser,authorURL,receivingURL,width) {
     assert.match(await $('.rp-read').innerText(),/skipped/);
     await select(32);
     assert.match(await $('.rp-total').innerText(),/0 of 7/);
+    const prior=await $('.rp-trace').innerText();
+    assert.match(prior,/False success/);
+    await click('first');
+    assert.equal(await $('[data-rp-select]').inputValue(),'34');
+    assert.equal(await $('.rp-trace').innerText(),prior);
+    assert.match(await $('.rp-source').innerText(),/return 1/);
+    assert.equal(await $(control('kit')).count(),0);
+    await click('report');
+    assert.equal(await $('[data-rp-select]').inputValue(),'35');
+    assert.match(await $('.rp-trace').innerText(),/Failure reported/);
+    assert.match(await $('.rp-total').innerText(),/4 of 7/);
     await select('sensor');
     await shot('new-sensor');
     await click('host');

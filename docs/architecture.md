@@ -51,7 +51,7 @@ Inspect the [bad LCD pair](../twins/bench/i2c/recovery/apps.txt#L471-L472) and t
 3. A changed build without matching results stays unresolved. The [return checker](../twins/bench/i2c/checkout/return.mjs) binds a separate result to the candidate. A matching host result can help diagnose the change. It cannot supply a missing QNX observation.
 4. The [repair model](../web/repair-model.mjs) requires a complete pass for each program. In the [sensor comparison](combined-evidence.md), the QNX recording contains two test conditions for each program and four LCD controls. Every observation is checked again on import.
 
-The [impact trial](impact-trial.md) compares the selected builds with a fresh host rebuild of everything. GNU Make selects the same 18 of 42 candidate builds. Hub also determines which QNX observations the next reviewer can reuse.
+The [impact trial](impact-trial.md) compares the selected builds with a fresh host rebuild of everything. GNU Make selects the same 18 of 42 candidate builds. Hub also determines which QNX observations the next reviewer can reuse. [Try the edits in reverse](impact-trial.md#why-keep-a-fix-that-changes-nothing) to see why two different builds can give identical results.
 
 ## Two exchange formats
 
@@ -75,6 +75,7 @@ node --test tests/directory.test.mjs tests/repairs.test.mjs tests/integration.te
 node scripts/repair-roundtrip.mjs
 node tools/probe-matrix/sources.mjs
 node tools/guest-proof/check.mjs
+node tools/guest-proof/reuse-audit.mjs
 ~~~
 
 The [browser exchange test](../scripts/repair-browser.cjs) uses separate browser contexts, a temporary server checkout and the [offline build](../tools/tour/README.md). It exercises the real project form, local file comparison, two accepted versions, a damaged ZIP and a stale parent. The offline build embeds the reviewed data and keeps session decisions in memory.

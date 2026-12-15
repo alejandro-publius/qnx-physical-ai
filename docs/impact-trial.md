@@ -20,6 +20,33 @@ Use `--recorded` to compare the [focused QNX recording](../twins/bench/i2c/recov
 
 The [local benchmark](../tools/benchmark/README.md) times full and selective builds on a Mac. Use `python3 tools/benchmark/check.py` to verify its saved observations and medians. The build audit above intentionally runs every client and does not measure time saved.
 
+## Why keep a fix that changes nothing?
+
+Fix the display program first. It now checks the return value, yet it still reports success after a failed close. The library always returned zero. Fixing the library next makes the earlier change matter.
+
+These four QNX recordings keep recovery enabled. In every case the clean exit is 0 and the harness reads 73 from the replacement service. Compare the last two columns after service loss.
+
+| Source set | Display checks the result | Library returns | Program exits |
+|---|---|---:|---:|
+| [32 · Restore access](../twins/bench/i2c/recovery/apps.txt#L457-L458) | No | 0 | 0 |
+| [34 · Also check the result](../twins/bench/i2c/recovery/apps.txt#L485-L486) | Yes | 0 | 0 |
+| [33 · Return the error instead](../twins/bench/i2c/recovery/apps.txt#L471-L472) | No | −4 | 0 |
+| [35 · Keep both changes](../twins/bench/i2c/recovery/apps.txt#L499-L500) | Yes | −4 | 1 |
+
+The [repair codelab](repair-codelab.md#where-to-go-next) lets you try either order. The [reuse audit](../tools/guest-proof/reuse-audit.mjs) checks whether starting from a different revision could cause Hub to reuse the wrong test.
+
+~~~sh
+node tools/guest-proof/reuse-audit.mjs
+~~~
+
+For each ordered pair of distinct source sets, Hub sees only the seven starting builds from the [repeat boot](../twins/bench/i2c/recovery/focused.txt). It selects reusable results from the source files. The audit then checks its choices against the client build IDs and raw observations from the [full sweep](../twins/bench/i2c/recovery/apps.txt).
+
+All 4,672 reuse decisions matched. Hub requested another build for the other 23,552 comparisons, including 1,024 where different inputs produced the same two observations. A check of only the main caller file would have kept 15,360 results from the wrong build. Shared source changes account for those mistakes.
+
+These are 64 × 63 comparisons of seven clients using 44 distinct recorded QNX client builds. The same observations appear in many comparisons. The counts describe this fixed test setup. They cannot predict typical build savings or establish a result on a different target.
+
+Add `--host` for a fresh local check. It compiles the seven programs in each of the 64 source sets and compares both close conditions with the QNX recordings. The 448 host builds include repeated inputs. The host simulates I²C. No guest or physical board runs in this command. Add `--json` for the counts, source log hashes and host compiler.
+
 ## Read the review plan
 
 The trial starts at [4d3db29](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/tree/4d3db29046f3a732508f976bcb94970326838aba). Each step keeps all earlier edits. The set numbers link each revision to its rows in the [guest experiment](../twins/bench/i2c/recovery/README.md).

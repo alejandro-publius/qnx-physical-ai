@@ -90,6 +90,7 @@ For an independent offline recheck, extract a kit you trust into an empty direct
 
 ## Where to go next
 
+- **Try the edits in reverse.** In **Compare**, choose **Restore access · PR #3** and select **Try the LCD fix first**. The source changed. Why is the exit still 0? Look at the library’s answer, then choose **Add the library error return**. The display now reports the failed close. [Compare the four recordings](impact-trial.md#why-keep-a-fix-that-changes-nothing).
 - [Compile the before and after trees](../twins/bench/i2c/checkout/README.md#try-a-review-in-two-directories) with a C11 compiler and POSIX threads. Expect 3 of 7 before, 7 of 7 afterward, four fixes and no regressions.
 - [Make a fresh guest recording](../twins/bench/i2c/checkout/README.md#run-a-new-qnx-comparison) with QNX SDP 8.0, `qcc -Vgcc_ntox86_64`, GCC 12.2.0 and two virtual CPUs. Physical bus behavior requires a separate test.
 - [Review your own patch](patch-ci.md), [return a change](../CONTRIBUTING.md) or [explore another industry](industries.md).

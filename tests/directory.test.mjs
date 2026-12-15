@@ -166,8 +166,17 @@ test('each industry is reachable through ordinary search terms and issue filters
     assert.equal(url(phrases[i]+' projects'),f.url+'?type=Projects');
     assert.equal(url(phrases[i]+' open issues'),f.url+'?type=Issues&report=open');
     assert.equal(url(phrases[i]+' PRs'),f.url+'?type=Issues&report=pull');
+    assert.equal(url('Open issues in '+f.name),url(f.name+' open issues'));
+    assert.equal(url('PRs for '+f.name),url(phrases[i]+' PRs'));
+    assert.equal(url('QNX 8.0 projects for '+f.name),f.url+'?type=Projects');
+    assert.equal(url('Workflows for '+f.name),f.url+'?type=Workflows');
+    assert.equal(url('Codelabs on '+f.name),f.url+'?type=Guides');
+    assert.equal(directorySuggestions(searchQuery('open issues'),f)[0].url,url(f.name+' open issues'));
+    const other=industries[(i+1)%industries.length];
+    assert.equal(directorySuggestions(searchQuery('tests for '+other.name),f)[0].url,other.url+'?type=Tests');
   }
-  for(const query of ['Bus','arm','display','platform']){
+  assert.equal(directorySuggestions(searchQuery('open issues'))[0].url,'#registry?type=Issues&report=open');
+  for(const query of ['Bus','arm','display','platform','PR #13','rail issues #7','driver.c','clock-check@1.0.0']){
     assert.deepEqual(directorySuggestions(searchQuery(query)),[]);
   }
 });

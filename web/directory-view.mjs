@@ -117,16 +117,17 @@ export function reference(entry, index, escape, recipes=[]) {
   </article>`;
 }
 
-export function directorySuggestions(query) {
+export function directorySuggestions(query,within) {
   if (!query.term) return [];
-  const intent=industryIntent(query.term);
+  const intent=industryIntent(query.term,within);
   const fields=[];
   if(intent){
     const {field,type,report}=intent;
     const filter=reportTypes.find(t=>t.id===report);
     const kind=filter?.name || type;
-    const url=field.url+(type?'?type='+type:'')+(report?'&report='+report:'');
-    fields.push({name:field.name+(kind?' · '+kind:''),url,label:'Browse industry · '+field.subtitle});
+    const url=(field?.url || '#registry')+(type?'?type='+type:'')+(report?'&report='+report:'');
+    fields.push({name:field ? field.name+(kind?' · '+kind:'') : kind,url,
+      label:field ? 'Browse industry · '+field.subtitle : 'QNX samples and ports'});
   }
   const terms = ['technology','technologies','tutorial','tutorials','codelabs','guides'];
   return [

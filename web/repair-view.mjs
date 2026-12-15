@@ -7,7 +7,7 @@ import {applySampleDiff} from '../twins/bench/i2c/checkout/diff.mjs';
 const sessionReleases=[];
 const names = {
   0:'Original sample code', 1:'Return errors · PR #13', 32:'Restore access · PR #3',
-  33:'Both library fixes', 35:'Library fixes + LCD', 59:'Six pass · light fails',
+  33:'Both library fixes', 34:'PR #3 + LCD check', 35:'Library fixes + LCD', 59:'Six pass · light fails',
   61:'Six pass · display fails', 63:'All four callers fixed', sensor:'Sensor follow-up',
 };
 const callerBits = {2:2,4:4,7:8,8:16};
@@ -107,6 +107,7 @@ function nextAction(review,selection,packet,id) {
   if(selection==='sensor' && packet==='host')return button('guest','Check the QNX rerun','arrow','rp-primary');
   if(selection==='accepted')return '';
   if(selection===0)return button('status','Try the error return','arrow','rp-primary');
+  if(selection===34)return button('report','Add the library error return','arrow','rp-primary');
   if(selection===1 || selection===32)return button('both','Combine the library fixes','arrow','rp-primary');
   if(selection===59)return button('swap','Compare the other six passes','arrow','rp-primary');
   if(selection===61)return button('all','Keep both repairs','check','rp-primary');
@@ -212,7 +213,9 @@ export async function mountRepair(root,{request,download,chooseFile,h,onRelease}
     const prompt=selection===61 ? 'The light sensor now reports failures. The LCD lost that check. Both versions pass six.' :
       selection===59 ? 'The display reports the error. The light sensor still hides it. Can another set of six do better?' :
       selection===35 ? 'The display now reports the failure. Three callers still ignore the same error.' :
+      selection===34 ? 'The display checks the result now. The library still returns zero when the service stops. Which line needs to change next?' :
       selection===33 ? 'Two proposed library fixes restore access and return the error. Four programs still ignore it.' :
+      selection===32 ? 'The test reaches the replacement service. What if you change the display program before the library reports the error?' :
       review.ready ? 'All seven programs report the failure, keep a normal close successful and let the harness read again.' :
       'QNX runs the device service in its own process. What happens when that process exits just before close?';
     root.innerHTML=`
@@ -227,7 +230,7 @@ export async function mountRepair(root,{request,download,chooseFile,h,onRelease}
           <div class="rp-controls">
             <label>Compare <select data-rp-select aria-label="Compare code versions">
               ${!Object.hasOwn(names,selection) ? `<option selected disabled>${actual}</option>` : ''}
-              ${[33,35,63,'sensor',59,61,0,1,32].map(n=>`<option value="${n}" ${selection===n?'selected':''}>${names[n]}</option>`).join('')}
+              ${[33,35,63,'sensor',59,61,0,1,32,34].map(n=>`<option value="${n}" ${selection===n?'selected':''}>${names[n]}</option>`).join('')}
             </select></label>
             <div role="group" aria-label="Close condition">${choice(1,'Service stopped')}${choice(0,'Normal close')}</div>
           </div>
@@ -238,6 +241,7 @@ export async function mountRepair(root,{request,download,chooseFile,h,onRelease}
           ${sourceView(library,tree,app,h)}
           <div class="rp-actions">
             ${nextAction(review,selection,packet,appId)}
+            ${selection===32 ? button('first','Try the LCD fix first','branch','rp-plain'):''}
             ${selection===35 ? button('equal','Compare two partial fixes','branch','rp-plain'):''}
             ${review.ready && !reviewMode && !sensor && !releases.some(r=>r.data.patch===library.sensor) && (!proposal || reading===head.count) ?
               button('sensor','Try the next sensor edit','arrow','rp-plain') : ''}
@@ -262,6 +266,8 @@ export async function mountRepair(root,{request,download,chooseFile,h,onRelease}
     else if(act.startsWith('case-'))fault=Number(act.slice(5));
     else if(act==='one')pick(33|callerBits[appId],appId);
     else if(act==='status')pick(1);
+    else if(act==='first')pick(34);
+    else if(act==='report')pick(35);
     else if(act==='both')pick(33);
     else if(act==='all')pick(63);
     else if(act==='equal')pick(59,4);
@@ -313,7 +319,7 @@ export async function mountRepair(root,{request,download,chooseFile,h,onRelease}
       message='Accepted v'+reading+(portable?' in this tab. Download the kit before reloading.':' in sample-releases. The previous source is still available.');
     } else return;
     const next={one:'all',all:'kit',host:'guest',guest:'kit',review:'accept',cancel:'review',
-      equal:'swap',swap:'all',sensor:'host',both:'one',status:'both',accept:'kit'};
+      equal:'swap',swap:'all',sensor:'host',both:'one',status:'both',first:'report',report:'all',accept:'kit'};
     await draw(next[act] || act);
     if(root.isConnected && next[act])root.querySelector('[data-repair="'+next[act]+'"]')?.scrollIntoView({block:'nearest'});
   }

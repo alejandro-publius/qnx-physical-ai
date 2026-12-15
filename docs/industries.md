@@ -8,6 +8,8 @@ The directory follows the eight industries in [QNX’s navigation](https://qnx.s
 
 ## Pick a starting point
 
+Search in either order. `Rail open issues` and `open issues in rail` find the same reports. Once you pick an industry, type `open issues` in Marketplace to stay in that field. Try `workflows for robotics` or `QNX projects for medical devices` with **Ctrl+K** to switch fields.
+
 | Industry | Question to try | Example source | Related upstream discussion |
 |---|---|---|---|
 | [Automotive](http://127.0.0.1:4173/#industry/automotive) | Can a delayed dashboard update replace a newer one? | [Eclipse S-CORE channels](http://127.0.0.1:4173/#reference/score-base) | [C++ runtime conflict in an inference port](https://github.com/qnx-ports/build-files/issues/361) |
