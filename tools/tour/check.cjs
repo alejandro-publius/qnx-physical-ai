@@ -88,19 +88,22 @@ async function open(suffix='', reduced=false, fast=false) {
     console.log(n, ui('heading').textContent);
     switch(n) {
       case 1:assert.equal(d.body.dataset.screen,'home');break;
-      case 2:assert.equal(mark.hash,'#industry/industrial-automation');break;
-      case 3:assert.equal($('#industry').value,'industrial-automation');assert.match(mark.textContent,/reports/);break;
-      case 4:assert.equal(mark.hash,'#reference/cleanup');assert.match(mark.textContent,/PR #13/);break;
-      case 5:assert.match($('main h1').textContent,/Raspberry Pi/);assert.match(mark.textContent,/QNX 8.*QEMU.*Simulated/);break;
-      case 6:assert.match(mark.textContent,/Closed.*Success/s);break;
-      case 7:assert.match(mark.textContent,/EBADF.*−4.*False success/s);assert.match($('.rp-total').textContent,/3 of 7/);break;
-      case 8:assert.match(mark.textContent,/66.*return 1/s);assert.match($('.rp-total').textContent,/4 of 7/);break;
-      case 9:assert.match(mark.textContent,/6 of 7.*Light sensor.*Missed error/s);break;
-      case 10:assert.match(mark.textContent,/6 of 7.*LCD display.*Lost pass.*Regained/s);break;
-      case 11:assert.match(mark.textContent,/7 of 7/);break;
-      case 12:assert.match(mark.textContent,/6\/7.*7\/7.*macOS.*Needed/s);assert(!$('[data-repair="kit"]'));break;
-      case 13:assert.match(mark.textContent,/7\/7.*Four LCD controls/s);break;
-      case 14:
+      case 2:assert.match(mark.textContent,/LCD display.*Exit 0.*False success/s);break;
+      case 3:assert.equal(mark.dataset.active,'2');assert.match(mark.textContent,/Returns 0/);break;
+      case 4:assert.match(mark.textContent,/Exit 1.*Returns −4.*Error reported/s);break;
+      case 5:assert.equal(mark.hash,'#industry/industrial-automation');break;
+      case 6:assert.equal($('#industry').value,'industrial-automation');assert.match(mark.textContent,/reports/);break;
+      case 7:assert.equal(mark.hash,'#reference/cleanup');assert.match(mark.textContent,/PR #13/);break;
+      case 8:assert.match($('main h1').textContent,/Raspberry Pi/);assert.match(mark.textContent,/QNX 8.*QEMU.*Simulated/);break;
+      case 9:assert.match(mark.textContent,/Closed.*Success/s);break;
+      case 10:assert.match(mark.textContent,/EBADF.*−4.*False success/s);assert.match($('.rp-total').textContent,/3 of 7/);break;
+      case 11:assert.match(mark.textContent,/66.*return 1/s);assert.match($('.rp-total').textContent,/4 of 7/);break;
+      case 12:assert.match(mark.textContent,/6 of 7.*Light sensor.*Missed error/s);break;
+      case 13:assert.match(mark.textContent,/6 of 7.*LCD display.*Lost pass.*Regained/s);break;
+      case 14:assert.match(mark.textContent,/7 of 7/);break;
+      case 15:assert.match(mark.textContent,/6\/7.*7\/7.*macOS.*Needed/s);assert(!$('[data-repair="kit"]'));break;
+      case 16:assert.match(mark.textContent,/7\/7.*Four LCD controls/s);break;
+      case 17:
         assert.match(mark.textContent,/Download repair kit/);
         assert($('[data-repair="accept"]') && !$('.rp-history'));
         assert.equal(ui('next').textContent,'Replay');
@@ -113,7 +116,7 @@ async function journey(auto) {
   const start=screens.length;
   let p=await open('',false,true);
   try {
-    for(let n=1;n<=14;n++) {
+    for(let n=1;n<=17;n++) {
       await p.screen(n);
       if(n===1&&!auto) {
         assert.equal(p.ui('toggle').textContent,'Pause');
@@ -122,7 +125,7 @@ async function journey(auto) {
           assert.equal(p.ui('toggle').textContent,state);
         }
       }
-      if(!auto && n!==14) {
+      if(!auto && n!==17) {
         assert.equal(p.ui('toggle').textContent,'Play');
         if(n===1){
           await wait(170);
@@ -131,7 +134,7 @@ async function journey(auto) {
           assert.equal(p.ui('next').getRootNode().activeElement?.id,'next','manual navigation retains Next focus at step '+n);
         }
       }
-      if(n===14)break;
+      if(n===17)break;
       if(!auto){ p.ui('next').focus(); p.ui('next').click(); }
       assert.equal(p.w.location.search,'');
     }
@@ -141,7 +144,7 @@ async function journey(auto) {
     p.$('[data-repair="cancel"]').click();
     await until(()=>p.$('[data-repair="review"]'),'review restored after exit');
     assert(!p.$('.rp-history'));
-    assert.equal(screens.length-start,14);
+    assert.equal(screens.length-start,17);
   } finally{p.close()}
 }
 async function main() {
@@ -201,6 +204,6 @@ async function main() {
   assert.deepEqual(network,[]);
   assert.deepEqual(downloads,[]);
   assert.deepEqual(errors,[]);
-  console.log('PASS 14 manual and 14 automatic steps, keyboard focus, pause, reduced motion, background pause, Escape, direct links, one display repair and separate library checks, unchanged original app and CSP hashes. Zero downloads or external requests.');
+  console.log('PASS 17 manual and 17 automatic steps, keyboard focus, pause, reduced motion, background pause, Escape, direct links, one display repair and separate library checks, unchanged original app and CSP hashes. Zero downloads or external requests.');
 }
 main().catch(e=>{console.error(e.stack?.slice(0,1200));console.error(actions);process.exit(1)});

@@ -181,6 +181,10 @@ async function main(){
   const {emptyHead}=await load('web/repair-model.mjs');
   const {selectionData}=await load('lib/selection.mjs');
   data['/api/repairs']={library:repairLibrary(),head:emptyHead(),releases:[],portable:true};
+  const {comparisons}=await load('lib/reproduce.mjs');
+  const {extensionZip}=await load('lib/companion.mjs');
+  data['/api/comparisons']={...await comparisons(),portable:true};
+  assets['/api/companion.vsix']=(await extensionZip()).toString('base64');
   assets['/api/repairs/kit']=selectionData().kit.toString('base64');
   const core=await offlineCore();
   const trace=(await load('lib/trace.mjs')).tracePage();

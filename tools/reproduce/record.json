@@ -1,0 +1,50 @@
+{
+  "project": "ebenworks-systems/phila-bedside-monitor-qnx",
+  "probe": "904dffa858fbfdda96ea26781f1e0063e2eb2a3e64ab979285d1759ebd1a9f91",
+  "before": {
+    "ref": "2eafc2f23e2f0e2192278339a65a0202062ab2f3",
+    "files": {
+      "include/phila/beds.h": "e3d76e0e368e34871be94782b7f562010247833a6f4e51f5492045b3c695bd3e",
+      "include/phila/news2.h": "2d04247b68be6a0e88c11336407377233aff6fd6a92d107a2892396069cce7f9",
+      "include/phila/scenario.h": "edda8f926e75790becf0f97e008c283c49c3188bceb10f062f910cfe9579af68",
+      "src/core/beds.c": "74101c049269329e4075b4e2af533e0f16ea9a7ce62508d66d4d6b68f9cfc38d",
+      "src/core/scenario.c": "c4fed538bb9515c74f4142ee81d787f57c6dfd6ca583e1f2c7b98729fa1577b7",
+      "src/core/news2.c": "52aab2ae5e1867c2eb3550b98c5551b48ef67b42f15112c6df0b5e68d69600f4"
+    },
+    "rows": [
+      "disconnect 0 97 0 0 1",
+      "disconnect 1000 89 1 0 1 alarm",
+      "disconnect 2000 -1 0 1 0 technical clear",
+      "disconnect 3000 -1 0 1 0",
+      "disconnect 5000 97 0 0 1 technical-clear",
+      "silence 0 97 0 0 1",
+      "silence 1000 89 1 0 1 alarm",
+      "silence 3999 89 1 0 1",
+      "silence 4000 -1 0 1 0 technical clear",
+      "silence 5000 97 0 0 1 technical-clear"
+    ]
+  },
+  "after": {
+    "ref": "23d859ba1bd502793a8fe5fcf3226c6d48907bd3",
+    "files": {
+      "include/phila/beds.h": "9e60db1734f9f1c6935728ce98586931a83d2efbff0ef7d1d54928db81ae980b",
+      "include/phila/news2.h": "2d04247b68be6a0e88c11336407377233aff6fd6a92d107a2892396069cce7f9",
+      "include/phila/scenario.h": "e4ef8cab91292ff51653ace32a43e3459772d98e3e7a0e3732758cfd4a85b29d",
+      "src/core/beds.c": "3ff1bc50442c510d7fc79852c01086cd38f4723e79f85ef434e6b0846d0b583e",
+      "src/core/scenario.c": "4ebd2d48e64bd94330919de4acdee6cfa0337a6b74f8207d9324edd5bf74829e",
+      "src/core/news2.c": "52aab2ae5e1867c2eb3550b98c5551b48ef67b42f15112c6df0b5e68d69600f4"
+    },
+    "rows": [
+      "disconnect 0 97 0 0 1",
+      "disconnect 1000 89 1 0 1 alarm",
+      "disconnect 2000 -1 1 1 0 technical",
+      "disconnect 3000 -1 1 1 0",
+      "disconnect 5000 97 0 0 1 technical-clear clear",
+      "silence 0 97 0 0 1",
+      "silence 1000 89 1 0 1 alarm",
+      "silence 3999 89 1 0 1",
+      "silence 4000 -1 1 1 0 technical",
+      "silence 5000 97 0 0 1 technical-clear clear"
+    ]
+  }
+}

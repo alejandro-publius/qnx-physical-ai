@@ -102,6 +102,14 @@ export function industryIntent(term,within) {
 // Associations point to the existing tools and their actual evidence.
 // Record target flags only for Hub runs, never for external references.
 export const localProjects = [
+  { name:'Phila bedside monitor', url:'#reproduce/phila', host:true, browser:true,
+    label:'Ebenworks Systems · Host C test · Synthetic input',
+    description:'Disconnect the simulated probe and see which version keeps the alarm on. Follow the code in a floating map.',
+    keywords:'project map before after vs code editor medical devices alarm warning hospital phila sensor tests open source' },
+  { name:'LCD project map', url:'#reproduce/display', host:true, browser:true, native:true, qemu:true,
+    label:'QNX 8 · x86-64 QEMU recording · Simulated bus',
+    description:'Stop the device service and follow the error from QNX’s library to the display and light sensor.',
+    keywords:'project map before after vs code editor open folder source qnx lcd raspberry pi display' },
   { name:'Bedside monitor replay', url:'/release.html#monitor', browser:true,
     label:'Synthetic playback · Browser and C test',
     description:'Switch between clean and interrupted streams. Inspect which updates the receiver withholds and why.',
@@ -126,6 +134,7 @@ export const localProjects = [
 
 // Internal IDs stay stable when a title or the order of a list changes.
 const localLinks = {
+  phila:'#reproduce/phila',lcdmap:'#reproduce/display',
   repair:'#project/raspberry-pi', review:'/select.html#impact', rerun:'/select.html#combined',
   downstream:'/select.html#field', pulse:'/select.html#pulse-patch', sensor:'/select.html#sensor',
   compare:'/select.html#compare', queue:'/select.html#queue', sign:'/release.html',
@@ -230,17 +239,17 @@ const byIndustry = {
   automotive:'pulse sign timing repair rerun review queue lock cleanup xml jpeg png values runtime mender',
   'commercial-vehicles':'mender sqlite curl zlib repair read-error sensor checksum pulse retry queue cleanup catalogue',
   defense:'catalogue contribution xml jpeg zlib curl sqlite rerun equal runtime startup values',
-  'heavy-machinery':'repair downstream light sensor review retry queue equal read-error motor echo lock cleanup',
-  'industrial-automation':'repair review downstream play suite retry finder queue sensor rerun compare timing lock cleanup read-error checksum startup',
-  'medical-devices':'bedside gait kinova genome pulse sensor timing jpeg png read-error checksum cleanup startup values repair',
+  'heavy-machinery':'repair lcdmap downstream light sensor review retry queue equal read-error motor echo lock cleanup',
+  'industrial-automation':'repair lcdmap review downstream play suite retry finder queue sensor rerun compare timing lock cleanup read-error checksum startup',
+  'medical-devices':'phila bedside gait kinova genome pulse sensor timing jpeg png read-error checksum cleanup startup values repair',
   'rail-systems':'sign medha pulse repair timing review equal retry sqlite lock cleanup startup',
   robotics:'queue echo motor robot retry timing kinova address sensor review suite lock read-error checksum ros-build startup',
 };
 
 const byProblem = {
-  restart:'repair review downstream compare retry finder suite equal play sign lock cleanup startup',
+  restart:'lcdmap repair review downstream compare retry finder suite equal play sign lock cleanup startup',
   stale:'pulse bedside robot sensor sign gait medha checksum',
-  loss:'bedside robot sensor genome zlib png light downstream read-error checksum echo',
+  loss:'phila bedside robot sensor genome zlib png light downstream read-error checksum echo',
   timing:'timing bedside genome kinova echo startup pulse',
   repeat:'queue retry sqlite robot motor',
   regression:'equal compare review repair downstream pulse jpeg xml sqlite zlib curl png values motor cleanup',
@@ -270,7 +279,7 @@ export function directory(projects) {
     const id = byUrl.get(project.url) ?? project.id;
     const fields = industries.filter(field => project.sectors?.includes(field.id) || list(byIndustry[field.id]).includes(id));
     const issues = problems.filter(problem => project.tags?.includes(problem.id) || list(byProblem[problem.id]).includes(id));
-    const kind = project.source ? project.kind : id==='repair' || project.library ? 'Projects' : 'Tests';
+    const kind = project.source ? project.kind : ['repair','phila','lcdmap'].includes(id) || project.library ? 'Projects' : 'Tests';
     return {...project, id, fields, issues, type:kind,
       browser: Boolean(project.browser || id==='genome' || id==='sensor' || id==='play'),
       terms:[

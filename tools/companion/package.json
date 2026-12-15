@@ -1,0 +1,38 @@
+{
+  "name": "qnx-hub-companion",
+  "displayName": "QNX Hub Companion",
+  "description": "Follow the active C or C++ file in a local QNX Hub project map.",
+  "version": "0.1.0",
+  "publisher": "alejandro-publius",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "qnxHub.follow",
+        "title": "QNX Hub: Follow Active File"
+      },
+      {
+        "command": "qnxHub.stop",
+        "title": "QNX Hub: Stop Following"
+      }
+    ]
+  }
+}

@@ -49,7 +49,15 @@ module.exports=function integrate(workspace){
   const loader='document.addEventListener("DOMContentLoaded",()=>('+launch+')('+quoted(workspace)+','+quoted(review)+'),{once:true});';
   const hashes=[...new Set([hash(loader),...verify(workspace),...verify(review)])].join(' ');
   const policy="default-src 'none'; script-src 'wasm-unsafe-eval' "+hashes+"; style-src 'unsafe-inline'; img-src data:; frame-src about: blob:; base-uri 'none'; form-action 'none'; connect-src 'none'";
-  const notices=fs.readFileSync(require('node:path').join(__dirname,'NOTICES.txt'),'utf8')
+  const notices=[
+    fs.readFileSync(require('node:path').join(__dirname,'NOTICES.txt'),'utf8'),
+    'Phila bedside monitor · portable C inputs by Ebenworks Systems',
+    'https://github.com/ebenworks-systems/phila-bedside-monitor-qnx',
+    fs.readFileSync('tools/reproduce/phila/LICENSE','utf8'),
+    'QNX Raspberry Pi Hardware Component Samples · Apache License 2.0 (above)',
+    fs.readFileSync('twins/bench/i2c/checkout/NOTICE.md','utf8'),
+    'Package listings · https://repo.oss.qnx.com/ · Public index metadata only.',
+  ].join('\n').replaceAll('\r\n','\n')
     .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QNX Hub</title></head><body><noscript>Enable JavaScript to open QNX Hub offline.</noscript><template id="notices">'+notices+'</template><script>'+loader+'</script></body></html>';
 };

@@ -67,7 +67,9 @@ export function spotlight(field, index) {
   const open = reports.filter(isOpenIssue).length;
   return `<section class="field-focus" aria-label="Suggested starting point">
     ${mark(field.id)}<div><p>${field.question}</p>
-    <a href="${item.url}">${item.name} ${icon('arrow',14)}</a></div>
+    <a href="${item.url}">${item.name} ${icon('arrow',14)}</a>
+    ${field.id==='medical-devices'?'<a class="pm-field" href="#reproduce/phila">Unplug a simulated probe →</a>':
+      ['industrial-automation','heavy-machinery'].includes(field.id)?'<a class="pm-field" href="#reproduce/display">Open project map →</a>':''}</div>
     <div class="field-source"><a href="${field.url}?type=Issues">${reports.length} related report${reports.length===1?'':'s'} ${icon('arrow',13)}</a>
       ${open?`<a href="${field.url}?type=Issues&report=open">${open} open issue${open===1?'':'s'} ${icon('arrow',13)}</a>`:''}
       <a href="${field.source}" target="_blank" rel="noopener noreferrer">QNX overview ${icon('external',13)}</a></div>

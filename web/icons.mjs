@@ -106,6 +106,8 @@ export function mountNavigation(page, { bedside = false, searchProjects, searchW
   const marketplace = ['registry', 'Marketplace', 'Find projects by author, version, or target', 'grid'];
   const changes = ['changes', 'Proposed changes', 'Review changes to a workflow or view accepted changes', 'branch'];
   const workspace = [
+    ['reproduce/display', 'Project map', 'Compare before and after in a floating map linked to VS Code', 'stack'],
+    ['packages', 'QNX packages', 'Search QNX ports by package, version and CPU', 'repo'],
     ['builder', 'Workflow builder', 'Edit a versioned workflow', 'builder'],
     ['runs', 'Workflow runs', 'Compare reports from your run history', 'history'],
   ];

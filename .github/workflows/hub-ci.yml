@@ -149,6 +149,7 @@ jobs:
           node tools/probe-matrix/browser.cjs
       - name: Test marketplace, live sensor repair and review handoff
         run: |
+          node scripts/project-map-browser.cjs
           node scripts/journey-browser.cjs
           node scripts/repair-browser.cjs
       - name: Keep fixture screenshots for a week

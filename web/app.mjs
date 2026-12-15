@@ -2,6 +2,8 @@ import { directory, industries, problems, fitsWorkflow, industryIntent, industry
 import { explore, filters, spotlight, reference, directorySuggestions, topicsPage, reportTypes, reportNote } from './directory-view.mjs';
 import { subjects } from './qnx-resources.mjs';
 import { mountRepair } from './repair-view.mjs';
+import { mountProjectMap } from './project-map.mjs';
+import { showPackages } from './packages.mjs';
 import { contributions } from './listing-view.mjs';
 import { bindChecks } from './source-checks.mjs';
 import { portReview } from './port-review.mjs';
@@ -147,7 +149,7 @@ async function request(path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new Error((await res.json()).error);
-  return path === 'zip' || path === 'genome/zip' || path==='repairs/kit' ? res.blob() : res.json();
+  return path === 'zip' || path === 'genome/zip' || path==='repairs/kit' || path==='companion.vsix' ? res.blob() : res.json();
 }
 const exchange = community({main, dlg, modal, h, I, btn, ns, stepList, request, refresh, jsonFile, download,
   chooseFile, readJSON, notify, go, getLocal, put, state: () => ({ catalog, runs, saved }), bundleView,
@@ -201,7 +203,10 @@ const showPage = mountNavigation('workspace', { bedside: 'bedside' in views,
   searchProjects: query=>[...directorySuggestions(searchQuery(query),searchScope()),...searchProjects(query,searchScope())],
   // Put the industry shortcut first. Its destination includes the matching workflows.
   searchWorkflows: query=>industryIntent(query.term,searchScope()) ? [] : searchWorkflows(query) });
+let leaveMap;
 function render() {
+  leaveMap?.();
+  leaveMap=undefined;
   lab.leave();
   ++compileId;
   dlg.close();
@@ -213,7 +218,7 @@ function render() {
   const browsing = page === 'registry' || field;
   const hardwarePage = '#' + fragment === hardware.url;
   const library = libraryProjects.find(p => p.url === '#' + fragment);
-  const project = fragment === 'topics' || page === 'workflow' || page === 'people' || hardwarePage || library || fragment === 'libraries' || page === 'port-review';
+  const project = page === 'packages' || page === 'reproduce' || fragment === 'topics' || page === 'workflow' || page === 'people' || hardwarePage || library || fragment === 'libraries' || page === 'port-review';
   current = project || entry || browsing ? 'registry' : Object.hasOwn(views, fragment) ? fragment : 'home';
   showPage(current);
   document.title = views[current][1] + ' · QNX Hub';
@@ -229,6 +234,17 @@ function render() {
     q = params.get('q') || '';
     onlySaved = !projectFilters.includes(filter) && params.has('saved');
     registry();
+  } else if (page==='packages') {
+    showPackages({main,h,I,download,options});
+  } else if (page==='reproduce') {
+    main.innerHTML='<article class="project-map"><p>Checking source and test records…</p></article>';
+    leaveMap=mountProjectMap($('.project-map'),slug,{request,download,chooseFile,modal,dlg,notify,
+      showTests(files){
+        const data=Object.entries(files).map(([path,text])=>({path,text}));
+        matchView({...matchSources(data,catalog.recipes),libraries:matchPorts(data)});
+      },
+      showReports(){go('port-review/mine');}
+    });
   } else if (fragment==='topics') {
     document.title='Technologies and tutorials · QNX Hub';
     main.innerHTML=topicsPage();
@@ -500,12 +516,13 @@ function home() {
   <section class="intro-stage" aria-labelledby="featured-project">
     <div class="home-lead">
       <h1 id="featured-project">Find and test QNX projects</h1>
-      <p>See which version ran on QNX 8, reproduce a failure and send the maintainer a fix with a test they can repeat.</p>
+      <p>Follow a line of C to the device it controls. See which version ran on QNX 8, reproduce a failure and send the maintainer a fix with a test they can repeat.</p>
       <div class="home-actions">
         <a class="review-link" href="#project/raspberry-pi">${I('play',17)} Try a repair</a>
         <a class="solid" href="#registry">Explore projects ${I('arrow',18)}</a>
       </div>
       <button type="button" data-act="match" class="home-match">${I('match',16)}Find tests for your code</button>
+      <a class="pm-home" href="#reproduce/display">${I('stack',21)}<span><strong>Open the floating project map</strong><small>Follow the display and sensor files in VS Code.</small></span>${I('arrow',18)}</a>
     </div>
     <ul class="featured-list featured-sample" aria-label="Featured project">
       <li>
@@ -588,7 +605,7 @@ function sampleProject() {
   main.innerHTML = `<article class="sample-project repair-project">
     <div class="e-trail"><a href="#registry">Marketplace</a> <span>/</span> Upstream project</div>
     <h1>${hardware.name}</h1>
-    <p class="rp-lede">The I²C service stopped. Did the display program tell its supervisor?</p>
+    <p class="rp-lede">The I²C service stopped. Did the display program tell its supervisor? <a class="pm-link" href="#reproduce/display">See the project map →</a></p>
     <a class="source-revision" href="${upstream}/tree/${hardwareRevision}" target="_blank" rel="noopener noreferrer">
       ${I('repo',17)} <span>${hardwareRepository}</span> <code>${hardwareRevision.slice(0,7)}</code> <span>Apache-2.0</span> ${I('external',15)}
     </a>
@@ -703,6 +720,7 @@ function registry() {
         </div>
         <a class="port-category" href="#topics">${I('book',16)} Technologies</a>
         <a class="port-category" href="#libraries">${I('repo',16)} Check libraries</a>
+        <a class="port-category" href="#packages">${I('stack',16)} QNX packages</a>
         ${btn('only-saved', 'Saved', 'save')}
       </div>
       <div class="market-results">

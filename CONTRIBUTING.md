@@ -12,6 +12,12 @@ The registry travels with the Git checkout. Changes are local until another pers
 
 Hub checks the fields, known categories, uniqueness and revision format. The reviewer checks the repository, source and attribution. Listing a project confers no test result. External links are optional. No external source is fetched when previewing a listing.
 
+## Make a behavior reproducible
+
+Start with one question an engineer can answer from the output. The [alarm comparison](docs/project-map.md#try-another-teams-alarm-code) asks whether a monitor clears a warning while an input is missing. Keep the upstream license and revision, list the exact files used, supply one input sequence for both revisions and include a normal control. Record what changed at the moment of failure. Credit the author of the fix separately from the author of the test.
+
+Use the [test driver](tools/reproduce/probe.c) and [input record](tools/reproduce/record.json) as examples. Keep scripts from an unreviewed project out of a comparison. Indicate whether observations came from a host, a QNX guest or a board. Run `node --test tests/project-map.test.mjs` and rebuild the [offline tour](tools/tour/README.md) when changing a comparison.
+
 ## Return a sample repair
 
 Start with the [repair codelab](docs/repair-codelab.md). To rehearse the exchange in temporary directories run `node scripts/repair-roundtrip.mjs`. For a real exchange, start with the same local history on both sides. These commands run at the repository root with Node.js 22.14+ and Git.

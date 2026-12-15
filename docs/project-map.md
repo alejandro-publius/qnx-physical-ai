@@ -1,0 +1,76 @@
+# Follow a QNX project beside VS Code
+
+You open a display program you didn’t write. What happens when the service behind it stops? Which other programs use the same library? The **project map** connects the files, the failure and the test you can give to the next engineer.
+
+## Try the display
+
+Open [the guided tour](../QNX-Hub-Guided-Tour.html) from an extracted copy of this repository. Choose **Exit tour → Open the floating project map**. With a local server running, you can [open the display directly](http://127.0.0.1:4173/#reproduce/display).
+
+1. Choose **Normal close**. The LCD program and light sensor both exit 0. Choose **Stop service**. The original programs *still* exit 0. A supervisor reading that exit code sees success.
+2. Select **I²C library**. The original cleanup function hides the close error. Select **After**. The library returns −4. Select **LCD display**. The new check at line 66 reports failure to the supervisor with exit 1.
+3. Leave **After** selected and choose **Normal close** again. Both programs still succeed. **Revert** returns to the version you opened. It never writes to your checkout.
+4. Choose **Review and send the patch** to [separate the two library changes from the caller fixes](repair-codelab.md). A second engineer can import a repair, check what it covers and decide whether to keep a local version.
+
+**Before** here is [QNX’s unmodified sample](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/tree/4d3db29046f3a732508f976bcb94970326838aba). **After** includes the I²C changes in [Mohit242-bit’s PR #3](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3) and [alejandro-publius’s PR #13](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13) plus checks in four programs. This is a local proposal. The repair workbench starts partway through, with the two library changes already selected. There, the library reports −4 and the test can read 73 from the replacement, but the LCD program still exits 0.
+
+The map shows two of seven programs tested separately on QNX OS 8.0.0 in x86-64 QEMU. The guest runs a real QNX resource manager with a simulated I²C bus. The test harness performs the next read. There is no physical board result. See [the comparison and QNX rerun guide](../twins/bench/i2c/checkout/README.md) and [source credits](../twins/bench/i2c/checkout/NOTICE.md).
+
+## Use a floating window
+
+Start the local app from the source folder with Node.js 22.14 or newer on macOS or Linux. The offline tour can display the map without a server. The VS Code link and the compile buttons require the server.
+
+~~~sh
+node hub.mjs serve
+~~~
+
+1. Open the printed address. Choose **Open the floating project map → Save copy**. Extract the ZIP and open its root folder in a trusted local VS Code window. You can also use the complete upstream checkout at the revision above.
+2. Choose **Connect VS Code → Download extension**. In VS Code, use **Extensions → … → Install from VSIX**. Choose the downloaded file. Open `lcd-1602/c/src/lcd-1602.c` in that folder.
+3. In the command palette run **QNX Hub: Follow Active File**. Paste the temporary code from Hub. Choose **Pop out project map** in the map’s top bar. Chrome and Edge with Document Picture-in-Picture can keep it above the editor. Other browsers may open a regular window. You can also drag the panel inside Hub or use the arrow keys on its title bar. Escape docks it.
+4. Switch from the LCD file at line 66 to `light-sensor-bh-1750/c/src/light-sensor-bh-1750.c` at line 93. Open `common/rpi_i2c/rpi_i2c.c` at line 291. The highlight follows the editor. Change a line without saving and watch the match disappear. Restore the text or reopen an updated folder to inspect the new version.
+5. Turn off **Follow editor** to keep a component selected. Click the **QNX Hub** status bar item in VS Code to stop sharing. Use **Disconnect VS Code** in Hub to revoke the code.
+
+The [extension](../tools/companion/README.md) sends SHA-256 fingerprints of the active relative path and text, a line number and the unsaved flag to the loopback server. A fingerprint can identify known text. It never sends file contents or debugger values. A debugger step is visible when VS Code moves the selection. The map follows a file, while the selected test supplies the recorded device state. A matching active file alone cannot establish what binary is on your board.
+
+## Open someone else’s project
+
+For a supported sample, **Get source → Fetch and test from GitHub** downloads only the pinned test inputs. Hub checks every byte before compiling the C test in a temporary directory. **Run both versions** uses the bundled sources. Host tests need a C compiler. The command line offers the same two paths and can also check a local source folder.
+
+~~~sh
+node scripts/reproduce.mjs display
+node scripts/reproduce.mjs display --fetch
+node scripts/reproduce.mjs phila --fetch
+node scripts/reproduce.mjs phila --folder tools/reproduce/phila/before
+~~~
+
+A match means both versions reproduced the expected observations, including the earlier failure. View the raw rows under **Run details**. Save a host report and check it in an offline copy using **Reproduce locally → Check host report**. Imported observations have no verified origin. They cannot replace a guest result.
+
+**Open folder** reads C and C++ files locally. For a known comparison Hub checks the exact set of inputs used for that test. Other files in the folder have no test coverage from that match. For a different project, choose up to 100 UTF-8 files, each up to 1 MiB and up to 4 MiB combined. **Open second folder** compares two snapshots. **Find tests** suggests probes for messaging, pulses, clocks, shared memory, pipes and locks. **Compare JUnit reports** works with your own recorded runs. Hub never runs a selected project’s build scripts.
+
+**Save copy** exports the selected input files and their license. **Share test** includes both versions and the test driver. Extract it and read `START-HERE.md`. No editor state, pairing code or additional source from your folder is included. Hub does not post anything upstream.
+
+## Try another team’s alarm code
+
+Choose [Bedside monitor](http://127.0.0.1:4173/#reproduce/phila) or **Medical devices → Unplug a simulated probe**. [Ebenworks Systems](https://github.com/ebenworks-systems/phila-bedside-monitor-qnx) wrote both versions of Phila and the fix. Hub contributes the [independent test](../tools/reproduce/probe.c), version comparison, visualization and reproducible kit.
+
+| Simulated time | Input | [Before](https://github.com/ebenworks-systems/phila-bedside-monitor-qnx/tree/2eafc2f23e2f0e2192278339a65a0202062ab2f3) | [After](https://github.com/ebenworks-systems/phila-bedside-monitor-qnx/tree/23d859ba1bd502793a8fe5fcf3226c6d48907bd3) |
+|---|---|---|---|
+| 0 s | Oxygen at 97% | Alarm off | Alarm off |
+| 1 s | Oxygen at 89% | Alarm on | Alarm on |
+| 2 s | Probe disconnected | Sensor warning and alarm cleared | Sensor warning and alarm held |
+| 5 s | Normal reading returns | Alarm off | Alarm off |
+
+Choose **Probe goes silent** to compare 3,999 ms and 4,000 ms from the start. The last reading was at 1,000 ms. After three missed periods the same difference appears. Checking only the beginning and end would miss the bug.
+
+This exercises six portable C inputs per revision with synthetic readings on a Linux host. It makes no claim about QNX timing, a physical monitor, medical accuracy or suitability for clinical use. [MIT license](../tools/reproduce/phila/LICENSE) · [Input hashes and results](../tools/reproduce/record.json)
+
+## Check package availability before you build
+
+**Workspace → QNX packages** searches the [QNX repository](https://repo.oss.qnx.com/) snapshot dated December 15, 2026. The eight core and extra indexes cover QNX 8.0.3 and 8.0.5 on x86-64 and Arm64. The 6,947 listings contain 2,417 distinct package names. Search `libpng`, switch CPU and compare revisions. **Save comparison** exports the four index URLs, checksums and space for your actual results.
+
+Version, origin and license fields come from the index. A recipe link uses a clean Git revision from the package metadata and the expected [aports](https://github.com/qnx-ports/aports) path. Missing or modified revisions receive no pinned link. A listing says nothing about the library actually loaded on your target. Check the upstream license before redistributing a project. The SDK, target images and package binaries are not included.
+
+~~~sh
+node scripts/package-index.mjs --check --fetch
+~~~
+
+This compares the current public index archives with the snapshot, including their SHA-256 hashes. The repository changes over time. Review new versions before regenerating with `node scripts/package-index.mjs --write --fetch YYYY-MM-DD`. The offline build reads the checked-in metadata and makes no network request.

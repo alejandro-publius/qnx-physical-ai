@@ -59,6 +59,7 @@ export function libraryUI({ main, h, I, chooseFile, request, download, openResul
       <div class="e-trail">${crumb} Libraries</div>
       <header><h1>Open source libraries</h1>
         <p>Find the libraries your project uses. Compare QNX package versions and see how the same C tests ran on QNX and macOS.</p>
+        <a class="port-cross" href="#packages">Search QNX packages by CPU and release ${I('arrow',15)}</a>
         <a class="port-cross" href="#port-review">Compare results from two projects ${I('arrow',15)}</a>
       </header>
       <section class="port-search">

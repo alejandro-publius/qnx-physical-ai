@@ -1,18 +1,22 @@
 # QNX Hub
 
-**Find a QNX project in your industry. Reproduce a failure. Send the maintainer a fix with a test they can repeat.**
+**QNX Hub puts a floating map of a QNX project beside VS Code. Open a file, see which devices depend on it, and switch between two versions at the moment something broke.**
 
-QNX Hub is a local marketplace for people building software for QNX 8. Browse projects, issues and test workflows in a browser. Each recorded result names the code and target it covers. You can open the same repair in another copy of Hub and check it before accepting it.
+Pick up someone else’s QNX 8 project in the local marketplace. Reproduce a failure and give the maintainer a fix with a test they can run. The map follows your editor. The device results come from labeled recordings of the selected code and target.
 
-**[Download the source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip)** · [Try the repair codelab](docs/repair-codelab.md) · [Browse industries](docs/industries.md) · [Build and run](HUB-GUIDE.md) · [Contribute](CONTRIBUTING.md)
+**[Download the source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip)** · [Use the floating map](docs/project-map.md) · [Try the repair codelab](docs/repair-codelab.md) · [Browse industries](docs/industries.md) · [Build and run](HUB-GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-[![QNX Hub shows eight industries, from automotive to robotics, alongside projects, issues and tutorials.](docs/industry-directory.png)](docs/industries.md)
+[![The floating project map follows QNX’s LCD example in VS Code at line 66. Both programs report success even though the service stopped.](docs/floating-map.png)](docs/project-map.md)
+
+*VS Code and the installed QNX Hub Companion on Linux. The floating Chromium window shows the saved QNX 8 run. The [setup guide](docs/project-map.md#use-a-floating-window) covers the local connection and what the extension sends.*
 
 ## A display loses its connection. Why does the program report success?
 
 Imagine you’re adapting QNX’s display example for a factory panel. On QNX, the service that handles a device can stop while your program keeps running. A replacement service comes up. Your test can read from it. The old connection still failed to close, and the display program just told its supervisor everything went fine.
 
-**Try it in about 90 seconds.** Extract the ZIP and open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) in a current browser. It runs offline without a board, account or SDK. Choose **Play** if it starts paused. To drive the comparison yourself, choose **Exit tour** on the first screen and **Try a repair**.
+**Try it in about two minutes.** Extract the ZIP and open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) in a current browser. It runs offline without a board, account or SDK. Choose **Play** if it starts paused. For the interactive version choose **Exit tour → Open the floating project map**. Compare **Before**, **After** and **Revert** at the same failure.
+
+To separate the library changes from the caller fixes, choose **Review and send the patch**. This starts with both library changes already applied.
 
 1. Compare **Normal close** and **Service stopped**. The LCD exits with code 0 in both cases. On failure the library returns −4. [Lines 66 and 67](twins/bench/i2c/sources/program2.c#L66-L67) throw that result away.
 2. Choose **Fix the display program**. The failure now produces exit 1. A normal close still produces exit 0. Three other programs ignore the same error.
@@ -36,6 +40,9 @@ Open the local address it prints. Saving a repair there adds a file under `sampl
 
 | What you need | Where to start |
 |---|---|
+| A comparison you can repeat | Choose **Open the floating project map → Get source → Fetch and test from GitHub**. Hub checks pinned inputs and runs the C test on your computer. **Share test** saves a ZIP with both versions. |
+| An example outside the display project | Choose **Bedside monitor**. Reproduce [Ebenworks Systems’ alarm fix](docs/project-map.md#try-another-teams-alarm-code) against two versions of Phila’s portable C code. The readings are synthetic. This is a host test with no clinical use. |
+| Package versions for your CPU | Choose **Workspace → QNX packages**. Search 2,417 names across QNX 8.0.3 and 8.0.5 on x86-64 and Arm64. [Check the indexes](docs/project-map.md#check-package-availability-before-you-build) before sharing a result. |
 | A project, an issue or a tutorial | Choose an [industry](docs/industries.md) or search for `rail open issues`, `medical device projects` or `robotics PRs`. Choose **Technologies and tutorials** for the QNX product and codelab directories. |
 | Tests for code you inherited | Search for `ros2graphd.cpp`. Follow the message and shared memory calls to source. **Compare my copy** shows which tests a local edit adds or removes. |
 | A repeatable review | Run `node scripts/repair-roundtrip.mjs`. Three temporary copies check the display repair, reject a host-only result and accept the sensor revision with a matching QNX recording. |

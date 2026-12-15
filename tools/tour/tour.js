@@ -54,8 +54,15 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
     await waitFor(() => !prior.isConnected && $('#repair[aria-busy="false"]') && available(after));
   }
   const steps = [
-    ['What did the program tell its supervisor?', 'QNX Hub helps embedded developers find a project, reproduce a failure and return a fix with a test. Start with a factory display.', intro, 7600],
-    ['Start with your industry', 'A factory engineer needs a display that reports a lost device connection. Open Industrial automation.', field, 5100, async () => {}],
+    ['You inherited a factory display', 'The device service stopped. The display program told its supervisor everything was fine. QNX Hub lets you trace that mistake and give the next engineer a test for it.', intro, 8500],
+    ['Follow the display code', 'This map can float beside VS Code and follow the file you open. The values come from QNX 8 runs with a simulated bus. Exit 0 means success, even here with the service stopped.', '.pm-panel', 8400,
+      () => enter('.pm-home','.pm-node.n0')],
+    ['One library, two callers', 'Open the I²C library. The display and the light sensor both use it. It returned zero when the service failed to close the connection.', '.pm-diagram', 6400,
+      async () => press('.pm-node.n2')],
+    ['What changes after the fix?', 'At the same failure, the library now returns −4. Both programs exit 1, so the supervisor can react. How do we know which part of the fix mattered?', '.pm-panel', 7600,
+      async () => press('[data-map="side-1"]')],
+    ['Find the original report', 'Start in Industrial automation to trace the failure back to a proposed change in QNX’s sample code.', field, 5100,
+      async () => { location.hash='home'; await waitFor(()=>available(field)); }],
     ['Find the reported problem', 'These links lead to public software issues and proposed changes. A service can stop while a display program is using it.', reports, 6200,
       () => enter(field,reports)],
     ['Check the proposal', 'Pull request 13 makes the library return an error when a connection fails to close. Will the display program pass that error on?', issue, 7000,

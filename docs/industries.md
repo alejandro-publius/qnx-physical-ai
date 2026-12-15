@@ -25,6 +25,8 @@ With a keyboard, use **Skip to industries** on the home page and **Skip to resul
 
 These are development exercises. A listing implies no deployment, endorsement, safety assessment or certification. The monitor, sign and robot examples use synthetic data.
 
+Two projects open directly in the [floating map](project-map.md). In **Medical devices**, try the [Phila alarm comparison](http://127.0.0.1:4173/#reproduce/phila) using simulated oxygen readings and a host C test. In **Industrial automation** or **Heavy machinery**, follow [the display and light sensor](http://127.0.0.1:4173/#reproduce/display) through a recorded QNX 8 service failure. From any field, **QNX packages** compares the versions listed for your CPU.
+
 ## Narrow the results
 
 - **Issues & PRs** lists public discussions from QNX’s samples and ports. Filter by open issues, closed issues or pull requests. Each result carries a snapshot date. Open the source link to check current status or add context upstream.

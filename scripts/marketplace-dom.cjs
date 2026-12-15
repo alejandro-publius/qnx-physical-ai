@@ -208,8 +208,10 @@ async function main(){
     const links=()=>all('#example-projects a').map(a=>a.href);
     assert.equal($('#search').placeholder,'Search Marketplace');
     assert($('.market-summary [data-act="reset"]').hidden);
-    assert.equal($('#listing-title').textContent,(35+references.length)+' results');
-    assert.equal(new Set(links()).size,26+references.length);
+    assert.equal($('#listing-title').textContent,(37+references.length)+' results');
+    assert.equal(new Set(links()).size,28+references.length);
+    assert(links().includes(origin+'/#reproduce/phila'));
+    assert(links().includes(origin+'/#reproduce/display'));
     assert.equal(links()[0],origin+'/#project/raspberry-pi');
     assert.equal($('#example-projects a small').textContent,'Upstream project · qnx/Raspberry-Pi-Hardware-Component-Samples · 4d3db29');
     assert($('#categories a[href="#libraries"]'));

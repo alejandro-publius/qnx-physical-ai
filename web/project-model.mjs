@@ -1,0 +1,188 @@
+import {digest} from './repair-model.mjs';
+import {matchSources, SOURCE_LIMITS} from './match.mjs';
+import {appendFiles} from './append.mjs';
+import {inspectRow} from '../twins/bench/i2c/checkout/judge.mjs';
+
+export const lcd='lcd-1602/c/src/lcd-1602.c';
+export const light='light-sensor-bh-1750/c/src/light-sensor-bh-1750.c';
+export const lib='common/rpi_i2c/rpi_i2c.c';
+export const beds='src/core/beds.c';
+export const sensor='src/core/scenario.c';
+export const score='src/core/news2.c';
+export const baseName=p=>p.split('/').at(-1);
+export const versions=['Before','After'];
+export const label=id=>id==='display'?'LCD display':id==='phila'?'Bedside monitor':'Local project';
+export const operation={ipc:'Messages',pulse:'Pulses',clock:'Clock',mutex:'Mutex',shm:'Shared memory',pipe:'Pipe'};
+
+export function changedPaths(project) {
+  if(project.cases.length!==2)return [];
+  const [a,b]=project.cases.map(c=>c.files);
+  return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(p=>a[p]!==b[p]);
+}
+
+// A recording answers a precise question. Parse actual event rows rather than
+// deriving a success label from the selected button or project description.
+export function monitorFrames(rows,silent=false) {
+  const mode=silent?'silence':'disconnect';
+  const times=silent?[0,1000,3999,4000,5000]:[0,1000,2000,3000,5000];
+  const sample=rows.filter(r=>r.startsWith(mode+' '));
+  if(sample.length!==5)throw Error('Missing monitor observation.');
+  return sample.map((raw,i)=>{
+    const [,ms,value,on,fault,complete,...events]=raw.split(' ');
+    if(+ms!==times[i] || ![on,fault,complete].every(v=>v==='0'||v==='1') ||
+      !['-1','89','97'].includes(value) || events.some(e=>!['alarm','clear','technical','technical-clear'].includes(e)))
+      throw Error('Unexpected monitor event.');
+    const lost=silent?i===3:i===2||i===3;
+    const expected=silent?[[],['alarm'],[],['technical'],['technical-clear','clear']]:
+      [[],['alarm'],['technical'],[],['technical-clear','clear']];
+    const pass=(+on===+(i>0 && i<4)) && +fault===+lost && +complete===+!lost &&
+      +value===(lost?-1:i===0 || i===4?97:89) && events.join()===expected[i].join();
+    return {ms:+ms,value:+value,alarm:on==='1',fault:fault==='1',complete:complete==='1',events,raw,pass};
+  });
+}
+
+export function devices(project,side,fault) {
+  return project.apps.map((app,i)=>({...app,...inspectRow(project.cases[side].rows[2*i+Number(fault)],app,Number(fault))}));
+}
+
+export async function verifyPair(project) {
+  for(const c of project.cases) {
+    const inputs=await Promise.all(Object.entries(c.files).map(async ([path,text])=>[path,await digest(text)]));
+    if(c.source!==await digest(JSON.stringify(inputs)))throw Error('The project sources no longer match this comparison.');
+    if(project.id==='phila') {
+      if(await digest(project.driver)!==project.basis)throw Error('The C test changed.');
+      for(const silent of [false,true])monitorFrames(c.rows,silent);
+    }
+  }
+  if(project.id==='display')for(const side of [0,1])for(const fault of [0,1])devices(project,side,fault);
+}
+
+export function checkReturn(project,run) {
+  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(run?.schema!=='hub.reproduction/1' || run.project!==project.id || run.repository!==project.repo ||
+    run.basis!==project.basis || run.target!=='host' || typeof run.system!=='string' ||
+    !Array.isArray(run.cases) || run.cases.length!==2)throw Error('These results belong to another test or project.');
+  return project.cases.map((c,i)=>{
+    const actual=run.cases[i];
+    if(actual?.source!==c.source || actual.ref!==c.ref || !Array.isArray(actual.rows))
+      throw Error('Wrong version in the host report.');
+    return equal(actual.rows,c.rows);
+  });
+}
+
+// A selected folder never leaves the browser. For a known suite only the
+// listed inputs count. Unknown folders can still use the source inspector.
+function relativePath(f) {
+  const path=(f.webkitRelativePath || f.name).split('/');
+  if(f.webkitRelativePath)path.shift();
+  if(!path.length || path.some(s=>!s || s==='..' || s==='.' || /[\\\0-\x1f]/.test(s)))
+    throw Error('Invalid project path.');
+  return path.join('/');
+}
+export async function openFolder(files,data) {
+  const index=new Map();
+  for(const file of files) {
+    const p=relativePath(file);
+    if(!/\.(?:c|h|cc|cpp|cxx|hpp|hxx)$/i.test(p) || /(^|\/)(?:\.git|node_modules)\//.test(p))continue;
+    if(index.has(p))throw Error('Duplicate path in the selected folder.');
+    index.set(p,file);
+  }
+  const read=async p=>{
+    const f=index.get(p);
+    if(f.size>SOURCE_LIMITS.fileBytes)throw Error('Choose source files of up to 1 MiB each.');
+    const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer());
+    if(text.includes('\0'))throw Error('Expected UTF-8 source text.');
+    return text;
+  };
+  const known=[];
+  for(const project of [data.phila,data.display]) {
+    const paths=Object.keys(project.cases[0].files);
+    if(!paths.every(p=>index.has(p)))continue;
+    const contents=await Promise.all(paths.map(read));
+    const side=project.cases.findIndex(c=>paths.every((p,i)=>contents[i]===c.files[p]));
+    if(side!==-1)known.push({project,side,count:paths.length});
+  }
+  if(known.length>1)throw Error('Multiple sample sets found. Choose a single project folder.');
+  if(known.length)return known[0];
+  if(!index.size)throw Error('Choose an extracted project folder containing C or C++ files.');
+  if(index.size>SOURCE_LIMITS.files || [...index.values()].reduce((n,f)=>n+f.size,0)>SOURCE_LIMITS.totalBytes)
+    throw Error('No exact sample match. Choose a smaller source folder with up to 100 files and 4 MiB total.');
+  const sources=Object.create(null);
+  for(const p of [...index.keys()].sort())sources[p]=await read(p);
+  const scan=inspectFiles(sources);
+  const name=files[0]?.webkitRelativePath?.split('/')[0] || 'Selected files';
+  const source=await digest(JSON.stringify(Object.entries(sources)));
+  return {project:{id:'local',cases:[{name,source,files:sources,scan}]},side:0,count:index.size};
+}
+export function inspectFiles(files,recipes=[]) {
+  return matchSources(Object.entries(files).map(([path,text])=>({path,text})),recipes);
+}
+export async function editorIndex(project) {
+  const table=new Map();
+  for(const [side,c] of project.cases.entries())for(const [path,text] of Object.entries(c.files)){
+    const key=await digest(path);
+    if(!table.has(key))table.set(key,{path,hashes:[]});
+    table.get(key).hashes[side]=await digest(text);
+  }
+  return table;
+}
+
+export function editorMatch(table,focus,side) {
+  if(!focus)return {message:'Open a C or C++ file in the paired folder.'};
+  const entry=table.get(focus.path);
+  if(!entry)return {message:'Outside the mapped files. Showing the last selection.'};
+  const match=entry.hashes[side]===focus.source?side:entry.hashes.indexOf(focus.source);
+  if(match<0 || focus.dirty)return {message:'File changed · no matching run. Showing the saved source.'};
+  return {path:entry.path,side:match,line:focus.line};
+}
+
+const emptyZip=Uint8Array.from([80,75,5,6,...Array(18).fill(0)]);
+export function snapshot(project,side) {
+  const c=project.cases[side];
+  const entries=Object.entries(c.files);
+  entries.push(['LICENSE',project.license],['HUB-NOTES.md',
+    [project.repo+' at '+c.ref,'', 'Only the files used by this comparison are included.',
+      'Source set SHA-256 '+c.source,project.notice||'Ebenworks Systems · MIT · simulated inputs only.',
+      c.patch?'Hub’s local changes are applied to these files. See hub.patch.':'Unmodified upstream files.'].join('\n')]);
+  if(c.patch)entries.push(['hub.patch',c.patch]);
+  return appendFiles(emptyZip,entries);
+}
+
+// Rebuild only from the pinned snapshots. Local files or editor metadata
+// never enter a shared archive.
+export function reproductionKit(project,kit,base=emptyZip) {
+  const entries=[];
+  if(project.id==='phila'){
+    entries.push(...Object.entries(kit),['probe.c',project.driver],['phila/LICENSE',project.license]);
+    for(const [i,c] of project.cases.entries())for(const [path,text] of Object.entries(c.files)){
+      if(i===0 || text!==project.cases[0].files[path])entries.push(['phila/'+(i?'after':'before')+'/'+path,text]);
+    }
+    entries.push(['START-HERE.md',[
+      '# Does the alarm stay on when the sensor disconnects?', '',
+      'Run node phila.mjs with Node 22.14+ and cc on macOS or Linux. No network is needed.',
+      'Columns are scenario, simulated milliseconds, sample (−1 for missing), active alarm, sensor warning, all inputs present and events.',
+      'At 2000 ms in disconnect, look for technical clear before and technical after.',
+      'At 4000 ms in silence the same difference appears. A normal reading returns at 5000 ms.',
+      'Ebenworks Systems wrote both versions. Only their six portable C inputs per revision are in scope.',
+      'Files identical across both revisions are stored once in phila/before. See record.json for their hashes.',
+      'Hub supplies the test and saved Linux output. No QNX scheduling or physical device was tested here.',
+      'Simulated data only. For software testing only. No clinical use.',
+      ...project.cases.map(c=>'https://github.com/'+project.repo+'/tree/'+c.ref)
+    ].join('\n')]);
+  } else {
+    for(const [i,c] of project.cases.entries())for(const [path,text] of Object.entries(c.files))
+      entries.push([(i?'after/':'before/')+path,text]);
+    entries.push(['hub.patch',project.cases[1].patch],['START-HERE.md',[
+      '# Does a display report a failed close?', '',
+      'Use Node 22.14+, Git and cc on macOS or Linux. Run these separately.',
+      '    node checkout/check.mjs test before before.json',
+      '    node checkout/check.mjs test after after.json',
+      '    node checkout/check.mjs compare before.json after.json',
+      'The first command exits 1 on purpose. The second should pass all seven. The checks run on your host.',
+      'See checkout/README.md for a fresh QNX 8 guest build and checkout/NOTICE.md for credits.',
+      'The QNX service is real and the bus is simulated. Compare the LCD exit and the separate follow-up read.',
+      'https://github.com/'+project.repo+'/tree/'+project.cases[0].ref
+    ].join('\n')]);
+  }
+  return appendFiles(base,entries);
+}

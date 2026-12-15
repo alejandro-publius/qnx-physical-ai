@@ -32,9 +32,9 @@ node tools/tour/check.cjs tools/portable/QNX-Hub-Offline.html QNX-Hub-Guided-Tou
 
 ## Try the display repair
 
-Open the tour HTML in a current browser. The 14 steps take about 91 seconds plus loading time. **Pause** lets you advance with **Next**. **Play** resumes. **Exit tour** or Escape leaves the current screen open, and interacting directly with Hub hands control back to you. The last step offers **Replay**. Reduced motion starts the tour paused. Moving to another tab pauses a running tour.
+Open the tour HTML in a current browser. The 17 steps take about two minutes including loading time. **Pause** lets you advance with **Next**. **Play** resumes. **Exit tour** or Escape leaves the current screen open, and interacting directly with Hub hands control back to you. The last step offers **Replay**. Reduced motion starts the tour paused. Moving to another tab pauses a running tour.
 
-The tour begins with Industrial automation, opens a public proposal and follows one display through a service failure, the corrected line of C and a second change to a temperature sensor. It compares the saved Mac and QNX runs. The last stop leaves a maintainer looking at the proposed repair. All choices are reversible. No files are selected, downloaded or saved during playback.
+The [project map](../../docs/project-map.md) shows a display and a light sensor sharing the same I²C library. The tour switches to the corrected version, then uses Industrial automation to find a public proposal and isolate the change at line 66. A second edit to the temperature sensor shows what the saved Mac and QNX runs cover. The last stop leaves a maintainer looking at the proposed repair. All choices are reversible. No files are selected, downloaded or saved during playback.
 
 Choose **Exit tour** at the end, then **Download repair kit**. Open a fresh copy of Hub and follow the [maintainer exercise](../../docs/repair-codelab.md) to check the kit. A decision in the offline app lasts until you reload the page. Start `node hub.mjs serve` to save releases in a checkout.
 

@@ -22,6 +22,12 @@ flowchart LR
 
 ## Discovery and source matching
 
+The [project map](project-map.md) has two independent inputs. The [local extension](../tools/companion/extension.cjs) tells the [loopback service](../lib/companion.mjs) which file and line are active. The [comparison model](../web/project-model.mjs) derives the device state from the selected source set and observation rows. The [window](../web/map-window.mjs) moves the same controls and diagram between the page and a separate desktop window. Moving the cursor never creates a run.
+
+The [reproduction runner](../lib/reproduce.mjs) knows two explicit tests. Its optional fetch reads only fixed files at named Git commits and compares each byte before compilation. Both host builds use temporary folders. Host reports are bound to the test, both input sets and both raw outputs. Agreement can reproduce a failure. Only the separate guest review path can supply a matching QNX result.
+
+The [package index reader](../scripts/package-index.mjs) records per-CPU archive checksums, versions, origins, license fields and clean recipe revisions. The resulting [metadata](../web/package-index.json) is separate from the test registry. A package listing never grants a test result.
+
 The [directory](../web/directory.mjs) combines reviewed [project metadata](../web/projects.json), dated reports, [tutorial links](../web/qnx-resources.mjs), built-in tests and the [workflow registry](../registry). A listing can point to an exercise. It has no fields for claiming a run. The browser accepts a local draft only after validation. A tab preview disappears on reload.
 
 The [matcher](../web/match.mjs) recognizes six kinds of operations. For a set of detected operations A and a workflow’s probes B, a preset scores `2 × |A ∩ B| / (|A| + |B|)`. A nearby preset can miss a call. Hub uses all recognized operations to compose the draft. Macros, wrappers and application semantics can defeat a text matcher.
