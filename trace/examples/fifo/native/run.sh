@@ -3,6 +3,7 @@
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" LC_ALL=C
 umask 077
+if [[ "$0" != /* ]]; then exec /bin/bash "$PWD/$0" "$@"; fi
 kit=$(cd -P "$(dirname "$0")" && pwd)
 cd "$kit"
 name=${1:-replay}

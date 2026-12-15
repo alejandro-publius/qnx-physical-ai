@@ -90,6 +90,10 @@
 }
 @media(max-width:620px){
   #impact{width:94%;padding-top:13px}
+  /* Keep the patch title and the outside-click target clear of both menus. */
+  #impact .ip-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  #impact .ip-actions summary{justify-content:space-between}
+  #ipPicker .review-options,#ipExport .review-options{position:static;margin-top:6px;min-width:0;max-width:none}
   #impact .ip-primary{width:100%}
   #impact #ipLead{font-size:15px}
   #impact .ip-panel{padding:15px 12px}

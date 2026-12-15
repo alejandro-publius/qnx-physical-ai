@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="QNX-Hub" tests="64" failures="4">
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R42.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R42.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R42.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R42.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R43.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R43.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R43.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R43.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R45.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R45.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R45.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R45.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R49.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R49.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R49.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R49.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R57.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R57.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R57.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R57.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R73.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R73.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R73.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R73.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R551.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R551.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R551.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R551.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R553.hold0ms.stale"><failure message="Accepted R41 as R553"/></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R553.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R553.hold3ms.stale"><failure message="Accepted R41 as R553"/></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu1" name="R553.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R42.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R42.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R42.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R42.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R43.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R43.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R43.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R43.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R45.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R45.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R45.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R45.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R49.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R49.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R49.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R49.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R57.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R57.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R57.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R57.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R73.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R73.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R73.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R73.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R551.hold0ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R551.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R551.hold3ms.stale"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R551.hold3ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R553.hold0ms.stale"><failure message="Accepted R41 as R553"/></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R553.hold0ms.current"></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R553.hold3ms.stale"><failure message="Accepted R41 as R553"/></testcase>
+  <testcase classname="hub.pulse.x86_64.cpu2" name="R553.hold3ms.current"></testcase>
+</testsuite>

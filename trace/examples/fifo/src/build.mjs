@@ -1,11 +1,12 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import './model.js';
+import {archive} from '../native/verify.mjs';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const c=read('src/replay.c'),host=read('evidence/host.txt'),source=hash(c);
 Hub.verify(host,source,'HOST');
-const data={c,host,source,hostHash:hash(host),archive:JSON.parse(read('evidence/compare.json')),priority:read('priority/host-all.txt')};
-const inline=read('src/model.js')+'\nconst data='+JSON.stringify(data).replaceAll('<','\\u003c')+';\n'+read('src/ui.js');
-const html=read('src/view.html').replace('/*CSS*/',()=>read('src/style.css')).replace('/*JS*/',()=>inline);
+const boots=archive().map(({rows,...boot})=>boot);
+const data={c,host,source,hostHash:hash(host),archive:JSON.parse(read('evidence/compare.json')),priority:read('priority/host-all.txt'),boots,bridge:read('src/bridge.c')};
+const inline=read('src/model.js')+'\n'+read('src/pairs.js')+'\nconst data='+JSON.stringify(data).replaceAll('<','\\u003c')+';\n'+read('src/ui.js')+'\n'+read('src/lab.js');
+const html=read('src/view.html').replace('<!--LAB-->',()=>read('src/lab.html')).replace('/*CSS*/',()=>read('src/style.css')+'\n'+read('src/lab.css')).replace('/*JS*/',()=>inline);
 writeFileSync(new URL('../QNX-Hub-Replay.html',import.meta.url),html);

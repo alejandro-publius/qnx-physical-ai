@@ -33,10 +33,10 @@ const chapters=[
  'The observer has moved past the old pulses. The pulse for <strong>43</strong> matches the open request on both slot and generation.',
  [['Slot comparison','0 = 0'],['Generation','2 = 2'],['Required alerts kept','93 / 93','good']],
  'Now check every legal ordering of these three requests, including the cases where no alert should fire.','Verify every order'],
- [3,133,11,true,'Evidence','The host checks agree',
- 'The compiled C harness and the JavaScript model agree on every decision. The counts below cover the <strong>three-request case</strong> only.',
+ [3,133,11,true,'Evidence','Both QNX runs agree',
+ 'Two QNX 8 guests, host C and a separate JavaScript model agree on every decision. The counts below cover the <strong>three-request case</strong> only.',
  [['Slot-only failures','25 / 211','bad'],['Repaired failures','0 / 211','good'],['Missed warnings','0 / 93','good']],
- 'The original two-request case also passes. A QNX run of this extension is still pending.','Inspect evidence']
+ 'The control also passes. Try Counter wrap to see why a finite generation can fail.','Inspect evidence']
 ];
 const title={O:'Open',C:'Close',D:'Receive',K:'Check'};
 let stage=0,n=2,order=16,at=5,fixed=false,breaks=true,timer,record=null;
@@ -164,7 +164,7 @@ $('old').onclick=()=>changeRule(false);
 $('fix').onclick=()=>changeRule(true);
 window.addEventListener('resize',()=>{$('diagram').innerHTML=diagram(state())});
 window.addEventListener('keydown',e=>{
- if($('dialog').open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if($('fifoLab').hidden||$('dialog').open||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(at+(e.key==='ArrowLeft'?-1:1))}
  if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle()}
 });
@@ -197,13 +197,13 @@ function orders(which=n,fail=false){
 function viewC(){
  const lines=data.c.split('\n');
  modal('C decision rules',`<p>The observer knows the pending flag, slot and generation. Only the test oracle can use the full request identity. Both rules see the same pulse.</p><pre id="code"></pre><div class="tags"><button class="primary" id="saveC">Save replay.c</button><button class="outline" id="showAll">Full source</button></div>
- <h3>Selected order · ${order}</h3><p>Each row records event number, pulse request, active or last request, pending, pulse slot and generation, active slot and generation, expected, slot-only and repaired outputs.</p>
+ <h3>QNX 8 · 1 vCPU · Order ${order}</h3><p>Each row records event number, pulse request, active or last request, pending, pulse slot and generation, active slot and generation, expected, slot-only and repaired outputs.</p>
  <pre id="cs"></pre><p>Open sends one pulse. Receive moves it out of the queue. Check consumes the held pulse. Close clears the pending flag. The scripted replay assumes equal priority, FIFO delivery and one observer.</p>
- <p>Keep generations unique while an older pulse could still be queued or held. Wraparound, concurrent updates, lost messages and restart recovery require additional tests.</p>`);
+ <p>Keep generations unique while an older pulse could still be queued or held. See Counter wrap for a separate two-process test. Concurrent writers, loss and restarts are outside these tests.</p>`);
  $('code').textContent=lines.slice(lines.findIndex(l=>l.startsWith('typedef')),lines.findIndex(l=>l.startsWith('static void stop'))).join('\n').trim();
  $('showAll').onclick=()=>{$('code').textContent=data.c;$('showAll').hidden=true};
  $('saveC').onclick=()=>download('replay.c',data.c);
- const linesC=data.host.split('\n'),index=linesC.indexOf('ORDER '+n+' '+order+' '+current().word);
+ const linesC=data.boots[0].raw.split('\n'),index=linesC.indexOf('ORDER '+n+' '+order+' '+current().word);
  for(let i=0;i<=n;i++){
    const row=document.createElement(i>0&&linesC[index+i]===state().record?'span':'b');
    row.textContent=linesC[index+i]+'\n';$('cs').append(row);
@@ -216,15 +216,16 @@ function evidence(){
  ${box(['Two requests · slot only','0 / 22 failed','good'],['Three requests · slot only','25 / 211 failed','bad'],['Three requests · repaired','0 / 211 failed','good'],['Required alerts kept','93 / 93','good'])}
  <div class="tags"><button class="outline" id="receipt">Save host log</button><button class="outline" id="cbtn">Inspect C rows</button></div>
  <details><summary>Transcript and source hashes</summary><pre id="hashes"></pre><pre id="raw"></pre></details>
- <h3>Native QNX · ${record?'imported results':'awaiting capture'}</h3>
- <p>${record?'The imported rows agree. Metadata is self-reported.':'The Hub extension has no native capture in this build. Earlier Hub boots covered different tests.'}</p><button class="primary" id="load">${record?'Review capture':'Check a QNX return'} ${icon('right')}</button>
+ <h3>QNX 8 · x86-64 · QEMU</h3>
+ <p>${record?'The imported rows agree. Metadata is self-reported.':'Both recordings reproduce every control and reuse order. Guest CPU counts come from the QNX system page.'}</p><div class="tags">${data.boots.slice(0,2).map(b=>'<button class="outline" id="fifoSave'+b.cpu+'">Save '+b.cpu+' vCPU log</button>').join('')}<button class="primary" id="load">${record?'Review capture':'Check a QNX return'} ${icon('right')}</button></div>
  <h3>Shared control · external recordings</h3>
- <p>The original 22 orders have two distinct IDs. Hub compared every check with three archived ECG Replay Lab files at d868d622dce7. The two QNX recordings differ in vCPU count and share an architecture.</p>
+ <p>The original 22 orders have two distinct IDs. Hub compared every check with three archived ECG Replay Lab files at ${data.archive.commit.slice(0,12)}. The two QNX recordings differ in vCPU count and share an architecture.</p>
  <ul>${links}</ul><p>The third request adds slot reuse. It extends the assumptions and does not establish a defect in ECG.</p>
  <details><summary>Separate experiment · priority and tag reservation</summary>
  <p>Five requests, four tags and two priority levels. Host C agreed with the model across 32 priority assignments and 20,016 orders per assignment. A different fix reserves the tag through the check.</p>
  ${box(['Cycle through tags','2,584 failures'],['Release on receipt','1,908 failures'],['Release after checking','0 failures','good'],['Required alerts kept','449,432','good'])}
  <p>These are exhaustive combinations under a different queue model, not frequencies in a deployed system.</p><button class="outline" id="priority">Save priority log</button></details>`);
+ for(const boot of data.boots.slice(0,2))$('fifoSave'+boot.cpu).onclick=()=>download('replay-'+boot.cpu+'.txt',boot.raw);
  $('receipt').onclick=()=>download('host.txt',data.host);
  $('cbtn').onclick=viewC;$('load').onclick=target;
  $('hashes').textContent='SHA-256\nC file\n'+data.source+'\nHost output\n'+data.hostHash;

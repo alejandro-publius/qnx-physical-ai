@@ -1,14 +1,104 @@
 {
-  "folders": [{"path":"."}],
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
   "tasks": {
     "version": "2.0.0",
     "tasks": [
-      {"label":"Hub • Recompile and verify host C","type":"process","command":"node","args":["check.mjs","host"],"group":{"kind":"test","isDefault":true},"problemMatcher":[]},
-      {"label":"Hub • Test order invariants and parser","type":"process","command":"node","args":["tests/verify.mjs"],"problemMatcher":[]},
-      {"label":"Hub • Check priority experiment on host","type":"process","command":"node","args":["check.mjs","priority"],"problemMatcher":[]},
-      {"label":"Hub • Build offline replay","type":"process","command":"node","args":["src/build.mjs"],"group":"build","problemMatcher":[]},
-      {"label":"Hub • Read a QNX transcript","type":"process","command":"node","args":["check.mjs","verify","${input:log}"],"problemMatcher":[]}
+      {
+        "label": "Hub • Verify four QNX boot records",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "native/verify.mjs"
+        ],
+        "group": {
+          "kind": "test",
+          "isDefault": true
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "Hub • Replay the wrap regression (expect exit 1)",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "native/verify.mjs",
+          "--rule",
+          "8"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Hub • Stress the evidence checker",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "tests/native.mjs"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Hub • Recompile and verify host C",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "check.mjs",
+          "host"
+        ],
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "Hub • Test order invariants and parser",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "tests/verify.mjs"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Hub • Check priority experiment on host",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "check.mjs",
+          "priority"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Hub • Build offline replay",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "src/build.mjs"
+        ],
+        "group": "build",
+        "problemMatcher": []
+      },
+      {
+        "label": "Hub • Read a QNX transcript",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "check.mjs",
+          "verify",
+          "${input:log}"
+        ],
+        "problemMatcher": []
+      }
     ],
-    "inputs": [{"id":"log","type":"promptString","description":"Local transcript path","default":"run-01/qnx.txt"}]
+    "inputs": [
+      {
+        "id": "log",
+        "type": "promptString",
+        "description": "Local transcript path",
+        "default": "run-01/qnx.txt"
+      }
+    ]
   }
 }

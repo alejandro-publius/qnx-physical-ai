@@ -70,8 +70,8 @@ function home(){
  <a class="box case" href="#station" data-find="platform reconnect qnx guest qemu 8.0 station stale display message IPC native">
  <div>${badge('02 &nbsp; / &nbsp; QNX 8 guest','green')}<h3>A display rolls back</h3><p>A stale message slips through after reconnect. Both versions finish on platform 14.</p><span class="link">Compare two guest runs &nbsp; →</span></div>
  <svg viewBox="0 0 138 93" aria-hidden="true"><rect width="138" height="93" rx="13" fill="#eff9f7"/><path d="M10 25H128 M10 47H128 M10 69H128" stroke="#c9e2e0" stroke-dasharray="3 4"/><path d="M10 74L26 63L42 47L58 29L74 57L90 22L106 22L126 12" fill="none" stroke="#da562a" stroke-width="3"/><path d="M10 74L26 63L42 47L58 29L74 29L90 22L106 22L126 12" fill="none" stroke="#08977d" stroke-width="3"/><circle cx="74" cy="57" r="5" fill="#da562a"/></svg></a>
- <a class="box case" href="#fifo" data-find="slot fifo equal priority generation pulse IPC host">
- <div>${badge('03 &nbsp; / &nbsp; Host C','blue')}<h3>A slot gets reused</h3><p>Two requests look fine. Add a third and a late pulse can match the recycled slot.</p><span class="link">Explore 211 event orders &nbsp; →</span></div>
+ <a class="box case" href="#fifo" data-find="slot fifo equal priority generation pulse IPC host QNX counter wrap ticket">
+ <div>${badge('03 &nbsp; / &nbsp; QNX 8 guest','green')}<h3>A counter wraps</h3><p>Two processes, two slots. An old pulse fools an eight-bit check. Test another rule on both guest logs.</p><span class="link">Replay the collision &nbsp; →</span></div>
  <svg viewBox="0 0 138 93" aria-hidden="true"><rect width="138" height="93" rx="13" fill="#f0f3ff"/><g fill="none" stroke-width="3" stroke="#4161dc"><rect x="17" y="28" width="28" height="36" rx="6"/><rect x="55" y="28" width="28" height="36" rx="6" opacity=".35"/><rect x="93" y="28" width="28" height="36" rx="6"/><path d="M108 68Q69 96 30 68L32 78M30 68H41"/></g><g text-anchor="middle" fill="#2e4caa" font-size="15"><text x="31" y="52">0</text><text x="69" y="52">1</text><text x="107" y="52">0</text></g></svg></a>
  </div><p id="nothing" hidden>No matches. Try “pulse”, “guest” or “slot”.</p>
  <div class="scope spread"><span>Three offline cases. Guest results are archived. Your files stay in this browser.</span><a href="#audit">Check your own event log →</a></div>`;
@@ -280,7 +280,7 @@ qcc -Vgcc_ntox86_64 -std=c11 -O2 -DHUB_REQUIRE_QNX priority.c -o pulse</pre>
  on('try',()=>goCase(1));on('early',()=>goCase(1,1));on('kit',kit);
 }
 function fifo(){
- main.innerHTML=crumb('03 &nbsp; / &nbsp; Slot reuse')+'<iframe id="frame" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox" title="FIFO pulse investigation"></iframe>';
+ main.innerHTML=crumb('03 &nbsp; / &nbsp; Pulse review')+'<iframe id="frame" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox" title="FIFO pulse investigation"></iframe>';
  $('frame').srcdoc=data.fifo;
 }
 function route(){

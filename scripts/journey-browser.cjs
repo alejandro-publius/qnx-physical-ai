@@ -44,9 +44,9 @@ async function journey(browser,width,origin,root){
     });
     if(issues.length)layout.push({name,issues:issues.slice(0,5)});
     // Playwright 1.56 inserts an inline body {} rule for WebKit screenshots.
-    // Keep marketplace style-src strict. Check geometry and console errors
-    // in both engines, and use Chromium for the marketplace image.
-    const allowCapture=browser.browserType()!==webkit||!['market','search','project'].includes(name);
+    // Marketplace and Start-Here.html restrict styles. Check layout and CSP
+    // errors in both engines, but capture these screenshots in Chromium.
+    const allowCapture=browser.browserType()!==webkit||!['market','search','project','reviewer','pair'].includes(name);
     if(allowCapture&&process.env.HUB_SCREENS&&(screen||issues.length)){
       const path=join(process.env.HUB_SCREENS,label+'-'+name+'.png');
       await page.screenshot({path,caret:'initial',fullPage:true});

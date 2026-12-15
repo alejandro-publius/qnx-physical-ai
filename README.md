@@ -2,6 +2,21 @@
 
 QNX Hub is a local marketplace for open source QNX projects. Find a project, fork its test workflow and send a patch back with results the maintainer can check offline.
 
+## Try an offline QNX review
+
+**[Replay the counter wrap](trace/examples/fifo/QNX-Hub-Replay.html)** · [Five-minute codelab](docs/pulse-codelab.md) · [Full offline Hub](QNX-Hub-Guided-Tour.html)
+
+An observer still holds request 41’s pulse when 553 reuses its slot and eight-bit counter. Choose **Hold ticket until checked** to reject 41 and keep 553. Try **Add 3 ms**. The identity is correct, but the alert misses its budget. Export the failing C case, save JUnit and check the result in **compare test results → Your files**. Everything opens from the extracted source.
+
+The C tests ran on four QNX 8.0.0 x86-64 QEMU boots. The two-process test uses real pulses and synchronous acknowledgments. The separate ordering test covers slot reuse. AArch64 builds are compile-only. On macOS or Linux with Node.js 22.14+ and Python 3, run the offline verification from the project root.
+
+~~~sh
+node trace/examples/fifo/native/verify.mjs
+node scripts/verify-pulse-review.mjs
+~~~
+
+[How to build and capture on QNX](trace/examples/fifo/native/README.md) · [Compare results in CI](tools/port-review/GATE.md)
+
 ## Would you approve a patch that takes a project from 4/7 to 6/7?
 
 A service stops. All seven programs can read again. Can the supervisor still tell which cleanup calls failed?

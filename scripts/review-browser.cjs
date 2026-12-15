@@ -81,6 +81,11 @@ const watch=t=>{
   await t.click('#ipExport > summary');
   assert.equal(await t.isVisible('#ipDelta'),false);
   assert.equal(await t.isVisible('#ipNote'),true);
+  if(width<=620){
+    const menu=await t.locator('#ipExport .review-options').boundingBox();
+    const title=await t.locator('#ipTitle').boundingBox();
+    assert(menu.y+menu.height<=title.y,'The mobile export options must leave the review title visible');
+  }
   await t.click('#ipTitle');
   assert.equal(await t.isVisible('#ipNote'),false);
   await t.click('#ipShowField');

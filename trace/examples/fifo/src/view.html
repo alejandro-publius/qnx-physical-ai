@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>QNX Hub · The reused slot</title>
+<title>QNX Hub · Pulse review</title>
 <style>/*CSS*/</style></head>
 <body>
 <header><div class="wrap top">
  <div class="brand"><svg width="32" height="34" viewBox="0 0 36 38" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M18 2 33 10.5 18 19 3 10.5Z" fill="#2564ee"/><path d="M3 17 18 25.5 33 17M3 24.5 18 33 33 24.5" stroke="#2564ee" stroke-width="4.5"/></svg>QNX Hub</div>
- <span class="crumb">Replay debugger</span>
+ <nav class="switch" id="mode" aria-label="Experiment"><button id="labMode" aria-pressed="true">Counter wrap</button><button id="fifoMode" aria-pressed="false">Slot reuse</button></nav>
  <div class="grow"></div>
- <span class="host" id="host"><i></i>Host C checked</span>
+ <span class="host" id="host"><i></i>QNX 8 · Recorded</span>
  <button class="outline" id="evidence"><span data-icon="doc"></span>Evidence</button>
 </div></header>
-<main class="wrap">
+<!--LAB-->
+<main class="wrap" id="fifoLab" hidden>
  <div class="intro"><div><div class="kicker">GUIDED INVESTIGATION &nbsp;/&nbsp; PULSE DELIVERY</div>
  <h1>Can a stale pulse look current?</h1></div>
  <button id="reset" class="plain"><span data-icon="reset"></span>Restart</button></div>

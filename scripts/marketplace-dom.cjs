@@ -58,7 +58,12 @@ async function main(){
     const [primary,explore] = all('.home-lead .home-actions a');
     assert.equal(all('.home-lead .home-actions > *').length,2);
     assert.equal($('main h1').textContent,'Build QNX projects together');
-    assert.match($('.home-lead p').textContent,/open source projects.*workflows.*recorded QNX results.*maintainer/i);
+    assert.match($('.home-lead p').textContent,/open source projects.*workflows.*compare test results.*send back a fix with a test/i);
+    const pulseReview=$('.home-lead p a[href="/trace.html#fifo"]');
+    assert.equal(pulseReview.textContent,'a stale pulse gets through');
+    const replay=await api(pulseReview.href);
+    assert.equal(replay.status,200);
+    assert.equal(await replay.text(),fs.readFileSync('trace/QNX-Hub-Trace.html','utf8'));
     assert.equal(primary.textContent.trim(),'Review two PRs');
     assert.equal(primary.href,origin+'/select.html#impact');
     assert.equal(explore.textContent.trim(),'Explore projects');

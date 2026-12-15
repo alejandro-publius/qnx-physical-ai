@@ -1,6 +1,7 @@
 #!/bin/bash
 # Compile only, using an already installed QNX Hub environment.
 set -euo pipefail
+if [[ "$0" != /* ]]; then exec /bin/bash "$PWD/$0" "$@"; fi
 kit=$(cd -P "$(dirname "$0")" && pwd)
 helper="${QNX_HUB_PROJECT:?Set QNX_HUB_PROJECT to the folder containing Mac-QNX}/Mac-QNX/tools/mac.sh"
 [[ $(shasum -a 256 "$helper"|cut -c1-64) == 2094986ccf986f6c7d79cdaa3d7fc5fa0ca198dfc4cbc44da62abf245c0bd7d4 ]]

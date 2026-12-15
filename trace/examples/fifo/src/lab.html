@@ -1,0 +1,36 @@
+<main id="wrapLab" class="wrap">
+ <div class="intro"><div><div class="kicker">QNX 8.0.0 &nbsp; / &nbsp; X86-64 &nbsp; / &nbsp; TWO PROCESSES</div>
+ <h1>Can an old pulse fool a new request?</h1></div>
+ <div id="cpuSwitch" class="switch" role="group" aria-label="Recorded QEMU guest"><button data-cpu="1">1 vCPU</button><button data-cpu="2">2 vCPUs</button></div></div>
+ <div class="layout">
+  <section class="lab">
+   <div class="scene">
+    <div class="scene-top"><span class="live"><i></i>RECORDED PULSES</span><button id="rawPair">Inspect record <span data-icon="right"></span></button></div>
+    <div id="wrapDiagram"></div><div id="outcome"></div>
+   </div>
+   <div class="trace">
+    <div class="bridgeHead"><b>Choose the active request</b><small>R41 stays held</small></div>
+    <div id="cases" role="group" aria-label="Active request"></div>
+    <div class="bridgeHead"><span id="currentNote"></span><button id="boundary" class="plain"></button></div>
+   </div>
+  </section>
+  <section class="guide patch">
+   <div class="kicker">REVIEW THE GUARD</div>
+   <h2 id="finding"></h2>
+   <p id="why"></p>
+   <div class="box" id="pairStats" aria-live="polite"></div>
+   <label class="bridgeHead" for="rule">Decision rule <select id="rule"></select></label>
+   <button class="primary" id="repair"></button>
+  </section>
+ </div>
+ <section class="source budget">
+  <div class="bridgeHead"><h3>Was the current pulse checked in time?</h3><div class="switch" id="delays" role="group" aria-label="Intentional observer delay"><button data-ms="0">No pause</button><button data-ms="3">Add 3 ms</button></div></div>
+  <div id="timeLine"></div>
+  <div class="bridgeHead"><span id="timingNote"></span><label>Limit <input id="limit" value="1000" type="number" min="1" max="1000000" step="1"> µs</label></div>
+ </section>
+ <section class="source reviewBar">
+  <div><h3 id="aggregate"></h3><span id="policyStatus"></span></div>
+  <div class="tags"><button class="outline" id="getTest"><span data-icon="code"></span>Get C test</button><button class="primary" id="handoff">Review in CI <span data-icon="right"></span></button></div>
+ </section>
+ <footer><span>Offline replay · Two QEMU boots · Synthetic workload</span><button class="plain" id="seeFIFO">Explore the 211 orders <span data-icon="right"></span></button></footer>
+</main>

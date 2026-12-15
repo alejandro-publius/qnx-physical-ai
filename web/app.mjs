@@ -416,7 +416,7 @@ function home() {
   main.innerHTML = `<section class="intro-stage" aria-labelledby="featured-project">
     <div class="home-lead">
       <h1 id="featured-project">Build QNX projects together</h1>
-      <p>Discover open source projects, fork test workflows and <a href="#port-review/libarchive">compare test results</a>. Share a patch with recorded QNX results a maintainer can verify.</p>
+      <p>Discover open source projects, fork test workflows and <a href="#port-review/libarchive">compare test results</a>. See why <a href="/trace.html#fifo">a stale pulse gets through</a>, then send back a fix with a test.</p>
       <div class="home-actions">
         <a class="review-link" href="${sampleReview.url}">${I('branch',17)} Review two PRs</a>
         <a class="solid" href="#registry">Explore projects ${I('arrow',18)}</a>

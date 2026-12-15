@@ -79,6 +79,11 @@ jobs:
           node twins/bench/i2c/selection/sweep.mjs "$RUNNER_TEMP/fresh.json"
           node twins/bench/i2c/selection/verify.mjs "$RUNNER_TEMP/fresh.json"
           node trace/tests/qnx.mjs
+          node trace/examples/fifo/native/verify.mjs
+          node trace/examples/fifo/tests/native.mjs
+          node scripts/verify-pulse-review.mjs
+          node trace/examples/fifo/src/build.mjs
+          git diff --exit-code -- trace/examples/fifo/QNX-Hub-Replay.html
           node scripts/build-review.mjs
           git diff --exit-code -- QNX-Hub-Review.html
       - name: Reproduce a change across three local Git checkouts
