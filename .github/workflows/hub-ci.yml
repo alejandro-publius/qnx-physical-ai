@@ -21,6 +21,47 @@ jobs:
           package-manager-cache: false
       - name: Test registry, compiler, API and portable probes
         run: node --test tests/*.test.mjs
+      - name: Run library tests against the host development packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libsqlite3-dev zlib1g-dev libpng-dev libcurl4-openssl-dev pkg-config
+          HUB_PORT_INTEGRATION=1 node --test tests/ports-live.test.mjs
+      - name: Check target evidence and replay the review from source
+        run: |
+          node tools/guest-proof/check.mjs
+          node tools/guest-proof/decision-audit.mjs
+          node tools/guest-proof/upstream.mjs
+          node tools/guest-proof/export-junit.mjs --check
+          node tools/port-review/build.mjs --check
+          node scripts/verify-handoff.mjs
+          node scripts/verify-handoff.mjs --rising
+          node tools/port-review/history.mjs --check
+          reports=tools/guest-proof/junit
+          result=0
+          node tools/port-review/gate.mjs "$reports/set-35.xml" "$reports/set-61.xml" || result=$?
+          test "$result" = 1
+          node tools/port-review/gate.mjs "$reports/set-35.xml" "$reports/set-61.xml" --rerun "$reports/set-63.xml"
+          node --test tools/guest-proof/decision-audit.test.mjs tools/guest-proof/upstream.test.mjs tools/guest-proof/export-junit.test.mjs tools/port-review/*.test.mjs
+          python3 tools/guest-proof/sensor.py
+          node tools/review-challenge/build.mjs --check
+          node tools/review-challenge/replay.mjs --audit
+          node tools/field-transfer/replay.mjs verify
+          node tools/benchmark/make-baseline.mjs
+          node --test tools/guest-proof/check.test.mjs tools/review-challenge/test.mjs tools/field-transfer/replay.test.mjs tools/benchmark/make-baseline.test.mjs
+      - name: Check the recorded benchmark and its outcome digests
+        run: |
+          python3 tools/benchmark/check.py
+          python3 tools/benchmark/check.py tools/benchmark/repeat.json
+      - name: Verify both sensor boots and the seven-program recording
+        run: |
+          node scripts/verify-repeat.mjs
+          node scripts/verify-combined.mjs
+          node scripts/field-bench.mjs verify
+          node scripts/review-result.mjs --check
+          node scripts/review-patch.mjs climate/all-seven.patch --result climate/verified/seven-qnx.json --strict --brief
+          status=0
+          node scripts/review-patch.mjs climate/all-seven.patch --result climate/verified/seven-host.json --strict --brief || status=$?
+          test "$status" -eq 1
       - name: Verify queue restarts and a portable control
         run: |
           node continuity/verify.mjs
@@ -41,7 +82,9 @@ jobs:
           node scripts/build-review.mjs
           git diff --exit-code -- QNX-Hub-Review.html
       - name: Reproduce a change across three local Git checkouts
-        run: node scripts/handoff.mjs
+        run: |
+          node scripts/handoff.mjs
+          node scripts/community-roundtrip.mjs
       - name: Compare the public sample with both guest recordings
         run: node runtime/address/study.mjs
       - name: Compile every supported recipe and target
@@ -71,11 +114,18 @@ jobs:
       - name: Install isolated browser test dependencies
         id: browsers
         run: |
-          npm install --prefix "$RUNNER_TEMP/checks" --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/checks" --ignore-scripts --no-audit --no-fund playwright@1.56.1 jsdom@24.1.0
           "$RUNNER_TEMP/checks/node_modules/.bin/playwright" install --with-deps chromium webkit
           echo "NODE_PATH=$RUNNER_TEMP/checks/node_modules" >> "$GITHUB_ENV"
           echo "HUB_SCREENS=$RUNNER_TEMP/screens" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/screens"
+      - name: Check offline discovery and recheck the exported kits
+        run: |
+          node --test tools/review-challenge/ui.test.cjs tools/port-review/*.test.cjs
+          node --experimental-vm-modules scripts/marketplace-dom.cjs
+          node scripts/impact-dom.cjs
+          node scripts/recheck-dom.cjs
+          node scripts/field-dom.cjs
       - name: Test marketplace, live sensor repair and review handoff
         run: node scripts/journey-browser.cjs
       - name: Keep fixture screenshots for a week

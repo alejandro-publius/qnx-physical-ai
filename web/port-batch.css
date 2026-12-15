@@ -1,0 +1,30 @@
+#port-batch {font:14px/1.5 var(--hub-type);overflow-wrap:anywhere}
+#port-batch .port-actions {margin:18px 0;gap:8px}
+#port-batch .port-actions label {font-weight:550}
+#port-batch [hidden] {display:none}
+#port-batch .port-actions .plain {color:var(--hub-blue);padding:7px 5px;min-height:36px}
+#port-batch .plain:hover {text-decoration:underline;text-underline-offset:3px}
+#batch-target {width:auto;max-width:100%;margin-right:auto;min-height:38px}
+#port-batch .port-table {margin:10px 0 16px}
+#port-batch table {table-layout:fixed}
+#port-batch :is(td,th) {padding:9px 14px}
+#port-batch thead th:first-child {width:27%}
+#port-batch thead th:nth-child(2) {width:19%}
+#port-batch thead th:last-child {width:29%}
+#batch-rows [data-id=control] {background:var(--soft)}
+#port-batch small {margin-top:1px}
+#batch-status {color:var(--hub-ink);font-weight:550}
+#batch-rows tr[data-state=missing] td:last-child {color:var(--hub-muted)}
+#batch-rows strong {font-weight:570;color:#11603b}
+#batch-issues,#batch-rows :is([data-state=rejected],[data-state=duplicate]) td:last-child {color:#912824}
+#batch-issues:not(:empty) {margin-bottom:14px}
+#port-batch .batch-end {display:flex;gap:14px;justify-content:space-between;align-items:center}
+#port-batch .batch-end p {font-size:13px}
+@media (max-width:625px) {
+  #port-batch .batch-end {flex-wrap:wrap}
+  #batch-target {flex:1 1 72%;margin-right:0}
+  #port-batch .port-actions button {padding-inline:9px;flex:1;min-height:38px}
+  #port-batch .port-actions .plain {flex:1 1 auto}
+  #port-batch :is(th,td) {padding:8px 6px;font-size:13px}
+  #port-batch small {font-size:12px}
+}

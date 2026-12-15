@@ -1,0 +1,87 @@
+/* Returned test results and local source checks in the offline reviewer. */
+#impact #ipFind{
+  background:transparent;border-color:transparent;color:var(--ip-blue);padding:6px 9px;
+  margin-top:4px;font-size:13px;text-align:left;text-decoration:underline;
+  text-decoration-color:#adc0ef;text-underline-offset:3px
+}
+#impact #ipFind:enabled:hover{background:#eff4ff;text-decoration-color:currentColor}
+#impact :is(.ip-return,.ip-copycheck){margin-top:18px}
+#impact .ip-toolhead:not([hidden]),#impact .ip-tools:not([hidden]),#impact #ipRunOutput:not([hidden]){
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px
+}
+#impact .ip-toolhead>div:first-child{flex:1 1 360px}
+#impact .ip-toolhead h2{margin-bottom:5px}
+#impact .ip-tools:not([hidden]){gap:8px;max-width:100%}
+#impact :is(#ipRunOpen,#ipPickFolder,#ipCombined){color:var(--ip-blue);border-color:#baceff}
+#impact :is(#ipSaveCopies,#ipExampleRun){color:white;background:var(--ip-blue);border-color:var(--ip-blue)}
+#impact :is(#ipSaveCopies,#ipExampleRun):enabled:hover{background:#133ba9}
+#impact .ip-help{margin-top:14px;padding-top:12px;border-top:1px solid var(--ip-line)}
+#impact :is(.ip-help,#ipPaths) code{font:13px/1.5 var(--mono);color:var(--ip-ink);overflow-wrap:anywhere}
+#impact :is(#ipRunOutput,#ipRunError,#ipFeedback:not(:empty)){margin-top:12px}
+#impact :is(#ipRunVerdict,#ipRunError,#ipFeedback:not(:empty),#ipCopyState.error){
+  background:#eef4ff;color:#244591;border-inline-start:3px solid currentColor;
+  border-radius:5px 9px 9px 5px;padding:10px 13px;overflow-wrap:anywhere;font-weight:530
+}
+#impact #ipRunVerdict{flex:1 0 100%}
+#impact #ipRunVerdict.complete{background:#e3f6ef;color:var(--ip-green)}
+#impact #ipRunVerdict.pending{background:#fff5df;color:#774414}
+#impact :is(#ipRunError,#ipCopyState.error){background:#ffede8;color:#842d13}
+#impact :is(#ipRunTrace,#ipCopyPreview){flex:1 1 270px}
+#impact :is(#ipRunTrace,#ipCopyPreview)[open]{flex-basis:100%}
+#impact #ipRunClear{font-size:13px;color:var(--ip-copy)}
+#impact .ip-transfer{flex:1 1 62%;font-size:13px}
+#impact #ipRunExport{background:var(--ip-blue);border-color:var(--ip-blue);color:#fff}
+#impact #ipRunExport:enabled:hover{background:#133ba9}
+#impact .ip-status{width:100%;text-align:left;margin-top:12px}
+#impact .ip-status.pending{color:#774414;background:#fff5df;border-color:#ebd29c}
+#impact .ip-status.complete{color:var(--ip-green);background:#e3f6ef;border-color:#b0dece}
+#impact .ip-status:enabled:hover{text-decoration:underline;text-underline-offset:3px}
+
+#impact .ip-choice:not([hidden]){
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;
+  margin-top:16px;padding:10px 13px;background:#f4f7fb;border-radius:10px;font-size:14px
+}
+#impact .ip-choice label{font-weight:600}
+#impact #ipProject{
+  min-width:0;max-width:100%;padding:9px 11px;border-radius:8px;
+  border-color:#9dacc0;color:var(--ip-ink);font-size:14px;text-overflow:ellipsis
+}
+#impact #ipLink{color:#2341a5;text-decoration:underline;text-underline-offset:3px}
+#impact #ipCopyState{margin-top:13px;overflow-wrap:anywhere}
+#impact #ipPaths{max-height:16rem;overflow:auto}
+#impact #ipPaths>div:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4px 14px;
+  padding:10px 0;font-size:14px;overflow-wrap:anywhere
+}
+#impact #ipPaths>div+div{border-top:1px solid var(--ip-line)}
+#impact #ipPaths span{color:var(--ip-copy);text-align:right}
+#impact #ipPaths p{margin-top:8px;color:#774414}
+#impact #ipCopyExports{margin-top:6px}
+
+@media(max-width:880px){
+  #impact .ip-help{margin-top:10px;padding-top:4px}
+  #impact #ipProject{font-size:16px}
+}
+@media(max-width:720px){
+  #impact #ipFind{padding-inline:4px}
+  #impact .ip-tools,#impact #ipPickFolder,#impact #ipSaveCopies{width:100%}
+  #impact .ip-tools button{flex:1 1 145px}
+  #impact .ip-choice:not([hidden]){flex-direction:column;align-items:stretch;padding:12px}
+  #impact #ipPaths>div:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  #impact #ipPaths span{text-align:left}
+  #impact #ipRunOutput:not([hidden]),#impact #ipCopyExports:not([hidden]){gap:6px}
+}
+#impact #ipCompareRun:not([hidden]){display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 13px;margin-top:13px;border:1px solid #cbd9f5;background:#f1f5fd;border-radius:12px}
+#ipCompareRun>span{color:var(--ip-copy);font-size:14px;margin-right:6px}
+#ipCompareRun code{font:12.5px var(--mono);color:var(--ip-ink);margin-left:4px}
+#impact #ipCompareRun button{font-size:13px;padding:8px 14px}
+#impact #ipCompareRun button[aria-pressed=true]{color:white;background:var(--ip-blue);border-color:var(--ip-blue)}
+#ipDecision{font-size:14px;margin-left:auto;color:#774414}
+#ipDecision.complete{color:var(--ip-green)}
+#ipMatrix .ip-new{display:inline-block;font-size:11px;color:#076250;background:#d9f5ec;border-radius:5px;padding:3px 5px;margin-left:6px}
+@media(max-width:930px){#ipDecision{margin:4px 0;width:100%}}
+@media(max-width:620px){
+  #impact #ipCompareRun>span{width:100%}
+  #impact #ipCompareRun button{flex:1 0 25%;min-height:44px;padding:6px 3px}
+  #ipMatrix .ip-new{margin-left:2px}
+}

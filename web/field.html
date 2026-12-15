@@ -1,0 +1,59 @@
+<section hidden id="ipField" class="ip-panel" aria-labelledby="ipFieldTitle">
+  <div class="ip-heading">
+    <span class="ip-host" id="ipFieldHost">Recorded host test · Simulated I²C</span>
+    <a id="ipFieldRepo" rel="noreferrer" target="_blank"></a>
+  </div>
+  <h2 id="ipFieldTitle" tabindex="-1">Checks for 3 downstream callers</h2>
+  <p id="ipFieldIntro">Checking recorded results for 3 callers…</p>
+  <div id="ipFieldBody" hidden>
+    <div id="ipFieldStages" role="group" aria-label="Compare versions tested on the host">
+      <button data-stage="original">Original</button>
+      <button data-stage="libraryOnly">Library fixes</button>
+      <button data-stage="checked">Library and caller fixes</button>
+    </div>
+    <div class="ip-field-grid">
+      <table>
+        <caption class="ip-field-sr">Host results after a failed close</caption>
+        <thead><tr><th scope="col">Caller</th><th scope="col">Cleanup</th><th scope="col">Exit</th><th scope="col">Next read</th></tr></thead>
+        <tbody id="ipFieldRows"></tbody>
+      </table>
+      <div id="ipFieldSummary" role="status">
+        <strong id="ipFieldScore"></strong>
+        <p id="ipFieldStory"></p>
+        <button id="ipFieldNext"></button>
+      </div>
+    </div>
+    <p id="ipFieldControls"></p>
+    <details id="ipFieldDetails"><summary>View logs</summary>
+      <p>The host test compiled the 3 callers with the library’s cleanup code. Each version ran once with a clean close and once with a failed close. The test harness made the follow-up read. These 18 observations cover only the callers and simulated transfers. They don’t establish how the full project runs on QNX or physical hardware.</p>
+      <pre id="ipFieldRaw"></pre>
+      <p>To verify the recorded result, run this command from the repository or the extracted test kit. You need Node.js and Git.</p>
+      <pre>node scripts/field-bench.mjs verify</pre>
+      <p>To run the checks again, check out the linked commit, keep the original line endings and install a C11 compiler. Hub verifies all 12 input files and tests temporary copies.</p>
+      <pre>node scripts/field-bench.mjs run QNX_Projects new-host.json</pre>
+    </details>
+    <div class="ip-tools">
+      <button id="ipFieldSave">Download host result</button>
+      <input type="file" id="ipFieldFile" accept=".json,application/json" hidden>
+      <button id="ipFieldOpen">Open host result</button>
+      <button id="ipFieldReset" hidden>Restore recorded result</button>
+      <button id="ipFieldScan">Check a local project</button>
+    </div>
+    <details id="ipFieldCopies">
+      <summary>Where else does this code appear?</summary>
+      <p>Three projects have modified copies of the QNX sample.
+        <a href="https://github.com/Joshua-Deering/uOttaHack/blob/abd8f0deb1ba5af1c687e32211310cfc78b26f94/rpi_i2c/rpi_i2c.c#L280-L292" target="_blank" rel="noreferrer">uOttaHack</a>,
+        <a href="https://github.com/pavanracharya/Q-eHack-2026-Finale/blob/6ce3f067840794c652079a5c12179d345bc493d7/version2/src/lib_i2c.c#L280-L292" target="_blank" rel="noreferrer">Q-eHack-2026-Finale</a> and
+        <a href="https://github.com/TASelwyn/cuHacking-2025/blob/22928216bb12d0667d4d92f199808e712e15e1c5/libs/rpi_i2c/rpi_i2c.c#L283-L295" target="_blank" rel="noreferrer">cuHacking-2025</a>
+        all retain the same open, close and cleanup functions. In each copy, <code>smbus_cleanup</code> returns success even when close fails.</p>
+      <p>In <a href="https://github.com/uwrobotics/qnx-i2c-multi-device/blob/f992eea20fd7b99ccf9576afde9cbc529501b85f/src/i2c_host.cpp#L376-L379" target="_blank" rel="noreferrer">uwrobotics/qnx-i2c-multi-device</a>,
+        the C++ cleanup method passes the <a href="https://github.com/uwrobotics/qnx-i2c-multi-device/blob/f992eea20fd7b99ccf9576afde9cbc529501b85f/src/i2c_host.cpp#L131-L146" target="_blank" rel="noreferrer">disconnect error</a> back to the caller.</p>
+      <p>We compared third-party source only. The host test above did not run these projects. Identical functions don’t show that a project adopted the patch or that it’s safe to apply.</p>
+      <p>From a full QNX Hub checkout, replace <code>PATH</code> with the path to your local C file.</p>
+      <pre>node scripts/compare-copies.mjs PATH</pre>
+      <p>For one of the three matching revisions, preview the proposed library changes. Hub applies the patch to a temporary copy, checks the result and reverses the change. Review the callers separately.</p>
+      <pre>node scripts/plan-variant.mjs PATH</pre>
+    </details>
+  </div>
+  <p id="ipFieldError" role="alert" hidden></p>
+</section>

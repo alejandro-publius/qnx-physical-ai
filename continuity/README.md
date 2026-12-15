@@ -14,7 +14,7 @@ Open QNX-Hub-Review.html and select **Recovery → Both failures**. Click **Repl
 | Work first | The queue holds a complete job. Its separate ID marker is missing. | 2 |
 | One record | The complete job already contains the ID that recognizes a retry. | 1 |
 
-Try **No fault**. All three pass. Choose **Duplicate** for a minimal counterexample and look under **Inspect the actual process records**. The client cannot infer the work count from its lost reply. A separate observer reads the file after each worker exits. Use **Save replay** to preserve the selected attempt and recording in one offline HTML file.
+Try **No fault**. All three pass. Choose **Duplicate** for a minimal counterexample and look under **View process logs**. The client cannot infer the work count from its lost reply. A separate observer reads the file after each worker exits. Use **Save replay** to preserve the selected attempt and recording in one offline HTML file.
 
 ## 2. Catch the regression
 
@@ -26,7 +26,7 @@ mkdir before after
 (cd before && node ../check.mjs --candidate ../late.h)
 ~~~
 
-**Expect exit 1** from the last command. There are 35 failures in 85 sequences. The shortest duplicate is QC. The first receiver completed a job and exited before saving a separate ID. The second accepted the same job again. Open `before/recovery.json` in **Recovery → Test your C change → Open result**. It highlights QC. Save the replay and open that file offline. The selected report contains counts, process IDs and source identifiers. It contains no edited header or local paths.
+**Expect exit 1** from the last command. There are 35 failures in 85 sequences. The shortest duplicate is QC. The first receiver completed a job and exited before saving a separate ID. The second accepted the same job again. Open `before/recovery.json` in **Recovery → View test steps → Open report or log**. It highlights QC. Save the replay and open that file offline. The selected report contains counts, process IDs and source identifiers. It contains no edited header or local paths.
 
 ## 3. Change where the ID lives
 
@@ -67,7 +67,7 @@ node stage.mjs build-137 137 reverse
 
 1. Use a configured QNX SDP 8 environment. From the new build directory run `shasum -a 256 -c inputs.sha256`, then `cd src` and `sh build.sh`. The command uses `qcc -Vgcc_ntox86_64`. Install the resulting `bin/hub-case-recovery` under `/system/bin` in an isolated QNX 8 x86_64 QEMU test image with writable `/tmp`. Use two virtual CPUs for order 42 and one for 137.
 2. Boot the guest. Run the staged `observe.sh` inside the guest and save just the serial lines from HUB-START to HUB-END inclusive. Use a fresh staging directory for each new boot ID. The included image.sh is an optional helper for an otherwise empty disposable /vm environment with the matching Linux SDP and QEMU image layout. It is specific to the original runner.
-3. In the kit, run `node verify.mjs your-boot.txt` or use **Open result**. An imported recording must match the exact plan, source, order and target. Only the two bundled plans are recognized in the published viewer. The check is for consistency. It cannot identify who ran the experiment.
+3. In the kit, run `node verify.mjs your-boot.txt` or use **Open report or log**. An imported recording must match the exact plan, source, order and target. Only the two bundled plans are recognized in the published viewer. The check is for consistency. It cannot identify who ran the experiment.
 
 Both included boots use the same compiled binary and have 255 trials each. Each trial has an explicitly successful final transport, regardless of whether the application saved the right work. This single-writer fixture tests **process restarts with a surviving temporary file**. It deliberately truncates only an incomplete final record, and rejects a malformed complete record. It models no power loss, concurrent writers, disk failure, transactional physical output or real-time latency bound. The counts are coverage, not field probabilities.
 

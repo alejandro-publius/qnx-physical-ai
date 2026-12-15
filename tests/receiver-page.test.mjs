@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
 import { createHash } from 'node:crypto';
 import { Script } from 'node:vm';
 import { receiverPage } from '../lib/receiver.mjs';
-import { hubServer } from '../lib/server.mjs';
+import { testHub } from './helpers/http.mjs';
 import { station } from '../runtime/receiver/platform.mjs';
 import { makeSuite, sample, receiverKit } from '../runtime/receiver/suite.mjs';
 import { evaluate, reduce } from '../web/receiver-model.mjs';
@@ -41,11 +40,8 @@ test('standalone review embeds the exact kit and authorizes only the bundled cod
 });
 
 test('Hub serves the same evidence on the local route and rejects cross-origin requests',async t=>{
-  const server=hubServer();
-  server.listen(0,'127.0.0.1');
-  t.after(()=>server.close());
-  await once(server,'listening');
-  const url='http://127.0.0.1:'+server.address().port+'/receiver.html';
+  const { base, fetch } = await testHub(t);
+  const url=base+'/receiver.html';
   const res=await fetch(url);
   const {html,policy}=receiverPage(true);
   assert.equal(res.status,200);

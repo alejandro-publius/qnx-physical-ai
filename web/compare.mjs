@@ -32,7 +32,7 @@ function mountComparison(model,lcd,kit,io,samples,samplesKit){
     error(null);$('Progress').hidden=true;$('Raw').open=false;
     $('Native').setAttribute('aria-pressed',String(!live));
     $('Live').setAttribute('aria-pressed',String(live));
-    $('Kit').textContent=live?'LCD test kit ↓':'Seven-sample kit ↓';
+    $('Kit').textContent=live?'Download LCD kit':'Download sample kit';
     $('Note').disabled=false;$('Result').hidden=false;
     for(const k of ['Examples','Matrix','Chooser','Masks','Do'])$(k).replaceChildren();
     return token;
@@ -47,15 +47,15 @@ function mountComparison(model,lcd,kit,io,samples,samplesKit){
     set('Evidence','Recorded QNX 8.0.0 · x86_64 QEMU');
     set('Source','Raspberry Pi samples · 4d3db29 · virtual I²C service');
     const equal=d.beforePass===d.afterPass;
-    set('Title',d.lost?(equal?'Same score. Different failures.':d.lost===1?'One sample lost a working check.':d.lost+' samples lost working checks.'):
-      all?'All seven samples recover and report the error.':d.gained?'The patch improves '+d.gained+(d.gained===1?' sample.':' samples.'):
-      'No working checks were lost.');
-    const summary=d.a===35&&d.b===37?'The BH1750 light sensor now reports a failed close. The LCD silently returns success.':d.lost===1&&d.gained===1?
+    set('Title',d.lost?(equal?'Same score, different failures':d.lost===1?'1 sample regressed':d.lost+' samples regressed'):
+      all?'All 7 samples pass both checks':d.gained?'Checks improved for '+d.gained+(d.gained===1?' sample':' samples'):
+      'No regressions');
+    const summary=d.a===35&&d.b===37?'The BH1750 sensor now reports the failed close. The LCD client no longer reports it.':d.lost===1&&d.gained===1?
       device(gained)+' gains a check. '+device(lost)+' loses one.':
       d.lost+' samples lost a check and '+d.gained+' gained one.';
-    set('Lead',(equal?'Both revisions pass '+d.beforePass+' of 7 samples. ':'The pass count moves from '+d.beforePass+' to '+d.afterPass+' of 7. ')+
-      (all?'Every clean control passes. Each client reports the failed close and can read again.':summary+' Select a sample to inspect the actual returns.'));
-    set('Scope','Patch changes');
+    set('Lead',(equal?'Both revisions pass '+d.beforePass+' of 7 samples. ':'Passing samples changed from '+d.beforePass+' to '+d.afterPass+' of 7. ')+
+      (all?'Each client reports the failed close, and the test reads from the new service. All clean controls pass.':summary+' Select a sample to view its return values.'));
+    set('Scope','Compare changes');
     columns('Masks','Edit group','Before','After');
     const editNames=['Report close errors','LCD 1602 caller','BH1750 caller','SHT3x caller','PCA9685 wrapper','Unlock and clear handle'];
     editNames.forEach((label,i)=>{
@@ -72,7 +72,7 @@ function mountComparison(model,lcd,kit,io,samples,samplesKit){
       });
       $('Masks').append(line);
     });
-    $('Examples').append(button('Same score',()=>native()),button('PR 3 vs 13',()=>native(32,1)),button('All fixes',()=>native(33,63)));
+    $('Examples').append(button('Same score',()=>native()),button('PR #3 vs #13',()=>native(32,1)),button('All fixes',()=>native(33,63)));
     $('Reverse').onclick=()=>native(b,a);
     set('Review','Service restart');
     set('Count',d.beforePass+'/7 → '+d.afterPass+'/7');
@@ -106,16 +106,16 @@ function mountComparison(model,lcd,kit,io,samples,samplesKit){
       const el=row([device(j),label(l),label(r),status],['','','',v.lost.length?'cx-bad':v.gained.length?'cx-good':'cx-neutral'],()=>detail(j));
       if(j===selected){choose(el);detail(j)}
     });
-    set('Rule','Both checks must pass. The program must report the failed close and a second thread must read byte 73 from the replacement service.');
-    set('Next',preserving?(all?'Full coverage of these samples':'The candidate retains every working check'):
+    set('Rule','Both checks must pass. The program must report the failed close and the test must read byte 73 from the replacement service.');
+    set('Next',preserving?(all?'All checks pass':'No regressions'):
       'Keep both fixes · '+d.bestPass+' of 7 pass');
-    set('Hint',preserving?(all?'The two library changes work with all four caller edits.':'Some samples still lack coverage. Try the complete patch to check all seven.') :
+    set('Hint',preserving?(all?'The two library changes work with all four caller edits.':'Some checks still fail. Compare all fixes to see which changes address them.') :
       'Add '+added.map(bit=>editNames[Math.log2(bit)]).join(' and ')+'. This is the smallest addition among 64 recorded combinations that keeps every check either revision passed.');
-    if(!preserving)$('Do').append(button('Compare repair',()=>native(b,best,selected)));
+    if(!preserving)$('Do').append(button('Compare fix',()=>native(b,best,selected)));
     else if(!all)$('Do').append(button('Compare all fixes',()=>native(b,63)));
-    if(best)$('Do').append(button('Save patch ↓',()=>save(recoveryPatch(samples,best),'QNX-samples-'+best+'.patch'),'cx-primary'));
-    set('Limits','Each set uses 14 saved QNX runs. Patches apply to the pinned original. The library changes derive from PR #3 by Mohit242-bit and PR #13 by alejandro-publius.');
-    set('More','Find a fix →');$('More').href='#select';
+    if(best)$('Do').append(button('Download patch',()=>save(recoveryPatch(samples,best),'QNX-samples-'+best+'.patch'),'cx-primary'));
+    set('Limits','Each set includes 14 recorded QNX runs. Apply patches to revision 4d3db29. The library changes derive from PR #3 by Mohit242-bit and PR #13 by alejandro-publius.');
+    set('More','Find a fix');$('More').href='#select';
     $('Note').onclick=()=>save(recoveryNote(samples,d),'QNX-service-review.md','text/markdown');
   }
 function showPair(d){
@@ -141,11 +141,11 @@ function showPair(d){
     }
     const stats=node('div','','cx-rev');
     stats.append(node('strong',fmt(counts.regressed)+' new failures','cx-bad'),node('strong',fmt(counts.fixed)+' fixed','cx-good'),
-      node('small',fmt(counts.failing)+' still fail · '+fmt(counts.passing)+' stayed green'));
+      node('small',fmt(counts.failing)+' still fail · '+fmt(counts.passing)+' still pass'));
     $('Masks').append(stats);
     $('Reverse').onclick=()=>showPair(revisionDiff(right,left));
     $('Examples').append(button('Run example',()=>play()),button(own?'Run repaired example':'Check repair',()=>play(!own&&right.name==='miss'?'miss':'shift','guard')));
-    set('Review','Where behavior changed');
+    set('Review','Changes by transfer');
     set('Count',fmt(d.beforePass)+' → '+fmt(d.afterPass));
     columns('Matrix','Transfer','New failures','Fixed','Still fail');
     const describe=(kind,i)=>{
@@ -169,7 +169,7 @@ function showPair(d){
         const option=node('option',label+' · '+fmt(byKind[k].length));option.value=k;choices.append(option);
       }
       let cursor=0;
-      const prev=button('← Previous',()=>draw(cursor-1)),next=button('Next →',()=>draw(cursor+1)),count=node('small');
+      const prev=button('Previous',()=>draw(cursor-1)),next=button('Next',()=>draw(cursor+1)),count=node('small');
       function draw(n){
         const k=choices.value,list=byKind[k];cursor=n;
         prev.disabled=!n;next.disabled=n===list.length-1;
@@ -188,10 +188,10 @@ function showPair(d){
     set('Next',counts.regressed?'Block this regression':counts.failing?'Existing failures remain':'No failures in this scan');
     set('Hint',own?'The review includes source hashes, the first changed cases and the transfer breakdown. Rebuild from trusted source before relying on an imported result.':
       'From the LCD kit, run node contribute/gate.mjs contribute/examples/'+left.name+'.c contribute/examples/'+right.name+'.c to reproduce this comparison.');
-    $('Do').append(button('Save strict JUnit ↓',()=>save(lcdJUnit(d,true),'LCD-strict.xml','application/xml')));
+    $('Do').append(button('Download strict JUnit report',()=>save(lcdJUnit(d,true),'LCD-strict.xml','application/xml')));
     if(!own&&right.name!=='guard')$('Do').append(button('Run repaired client',()=>play(right.name,'guard'),'cx-primary'));
     set('Limits',own?'Host records were checked for consistency. They do not identify the tester. Run the scans on the same host with the same tools.':'These local C runs use WebAssembly. The example is independent of the saved QNX service measurements.');
-    set('More','Test your C file →');$('More').href='#regression';
+    set('More','Test a C file');$('More').href='#regression';
     $('Note').onclick=()=>save(lcdNote(d),'LCD-comparison.md','text/markdown');
   }
   async function play(a='miss',b='shift'){
@@ -226,7 +226,7 @@ function showPair(d){
     try{
       const records=await Promise.all(['FileA','FileB'].map(async id=>{
         const f=$(id).files[0];
-        if(!f)throw Error('Choose both a baseline and a candidate scan.');
+        if(!f)throw Error('Select a scan for each revision.');
         const packet=await io.filePacket(f,f.name.endsWith('.gz'));
         return inspectReceipt(packet,lcd,io.sha);
       }));

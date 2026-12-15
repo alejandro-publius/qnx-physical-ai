@@ -1,0 +1,247 @@
+{
+  "schema": "hub.field-transfer/1",
+  "scope": "Static write-size conditions only. No external code executed.",
+  "repository": "uwrobotics/qnx-i2c-multi-device",
+  "pinsSha256": "373ed991a64180aa9b66f48e3c4fff4de319eef8dc2812ab8205d010af4f14d2",
+  "facts": {
+    "drivers": [
+      {
+        "direct": {
+          "minimum": 1,
+          "guardLine": 259,
+          "prefix": 0,
+          "headerLine": 278
+        },
+        "register": {
+          "minimum": 1,
+          "guardLine": 304,
+          "prefix": 1,
+          "headerLine": 325
+        }
+      },
+      {
+        "direct": {
+          "minimum": 1,
+          "guardLine": 259,
+          "prefix": 0,
+          "headerLine": 278
+        },
+        "register": {
+          "minimum": 1,
+          "guardLine": 304,
+          "prefix": 1,
+          "headerLine": 325
+        }
+      },
+      {
+        "direct": {
+          "minimum": 1,
+          "guardLine": 281,
+          "prefix": 0,
+          "headerLine": 300
+        },
+        "register": {
+          "minimum": 2,
+          "guardLine": 326,
+          "prefix": 1,
+          "headerLine": 347
+        }
+      },
+      {
+        "direct": {
+          "minimum": 1,
+          "guardLine": 283,
+          "prefix": 0,
+          "headerLine": 302
+        },
+        "register": {
+          "minimum": 2,
+          "guardLine": 328,
+          "prefix": 1,
+          "headerLine": 349
+        }
+      },
+      {
+        "direct": {
+          "minimum": null,
+          "guardLine": null,
+          "prefix": 0,
+          "headerLine": 294
+        },
+        "register": {
+          "minimum": null,
+          "guardLine": null,
+          "prefix": 1,
+          "headerLine": 336
+        }
+      },
+      {
+        "direct": {
+          "minimum": null,
+          "guardLine": null,
+          "prefix": 0,
+          "headerLine": 297
+        },
+        "register": {
+          "minimum": null,
+          "guardLine": null,
+          "prefix": 1,
+          "headerLine": 340
+        }
+      }
+    ],
+    "removed": [
+      [
+        276,
+        3
+      ],
+      [
+        283,
+        5
+      ],
+      [
+        328,
+        5
+      ]
+    ],
+    "demo": [
+      {
+        "line": 463,
+        "register": "0x6B",
+        "mode": "register",
+        "payload": 1,
+        "resultUsed": false
+      },
+      {
+        "line": 468,
+        "register": "0x19",
+        "mode": "register",
+        "payload": 1,
+        "resultUsed": false
+      },
+      {
+        "line": 472,
+        "register": "0x1C",
+        "mode": "register",
+        "payload": 1,
+        "resultUsed": false
+      },
+      {
+        "line": 476,
+        "register": "0x1B",
+        "mode": "register",
+        "payload": 1,
+        "resultUsed": false
+      }
+    ]
+  },
+  "hub": {
+    "lcd": {
+      "target": "QNX 8.0.0 x86_64",
+      "callsPerCleanRun": 7794,
+      "checksum": "cc475495",
+      "logs": [
+        {
+          "cpu": 2,
+          "line": 8,
+          "sha256": "f5b8dc57cc36fc5e9e58ad854e6386805c4834fe5f218cd2a0ae487c83754d08"
+        },
+        {
+          "cpu": 4,
+          "line": 99,
+          "sha256": "681165be84267e40b15af25b87395dbf49dd3d366bafb6dbae2b64ce1350f8c2"
+        }
+      ]
+    },
+    "probes": [
+      {
+        "sample": "BH1750",
+        "mode": "direct",
+        "payload": 1
+      },
+      {
+        "sample": "SHT3x",
+        "mode": "direct",
+        "payload": 2
+      },
+      {
+        "sample": "PCA9685",
+        "mode": "register",
+        "payload": 4
+      },
+      {
+        "sample": "LCD",
+        "mode": "register",
+        "payload": 1
+      }
+    ]
+  },
+  "selected": {
+    "sample": "LCD",
+    "mode": "register",
+    "payload": 1
+  },
+  "rows": [
+    {
+      "ref": "38277e4",
+      "outcomes": {
+        "BH1750": "allows 1",
+        "SHT3x": "allows 2",
+        "PCA9685": "allows 5",
+        "LCD": "allows 2"
+      },
+      "blockedDemoSites": 0
+    },
+    {
+      "ref": "6454e9b",
+      "outcomes": {
+        "BH1750": "allows 1",
+        "SHT3x": "allows 2",
+        "PCA9685": "allows 5",
+        "LCD": "allows 2"
+      },
+      "blockedDemoSites": 0
+    },
+    {
+      "ref": "e17a4ae",
+      "outcomes": {
+        "BH1750": "allows 1",
+        "SHT3x": "allows 2",
+        "PCA9685": "allows 5",
+        "LCD": "blocked"
+      },
+      "blockedDemoSites": 4
+    },
+    {
+      "ref": "573a584",
+      "outcomes": {
+        "BH1750": "allows 1",
+        "SHT3x": "allows 2",
+        "PCA9685": "allows 5",
+        "LCD": "blocked"
+      },
+      "blockedDemoSites": 4
+    },
+    {
+      "ref": "c054a6e",
+      "outcomes": {
+        "BH1750": "allows 1",
+        "SHT3x": "allows 2",
+        "PCA9685": "allows 5",
+        "LCD": "allows 2"
+      },
+      "blockedDemoSites": 0
+    },
+    {
+      "ref": "f992eea",
+      "outcomes": {
+        "BH1750": "allows 1",
+        "SHT3x": "allows 2",
+        "PCA9685": "allows 5",
+        "LCD": "allows 2"
+      },
+      "blockedDemoSites": 0
+    }
+  ],
+  "matchingDemoSites": 4
+}

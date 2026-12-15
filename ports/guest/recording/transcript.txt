@@ -1,0 +1,40 @@
+HUB-BEGIN eba1a26707abf633ef51c07d359ebfde
+HUB-PROBE control BEGIN
+hub_port=1 source=883d8a775b4a30b0066846de3f99504b8bf077cb3ef7087e83901df809096e5f system=QNX release=8.0.0 machine=x86pc arch=x86_64
+library=control version=1.0
+case=publish status=ok delivered=1 duplicate=0
+hub_end=ok
+HUB-PROBE control END 0
+HUB-PROBE sqlite BEGIN
+hub_port=1 source=41ed384a3e46a7666136590168a96ea19b63394aea05d0050803dd9499544728 system=QNX release=8.0.0 machine=x86pc arch=x86_64
+library=sqlite version=3.50.4
+case=baseline status=SQLITE_CONSTRAINT_NOTNULL events=1 readings=0 orphans=1 complete=0
+case=rollback status=SQLITE_CONSTRAINT_NOTNULL events=0 readings=0 orphans=0 complete=0
+case=retry status=SQLITE_OK events=1 readings=1 orphans=0 complete=1
+case=redelivery status=SQLITE_CONSTRAINT_PRIMARYKEY events=1 readings=1 orphans=0 complete=1
+hub_end=ok
+HUB-PROBE sqlite END 0
+HUB-PROBE zlib BEGIN
+hub_port=1 source=f94a714220be94da52957685fba5ea8a258fe0ed7e239db90b2263b8d482a786 system=QNX release=8.0.0 machine=x86pc arch=x86_64
+library=zlib version=1.2.13
+case=truncated status=Z_BUF_ERROR before_bytes=12 after_bytes=0
+case=valid status=Z_STREAM_END before_bytes=18 after_bytes=18
+case=corrupt_tail status=Z_DATA_ERROR before_bytes=12 after_bytes=0
+hub_end=ok
+HUB-PROBE zlib END 0
+HUB-PROBE curl BEGIN
+hub_port=1 source=e21aaab6044aaa9e0041c3593748bdac7c614f00c16210e9de6dce1191ab2637 system=QNX release=8.0.0 machine=x86pc arch=x86_64
+library=curl version=8.8.0
+case=relative status=CURLUE_OK before_path=/board.bin after_path=/firmware/v2/board.bin
+case=root status=CURLUE_OK before_path=/board.bin after_path=/board.bin
+case=parent status=CURLUE_OK before_path=/stable/board.bin after_path=/firmware/stable/board.bin
+hub_end=ok
+HUB-PROBE curl END 0
+HUB-PROBE libpng BEGIN
+hub_port=1 source=d501839483b645ebe2849a779d669c395e2e97018f399c975852b3ad4774f2bc system=QNX release=8.0.0 machine=x86pc arch=x86_64
+library=libpng version=1.6.58
+case=truncated status=rejected before_pixels=6 after_pixels=0
+case=valid status=accepted before_pixels=6 after_pixels=6
+hub_end=ok
+HUB-PROBE libpng END 0
+HUB-END eba1a26707abf633ef51c07d359ebfde

@@ -6,13 +6,13 @@ You will use recorded QNX 8 executions to choose the necessary changes, predict 
 
 ## 1. See what a restart changes
 
-Open **QNX-Hub-Review.html** and choose **Find a fix**. Keep **Report + reconnect** and all seven samples selected. Uncheck **Unlock + clear handle**. The apps report the failure. Predict what a fresh read should do. Look at **Next read**. A different thread finds the library mutex busy, so the harness skips the read.
+Open **QNX-Hub-Review.html** and choose **Find a fix**. Keep **Report and reconnect** and all seven samples selected. Uncheck **Unlock and clear handle**. The apps report the failure. Predict what a fresh read should do. Look at **Next read**. A different thread finds the library mutex busy, so the harness skips the read.
 
-Choose **Restore minimum**. Scroll down to **Why do we need both changes?** Select **PR #3**, **PR #13** and **Both** in turn. Mohit242-bit’s PR #3 allows another read. Our PR #13 returns the cleanup error. Together, the error reaches the library caller and the test reads 73 from a new service.
+Choose **Restore changes**. Scroll down to **Compare cleanup and recovery** Select **PR #3**, **PR #13** and **Both** in turn. Mohit242-bit’s PR #3 allows another read. alejandro-publius’s PR #13 returns the cleanup error. Together, the error reaches the library caller and the test reads 73 from a new service.
 
 Select **Service absent at first**. There is no handle to close. Which single change lets the next read work? Select **PR #3** to test your prediction. Return to **Service exits**.
 
-Under **Verify a QNX rerun**, choose **Open guest log** and select [focused.txt](../twins/bench/i2c/recovery/focused.txt). The viewer checks 88 app records against the full 896-run matrix. [The restart instructions](../twins/bench/i2c/recovery/README.md) show how to generate your own log.
+Under **Compare an archived log**, choose **Open guest log** and select [focused.txt](../twins/bench/i2c/recovery/focused.txt). The viewer checks 88 app records against the full 896-run matrix. [The restart instructions](../twins/bench/i2c/recovery/README.md) show how to generate your own log.
 
 ## 2. Isolate reporting
 
@@ -24,9 +24,9 @@ Read [the original function](../twins/bench/i2c/sources/upstream.c#L280-L292). W
 
 Keep the three programs selected and check **PCA9685 controller**. The minimum grows to two changes. Predict the outcome if the library returns −4 but the wrapper discards it.
 
-Uncheck **PCA9685 wrapper** in the dark panel. Three of four apps now report the error. All four clean controls still pass. Under **Check the evidence**, expand the guest output. For the controller, the last three numbers in the failed row are −4, 0, 0. Those are the library status, the application's return and the process exit.
+Uncheck **PCA9685 wrapper** in the dark panel. Three of four apps now report the error. All four clean controls still pass. Under **Review test results**, expand **Show guest output for this combination**. For the controller, the last three numbers in the failed row are −4, 0, 0. Those are the library status, the application's return and the process exit.
 
-Choose **Restore minimum**. Look for −4, 1, 1. Open **View diff**. The checked wrapper makes the result available to the caller. The previous void interface remains available to existing clients.
+Choose **Restore changes**. Look for −4, 1, 1. Select **View diff**. The checked wrapper makes the result available to the caller. The previous void interface remains available to existing clients.
 
 ## 4. Check what the measurement means
 
@@ -38,13 +38,13 @@ Why can the selector skip three changes? The other callers do not affect your fo
 
 ## 5. Rerun your selection
 
-Select **PCF8591** and add the controller again. Download **patch + test**. Unzip into a new folder. Review the source and open a terminal in that folder.
+Select **PCF8591** and add the controller again. Select **Download test kit**. Unzip into a new folder. Review the source and open a terminal in that folder.
 
 ~~~sh
 node selection/check.mjs
 ~~~
 
-Expect 16 host checks in scope, zero missed errors and zero broken controls. The runner builds all seven sample programs, in two close modes. It applies your policy only to your selection. Open the new `review.json` via **Test another revision → Open result**. The report should identify combination 17 and match its 11-file digest. Opening a file in the browser never runs C.
+Expect 16 host checks in scope, zero missed errors and zero broken controls. The runner builds all seven sample programs, in two close modes. It applies your policy only to your selection. Under **Test another revision**, select **Open report** and choose the new `review.json`. The report should identify combination 17 and match its 11-file digest. Opening a file in the browser never runs C.
 
 ## 6. Catch a regression before you ship
 

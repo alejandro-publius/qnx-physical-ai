@@ -3,11 +3,11 @@ export function mountQueue({boots,source,code,gate},kit){
   const tag=(name,value='',cls='')=>{const n=document.createElement(name);n.textContent=value;n.className=cls;return n};
   const words=(n,s)=>n+' '+s+(n===1?'':'s');
   const fmt=k=>String(k).padStart(3,'0');
-  const caption=['The client gives up. One order disappears. The other has a ticket, but the client never learns that it succeeded.',
-    'Both retries report success. On the right, the original order was already queued. The retry adds it again.',
-    'The queue checks IDs, but the client sends a fresh one. The second request looks like a different order.',
-    'The client retries with the original ID. The queue accepts a missing order and ignores a repeat. Both clients get a reply.',
-    'The client keeps its ID, but the queue forgets past orders at every service exit. The duplicate returns.'];
+  const caption=['The client stopped after the error. One request never reached the queue. The other queued a job without a reply.',
+    'Both retries succeeded. When the service stopped after queuing the order, the retry added a second job.',
+    'The client retried with a new ID, so the queue treated the retry as a new order.',
+    'The client retried with the original ID. The queue accepted the missing order and ignored the duplicate. Both clients received a reply.',
+    'The queue lost its history when the service stopped. It accepted a duplicate even though the client reused the ID.'];
   let policy=1,focus=1,path='ACC',boot=boots[0];
   const row=(p,s)=>boot.rows.find(v=>v.policy===p&&v.path===s);
   const kind=v=>v.queued>1?'double':!v.queued?'none':v.ack?'safe':'pending';
@@ -30,7 +30,7 @@ export function mountQueue({boots,source,code,gate},kit){
     return view;
   }
   function paint(){
-    $('title').textContent=['One order. No ticket.','One order. Two tickets.','New ID. Same duplicate.','One order. One ticket.','Lost history. Two tickets.'][policy];
+    $('title').textContent=['Stopping on error can lose an order','A retry queued the same order twice','A new ID allowed a duplicate order','Checking the ID prevented a duplicate','Clearing the history allowed a duplicate'][policy];
     $('tag').textContent=keyText(boot)+' · '+policies[policy];
     $('scenes').replaceChildren(scene('BCC','Exit before queueing'),scene('ACC','Exit after queueing'));
     $('outcome').textContent=caption[policy];
@@ -103,7 +103,7 @@ export function mountQueue({boots,source,code,gate},kit){
     const file=$('file').files[0];$('file').value='';if(!file)return;
     const panel=$('feedback');panel.replaceChildren();panel.dataset.bad='false';
     try{
-      if(file.size>131072)throw Error('Choose a report under 128 KiB.');
+      if(file.size>131072)throw Error('Select a report or log up to 128 KiB.');
       const text=await file.text();
       if(text.trimStart().startsWith('{')){
         const parsed=JSON.parse(text);
@@ -114,7 +114,7 @@ export function mountQueue({boots,source,code,gate},kit){
             tag('p',first?first.reason+' at ID '+first.key+' · '+display(first.path)+' · '+words(first.queued,'job')+' queued.':'One job confirmed whenever a reply was available.'),
             tag('p',(known?'Bundled header.':'Changed header. No matching QNX recording.')+' Host report only · '+parsed.candidate.slice(0,12)+' · sender unverified.'));
           if(first){
-            const compare=tag('button','See the bundled QNX control ↑');
+            const compare=tag('button','View recorded QNX control');
             compare.onclick=()=>{focus=3;path=first.path;details();$('explore').click()};
             panel.append(compare);
           }
@@ -131,7 +131,7 @@ export function mountQueue({boots,source,code,gate},kit){
         panel.append(tag('b','75 QNX cases match · order #'+fmt(result.key)),tag('p',
           (boots.some(b=>b.token===result.token)?'Included boot ID.':'Different boot ID.')+' Same expected outcomes. Origin unverified.'));
       }
-    }catch(e){panel.dataset.bad='true';panel.textContent='Could not verify. '+(e instanceof SyntaxError?'Invalid JSON.':e.message)}
+    }catch(e){panel.dataset.bad='true';panel.textContent='Could not verify the file. '+(e instanceof SyntaxError?'Invalid JSON.':e.message)}
   };
   $('code').textContent=code;tables();paint();
 }

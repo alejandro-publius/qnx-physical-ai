@@ -1,0 +1,42 @@
+[
+  {
+    "id": "upstream",
+    "repo": "qnx/Raspberry-Pi-Hardware-Component-Samples",
+    "ref": "4d3db29046f3a732508f976bcb94970326838aba",
+    "path": "common/rpi_i2c/rpi_i2c.c",
+    "blob": "649edff939997baffec5324f7068b7a55e2a32e5",
+    "sha256": "285bb7f32fbe5aaf8d9b6f2866a33319aeb91082c06af0680c336e6280ab10f9"
+  },
+  {
+    "id": "uotta",
+    "repo": "Joshua-Deering/uOttaHack",
+    "ref": "abd8f0deb1ba5af1c687e32211310cfc78b26f94",
+    "path": "rpi_i2c/rpi_i2c.c",
+    "blob": "05397028ba8b0e49c0f867998340263e199deb6f",
+    "sha256": "cd0072088ebe469fb0d5ba335757a26051e37f6e69a9a843e3da6271e90da8fc"
+  },
+  {
+    "id": "qehack",
+    "repo": "pavanracharya/Q-eHack-2026-Finale",
+    "ref": "6ce3f067840794c652079a5c12179d345bc493d7",
+    "path": "version2/src/lib_i2c.c",
+    "blob": "b7e4f3b144fb9ffa76177d2bcde0e2a8debd8d36",
+    "sha256": "9cbea44fc6056d1908d45f42a8a2ab57848e7d370a921bacc2ecd3f68dd4bc73"
+  },
+  {
+    "id": "cuhack",
+    "repo": "TASelwyn/cuHacking-2025",
+    "ref": "22928216bb12d0667d4d92f199808e712e15e1c5",
+    "path": "libs/rpi_i2c/rpi_i2c.c",
+    "blob": "3f2541d227ca31f712cd7fb6a28df19d8b9d137c",
+    "sha256": "9eeb66e14804fa22b0ff1f271fd80abf89e7bcc67c66fabcf4dbb6a776427a25"
+  },
+  {
+    "id": "uw",
+    "repo": "uwrobotics/qnx-i2c-multi-device",
+    "ref": "f992eea20fd7b99ccf9576afde9cbc529501b85f",
+    "path": "src/i2c_host.cpp",
+    "blob": "d76f565434cdd801f25f835eb3917c42dc158a91",
+    "sha256": "7e8c0620e1fbb6e417bba420d7e136dd0a2e2944d4e1b069d07ccadf46e56494"
+  }
+]

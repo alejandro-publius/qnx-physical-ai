@@ -54,3 +54,15 @@ recovery.xml
 /twins/bench/i2c/after.json
 /twins/bench/i2c/reverted.json
 /twins/bench/i2c/review.md
+
+# Private sensor requests, reviewer choices and host returns
+/climate/comparison.json
+/climate/return.json
+/climate/request.json
+/private-review/
+QNX-Review-Desk.html
+Start-Here.html
+
+# Generated local portable previews
+/tools/portable/QNX-Hub.html
+/tools/portable/QNX-Hub-Offline.html

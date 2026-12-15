@@ -1,0 +1,42 @@
+# Can a supervisor see the failed close?
+
+On a macOS arm64 host, all three pinned callers from [VActTechnologies/QNX_Projects at 31485c4](https://github.com/VActTechnologies/QNX_Projects/tree/31485c4f5e2939fa5c1baa7792ef25aeddae86b5) exited successfully after a simulated service loss. Fixing the library made `smbus_cleanup` return −4 and allowed a later read. The process still exited 0. Checking the return value in each caller changed its exit status to 1. All nine clean-close controls exited 0.
+
+| Failed close in each caller | Cleanup result | Process exit | Observer’s next read |
+| --- | ---: | ---: | --- |
+| Original files | 0 | 0 | Skipped. The mutex was busy and a stale descriptor remained. |
+| Library changes only | −4 | 0 | Byte 73 |
+| Library and caller changes | −4 | 1 | Byte 73 |
+
+The LCD issued 7,794 simulated transfers per run, the light sensor issued two and the temperature and humidity sensor issued four. These counts exclude the observer’s read.
+
+## Check the saved observations
+
+Run from the Hub root with Node.js 22.14+ and Git. This command checks [the saved host receipt](host.json) offline without compiling any C code.
+
+```sh
+node scripts/field-bench.mjs verify
+```
+
+[The verifier](judge.mjs) checks the 12 input paths and SHA-256 hashes, the proposed patch hash, the host fixture identity, all three sets of build inputs, and each recorded outcome. A receipt digest covers the UTF-8 bytes of `JSON.stringify(packet.data)`. It detects changes and cannot authenticate the person running the test. The [automated tests](../../../tests/field-bench.test.mjs) pin the saved receipt digest and reject inconsistent results even when their checksums have been recomputed.
+
+## Run the comparison locally
+
+Use a trusted macOS or Linux host with a C11 compiler named `cc` and POSIX threads. Point `QNX_HUB_VACT` at a local copy of the pinned revision. The runner reads only the four files under each of `lcd-1602/src`, `llight_sensor/src` and `tempraturehumidity/src` listed in the receipt. Keep the original CRLF endings on the three callers and LF on the libraries and headers. The check uses file contents and works without Git history in that folder.
+
+```sh
+export QNX_HUB_VACT=/path/to/QNX_Projects
+node scripts/field-bench.mjs run "$QNX_HUB_VACT" fresh.json
+node scripts/field-bench.mjs verify fresh.json
+node --test tests/field-bench.test.mjs
+```
+
+Choose a new output filename. The runner checks every original file before staging copies, applies the [copy planner’s](../i2c/checkout/copies.mjs) library-only and six-file patches to separate temporary trees with Git, then verifies every resulting file before compilation. Both headers in each tree and the three libraries match byte for byte across callers at each stage. The [host adapter](../i2c/checkout/host.c) can therefore share one library and one set of status codes. This directory contains observations and verification logic. The downstream callers remain in your own checkout.
+
+## What the fixture exercises
+
+The [host runner](../i2c/checkout/suite.mjs) compiles each complete caller as `sample_main` with the original or patched open, close and cleanup helpers. It supplies the five status definitions from the pinned header, initializes the POSIX mutex, simulates transfers and bypasses delays and signal registration. Sensor loops stop after one iteration. Each clean or failed close runs in a separate process. The descriptor is real and backed by `/dev/null`. Closing it before cleanup produces `EBADF` on the library’s close.
+
+After the caller returns, a worker tries to acquire the mutex. If the lock is free and the cached descriptor has cleared, [the observer](../i2c/recovery/application.c) requests a byte from the replacement simulated service in the same process. The observer performs that read. The caller itself never retries.
+
+The receipt contains three standard seven-client runs. The 18 downstream observations cover three callers, three versions and two close conditions. The other 24 observations come from four Hub reference clients and serve as controls. The comparison covers host-side cleanup behavior only. It does not exercise a downstream build system, a QNX guest, device drivers, real sensor data or hardware timing. The [source survey](../../../docs/reuse.md) links to each caller and explains the scope of the sample.

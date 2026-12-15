@@ -1,0 +1,58 @@
+#sensor.view-guards>:not(header,#gdPanel),#sensor.view-guards>header .st-actions{display:none}
+#sensor #gdPanel{--gd-color:var(--st-good);--gd-tint:#e3f6ef}
+#sensor #gdPanel[data-state=miss]{--gd-color:#a33e20;--gd-tint:#ffede4}
+#sensor #gdPanel .st-hero{margin:30px 0 23px}
+#sensor #gdLead{font-size:17px;line-height:1.55;max-width:875px}
+.gd-layout{display:grid;grid-template-columns:1.28fr 1fr;gap:18px;align-items:start}
+#sensor .gd-suite>p{max-width:490px;margin:7px 0 14px}
+#sensor #gdList>div,#gdEdits>div,.gd-foot,.gd-score{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sensor #gdList>div{min-height:70px;border-top:1px solid var(--st-line);padding:6px 0}
+#sensor #gdList label{display:flex;gap:13px;align-items:center;font-weight:620;font-size:15px;cursor:pointer;color:inherit;flex:1}
+#gdList input{width:18px;height:18px;margin:0;accent-color:var(--st-accent);flex-shrink:0}
+#gdList small{display:block;font:12px/1.6 var(--mono,monospace);color:var(--st-copy);font-variant-ligatures:none}
+#gdList label:has(input:not(:checked)) span{color:var(--st-copy);text-decoration:line-through}
+#gdCompare{padding:12px 0;border-top:1px solid var(--st-line)}
+#sensor #gdCompare p{font-size:13px;margin-bottom:10px}
+#gdPrograms{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#gdPrograms div{font-size:12px;background:#f1f5fa;padding:9px 8px;color:#37506f;border-radius:7px}
+#gdPrograms div:last-child{color:#086356;background:#e7f6f0}
+#gdPrograms strong{display:block;margin-top:4px;font-size:19px;letter-spacing:-.02em}
+#sensor :is(#gdList button,#gdReset){background:none;border-color:transparent;box-shadow:none;color:var(--st-accent);padding:8px 4px;font-size:13px}
+#sensor :is(#gdList button,#gdReset):hover{text-decoration:underline}
+#sensor .gd-bottom{padding-top:16px;border-top:1px solid var(--st-line)}
+#gdPanel code{font:13px/1.55 var(--mono,monospace);overflow-wrap:anywhere;color:#274268}
+#sensor .gd-results{padding:28px}
+#gdScore{font-size:clamp(36px,4.2vw,55px);font-weight:620;letter-spacing:-.05em;line-height:1.35}
+#gdStatus{background:var(--gd-tint);color:var(--gd-color);padding:6px 11px;font-size:13px;border-radius:20px;font-weight:650;white-space:nowrap}
+#gdBars{display:flex;gap:4px;margin-top:3px}
+#gdBars i{flex:1;border-radius:3px;height:18px;background:#118872}
+#gdBars i[data-hit=false]{background:repeating-linear-gradient(135deg,#ba421b 0 4px,#faad88 4px 7px)}
+#gdBit{margin:18px 0 8px;color:var(--st-copy);font-size:13px}
+#gdBit div{display:grid;grid-template-columns:5.1em repeat(8,1fr) 2em;gap:2px;align-items:center;margin-top:6px}
+#sensor #gdBit :is(code,strong,b){font:600 14px/1.7 var(--mono,monospace);text-align:center;background:#f1f5fa;border-radius:4px}
+#sensor #gdBit b{color:#233752;background:none}
+#sensor #gdBit strong{background:#ffeddb;color:#9b3717}
+#sensor #gdBefore strong{background:#d8f3eb;color:#036653}
+#gdUpdate{margin:22px 0 17px;line-height:1.55;font-size:16px;overflow-wrap:anywhere}
+#sensor #gdNext{width:100%;padding:12px 15px}
+#gdPanel details{margin-top:17px}
+#sensor #gdPanel summary{cursor:pointer;font-weight:580}
+#gdEdits>div{padding:9px 0;border-bottom:1px solid var(--st-line);font-size:14px}
+#gdEdits strong{color:var(--st-good);font-size:13px}
+#gdEdits [data-hit=false] strong{color:var(--st-warn)}
+.gd-foot{padding:20px 24px;background:#e9f0fa;border-radius:14px;margin-top:18px;gap:24px}
+#sensor .gd-foot p{margin:4px 0;max-width:740px}
+#sensor #gdEvidence p,#sensor #gdNotice:not(:empty){margin-top:12px;overflow-wrap:anywhere}
+#sensor .gd-foot a{color:#153da7;text-decoration:underline}
+#gdOpen{white-space:nowrap}
+@media(max-width:760px){
+  #sensor .st-sections{display:grid;grid-template-columns:1fr 1fr;text-align:center;width:100%}
+  .gd-layout{grid-template-columns:1fr;gap:12px}
+  #sensor #gdPanel .st-hero{margin:17px 0}
+  #sensor #gdPanel #gdLead{font-size:15px}
+  #sensor .gd-results{grid-row:1;padding:17px}
+  #gdUpdate{font-size:15px;margin:12px 0}
+  .gd-foot{display:grid;gap:10px;padding:15px}
+  #sensor #gdList label{font-size:14px;gap:8px}
+  #gdList small{font-size:11px}
+}

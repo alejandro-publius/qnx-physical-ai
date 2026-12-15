@@ -7,15 +7,15 @@
 <body>
 <header><nav><!--icon--><strong>QNX Hub</strong><span class="crumb"> / &nbsp; Pulse priority</span><!--nav--></nav></header>
 <main>
-<div class="intro"><h1>One tag, two requests</h1>
-<p>Two urgent pulses pass an older one. At step 15, the receiver mistakes request 1 for request 5. Apply the fix, then check the valid alert at step 19.</p></div>
+<div class="intro"><h1>Compare pulse delivery policies</h1>
+<p>Two higher-priority pulses arrive first. At step 15, the receiver assigns an alert for request 1 to request 5. Compare the fix at steps 15 and 19.</p></div>
 <div class="workspace" id="hubPriority">
 <div role="region" aria-label="Priority replay" class="panel">
 <!--controls-->
 <aside class="panel">
 <div class="evidence"><div class="eyebrow">QNX 8 · QEMU &nbsp; / &nbsp; 32 priority patterns</div>
-<h2>From 2,584 false alerts to zero</h2>
-<p>We ran all three policies on the same 640,512 combinations of event order and priority.</p>
+<h2>False alerts by policy</h2>
+<p>Each policy ran against the same 640,512 combinations of event order and priority.</p>
 <table><thead><tr><th>Policy</th><th>False alerts</th></tr></thead><tbody>
 <tr><td>Cycle through tags</td><td>2,584</td></tr>
 <tr><td>Release at receipt</td><td>1,908</td></tr>

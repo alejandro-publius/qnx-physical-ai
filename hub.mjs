@@ -27,6 +27,8 @@ const usage = `QNX Hub • workflow registry for QNX 8.0
   node hub.mjs export <recipe> <target> <zip>  Create a complete portable bundle
   node hub.mjs verify <report> [recipe.json]   Check a report against local sources
   node hub.mjs compare <before> <after>        Compare two registered reports
+  node hub.mjs replay-limit <id@version> <probe> <ns>
+                                               Try a p99 limit on two recorded QNX boots
   node hub.mjs history                         Print the last 100 run records
 
 Recipe = id, id@version or path ending in .json. Targets = host, x86_64, aarch64le.
@@ -126,6 +128,34 @@ async function main() {
       const { report } = await hub.check(load(a), b ? load(b) : undefined);
       output({ consistent: true, passed: report.passed, target: report.target, digest: report.digest });
       if (!report.passed) process.exitCode = 1;
+      return;
+    }
+    case 'replay-limit': {
+      expect(3);
+      if (!a.includes('@')) throw Error('Specify the recorded release as id@version.');
+      const recipe = hub.recipe(a);
+      if (!recipe.steps.includes(b)) throw Error('Choose a probe from this release.');
+      const limitNs = Number(c);
+      if (!/^[1-9]\d{0,10}$/.test(c) || limitNs > 10000000000)
+        throw Error('Use a whole number from 1 to 10000000000 nanoseconds.');
+      // campaign() checks the serial output and the release bundle before use.
+      // The proposed limit is applied only to this probe. Never rewrite the reports.
+      const pair = (await campaign(hub)).entries.filter(({report}) =>
+        report.recipeId === recipe.id && report.version === recipe.version && report.target === 'x86_64');
+      if (pair.length !== 2 || pair[0].capture === pair[1].capture ||
+          pair[0].report.digest !== pair[1].report.digest)
+        throw Error('This release needs two matching QEMU recordings.');
+      const [before,after] = pair.map(({report}) => ({recipe,report}));
+      const row = (await hub.compare(before,after)).find(item => item.id === b);
+      const boots = pair.map(({boot,capture,report},i) => {
+        const p99Ns = i ? row.afterNs : row.beforeNs;
+        return { boot, capture, recordedAt: report.createdAt, p99Ns, wouldMeetLimit: p99Ns <= limitNs };
+      });
+      const met = boots.filter(x => x.wouldMeetLimit).length;
+      output({ mode:'recorded-p99', release:a, target:'QNX 8 x86_64 QEMU', probe:b, samplesPerBoot:recipe.samples,
+        releaseLimitNs:recipe.budgetNs[b] ?? null, trialLimitNs:limitNs, met, total:boots.length,
+        bundle:before.report.digest, boots, newExecution:false });
+      if (met !== boots.length) process.exitCode = 1;
       return;
     }
     case 'compare':

@@ -1,7 +1,7 @@
 #sensor{--st-copy:#476078;--st-line:#dbe4ef;--st-accent:#214bd5;--st-warn:#a33e20;--st-good:#076552;color:#14243c;max-width:1150px;padding:21px 0 42px;font-variant-numeric:tabular-nums}
 #sensor :is(section,div,pre,span,select,textarea,button){box-sizing:border-box;min-width:0}
-#sensor :is(.st-line,.st-actions,.st-sections,.st-meta,.st-finish),.cx-modes{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-#sensor :is(.st-line,.st-finish){justify-content:space-between}
+#sensor :is(.st-line,.st-actions,.st-sections,.st-meta),.cx-modes{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#sensor .st-line{justify-content:space-between}
 #sensor p,#sensor summary,#sensor label,#sensor .st-line>span{line-height:1.5;font-size:14px;color:var(--st-copy)}
 #sensor :is(h1,h2,p,pre){margin:0}
 #sensor h2{font-size:19px;letter-spacing:-.03em;font-weight:655}
@@ -22,7 +22,8 @@
 #sensor #stIntro{font-size:16px;max-width:975px}
 #sensor .st-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 #sensor .st-box{border:1px solid var(--st-line);border-radius:15px;padding:21px 23px;background:white;box-shadow:0 2px 4px #19386606}
-#sensor #stScenarios{margin:17px 0;gap:6px}
+#sensor #stEditor .st-grid{margin:15px 0;gap:24px}
+#sensor #stScenarios{margin:0 0 17px;gap:6px}
 #sensor #stScenarios button{font-size:13px;padding:7px 10px}
 #sensor #stScenarios button[aria-pressed=true]{background:#edf2ff;color:#1b41bd;border-color:#a2b6ed}
 #stTimeline,#stBytes,.st-parts,#stBits,.st-events{display:grid;gap:6px;grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -62,16 +63,23 @@
 #sensor .st-reference p{margin:4px 0}
 #sensor .st-reference a{color:var(--st-accent);font-weight:580}
 #sensor #stSummary{margin-top:14px;font-size:14px;line-height:1.55}
-#sensor .st-finish{gap:16px;background:#eaf1ff;margin-top:16px;border-radius:14px;padding:19px 23px}
-#sensor .st-finish>div:first-child{flex:1 1 46%;min-width:min(285px,100%)}
-#sensor .st-finish p{margin-top:5px}
+#sensor #stContent summary{padding:7px 0;margin-top:5px}
+#sensor #stContent summary:hover{text-decoration:underline;text-underline-offset:3px}
+#sensor #stContent .st-info summary{margin-top:0}
+#sensor #stContent .st-info:first-of-type{margin-top:12px}
+#sensor :is(button,summary,h1){scroll-margin-top:78px}
+#sensor #stNotice:empty{padding:0;margin:0}
+@media(min-width:880px){
+  #sensor .st-card{display:grid;align-items:center;grid-template-columns:minmax(285px,35%) 1fr;gap:24px}
+  #sensor .st-card .st-events{margin:0}
+}
 #sensor .st-info{padding:5px}
 #sensor progress{width:100%;height:7px;margin-top:12px;accent-color:var(--st-accent)}
 #sensor pre{font:12px/1.65 var(--mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;background:#142438;color:#edf7ff;padding:15px;border-radius:9px;margin-top:10px}
 #stNotice{padding:11px 15px;background:#e3f4ea;color:#065645;font-size:14px;margin-top:14px;border-radius:9px;overflow-wrap:anywhere}
 #stNotice[data-error=true]{background:#ffede4;color:#9e371e}
 @media(max-width:1040px){#sensor .st-grid{grid-template-columns:1fr}#sensor .st-box{padding:17px 19px}}
-@media(max-width:580px){#sensor{width:94%;padding-top:13px}#sensor .st-box,#sensor .st-finish{padding:14px 12px}#sensor :is(.st-actions,.st-line){gap:6px}#sensor .st-actions button,#sensor .st-sections a,#compare .cx-sensor,#compare .cx-modes button{font-size:12px;padding:7px 8px}#sensor #stScenarios button{font-size:12px;padding:6px 7px}#stTimeline,#stBits,#stBytes{gap:4px}#sensor .st-events span{font-size:10.5px}#sensor #stTimeline button strong{font-size:11px}#sensor #stIntro{font-size:15px}#sensor .st-card .st-line>span{font-size:11px}#sensor h2{font-size:17px}}
+@media(max-width:580px){#sensor{width:94%;padding-top:13px}#sensor .st-box{padding:14px 12px}#sensor :is(.st-actions,.st-line){gap:6px}#sensor .st-actions button,#sensor .st-sections a,#compare .cx-sensor,#compare .cx-modes button{font-size:12px;padding:7px 8px}#sensor #stScenarios button{font-size:12px;padding:6px 7px}#stTimeline,#stBits,#stBytes{gap:4px}#sensor .st-events span{font-size:10.5px}#sensor #stTimeline button strong{font-size:11px}#sensor #stIntro{font-size:15px}#sensor .st-card .st-line>span{font-size:11px}#sensor h2{font-size:17px}}
 
 #stRevision{margin:16px 0 4px;overflow-wrap:anywhere}
 #sensor #stRevision p{margin:8px 0 0}
@@ -82,18 +90,23 @@
 #sensor .st-events span{overflow-wrap:anywhere}
 #sensor .st-guide{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px;color:var(--st-copy);font-size:14px}
 #sensor [hidden]{display:none!important}
-#sensor #stPending{padding:10px 12px;margin-top:12px;background:#eaf1ff;color:#244574;border-radius:8px}
+#sensor #stPending{padding:12px 15px;margin-top:12px;background:#eaf1ff;color:#244574;border-radius:8px}
+#sensor #stPending p{color:#244574}
+#sensor #stPending :is(.st-actions,#stReceive){margin-top:9px}
+#sensor #stPair{margin-bottom:16px;border-color:#b2cced}
+#sensor #stPair p{margin-block:8px;overflow-wrap:anywhere}
+#sensor #stPair p:last-child{margin-bottom:0}
+#sensor #stPair [aria-pressed=true]{background:#ecf3ff;color:#1a43bd;border-color:#7498f1}
 #sensor #stEffect{font-weight:540}
 #sensor .st-hero{margin-bottom:16px}
 #sensor .st-events:has(>span:nth-child(3):last-child),#sensor #stTimeline:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 #sensor #stBundle,#sensor #stHandoff{color:#1c43b3;border-color:#acbfe7}
 @media(max-width:1040px){
-  #sensor .st-result{grid-row:1}
   #sensor .st-guide{gap:9px}
 }
 @media(max-width:540px){
-  #sensor .st-sections,#sensor header .st-actions{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;align-items:stretch}
-  #sensor .st-sections a,#sensor header .st-actions button{display:grid;align-items:center;padding:7px 3px}
+  #sensor header.st-line{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  #sensor header .st-sections a{display:grid;align-items:center;padding:7px 4px}
   #sensor .st-hero{margin-top:16px}
   #sensor .st-card{padding:10px 0}
   #sensor #stEffect{font-size:13px}

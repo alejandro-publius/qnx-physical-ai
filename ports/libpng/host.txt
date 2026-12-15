@@ -1,0 +1,5 @@
+hub_port=1 source=d501839483b645ebe2849a779d669c395e2e97018f399c975852b3ad4774f2bc system=Darwin release=24.1.0 machine=arm64 arch=aarch64
+library=libpng version=1.6.58
+case=truncated status=rejected before_pixels=6 after_pixels=0
+case=valid status=accepted before_pixels=6 after_pixels=6
+hub_end=ok

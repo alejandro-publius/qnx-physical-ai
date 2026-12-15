@@ -1,0 +1,6 @@
+hub_port=1 source=f94a714220be94da52957685fba5ea8a258fe0ed7e239db90b2263b8d482a786 system=Darwin release=24.1.0 machine=arm64 arch=aarch64
+library=zlib version=1.2.12
+case=truncated status=Z_BUF_ERROR before_bytes=12 after_bytes=0
+case=valid status=Z_STREAM_END before_bytes=18 after_bytes=18
+case=corrupt_tail status=Z_DATA_ERROR before_bytes=12 after_bytes=0
+hub_end=ok

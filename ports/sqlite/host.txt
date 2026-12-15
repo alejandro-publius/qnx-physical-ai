@@ -1,0 +1,7 @@
+hub_port=1 source=41ed384a3e46a7666136590168a96ea19b63394aea05d0050803dd9499544728 system=Darwin release=24.1.0 machine=arm64 arch=aarch64
+library=sqlite version=3.43.2
+case=baseline status=SQLITE_CONSTRAINT_NOTNULL events=1 readings=0 orphans=1 complete=0
+case=rollback status=SQLITE_CONSTRAINT_NOTNULL events=0 readings=0 orphans=0 complete=0
+case=retry status=SQLITE_OK events=1 readings=1 orphans=0 complete=1
+case=redelivery status=SQLITE_CONSTRAINT_PRIMARYKEY events=1 readings=1 orphans=0 complete=1
+hub_end=ok

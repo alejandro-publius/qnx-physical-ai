@@ -15,21 +15,21 @@ function mountPlayground(model,resolveArchive,settings,kit){
   function renderHero(a,b){
     let title,lead;
     if(key==='miss'&&!a.why){
-      title='This write passes. Will the others?';
-      lead='This version deliberately skips one error check. Scan all writes to find the transfer that gets through.';
+      title='This write passes';
+      lead='This client skips one error check. Scan all writes to find the unhandled failure.';
     }else if(key==='changed'){
-      title=a.first?'The first wrong byte is at write '+txt(a.first)+'.':'The fault masks a later error.';
+      title=a.first?'First incorrect byte at write '+txt(a.first):'The client stopped before the incorrect byte';
       lead=a.first?'The program tries to print “?” instead of “!”. Its exit code can still look correct. Compare the bytes or scan every write.':
         'Both programs stopped before the wrong character. Run the full scan to test the rest of the message.';
     }else if(a.later){
-      title='One failed write. '+txt(a.later)+' more '+(a.later===1?'attempt.':'attempts.');
-      lead=(a.row.exit?'Both clients report an error. Only the repair stops at the rejected write.':
-        'The '+(key==='miss'?'deliberately flawed client':key==='stock'?'original sample':'client')+' reports success. The repair stops at write '+txt(at)+', cleans up and reports failure.');
+      title='The client attempted '+txt(a.later)+(a.later===1?' more write':' more writes')+' after a failure';
+      lead=(a.row.exit?'Both clients report an error. Only the fixed client stops at the rejected write.':
+        'The '+(key==='miss'?'client with a missing check':key==='stock'?'original sample':'client')+' exits 0. The fixed client stops at write '+txt(at)+', cleans up and reports failure.');
     }else if(a.why){
-      title='The final write failed silently.';
+      title='The client missed the final write failure';
       lead='There are no later writes to count. Check the exit status to see which client detected the fault.';
     }else{
-      title='Both clients passed this case.';
+      title='Both clients passed this case';
       lead='They stopped on the failed transfer, cleaned up once and returned an error. Change the position or scan the entire sequence.';
     }
     set('Title',title);set('Lead',lead);
@@ -62,7 +62,7 @@ function mountPlayground(model,resolveArchive,settings,kit){
     $('Steps').replaceChildren(...steps);
     set('Focus','Write '+txt(at)+' · '+['data','enable high','enable low'][n%3]);
     set('Rejected',hex(a.row.byte)+' rejected');
-    set('Caption','Clean transfer sequence · Select any byte to fail it and rerun both C clients.');
+    set('Caption','Select a byte to reject that write and rerun both C clients.');
   }
   function renderRow(t){
     const r=t.row,el=elem('div');
@@ -105,7 +105,7 @@ function mountPlayground(model,resolveArchive,settings,kit){
     renderHero(...rows);renderTrace(rows[0]);
     $('Results').replaceChildren(...rows.map(renderRow));
     renderEvidence(rows);
-    set('Fix',repairs[key]==='guard'?'The repaired client guards every transfer, preserves the intended text and stops at the first error. The exercise uses a deliberately altered sample.':
+    set('Fix',repairs[key]==='guard'?'The fixed client checks every transfer, preserves the intended text, and stops at the first error. This example uses a modified sample.':
       'The repair propagates errors from the low-level transfer to main. It calls cleanup once, even if rendering failed. The patch applies to the original sample at 4d3db29.');
     set('Code',model.patches[repairs[key]].text);
   }
@@ -121,7 +121,7 @@ function mountPlayground(model,resolveArchive,settings,kit){
   function cancelScan(){
     scanToken++;
     if(busy)$('Summary').hidden=true;
-    busy=false;set('Scan','Scan all 7,794 writes →');
+    busy=false;set('Scan','Scan all 7,794 writes');
   }
   function scanned(result,appCount,serviceCount){
     const [a,b]=result.results;
@@ -159,7 +159,7 @@ function mountPlayground(model,resolveArchive,settings,kit){
       });
       if(current()&&result)scanned(result,appCount,serviceCount);
     }catch(e){if(current()){set('Heading','Scan interrupted');set('Description',e.message);$('Progress').hidden=true}}
-    finally{if(current()){busy=false;set('Scan','Scan all 7,794 writes →')}}
+    finally{if(current()){busy=false;set('Scan','Scan all 7,794 writes')}}
   }
   function remember(r){
     previous.set(r.id,r);
@@ -171,7 +171,7 @@ function mountPlayground(model,resolveArchive,settings,kit){
       const f=e.target.files[0];e.target.value='';if(!f)return;
       const ticket=++fileToken;
       try{
-        if(f.size<=0||f.size>65536)throw Error('Choose one JSON result under 64 KiB.');
+        if(f.size<=0||f.size>65536)throw Error('Select a JSON file up to 64 KiB.');
         const packet=JSON.parse(await f.text());
         const isCase=packet?.schema==='hub.playground.case/1';
         const result=isCase?{request:verifyCase(engine,packet),summary:'Replayed all eight observations in this browser.'}:
@@ -182,7 +182,7 @@ function mountPlayground(model,resolveArchive,settings,kit){
         const from=isCase?'':issued?' · Matches a case saved here.':' · Separate request replayed.';
         show(result.summary+from+' Authorship is unverified.');
         if(issued&&r.id===waiting&&!isCase)set('Pending','Matched case '+r.id.slice(0,10)+' · '+result.summary);
-      }catch(e){if(ticket===fileToken)show('Could not open result. '+(e instanceof SyntaxError?'Choose valid JSON.':e.message)+' The current case is unchanged.',true)}
+      }catch(e){if(ticket===fileToken)show('Could not open the file. '+(e instanceof SyntaxError?'Select a valid JSON file.':e.message)+' The current case is unchanged.',true)}
     };
     $('Policy').onchange=e=>select(e.target.value,initial[e.target.value],0);
     $('At').onchange=e=>select(key,Number(e.target.value),end);
@@ -195,7 +195,7 @@ function mountPlayground(model,resolveArchive,settings,kit){
     $('Evidence').onclick=()=>{
       const hide=!$('Logs').hidden;
       $('Logs').hidden=hide;$('Evidence').setAttribute('aria-expanded',String(!hide));
-      set('Evidence',hide?'Inspect measurements ↓':'Hide measurements ↑');if(!hide)$('Logs').scrollIntoView({block:'nearest'});
+      set('Evidence',hide?'View logs':'Hide logs');if(!hide)$('Logs').scrollIntoView({block:'nearest'});
     };
     $('Diff').onclick=()=>{
       const hide=!$('Code').hidden;$('Code').hidden=hide;$('Diff').setAttribute('aria-expanded',String(!hide));
@@ -237,10 +237,10 @@ function mountPlayground(model,resolveArchive,settings,kit){
       }
       render();controls();$('Body').hidden=false;$('Kit').disabled=$('Replay').disabled=$('Open').disabled=false;
     }catch(e){
-      set('Title','The live test could not start.');
+      set('Title','The browser test could not start');
       set('Lead',e.message);
       $('Open').disabled=true;
-      const link=elem('a','Inspect the recorded experiment instead →');link.href='#regression';
+      const link=elem('a','View recorded results');link.href='#regression';
       $('Message').hidden=false;$('Message').replaceChildren(link);
     }
   }

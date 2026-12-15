@@ -64,8 +64,8 @@ function sign() {
     '" data-step="' + i + '" aria-label="Message ' + (i+1) + ', original ' + old[j] + ', corrected ' + fixed[j] +
     '" aria-pressed="' + (i === current) + '"><span>' + (i+1) + '</span><b>' + old[j] +
     '</b><b>' + fixed[j] + '</b></button>').join('');
-  view.innerHTML = title('Mobility &nbsp; / &nbsp; Recorded QNX messages', 'Both signs finish at 14.',
-    'Only one showed the right platform throughout the trip. Step through the replies and keep the smallest test that catches the error.') +
+  view.innerHTML = title('Mobility &nbsp; / &nbsp; Recorded QNX messages', 'Replay a station display error',
+    'Both displays end on platform 14. At message 5, the original display shows platform 9 instead of 12. Compare the replies and download a regression test.') +
     '<div class="layout"><div class="panel"><div class="rail"><h2>' + (small ? 'Three-message replay' : 'Station display') +
     '</h2>' + (small ? '<span class="tag">Host model</span>' : bootChoice()) +
     '</div><div class="boards">' +
@@ -73,14 +73,14 @@ function sign() {
     board('Corrected', fixed[index], bad ? 'Held last valid sign' : 'Matches reference', false) +
     '</div><div class="timeline"><div class="labels"><span>Message</span><b>Original</b><b>Corrected</b></div>' + steps +
     '</div><div class="rail bottom"><button id="reduce">' + (small ? 'Restore full recording' : 'Reduce to 3 messages') +
-    '</button><button id="fault">Jump to fault ↗</button></div></div><aside>' +
+    '</button><button id="fault">Jump to fault</button></div></div><aside>' +
     note('Message ' + (current+1) + ' &nbsp; / &nbsp; Input ' + value, 'Generation ' + epoch + ' · Update ' + seq, message) +
     note('Host analysis', masked + ' failures end correctly',
       'The original fails ' + failing + ' of 255 ways to keep messages in order. Looking at the final answer catches only ' +
       (failing-masked) + '. The corrected receiver passes all 255.') +
     '<p><button id="guard">Download 3-message test</button></p>' +
-    '<p><a href="/receiver.html">Test six more receiver faults →</a></p>' +
-    '<p><a href="/#workflow/mailbox-pair/1.0.0">Inspect the QNX mailbox release →</a></p>' +
+    '<p><a href="/receiver.html">View receiver tests</a></p>' +
+    '<p><a href="/#workflow/mailbox-pair/1.0.0">View QNX mailbox release</a></p>' +
     '</aside></div>' + (small ? '<p class="source">Derived from messages 4–6. Only the full eight-message trace ran on the recorded guest.</p>' : citation()) +
     '<details><summary>Check another receiver’s eight replies</summary><p>Paste one platform number per line, or separate them with spaces. This compares values only. No program is uploaded.</p>' +
     '<div class="entry"><input id="answers" aria-label="Receiver replies" value="' + run.legacy.join(' ') + '" maxlength="128">' +
@@ -106,15 +106,15 @@ function monitor() {
   const { held, sample } = data.twins[device][scenario];
   const bad = held.filter(Boolean).length;
   const labels = {monitor: 'Bedside monitor', robot: 'Lab robot', scanner: 'Scanner', sequencer: 'Sequencer'};
-  view.innerHTML = title('Medical &amp; life sciences &nbsp; / &nbsp; Synthetic playback', 'Would you trust this update?',
-    'A familiar number can arrive from the wrong connection. Check the source and sequence before displaying it.') +
+  view.innerHTML = title('Medical &amp; life sciences &nbsp; / &nbsp; Synthetic playback', 'Verify simulated device updates',
+    'Select a device and a scenario to see which updates the receiver accepts. It checks each update’s source and sequence number.') +
     '<div class="layout"><div class="panel"><div class="rail"><select aria-label="Instrument" id="device">' +
     Object.entries(labels).map(([id,text]) => '<option value="' + id + '"' + (device === id ? ' selected' : '') + '>' + text + '</option>').join('') +
     '</select><div class="choices">' + ['clean','incident','burst'].map((s,i) =>
       pill('scenario',s,['Clean','Fault','Burst'][i],scenario === s)).join('') +
     '</div><div class="counter"><b>' + (120-bad) + '<small> / 120</small></b><span>Updates accepted</span></div>' +
     '<div class="dots" aria-hidden="true">' + held.map(withheld => '<i class="' + (withheld?'hold':'') + '"></i>').join('') +
-    '</div><div class="rail bottom"><b>' + bad + ' withheld</b><a href="/twins.html#' + device + '">Open 3D twin ↗</a></div></div>' +
+    '</div><div class="rail bottom"><b>' + bad + ' withheld</b><a href="/twins.html#' + device + '">View 3D model</a></div></div>' +
     '<aside>' + note('Frame ' + sample.expectedSeq, labels[device], sample.detail) +
     note('Receiver rule', 'Check identity first', 'Expected ' + sample.expectedSource + ' / ' + sample.expectedSeq +
       '. Received ' + (sample.observedSource ? sample.observedSource + ' / ' + sample.observedSeq : 'nothing') +
@@ -126,8 +126,8 @@ function monitor() {
 function light() {
   const trace = data.light[mode], reading = measure(trace);
   const hex = values => values.map(v => v.toString(16).toUpperCase().padStart(2, '0')).join(' ');
-  view.innerHTML = title('Sensor interface &nbsp; / &nbsp; Recorded chip data', 'The setting changes the reading.',
-    'Switch between two public light sensor captures. The same conversion rule cannot be applied to both.') +
+  view.innerHTML = title('Sensor interface &nbsp; / &nbsp; Recorded chip data', 'Compare BH1750 readings',
+    'Compare a fixed conversion with the settings recorded in each light sensor capture.') +
     '<div class="layout"><div class="panel"><div class="rail"><h2>BH1750</h2><div class="choices">' +
     pill('mode',0,'H / 69',mode===0) + pill('mode',1,'H2 / 254',mode===1) +
     '</div></div><div class="boards">' +
@@ -153,14 +153,14 @@ function ipc() {
     return '<div class="timing"><div class="rail"><b>' + (i?'One-way pulse':'Message round trip') + '</b><span>' + range +
       ' over limit</span></div>' + line('p99',r.p99_ns) + line('Max',r.max_ns) + '</div>';
   });
-  view.innerHTML = title('QNX native IPC &nbsp; / &nbsp; Recorded timing', 'When a passing p99 hides a miss.',
-    'Test a budget against 500 message round trips and 500 pulse deliveries per boot. Each operation has its own timing distribution.') +
+  view.innerHTML = title('QNX native IPC &nbsp; / &nbsp; Recorded timing', 'Check IPC timing limits',
+    'Set a limit and compare p99 with the longest recorded time. Each boot includes 500 message round trips and 500 pulse deliveries.') +
     '<div class="layout"><div class="panel"><div class="rail"><h2>Mailbox timing</h2>' + bootChoice() +
     '</div><div class="limit"><label for="limit">Budget <b>' + budget + ' µs</b></label><input type="range" id="limit" min="5" max="260" step="1" value="' + budget +
-    '"></div>' + rows.join('') + '</div><aside>' + note('Read the evidence','How many were late?',
+    '"></div>' + rows.join('') + '</div><aside>' + note('Results','Operations over the limit',
       'The 99th percentile is sample 495 in sorted order. If it passes but the maximum fails, between one and five samples were late. Only summary statistics were saved.') +
-    note('Use in Hub', 'Keep this p99 budget', 'Export a recipe for a fresh QNX 8 runner. The budget applies to p99 only.',
-      '<button id="recipe">Save recipe</button>') + '</aside></div>' + citation();
+    note('Workflow', 'Reuse this limit', 'Export the workflow to run it on QNX 8. The limit applies only to p99.',
+      '<button id="recipe">Export workflow</button>') + '</aside></div>' + citation();
   $('limit').oninput = e => {
     budget = Number(e.target.value);
     const panel = view.querySelectorAll('.timing');

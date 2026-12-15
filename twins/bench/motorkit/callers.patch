@@ -1,0 +1,59 @@
+diff --git a/adafruit-dc-stepper-hat/c/lib/motor_kit.c b/adafruit-dc-stepper-hat/c/lib/motor_kit.c
+index bb4f82163728..ddbcffa1d263 100644
+--- a/adafruit-dc-stepper-hat/c/lib/motor_kit.c
++++ b/adafruit-dc-stepper-hat/c/lib/motor_kit.c
+@@ -115,9 +115,14 @@ int motor_kit_init(motor_kit_t *motor_kit, int i2c_bus, int i2c_addr,
+  */
+ void motor_kit_destroy(motor_kit_t *motor_kit) {
++  (void)motor_kit_destroy_checked(motor_kit);
++}
++
++int motor_kit_destroy_checked(motor_kit_t *motor_kit) {
+   if (motor_kit == NULL) {
+-    return;
++    return EINVAL;
+   }
+-  pwm_driver_pca9685_destroy(&motor_kit->driver);
++  int status = pwm_driver_pca9685_destroy_checked(&motor_kit->driver);
+   memset(motor_kit, 0, sizeof(*motor_kit));
++  return status;
+ }
+
+diff --git a/adafruit-dc-stepper-hat/c/motor/adafruit-dc-hat.c b/adafruit-dc-stepper-hat/c/motor/adafruit-dc-hat.c
+index 861220500e1b..235d01a868b9 100644
+--- a/adafruit-dc-stepper-hat/c/motor/adafruit-dc-hat.c
++++ b/adafruit-dc-stepper-hat/c/motor/adafruit-dc-hat.c
+@@ -77,5 +77,4 @@ int main(int argc, char *argv[]) {
+   printf("Releasing motor\n");
+   motor_kit_dc_release(&motor_kit, motor);
+-  motor_kit_destroy(&motor_kit);
+-  return 0;
++  return motor_kit_destroy_checked(&motor_kit) != EOK;
+ }
+diff --git a/adafruit-dc-stepper-hat/c/public/motor_kit/motor_kit.h b/adafruit-dc-stepper-hat/c/public/motor_kit/motor_kit.h
+index 39535b1fad8a..5935deb7c165 100644
+--- a/adafruit-dc-stepper-hat/c/public/motor_kit/motor_kit.h
++++ b/adafruit-dc-stepper-hat/c/public/motor_kit/motor_kit.h
+@@ -74,4 +74,11 @@ int motor_kit_init(motor_kit_t *motor_kit, int i2c_bus, int i2c_addr, int freq);
+ void motor_kit_destroy(motor_kit_t *motor_kit);
+
++/**
++ * @brief Destroy the motor kit and report the I2C cleanup result.
++ * @note The kit is invalid after this call, even if cleanup failed.
++ * @return The bus cleanup status, or EINVAL for a null kit.
++ */
++int motor_kit_destroy_checked(motor_kit_t *motor_kit);
++
+ /**
+  * @brief Init a stepper motor owned by the provided motor kit.
+diff --git a/adafruit-dc-stepper-hat/c/stepper/adafruit-stepper-hat.c b/adafruit-dc-stepper-hat/c/stepper/adafruit-stepper-hat.c
+index 0c3ca460ce9c..66aaa3dc3272 100644
+--- a/adafruit-dc-stepper-hat/c/stepper/adafruit-stepper-hat.c
++++ b/adafruit-dc-stepper-hat/c/stepper/adafruit-stepper-hat.c
+@@ -98,5 +98,4 @@ int main(int argc, char *argv[]) {
+   motor_kit_stepper_release(&motor_kit, &motor_kit.stepper1);
+
+-  motor_kit_destroy(&motor_kit);
+-  return 0;
++  return motor_kit_destroy_checked(&motor_kit) != EOK;
+ }

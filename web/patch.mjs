@@ -70,10 +70,10 @@ function paint() {
   text('native',report.guestError?'Local run rejected · using bundled recording':
     run.target==='qnx'?(run.provenance==='local'?'Local recording':'QEMU · 168 observations')+' · simulated bus':'Host · simulated bus');
   text('stage',sample.name + '  /  ' + labels[selected]);
-  text('return-path','View path for ' + sample.name + ' ↑');
-  text('answer', failed ? passed(picked) ? 'The application reported the failure.' :
-    'The close failed. The app reported success.' : 'The application exited cleanly.');
-  text('swap-name', selected==='checked' ? 'Compare with ' + labels[previous] : 'Show wrapper fix');
+  text('return-path','View return path for ' + sample.name);
+  text('answer', failed ? passed(picked) ? 'The app reported the failed close' :
+    'The app reported success after a failed close' : 'The app exited cleanly');
+  text('swap-name', selected==='checked' ? 'Compare with ' + labels[previous] : 'View wrapper fix');
   text('score',hits(selected)+' of '+report.samples.length+(failed?' reported the error':' exited cleanly'));
   el('bars').replaceChildren(...report.samples.map(s=>node('i','',passed(at(selected,s.id))?'pass':'fail')));
   el('chain').replaceChildren();
@@ -87,10 +87,10 @@ function paint() {
     wrapper ? link('pca9685.c',119,'pca9685.c:119') : link(sample.file,sample.line,'Call · L'+sample.line),
     picked.result==='caller'?'miss':'');
   step('04  /  Program','exit ' + picked.exit,link(sample.file,sample.line,'Original main'),passed(picked)?'hit':'miss');
-  text('explain', !failed ? 'The same program ran with a successful close. Switch to Forced error to test the failure path.' :
-    picked.result==='library' ? 'The library returned zero. Even a caller checking every return value would miss this failure.' :
-    picked.result==='caller' ? (wrapper ? 'The wrapper discarded the error code (−4). A supervisor watching the program’s exit code would see success.' :
-      'The application ignored the cleanup result and returned zero. The error stopped at the call site.') :
+  text('explain', !failed ? 'The same program ran with a successful close. Select Forced error to view the failure path.' :
+    picked.result==='library' ? 'The library returned 0, so the caller could not detect the failure.' :
+    picked.result==='caller' ? (wrapper ? 'The wrapper discarded cleanup error −4. The program exited 0, so a supervisor would see success.' :
+      'The app ignored the cleanup result and exited 0.') :
     (wrapper ? 'The checked wrapper passed −4 to the controller. The controller returned 1 so a supervisor can see the failure.' :
       'The program checked the nonzero cleanup result and returned 1. A supervisor can see the failure.'));
   const head=node('tr','');
@@ -166,7 +166,7 @@ el('repeat').onclick=async()=>{
     const data=await api('/run',true);
     fresh=true;
     show(data);
-    message('Completed 168 host runs. All expected failures and clean controls reproduced.');
+    message('All 168 host runs matched the expected results.');
   } catch(e) { message(e.message+' The previous results remain on screen.',true); }
   finally { el('repeat').disabled=false; }
 };
@@ -201,9 +201,9 @@ el('import').onchange=async e=>{
   const f=e.target.files[0]; e.target.value='';
   if(!f)return;
   try {
-    if(f.size>32000)throw Error('Select a review.json smaller than 32 KB.');
+    if(f.size>32000)throw Error('Select a review.json file up to 32 KB.');
     accept(JSON.parse(await f.text()),'Imported result');
-  }catch(err){text('review-error','Result rejected. '+(err instanceof SyntaxError?'Choose a valid review.json.':err.message)+' Earlier results are unchanged.')}
+  }catch(err){text('review-error','Result rejected. '+(err instanceof SyntaxError?'Select a valid review.json file.':err.message)+' Earlier results are unchanged.')}
 };
 try {show(await api());message('');}
 catch(e) {message('Could not verify the recording. '+e.message,true);}

@@ -1,0 +1,6 @@
+hub_port=1 source=e21aaab6044aaa9e0041c3593748bdac7c614f00c16210e9de6dce1191ab2637 system=Darwin release=24.1.0 machine=arm64 arch=aarch64
+library=curl version=8.7.1
+case=relative status=CURLUE_OK before_path=/board.bin after_path=/firmware/v2/board.bin
+case=root status=CURLUE_OK before_path=/board.bin after_path=/board.bin
+case=parent status=CURLUE_OK before_path=/stable/board.bin after_path=/firmware/stable/board.bin
+hub_end=ok

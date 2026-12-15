@@ -12,7 +12,7 @@ Move to Last write. No later writes remain, so the two reporting versions look t
 
 ## 2. Reproduce a selected case on your host
 
-Use Download patch + test. Extract to a fresh directory. From there run the commands below with Node.js 22.14+, Git and a C11 compiler named cc on macOS or Linux. No package installation or QNX SDK is needed for the host test. Only compile trusted C files. This is a local build and execution, with no sandbox provided by the kit.
+Select **Download test kit**. Extract to a fresh directory. From there run the commands below with Node.js 22.14+, Git and a C11 compiler named cc on macOS or Linux. No package installation or QNX SDK is needed for the host test. Only compile trusted C files. This is a local build and execution, with no sandbox provided by the kit.
 
 ~~~sh
 node run.mjs
@@ -21,7 +21,7 @@ node run.mjs --review return.json
 
 The downloaded case supplies request.json and change.patch. The runner compares the patch with the expected change, applies the same bytes to pinned source files in a temporary folder, checks fixed.c and compiles the selected client. Each of the four checks runs in a fresh process. A successful run returns 0, a behavior mismatch returns 1 and invalid input or compilation failure returns 2. Output files are created exclusively. Choose a new --out filename for each additional run.
 
-Choose Open result in the page. Select return.json. The reviewer recomputes the four outcomes instead of trusting a pass flag. It also accepts a failed run. It checks the case identifier if this tab issued the request. In a fresh tab it treats imported results as saved evidence. These checks do not establish the identity of the author.
+Select **Open report**. Select return.json. The reviewer recomputes the four outcomes instead of trusting a pass flag. It also accepts a failed run. It checks the case identifier if this tab issued the request. In a fresh tab it treats imported results as saved evidence. These checks do not establish the identity of the author.
 
 ## 3. Catch the false fix
 
@@ -53,7 +53,7 @@ node verify.mjs --guest run native.json
 
 This chooses a new schedule from the request. One normal run, one rejected transfer, one service exit before cleanup and one combined fault run for each of three implementations give 12 rows. The Mac helper needs MAC_QNX set to its installation directory. The standalone Linux route uses bash linux-guest.sh run in the middle.
 
-Open native.json with **Open result** in the issuing tab. The viewer checks the request, compiler, kernel, CPU count, ordered outcomes, executable hashes and the observer that scheduled the test. A duplicate return cannot consume the same active request twice. Choose **Save this replay** while viewing that write. A second browser can rerun the comparison without an SDK. A previously saved return is labeled as a replay. Host and guest JSON files contain no source code.
+Open native.json with **Open report** in the issuing tab. The viewer checks the request, compiler, kernel, CPU count, ordered outcomes, executable hashes and the observer that scheduled the test. A duplicate return cannot consume the same active request twice. Choose **Save replay** while viewing that write. A second browser can rerun the comparison without an SDK. A previously saved return is labeled as a replay. Host and guest JSON files contain no source code.
 
 At write 194, the service rejects byte 0x2D. The cleanup-only control reports success. The deferred control reports an error. Both issue 7,600 further writes. The stopping version attempts 194 writes in total, reports the error and attempts cleanup exactly once.
 

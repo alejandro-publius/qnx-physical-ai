@@ -17,7 +17,7 @@ async function checkReplayIsolation(p,prefix){
  };
  assert.equal(await field('lcd-replay'),'194/write');
  assert.deepEqual(JSON.parse(Buffer.from(await field('lcd-native'),'base64')),JSON.parse(example));
- await p.click('#tabs a[href="#restart"]');
+ await p.click('#viewPicker > summary');await p.click('#tabs a[href="#restart"]');
  await p.selectOption('#r-boot','1');
  await p.selectOption('#r-path','QC');
  await reopen('#r-share','recovery');
@@ -26,7 +26,7 @@ async function checkReplayIsolation(p,prefix){
  assert.equal(await p.inputValue('#r-path'),'QC');
  assert.equal(await field('lcd-replay'),'','Recovery export retained an LCD selection');
  assert.ok(!(await field('lcd-native')),'Recovery export retained an LCD result');
- await p.click('#tabs a[href="#samples"]');
+ await p.click('#viewPicker > summary');await p.click('#tabs a[href="#samples"]');
  await p.click('#wJump');
  await p.waitForSelector('#wOutcomes b');
  assert.equal(await p.inputValue('#wAt'),'44');
@@ -46,7 +46,7 @@ async function test(browser,name,width){
  const label=id=>p.innerText('#w'+id),click=id=>p.click('#w'+id);
  const fits=async()=>assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('#writes button,#writes .w-card,#writes .w-columns,#writes pre,#tabs')]
   .filter(n=>n.clientWidth && n.scrollWidth>n.clientWidth+3).map(n=>[n.id,n.scrollWidth,n.clientWidth])),[]);
- await p.goto(src);await click('Jump');await p.waitForSelector('#wOutcomes b');
+ await p.goto(src+'#samples');await click('Jump');await p.waitForSelector('#wOutcomes b');
  assert.match(await label('Title'),/7,750/);assert.match(await label('Origin'),/2 AND 4/);
  await fits();await click('View');assert.match(await label('Raw'),/L35   stop 44 0 LCD 44/);await fits();await click('Hide');
  for(const [scenario,returns] of [['clean',['0','0','0']],['close',['1','1','1']],['dual',['1','1','1']]]){

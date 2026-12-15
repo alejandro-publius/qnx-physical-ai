@@ -1,8 +1,8 @@
 <main id="restart" hidden aria-labelledby="r-title">
  <div class="r-head">
   <div><div class="label">QNX 8 &nbsp; / &nbsp; Queue recovery</div>
-   <h1 id="r-title">Did my order survive?</h1>
-   <p id="r-lede">One packing order. Two lost replies. Three ways to save it.</p>
+   <h1 id="r-title">Compare queue recovery policies</h1>
+   <p id="r-lede">The client retried the same order after two lost replies. Compare how each policy recorded the job.</p>
   </div>
   <label class="q-boot"><span id="r-badge">QNX 8.0.0 · x86_64 QEMU</span>
    <select id="r-boot" aria-label="Recording"><option value="0">Boot 1 · Order 042 · 2 CPUs</option><option value="1">Boot 2 · Order 137 · 1 CPU</option></select>
@@ -12,45 +12,45 @@
  <div class="r-panel">
   <div class="r-monitor"><span id="r-led">Recorded QNX messages</span><span id="r-coords"></span></div>
   <div id="r-cards" aria-live="polite"></div>
-  <div class="r-strip"><button type="button" id="r-play">▶ Replay exits</button><div id="r-steps" role="group" aria-label="Recorded attempts"></div></div>
+  <div class="r-strip"><button type="button" id="r-play">Replay exits</button><div id="r-steps" role="group" aria-label="Recorded attempts"></div></div>
   <div class="r-explain" id="r-explain"></div>
  </div>
  <div id="r-picker">
   <div class="r-shortcuts" role="group" aria-label="Choose a failure">
    <button data-case="TQC">Both failures</button><button data-case="IC">Lost order</button><button data-case="QC">Duplicate</button><button data-case="TC">Partial write</button><button data-case="C">No fault</button>
   </div>
-  <div class="r-export"><button id="r-share">Save replay</button><button id="r-test" class="r-action">Test your C change ↓</button></div>
+  <div class="r-export"><button id="r-share">Save replay</button><button id="r-test" class="r-action">View test steps</button></div>
  </div>
  <section class="r-section" aria-labelledby="r-sub">
-  <div class="r-line"><div><h2 id="r-sub">Does the fix hold across 85 sequences?</h2><p id="r-about">Each column is one sequence of up to three exits, followed by a reply.</p></div>
+  <div class="r-line"><div><h2 id="r-sub">Results for 85 sequences</h2><p id="r-about">Each column is one sequence of up to three exits, followed by a reply.</p></div>
   <select id="r-path" aria-label="Select an exact sequence"></select></div>
   <div id="r-matrix"></div>
   <div class="r-line"><div class="r-key"><span>One correct job</span><span>Missing</span><span>Duplicate</span></div><span id="r-pick"></span></div>
   <p class="r-detail"><b>I</b> Before the job &nbsp; · &nbsp; <b>T</b> After 7 of 16 bytes &nbsp; · &nbsp; <b>Q</b> After the job &nbsp; · &nbsp; <b>R</b> Before reply &nbsp; · &nbsp; <b>C</b> Reply received</p>
-  <details id="r-source"><summary>Inspect the actual process records</summary>
+  <details id="r-source"><summary>View process logs</summary>
    <p id="r-sourcelabel"></p><div id="r-rowdata"></div>
    <p>Each tuple holds the process ID, exit code, application reply, transport error, count for that order ID, tail bytes and complete records. Exit 64 means a known ID was found before another interrupted reply. A negative reply means no application response.</p>
    <p>After the final reply, two extra workers try a conflicting payload and a distinct order. The last four numbers count a previous job, the requested job, a conflicting job and the distinct job. A passing row ends in 1,1,0,1.</p>
-   <button id="r-note">Save this review</button>
+   <button id="r-note">Save review</button>
   </details>
-  <details><summary>What changed in C?</summary>
+  <details><summary>Changes to the C code</summary>
    <p>A separate “seen” flag creates a gap. Write it first and a retry can skip missing work. Write it last and a retry can add the same job twice. The repair stores the order ID and payload together. The receiver checks complete work records after each restart. The bundled repair is shown here.</p>
    <pre id="r-code"></pre>
    <p>Each worker opens the same temporary file. It trims only an incomplete tail. A malformed complete record stops the test. The queue is the work itself. This experiment covers process exit with a surviving filesystem, a single writer and a bounded log. It cannot establish recovery from power loss, physical printing, timing guarantees or concurrent writes.</p>
   </details>
  </section>
  <section class="r-section" id="r-run" aria-labelledby="r-runhead" tabindex="-1">
-  <div class="r-line"><div><div class="label">Code review &nbsp; / &nbsp; Portable C</div><h2 id="r-runhead">Try a change. Bring back the result.</h2></div><button id="r-kit" class="r-action">Download test kit ↓</button></div>
+  <div class="r-line"><div><div class="label">Code review &nbsp; / &nbsp; Portable C</div><h2 id="r-runhead">Test a change on your host</h2></div><button id="r-kit" class="r-action">Download test kit</button></div>
   <div class="r-cols">
    <div><h3>1 &nbsp; Run the selected sequence</h3><p>Extract the kit and open a terminal there. Use macOS or Linux, Node.js 22.14+ and a C11 compiler named cc. Only compile trusted code.</p><pre id="r-command"></pre></div>
-   <div><h3>2 &nbsp; Catch a regression</h3><p>In a fresh copy, try a version that writes the job first. Replace late.h with your own header to test a change. Every full run covers 85 sequences.</p><pre>node check.mjs --candidate late.h</pre></div>
+   <div><h3>2 &nbsp; Check for regressions</h3><p>In a fresh copy, try a version that writes the job first. Replace late.h with your own header to test a change. Every full run covers 85 sequences.</p><pre>node check.mjs --candidate late.h</pre></div>
   </div>
-  <div class="r-import"><button id="r-open">Open result</button><input type="file" hidden id="r-file" accept=".json,.txt,.log"><span id="r-verified" role="status">Choose recovery.json from a host run or a QNX guest log from the kit. Files stay on this device.</span></div>
+  <div class="r-import"><button id="r-open">Open report or log</button><input type="file" hidden id="r-file" accept=".json,.txt,.log"><span id="r-verified" role="status">Choose recovery.json from a host run or a QNX guest log from the kit. Files stay on this device.</span></div>
   <details><summary>Run on QNX 8 and check the evidence</summary>
    <p>Download the kit. Run <code>node verify.mjs</code> to compare the supplied boots and <code>node stage.mjs build-42 42</code> to prepare a fresh experiment. The README explains building with qcc and running on x86_64 QEMU.</p>
    <p>Both recordings use the same binary. The second changes the ID, reverses the test order and uses a single virtual CPU. The QNX client calls MsgSend. A fresh receiver uses MsgReceive and exits at a chosen checkpoint or calls MsgReply. The portable exercise uses pipes. Edited source requires new target evidence.</p>
    <pre id="r-digests"></pre>
   </details>
  </section>
- <div class="r-foot"><a href="#queue">See the original I²C failure →</a><button id="r-learn">Download the three-minute tutorial ↓</button></div>
+ <div class="r-foot"><a href="#queue">View I²C queue replay</a><button id="r-learn">Download tutorial</button></div>
 </main>

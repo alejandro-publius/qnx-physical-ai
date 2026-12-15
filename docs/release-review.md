@@ -1,12 +1,23 @@
-# From a wrong reply to a regression test
+# Turn a wrong reply into a regression test
 
-From the unpacked Hub directory, run `node hub.mjs serve` with Node 22.14+ on macOS or Linux. Use a C11 compiler named `cc`, Bash and Git for the checks below.
+From the QNX Hub directory, run `node hub.mjs serve` with Node.js 22.14 or later on macOS or Linux. The checks use Bash, Git, and a C11 compiler named `cc`.
 
-1. Open [Release replay](http://127.0.0.1:4173/release.html). Select **Jump to fault**. At message five the old sign shows 9 when a rider should see 12. Both versions finish on 14. Compare the two archived QNX 8 x86_64 QEMU boots, then reduce the fault to three messages.
+## Find the wrong reply
+
+1. Open [Release replay](http://127.0.0.1:4173/release.html). Select **Jump to fault**. At message 5 the original sign shows platform 9 instead of 12. Both signs finish at 14. Compare the recordings from two QNX 8 x86_64 QEMU boots, then select **Reduce to 3 messages**. The shorter replay runs on the host.
 2. Open [Receiver tests](http://127.0.0.1:4173/receiver.html). Select **Old sequence accepted**, then **Ends correctly**. This injected fault passes every original case and fails 341 additional cases. A final-value check misses 123 of them.
-3. Choose **Download C kit**. Run the [standalone regression](../runtime/receiver/README.md) against your own adapter. Import its replies using **Check my result**. Files are compared in your browser.
-4. In [Public source review](http://127.0.0.1:4173/#address), inspect `065`. A proposal for the QNX PCA9685 sample uses octal for leading zeros. Hub treats padded inputs as decimal. The upstream maintainer decides which contract to use. A test double intercepted device initialization.
-5. In [the marketplace](http://127.0.0.1:4173/#registry), fork **POSIX baseline**, edit the sample count and choose **Propose change**. A maintainer can inspect the exported JSON through [Change review](http://127.0.0.1:4173/#changes).
+3. Select **Download C kit** and run the [standalone regression](../runtime/receiver/README.md) against your adapter. Select **Check result** to compare the replies in your browser.
+4. In [Public source review](http://127.0.0.1:4173/#address), inspect `065`. The proposed QNX PCA9685 parser reads `065` as octal, which gives 53 in decimal. QNX Hub expects 65. The upstream maintainer decides which format to support. A test double handled device initialization.
+
+## Try a workflow review
+
+Use a separate workflow to practice sharing a change with a maintainer.
+
+1. In [Marketplace](http://127.0.0.1:4173/#registry), open the latest release of **POSIX baseline** and select **Fork**.
+2. Change **Samples per probe**, then select **Propose changes**. Enter a contributor name and a change summary.
+3. Select **Run on host**. Review the results, then select **Download proposal** to save the JSON file.
+4. In the maintainer’s checkout, select [Changes](http://127.0.0.1:4173/#changes). On the **Proposed changes** page, select **Open proposal** and choose the file. For a proposal already listed, select **Review changes**.
+5. Check the proposed version and results. **Accept changes locally** reruns the host checks. If they pass, QNX Hub saves the release and review in this checkout. It doesn’t push to a remote repository.
 
 ## Reproduce the results
 
@@ -21,8 +32,10 @@ node hub.mjs check
 npm test
 ```
 
-The original host replay checks every nonempty subsequence of eight recorded messages. The station fails 96 of 255 cases. It recovers in 84. The expanded suite adds 1,884 cases, including repeats and reordered inputs. Across 2,139 cases the original station fails 1,199 and the corrected program passes all. The platform check runs both modes in 4,278 fresh host processes.
+The host replay checks every nonempty subsequence of eight recorded messages. The original station fails 96 of 255 cases. In 84 of those failures the final sign still shows the correct platform. The expanded suite adds 1,884 cases, including repeats and reordered inputs. Across 2,139 cases the original station fails 1,199 and the corrected program passes all. The platform check runs both modes in 4,278 fresh host processes.
 
 A five-message test optimized for six deliberate C faults missed the original station bug. Including it in the search produced two cases of the same total length that catch all seven faults. Minimality applies only to this test suite and fault set.
 
-The handoff runs three local Git checkouts. A contributor proposes a workflow, a maintainer reruns it, then a downstream checkout installs it and verifies its digest. This rehearses the roles without claiming outside users. The catalog check verifies 18 saved guest reports and generates 26 workflow bundles. For fresh native measurements follow the [QNX runner guide](runner.md).
+`scripts/handoff.mjs` uses three local Git checkouts to simulate a contributor, a maintainer, and a downstream developer. The contributor proposes a workflow, the maintainer reruns it, and the downstream developer installs it and verifies its digest.
+
+The catalog check verifies 18 saved guest reports and generates 26 workflow bundles. For a new run on QNX, follow the [runner guide](runner.md).

@@ -1,0 +1,206 @@
+'use strict';
+// Rehearse the actual generated document. This is a DOM check, not a browser screenshot.
+const {readFileSync} = require('node:fs');
+const {createHash,webcrypto} = require('node:crypto');
+const {pathToFileURL} = require('node:url');
+const assert = require('node:assert/strict');
+const {JSDOM,VirtualConsole} = require('jsdom');
+const original = readFileSync(process.argv[2],'utf8');
+const html = readFileSync(process.argv[3],'utf8');
+const url = pathToFileURL(process.argv[3]).href;
+const sha = s => "'sha256-" + createHash('sha256').update(s).digest('base64') + "'";
+const policy = s => s.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+const [boot, tour] = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+assert.equal(policy(html).replace(sha(tour)+' ',''), policy(original));
+assert.equal(html.replace(policy(html),policy(original)).replace('<script>'+tour+'</script>','').trim(),original.trim());
+assert(policy(html).includes(sha(boot)));
+assert(!/https?:|fetch\(|XMLHttpRequest|localStorage|sessionStorage|indexedDB|\.files\b|\.download\s*=|\beval\(/.test(tour));
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const errors=[],downloads=[],network=[],screens=[],actions=[];
+async function until(fn,label) {
+  for(let i=0;i<300;i++) {
+    if(errors.length)throw errors[0];
+    if(fn())return;
+    await wait(15);
+  }
+  throw Error('Timed out '+label);
+}
+async function open(suffix='', reduced=false, fast=false) {
+  const vc = new VirtualConsole();
+  vc.on('jsdomError',e=>errors.push(e)).on('error',e=>errors.push(e));
+  let dest, mounted;
+  const dom = new JSDOM(html,{url:url+suffix, runScripts:'dangerously', pretendToBeVisual:true, virtualConsole:vc, beforeParse(w) {
+    Object.assign(w,{Response,DecompressionStream,Blob,TextDecoder,TextEncoder,structuredClone,scrollTo(){},scrollBy(){},fetch(u){network.push(u);throw Error('Network')}});
+    Object.defineProperty(w,'crypto',{value:webcrypto});
+    // The embedded challenge replaces the entire workspace body, removing
+    // the script that launched it. Record its bytes as the loader inserts it.
+    const swap=w.Comment.prototype.replaceWith;
+    w.Comment.prototype.replaceWith=function(...nodes) {
+      if(this.data==='entry' && nodes[0]?.tagName==='SCRIPT') mounted=nodes[0].textContent;
+      return swap.apply(this,nodes);
+    };
+    w.HTMLElement.prototype.scrollIntoView=()=>{};
+    w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','')};
+    w.HTMLDialogElement.prototype.close=function(){if(this.open){this.removeAttribute('open');this.dispatchEvent(new w.Event('close'))}};
+    w.HTMLCanvasElement.prototype.getContext=()=>suffix.includes('tool=review') ? {clearRect(){},fillRect(){},strokeRect(){}} : null;
+    w.ResizeObserver=class{observe(){} disconnect(){}};
+    w.matchMedia=q=>({matches:reduced&&q.includes('reduced-motion'),addEventListener(){}});
+    w.URL.createObjectURL=()=>{downloads.push('object URL');return 'blob:offline'};
+    w.URL.revokeObjectURL=()=>{};
+    const timer=w.setTimeout.bind(w);
+    w.setTimeout=(fn,ms,...args)=>timer(fn,fast && fn?.name==='advance' ? 110 : ms,...args);
+    w.document.addEventListener('click',e=>{
+      const target=e.target;
+      if(target.id==='hub-tour')return;
+      if(target.matches('input[type=file],a[download],#ipKit,#ipRunExport,#batch-download'))downloads.push(target.id);
+      if(target.matches('button,summary,a'))actions.push(target.id||target.getAttribute('href')||target.dataset.case||target.textContent);
+      const a=target.closest('a[href]');
+      if(!a)return;
+      const href=a.getAttribute('href');
+      if(href.startsWith('#'))return;
+      e.preventDefault();
+      if(!/^\?tool=(review|workspace)&tour=(play|pause)#(impact|home)$/.test(href))network.push(href);
+      dest=href;
+    },true);
+  }});
+  const w=dom.window,d=w.document,$=s=>d.querySelector(s),ui=id=>$('#hub-tour')?.shadowRoot?.getElementById(id);
+  await until(()=>$('main'), 'app launch');
+  const replaced=suffix.includes('tool=challenge');
+  assert.equal(d.scripts.length,replaced?0:1);
+  const app=replaced?mounted:d.scripts[0].textContent;
+  assert(app && app===mounted);
+  assert(policy(html).includes(sha(app)));
+  assert($('meta[http-equiv="Content-Security-Policy"]').content.includes(sha(app)));
+  if(suffix.includes('tool=review')) {
+    // jsdom does not automatically execute ES modules. Run the exact source
+    // after checking its hash, as in the app's existing offline regression test.
+    await w.eval('(async()=>{'+app+'\n})();');
+  }
+  const state=()=>ui('number')?.textContent.trim();
+  async function screen(n) {
+    await until(()=>{
+      if(ui('heading')?.textContent.includes('unavailable'))throw Error('Tour could not reach '+n+' from '+state()+', '+actions.slice(-3));
+      return state()?.includes(String(n).padStart(2,'0')+' / ');
+    }, 'step '+n+', previous '+state());
+    const mark=$('[data-hub-tour-mark]');
+    assert(mark && !mark.closest('[hidden],[inert],details:not([open]),dialog:not([open])'),'Visible marker '+n);
+    assert.equal(d.querySelectorAll('[data-hub-tour-mark]').length,1);
+    screens.push(n);
+    console.log(n, ui('heading').textContent);
+    switch(n) {
+      case 1:assert.equal(d.body.dataset.screen,'home');break;
+      case 2:assert.equal($('#search').value,'');break;
+      case 3:assert.equal($('#search').value,'Raspberry Pi');assert.equal(mark.hash,'#project/raspberry-pi');break;
+      case 4:assert.match($('main h1').textContent,/Raspberry Pi/);break;
+      case 5:case 6:case 7:
+        assert.equal($('#ipSelection').textContent,['Pull request #13','Both library fixes','Library and caller fixes'][n-5]);
+        assert.deepEqual([...$('#ipTotals').children].slice(1).map(el=>parseInt(el.textContent,10)),[[3,0,0],[3,7,3],[7,7,7]][n-5]);
+        break;
+      case 8:assert.equal($('#ipSelection').textContent,'Sensor patch');assert.match(mark.textContent,/6\/7 builds match/);break;
+      case 9:assert.match(mark.textContent,/7\/7 passed on host.*QNX check pending/);break;
+      case 10:assert.match(mark.textContent,/7\/7 passed.*4 controls matched/);break;
+      case 11:assert($('#ipRunPanel').open);assert.equal(mark.textContent,'Download test kit');assert.match($('#ipRunVerdict').textContent,/QNX guest/);break;
+      case 12:assert.equal(mark.hash,'#libraries');break;
+      case 13:assert.equal($('#port-rows').children.length,4);break;
+      case 14:
+        assert($('#dialog[open] #hub-tour'));
+        assert.match(mark.textContent,/Recorded QNX 8\.0\.0.*QEMU.*4 of 4 libraries matched.*12 cases/);
+        assert.equal(ui('next').textContent,'Replay');
+        assert(ui('toggle').hidden);
+    }
+  }
+  return {w,d,$,ui,screen,close:()=>w.close(),nav:async()=>{await until(()=>!!dest, 'navigation');return dest}};
+}
+async function journey(auto) {
+  const start=screens.length;
+  let p=await open('',false,true);
+  try {
+    for(let n=1;n<=14;n++) {
+      await p.screen(n);
+      if(n===1&&!auto) {
+        assert.equal(p.ui('toggle').textContent,'Pause');
+        for(const state of ['Play','Pause','Play']) {
+          p.ui('toggle').click();
+          assert.equal(p.ui('toggle').textContent,state);
+        }
+      }
+      if(!auto && n!==14) {
+        assert.equal(p.ui('toggle').textContent,'Play');
+        if(n===1){
+          await wait(170);
+          assert.equal(p.d.body.dataset.screen,'home','pause must cancel the automatic next step');
+        } else {
+          assert.equal(p.ui('next').getRootNode().activeElement?.id,'next','manual navigation retains Next focus at step '+n);
+        }
+      }
+      if(n===14)break;
+      if(!auto){ p.ui('next').focus(); p.ui('next').click(); }
+      if(n===4||n===11){
+        const target=await p.nav();
+        assert.equal(target,'?tool='+(n===4?'review':'workspace')+'&tour='+(auto?'play':'pause')+(n===4?'#impact':'#home'));
+        // The reviewer inflates the LCD recording in the background. Keep
+        // its document alive until the controls are ready, even on a busy host.
+        if(n===11)await until(()=>typeof p.$('#wNext')?.onclick==='function','LCD controls before teardown');
+        p.close();
+        p=await open(target,false,true);
+      }
+    }
+    p.ui('exit').click();
+    assert(!p.$('#hub-tour')&&!p.$('[data-hub-tour-mark]'));
+    assert(p.$('#dialog[open]'));
+    p.$('#batch-example').click();
+    assert.match(p.$('#batch-status').textContent,/Bundled Mac results/);
+    assert.equal(screens.length-start,14);
+  } finally{p.close()}
+}
+async function main() {
+  await journey(false);
+  await journey(true);
+  const p=await open('',true,true);
+  await p.screen(1);
+  assert.equal(p.ui('toggle').textContent,'Play');
+  await wait(230);
+  assert.equal(p.d.body.dataset.screen,'home');
+  p.ui('toggle').click();
+  assert.equal(p.ui('toggle').textContent,'Pause');
+  Object.defineProperty(p.d, 'hidden',{value:true,configurable:true});
+  p.d.dispatchEvent(new p.w.Event('visibilitychange'));
+  assert.equal(p.ui('toggle').textContent,'Play');
+  delete p.d.hidden;
+  p.ui('toggle').dispatchEvent(new p.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,composed:true,cancelable:true}));
+  assert(!p.$('#hub-tour')&&!p.$('[data-hub-tour-mark]'));
+  p.$('.home-actions a[href="#registry"]').click();
+  await until(()=>p.$('#search'),'usable marketplace after exit');
+  p.close();
+  const deep=await open('?tool=workspace#home');
+  await until(()=>deep.d.body.dataset.screen==='home','unguided home');
+  assert(!deep.$('#hub-tour'));
+  assert(deep.$('.home-lead a[href="#port-review/libarchive"]'));
+  assert.equal(deep.$('.featured-sample .sample-action').getAttribute('href'),'?tool=challenge#35-61');
+  deep.w.location.hash='port-review/libarchive';
+  await until(()=>deep.$('#pv-trace tr'), 'published utility runs');
+  assert.equal(deep.d.querySelectorAll('#pv-trace tr').length,2);
+  assert.match(deep.$('#pv-trace').textContent,/bsdcpio_test_owner_parse.*Pass restored/);
+  deep.w.location.hash='port-review';
+  await until(()=>deep.$('#pv-rows button'), 'published library results');
+  assert.equal(deep.d.querySelectorAll('#pv-rows button').length,11);
+  deep.$('[data-mode=guest]').click();
+  assert.match(deep.$('#pv-notice').textContent,/4\/7.*6\/7/);
+  assert.match(deep.$('#pv-result tbody tr').textContent,/LCD 1602.*Lost pass/);
+  await until(()=>deep.$('#pv-go a')?.getAttribute('href')==='?tool=challenge#35-61','linked review');
+  deep.close();
+  const challenge=await open('?tool=challenge#35-61');
+  assert(!challenge.$('#hub-tour'));
+  assert.equal(challenge.$('header a[aria-label="QNX Hub home"]').getAttribute('href'),'?tool=workspace#home');
+  assert.equal(challenge.$('#pair').value,'35-61');
+  assert(challenge.$('#findings').hidden);
+  challenge.$('#submit').click();
+  assert.match(challenge.$('#repair').textContent,/Set 63 .*7\/7/);
+  assert(!challenge.$('#verify').open);
+  challenge.close();
+  assert.deepEqual(network,[]);
+  assert.deepEqual(downloads,[]);
+  assert.deepEqual(errors,[]);
+  console.log('PASS 14 manual and 14 automatic steps, keyboard focus, pause, reduced motion, background pause, Escape, direct links, dialog controls after exit, unchanged original app and CSP hashes. Zero downloads or external requests.');
+}
+main().catch(e=>{console.error(e.stack?.slice(0,1200));console.error(actions);process.exit(1)});

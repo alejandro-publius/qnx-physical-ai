@@ -2,11 +2,11 @@
   <div class="s-intro">
     <div>
       <div class="s-label">QNX 8.0.0 &nbsp; / &nbsp; I²C service exit</div>
-      <h1 id="sTitle">Four of seven samples still exit 0.</h1>
+      <h1 id="sTitle">4 of 7 samples exit 0 after a failed close</h1>
       <p id="sLead"></p>
-      <button id="wJump">What if a write fails first? Try the LCD replay →</button>
-      <a class="rg-jump" href="#sensor">Replay the sensor failure →</a>
-      <a class="rg-jump" href="#regression">Test your own fix →</a>
+      <button id="wJump">Replay an LCD write failure</button>
+      <a class="rg-jump" href="#sensor">Replay a sensor failure</a>
+      <a class="rg-jump" href="#regression">Test a fix</a>
     </div>
     <div class="s-meta"><strong>Recorded in QEMU · x86_64</strong><span>QNX Raspberry Pi samples · 4d3db29</span><span>Virtual device · 64 edit sets</span></div>
   </div>
@@ -17,7 +17,7 @@
       </div><strong id="sCount"></strong></div>
       <div class="s-column"><span>Application</span><span>On failure</span><span>Test read</span><span>Log line</span></div>
       <div id="sRows"></div>
-      <div class="s-foot"><span id="sHint"></span><button id="sLog" class="s-link">Download apps.txt ↓</button></div>
+      <div class="s-foot"><span id="sHint"></span><button id="sLog" class="s-link">Download apps.txt</button></div>
     </section>
     <section class="s-card s-fix" aria-labelledby="sName">
       <div class="s-line"><span class="s-label">Smallest tested fix</span><button class="s-link" id="sReset">Restore edits</button></div>
@@ -28,10 +28,10 @@
         <div id="sSignals"></div>
       </div>
       <div class="s-actions">
-        <button id="sDownload">Download patch + test ↓</button>
+        <button id="sDownload">Download test kit</button>
         <select id="sCPU" aria-label="Guest profile"><option value="2">2 vCPU</option><option value="4">4 vCPU + load</option></select>
       </div>
-      <div class="s-line s-small"><button class="s-link" id="sPatch">Patch only ↓</button><button class="s-link" id="sShow">View diff</button><button class="s-link" id="sHow">Codelab</button></div>
+      <div class="s-line s-small"><button class="s-link" id="sPatch">Download patch</button><button class="s-link" id="sShow">View diff</button><button class="s-link" id="sHow">View guide</button></div>
     </section>
   </div>
   <section id="sReturn" class="s-card" hidden>
@@ -44,18 +44,18 @@
       <span id="sBinding"></span>
     </div>
     <div id="sFeedback" role="status"></div>
-    <div id="sProof" hidden><div class="s-line"><h3 id="sStats"></h3><button id="sReceipt">Save checked record ↓</button></div><div id="sVerifiedRows"></div><details><summary>Show raw fault rows</summary><pre id="sLive"></pre></details></div>
+    <div id="sProof" hidden><div class="s-line"><h3 id="sStats"></h3><button id="sReceipt">Save checked record</button></div><div id="sVerifiedRows"></div><details><summary>Show raw fault rows</summary><pre id="sLive"></pre></details></div>
     <small>A one-use ID and matching hashes check consistency. A contributor could fabricate a log. This check cannot authenticate a runner.</small>
   </section>
   <section class="s-card s-evidence" id="sEvidence">
-    <div class="s-line"><h2 id="sCompare">Read the evidence</h2><a id="sSource" target="_blank" rel="noopener noreferrer"></a></div>
+    <div class="s-line"><h2 id="sCompare">View logs</h2><a id="sSource" target="_blank" rel="noopener noreferrer"></a></div>
     <div class="s-compare" id="sLines"></div>
     <p>Each line shows mask, binary, scenario, type, sample, request count, close error, cleanup, app return, cached handle, mutex, next byte, read status, final cleanup and process exit.</p>
-    <details id="sDiff"><summary>Inspect the proposed patch</summary><pre id="sCode"></pre></details>
-    <details id="sGuide"><summary>Run the codelab</summary><pre id="sGuideText"></pre></details>
+    <details id="sDiff"><summary>View patch</summary><pre id="sCode"></pre></details>
+    <details id="sGuide"><summary>Test the patch</summary><pre id="sGuideText"></pre></details>
   </section>
   <section id="sArchive" class="s-card">
-    <div class="s-line"><h2>Recheck a saved run</h2><span class="s-label">Offline replay</span></div>
+    <div class="s-line"><h2>Verify a saved run</h2><span class="s-label">Offline replay</span></div>
     <p>Try either recorded boot, or open a checked record from a teammate. Replays stay separate from new requests.</p>
     <div class="s-files">
       <button id="sTwo">2 vCPU · idle</button><button id="sFour">4 vCPU · loaded</button>
@@ -65,6 +65,6 @@
   </section>
   <footer>
     <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3">PR #3 by Mohit242-bit</a> releases the lock and clears the handle. <a target="_blank" rel="noopener noreferrer" href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13">PR #13 by alejandro-publius</a> returns the library error. Hub combines the two locally and checks each caller.</p>
-    <p>The harness runs the sample, preserves its exit code and tests a read from a replacement service in the same process. The sample never retries on its own. The device is simulated. <a href="#select">Compare several apps →</a></p>
+    <p>The harness runs the sample, preserves its exit code and tests a read from a replacement service in the same process. The sample never retries on its own. The device is simulated. <a href="#select">Compare samples</a></p>
   </footer>
 </main>

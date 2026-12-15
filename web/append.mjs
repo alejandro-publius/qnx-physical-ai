@@ -1,6 +1,12 @@
-// Append the two selected text files to Hub's existing uncompressed ZIP.
+// Append selected text files to Hub's existing uncompressed ZIP.
 // Static paths and contents originate only from the included release.
-export function appendSelection(original,request,patch) {
+export function appendSelection(original,request,patch,reviewPage,comparison) {
+  const entries=[['change.patch',patch],['request.json',JSON.stringify(request,null,2)+'\n']];
+  if(reviewPage)entries.push(['Start-Here.html',reviewPage]);
+  if(comparison)entries.push(['comparison.json',JSON.stringify(comparison,null,2)+'\n']);
+  return appendFiles(original,entries);
+}
+export function appendFiles(original,entries) {
   const word=(v,n)=>Array.from({length:n},(_,i)=>(v>>>(8*i))&255);
   const u16=v=>word(v,2), u32=v=>word(v,4);
   const crc=data=>{
@@ -17,7 +23,7 @@ export function appendSelection(original,request,patch) {
   let offset=start;
   const blocks=[original.slice(0,start)],catalog=[original.slice(start,end)];
   const encode=s=>new TextEncoder().encode(s);
-  for(const [file,content] of [['change.patch',patch],['request.json',JSON.stringify(request,null,2)+'\n']]){
+  for(const [file,content] of entries){
     const name=encode(file),body=encode(content);
     const fields=[...u16(20),...u16(0),...u16(0),...u16(0),...u16(33),
       ...u32(crc(body)),...u32(body.length),...u32(body.length),...u16(name.length),...u16(0)];
@@ -27,7 +33,7 @@ export function appendSelection(original,request,patch) {
     blocks.push(header,body);
     offset+=header.length+body.length;
   }
-  const finish=Uint8Array.from([...u32(0x06054b50),...u32(0),...u16(count+2),...u16(count+2),
+  const finish=Uint8Array.from([...u32(0x06054b50),...u32(0),...u16(count+entries.length),...u16(count+entries.length),
     ...u32(catalog.reduce((sum,a)=>sum+a.length,0)),...u32(offset),...u16(0)]);
   return new Blob([...blocks,...catalog,finish],{type:'application/zip'});
 }

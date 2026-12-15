@@ -5,15 +5,15 @@
     </div>
     <div class="rg-actions">
       <button id="rgReset">Load examples</button>
-      <button id="rgOpen">Open results</button><input hidden id="rgFiles" type="file" multiple accept=".json,.json.gz,.gz">
-      <button id="rgKit" class="rg-primary">Download test kit ↓</button>
+      <button id="rgOpen">Open reports</button><input hidden id="rgFiles" type="file" multiple accept=".json,.json.gz,.gz">
+      <button id="rgKit" class="rg-primary">Download test kit</button>
     </div>
   </div>
-  <div id="rgNotice" role="status">Checking the saved records…</div>
+  <div id="rgNotice" role="status">Checking recorded results…</div>
   <section id="rgContent" hidden>
     <div class="rg-between rg-hero">
       <div><h1 id="rgTitle"></h1><p id="rgLead"></p></div>
-      <label class="rg-field">Review a change
+      <label class="rg-field">Sample change
         <select id="rgExample">
           <option value="miss">Missed error check</option>
           <option value="changed">Wrong character</option>
@@ -43,27 +43,27 @@
         <div id="rgMetrics" aria-live="polite"></div>
         <div class="rg-between rg-bottom">
           <label><input type="checkbox" id="rgEnd"> Also fail cleanup</label>
-          <button id="rgRows" class="rg-link" aria-expanded="false" aria-controls="rgRaw">Inspect evidence ↓</button>
+          <button id="rgRows" class="rg-link" aria-expanded="false" aria-controls="rgRaw">View logs</button>
         </div>
       </section>
     </div>
     <section id="rgRaw" class="rg-panel" hidden>
-      <div class="rg-between"><h2>Recorded observations</h2><button id="rgClose">Close</button></div>
+      <div class="rg-between"><h2>Recorded results</h2><button id="rgClose">Close</button></div>
       <p id="rgLegend"></p><pre id="rgLog"></pre>
-      <div class="rg-actions"><button id="rgSave">Save selected result ↓</button><button id="rgNote">Save review note ↓</button></div>
+      <div class="rg-actions"><button id="rgSave">Save report</button><button id="rgNote">Save review note</button></div>
     </section>
     <section id="rgPair" class="rg-panel">
-      <div class="rg-between"><h2 id="rgPairTitle"></h2><span id="rgPairMeta"></span><button id="rgSwap" hidden>Reverse comparison ⇄</button></div>
+      <div class="rg-between"><h2 id="rgPairTitle"></h2><span id="rgPairMeta"></span><button id="rgSwap" hidden>Swap sides</button></div>
       <p id="rgPairLead"></p>
       <div id="rgGuestCases" role="group" aria-label="Guest scenarios"></div>
       <div id="rgCode"><code id="rgOld"></code><code id="rgNew"></code></div>
-      <div class="rg-between rg-summary"><span id="rgPairSummary"></span><button id="rgReviewNote" class="rg-link">Save review note ↓</button></div>
+      <div class="rg-between rg-summary"><span id="rgPairSummary"></span><button id="rgReviewNote" class="rg-link">Save review note</button></div>
     </section>
     <section id="rgTry" class="rg-panel">
-      <div class="rg-between"><h2>Test your own LCD client</h2><a href="#writes">Inspect the display and bytes →</a></div>
+      <div class="rg-between"><h2>Test an LCD client</h2><a href="#writes">View LCD replay</a></div>
       <p>Extract the LCD kit. Use a trusted revision of the sample or a single LCD patch. The scan checks each write twice, once with a successful cleanup and once with a failed cleanup.</p>
       <pre>node contribute/check.mjs scan my-client.c scan.json</pre>
-      <p>Open the result above. For a fresh QNX guest, use the setup in START.md. Retest the first failure and repeat the same cases with the repair.</p>
+      <p>Open the report. For a fresh QNX guest, use the setup in START.md. Retest the first failure and repeat the same cases with the repair.</p>
       <pre>node contribute/check.mjs qnx my-client.c before scan.json
 node contribute/check.mjs repeat fixed.c after before/result.json</pre>
       <p>Open a full scan with its guest recording or select two matched guest runs. Check the source hashes and reverse the comparison if necessary. Use the CLI to verify source files.</p>
@@ -71,22 +71,22 @@ node contribute/check.mjs repeat fixed.c after before/result.json</pre>
   </section>
   <section id="rgSuite" hidden>
     <div class="rg-between rg-hero"><div><h1 id="rgSuiteTitle"></h1><p id="rgSuiteLead"></p></div>
-      <button id="rgReverse">Reverse comparison ⇄</button>
+      <button id="rgReverse">Swap sides</button>
     </div>
     <section class="rg-panel">
       <div class="rg-between"><span class="rg-label" id="rgSuitePlatform"></span><span id="rgCoverage"></span></div>
       <div class="rg-table"><div class="rg-tablerow rg-columns"><span>Sample</span><span>Before</span><span>After</span><span>Change</span><span>Saved QNX evidence</span></div>
       <div id="rgSuiteRows"></div></div>
       <div id="rgDetail" aria-live="polite"></div>
-      <div class="rg-between rg-summary"><span id="rgSuiteSource"></span><button id="rgSuiteNote" class="rg-link">Save review (.md) ↓</button></div>
+      <div class="rg-between rg-summary"><span id="rgSuiteSource"></span><button id="rgSuiteNote" class="rg-link">Save review</button></div>
     </section>
     <section class="rg-panel">
-      <div class="rg-between"><h2>Check a local sample tree</h2><a href="#samples">Review the seven patches →</a></div>
+      <div class="rg-between"><h2>Test a local checkout</h2><a href="#samples">View all seven samples</a></div>
       <p>Extract the seven-sample kit. Each revision runs all seven programs twice. A deliberate error at cleanup must reach the caller. A second thread checks the mutex before a separate read tries the replacement service.</p>
       <pre>node checkout/check.mjs test my-checkout before.json --junit before.xml
 node checkout/check.mjs test repaired-checkout after.json --junit after.xml
 node checkout/check.mjs compare before.json after.json --report review.md</pre>
-      <p>Open either result or both files above. To run in a configured QNX 8 guest use <code>node checkout/check.mjs qnx my-checkout new-run</code>. See checkout/README.md for offline practice files, CTest and the SDK requirements.</p>
+      <p>Open one report or select two to compare them. To run in a configured QNX 8 guest, use <code>node checkout/check.mjs qnx my-checkout new-run</code>. See checkout/README.md for offline practice files, CTest and the SDK requirements.</p>
     </section>
   </section>
   <footer>Local files only · Node 22.14+, Git and C11 for trusted code. Host tests simulate transfers. QNX 8.0.0 x86_64 recordings used a virtual I²C service in QEMU. No hardware timing is measured. Checksums detect changes but cannot identify the operator.</footer>

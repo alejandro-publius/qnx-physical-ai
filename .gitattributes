@@ -1,0 +1,6 @@
+# Reproduction depends on the exact archived source and serial bytes.
+* text=auto eol=lf
+*.gz -text
+*.wasm -text
+*.patch -text whitespace=-blank-at-eol
+trace/evidence/guest-*/serial.log -text

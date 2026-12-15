@@ -100,7 +100,7 @@ export function unpack(encoded,size){
   return output;
 }
 
-export function compareRows(lines,rehearse=false){
+export function compareRows(lines,rehearse=false,observe){
   const model=modules(),{rows,bytes}=suite(data()),run=engine(model.clients),results={};
   let i=0;
   for(const name of names){
@@ -118,31 +118,32 @@ export function compareRows(lines,rehearse=false){
     ensure(raw.equals(browserBytes(rows,run,name)),name+' disagrees with WebAssembly.');
     if(rehearse)ensure(raw.equals(host(name,bytes)),name+' disagrees with stdin.');
     results[name]={digest:sha(raw),stats};
+    if(observe)observe(name,rows,raw);
   }
   ensure(i===lines.length,'Unexpected serial records.');
   return {model,inputs:sha(bytes),results};
 }
 
-export function verifyGuest(text,p,build){
+export function verifyGuest(text,p,build,observe){
   checkBuild(p,build);
   const lines=serialBlock(text).trimEnd().split('\n');
   ensure(lines.shift()==='HUB-START '+p.token+' '+p.digest&&lines.pop()==='HUB-END '+p.token,'Wrong boot ID or plan.');
   ensure(lines.shift()==='QNX 8.0.0 x86_64'&&lines.shift()==='KERNEL '+kernel&&
     lines.shift()==='COMPILER '+compiler&&lines.shift()==='GUEST cpus=2 parent=10','Wrong guest environment.');
-  const {model,inputs,results}=compareRows(lines);
+  const {model,inputs,results}=compareRows(lines,false,observe);
   return receipt(model,'qnx x86_64',inputs,results);
 }
 // Only the serial measurement block and build digests are distributed.
 // Check the pinned bytes before parsing. These hashes identify a recording,
 // but cannot authenticate the person or computer that produced it.
-export function recording(){
+export function recording(observe){
   const token='e0f7002c61849dcbe868af9748451bd7';
   const file=name=>join(here,'verified',name);
   const serial=gunzipSync(readFileSync(file('qnx-serial.txt.gz')),{maxOutputLength:1048576});
   const build=read(file('qnx-build.sha256'));
   ensure(sha(serial)==='2a7b6f3173b726fc2437c71b60d79a8e91f668811430f1d8c8b9127b441d01eb','The QNX sensor recording changed.');
   ensure(sha(build)==='074741edc26d33a7fdcf4b20a98de0eb6a2340b0b4eff4dab6df1ce5e3b36c16','The QNX build list changed.');
-  const p=plan(token),report=verifyGuest(serial.toString('ascii'),p,build);
+  const p=plan(token),report=verifyGuest(serial.toString('ascii'),p,build,observe);
   ensure(json(report)===read(file('qnx.json')),'The recorded QNX results differ.');
   return {report,token,kernel,compiler,plan:p.digest,serial:sha(serial),build:sha(build)};
 }

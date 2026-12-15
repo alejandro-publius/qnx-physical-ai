@@ -25,10 +25,15 @@ test('fixed codes preserve literal bytes, partial prefixes, repeated matches and
   for (const bytes of cases) assert.deepEqual(gunzipSync(reviewGzip(bytes)),bytes);
 });
 
-test('all seven offline payloads decode and re-encode without byte changes', () => {
+test('offline payloads include the edit matrix and C kit and round-trip without byte changes', () => {
   const html = readFileSync(new URL('../QNX-Hub-Review.html',import.meta.url),'utf8');
   const packets = [...html.matchAll(/'(H4sIA[A-Za-z0-9+/=]+)'/g)];
-  assert.equal(packets.length,7);
+  assert.equal(packets.length,14);
+  const decoded=packets.map(([,body])=>gunzipSync(Buffer.from(body,'base64')));
+  assert.ok(decoded.some(data=>data.includes('"hub.guard/1"')));
+  assert.ok(decoded.some(data=>data.includes('challenge.c')&&data.includes('check.c')));
+  assert.ok(decoded.some(data=>data.includes('motorkit/host.json')&&data.includes('motorkit/callers.patch')));
+  assert.equal(packets.filter(([,body])=>gunzipSync(Buffer.from(body,'base64')).includes('name="hub-request" content="@@REQUEST@@"')).length,1);
   for (const [,body] of packets) {
     const packed = Buffer.from(body,'base64');
     assert.ok(reviewGzip(gunzipSync(packed)).equals(packed));

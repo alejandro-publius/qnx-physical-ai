@@ -1,0 +1,4 @@
+hub_port=1 source=883d8a775b4a30b0066846de3f99504b8bf077cb3ef7087e83901df809096e5f system=Darwin release=24.1.0 machine=arm64 arch=aarch64
+library=control version=1.0
+case=publish status=ok delivered=1 duplicate=0
+hub_end=ok

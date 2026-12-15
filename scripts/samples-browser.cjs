@@ -15,7 +15,7 @@ async function run(engine,width){
    page.on('pageerror',e=>errors.push(e.message));page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,150))});
    const text=s=>page.textContent(s),click=s=>page.click(s);
    const fits=async()=>assert.deepEqual(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('#tabs,#tabs a,#samples button,#samples .s-card,#samples .s-column')].filter(n=>n.clientWidth && n.scrollWidth>n.clientWidth+3).map(n=>[n.id,n.scrollWidth,n.clientWidth])),[]);
-   await page.goto(src);await page.waitForSelector('#sRows button');
+   await page.goto(src+'#samples');await page.waitForSelector('#sRows button');
    assert.equal(await text('#sCount'),'3 of 7 report');await fits();
    if(process.env.HUB_SCREEN && width===1440 && engine===chromium)await page.screenshot({path:process.env.HUB_SCREEN,clip:{x:0,y:0,width:1440,height:760}});
    for(const [rev,n] of [[0,0],[32,0],[63,7],[33,3]]){

@@ -4,18 +4,18 @@ You maintain the LCD 1602 example. The program did real work. During cleanup its
 
 ## 1. Predict the result
 
-Open QNX-Hub-Review.html in a recent browser. The Samples tab reads recorded QNX 8 results offline. Leave LCD 1602 selected.
+Open `QNX-Hub-Review.html` and select **Seven samples** from the view menu next to **QNX Hub**. Leave **LCD 1602** selected to review recorded QNX 8 results offline.
 
 - Original shows exit 0. A second thread finds the lock busy, so the test skips its read.
 - PR #3 lets the test read 73 from the next service. None of the seven apps reports the failed close.
-- With both PRs, the library returns −4 from the library. Open L472 to see that LCD still exits 0. In lcd-1602.c the call at line 66 drops that result.
-- Restore edits and open View diff. One caller check makes LCD exit 1. Remove each check in turn. Every smaller set loses reporting or the follow-up read. Restore edits.
+- Select **Both PRs**. The library returns −4. Select **L472** to see that the LCD sample still exits 0. In lcd-1602.c the call at line 66 drops that result.
+- Select **Restore edits**, then **View diff**. One caller check makes the LCD sample exit 1. Remove each check in turn. Every smaller set loses reporting or the follow-up read. Select **Restore edits** again.
 
 Here “smallest” means a unique minimum among the 64 combinations tested. A passing sample exits 0 with clean cleanup, exits 1 on this fault and allows the harness to read 73 in both cases. The harness preserves the sample’s return. It performs the read itself.
 
 ## 2. Get the patch and stage a clean checkout
 
-Select 2 vCPU and Download patch + test. Keep the page open. A second download replaces that request. Extract the ZIP to a new folder. Run these commands from the extracted folder in Bash with Node.js 22.14+ and Git. The kit has no npm dependencies. You can substitute a clean local clone of the same public repository if offline.
+Select **2 vCPU**, then **Download test kit**. Keep the page open. A second download replaces that request. Extract the ZIP to a new folder. Run these commands from the extracted folder in Bash with Node.js 22.14+ and Git. The kit has no npm dependencies. You can substitute a clean local clone of the same public repository if offline.
 
 ~~~sh
 git clone https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples.git samples
@@ -47,7 +47,7 @@ Both paths build locally, save run/build.json before boot, then start QEMU with 
 
 ## 4. Check a new return
 
-Load run/build.json, then run/console.log in the same page. Or run a local comparison from the kit.
+On the same page, select **Open build.json** and choose `run/build.json`. Then select **Open console.log** and choose `run/console.log`. Or run a local comparison from the kit.
 
 ~~~sh
 node recovery/challenge.mjs check run
@@ -69,13 +69,13 @@ node -e "const f=require('node:fs'),s=f.readFileSync('run/console.log','utf8'),v
 node recovery/challenge.mjs check run wrong.log
 ~~~
 
-The second command should fail and name the app return column. In the page you can try wrong.log before the correct log. Only a matching return consumes the request. Use Save checked record for a small shareable JSON containing the request, hashes and test block. Recheck an exported record using the kit.
+The second command should fail and name the app return column. In the page you can try wrong.log before the correct log. Only a matching return consumes the request. Select **Save checked record** for a small shareable JSON containing the request, hashes and test block. Recheck an exported record using the kit.
 
 ~~~sh
 node recovery/challenge.mjs receipt PATH_TO_RECORD.json
 ~~~
 
-Back on Samples, use Recheck a saved run → Open checked record to verify a teammate’s JSON without installing anything. A saved record is a replay. A per-tab token distinguishes the issued request from an old boot. Hashes catch mismatched inputs and builds. A person who can rewrite a whole report can manufacture a match. The result does not establish identity or prove independent adoption.
+In **Seven samples**, scroll to **Verify a saved run** and select **Open checked record** to verify a teammate’s JSON without installing anything. A saved record is a replay. A per-tab token distinguishes the issued request from an old boot. Hashes catch mismatched inputs and builds. A person who can rewrite a whole report can manufacture a match. The result does not establish identity or prove independent adoption.
 
 PR #3 is Mohit242-bit’s I²C recovery change. PR #13 is alejandro-publius’s cleanup status change. Hub combines the relevant changes locally and checks the callers. No merge is implied.
 

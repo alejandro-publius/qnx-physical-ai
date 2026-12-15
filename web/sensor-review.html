@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@POLICY@@">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="hub-request" content="@@REQUEST@@">
+<title>QNX Hub · Sensor review</title>
+<style>@@STYLES@@</style>
+</head>
+<body>
+<header><div class="wrap line">
+  <div class="brand">@@ICON@@QNX Hub</div>
+  <span class="id" id="reviewID">Private review</span>
+</div></header>
+<main class="wrap">
+  <div class="kicker">SHT31 sensor &nbsp; / &nbsp; Simulated I²C</div>
+  <h1>Does one good reading reset the counter?</h1>
+  <p class="lede">The proposed repair stops the program after three consecutive failures. Test what happens when the third reading succeeds and two more faults follow.</p>
+  <p id="error" role="alert" hidden></p>
+  <noscript>This offline comparison needs JavaScript and WebAssembly.</noscript>
+  <div id="task" hidden>
+    <details class="request"><summary id="requestSummary"></summary>
+      <p id="requestText"></p><div id="requestRows" class="table"></div>
+      <p>These are local WebAssembly results for the sender’s input. The two six-reading tests below use the first six recorded SHT31 payloads with the faults you choose.</p>
+    </details>
+    <section aria-labelledby="choose">
+      <h2 id="choose">Choose three faults</h2>
+      <p>Keep the first two choices or change them. Pick a third fault to run both tests.</p>
+      <div class="controls" id="controls"></div>
+    </section>
+    <section id="results" hidden aria-labelledby="compared">
+      <div class="line"><h2 id="compared">Only reading 3 changes</h2><span class="verified" id="agreement"></span></div>
+      <div id="cases"></div>
+      <p id="message" role="status"></p>
+      <details><summary>Compare all three programs</summary><div id="programs" class="table"></div>
+        <p>PR #4 checks both checksums. The repair adds the stop policy. A successful exit after six attempts reflects the normal end of this test.</p>
+      </details>
+    </section>
+    <section class="finish" id="finish" hidden aria-labelledby="returnTitle">
+      <h2 id="returnTitle">Return both tests</h2>
+      <div class="line"><label>Would you keep this test?<select id="assessment"></select></label>
+        <button type="button" id="save">Save comparison ↓</button></div>
+      <p>Send only <code>comparison.json</code> back privately. It includes the request, both inputs, program results, the recording ID and your optional assessment. Nothing is uploaded.</p>
+      <p id="saved" role="status"></p>
+    </section>
+    <details class="about"><summary>How to check the evidence</summary>
+      <p>This page runs three compiled C clients locally in WebAssembly. It compares all 56 bytes per result with a separate reference and the matching QNX 8.0.0 x86-64 QEMU recording. The guest used simulated sensor input. This page cannot verify the operator, start QNX or measure physical timing.</p>
+      <pre id="provenance"></pre>
+      <p>With the full review kit, put the saved comparison next to <code>review.mjs</code> and run <code>node review.mjs test comparison.json</code> for a fresh C check.</p>
+    </details>
+    <details class="about"><summary>Source credits and licenses</summary><pre>@@NOTICES@@</pre></details>
+  </div>
+</main>
+<script>@@SCRIPT@@</script>
+</body></html>

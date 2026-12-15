@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title" aria-describedby="desc" lang="en">
+<title id="title">QNX Hub — The close failed. Four apps exited 0.</title>
+<desc id="desc">Recorded QNX 8.0.0 x86_64 guest on QEMU with simulated I²C. After the I²C service stopped, the test checked each program’s exit code and made a follow-up read. With both library changes applied locally, 3 of 7 reported the failed close and 7 of 7 reads succeeded. Adding four caller fixes brought both counts to 7 of 7. LCD 1602 exited 0 before the fix and 1 after it. Cleanup returned −4 and the test read 73 both times. Marks from left to right represent 10K potentiometer, GG board, LED control, LCD 1602, BH1750 light sensor, SHT3x sensor, PCA9685 controller.</desc>
+<defs>
+  <radialGradient id="light" cx="94%" cy="0%" r="110%">
+    <stop stop-color="#0e2e41"/><stop offset="1" stop-color="#0a1420"/>
+  </radialGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+    <circle cx="16" cy="16" r="1.1" fill="#b9e7fa" opacity=".1"/>
+  </pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#light)"/>
+<rect width="1600" height="900" fill="url(#grid)"/>
+<g aria-hidden="true" font-family="Helvetica Neue,Arial,Liberation Sans,Roboto,sans-serif" fill="#f3f7fc">
+<rect x="72" y="67" width="6" height="12" rx="3" fill="#60dff1"/>
+<rect x="81" y="62" width="6" height="22" rx="3" fill="#60dff1"/>
+<rect x="90" y="57" width="6" height="32" rx="3" fill="#60dff1"/>
+<rect x="99" y="52" width="6" height="42" rx="3" fill="#60dff1"/>
+<rect x="108" y="57" width="6" height="32" rx="3" fill="#60dff1"/>
+<rect x="117" y="62" width="6" height="22" rx="3" fill="#60dff1"/>
+<rect x="126" y="67" width="6" height="12" rx="3" fill="#60dff1"/>
+<text x="150" y="91" fill="#f3f7fc" font-size="50" font-weight="700" letter-spacing="-1.8" textLength="210" lengthAdjust="spacingAndGlyphs">QNX Hub</text>
+<path d="M385 51v44" fill="none" stroke="#325062" stroke-width="2"/>
+<text x="416" y="87" fill="#bed1e0" font-size="37" font-weight="500" letter-spacing="-0.8" textLength="211" lengthAdjust="spacingAndGlyphs">Patch review</text>
+<text x="1528" y="83" fill="#bed1e0" font-size="29" font-weight="700" letter-spacing="0" textLength="663" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Menlo,Consolas,monospace">QNX 8.0.0 GUEST  /  QEMU  /  SIMULATED I²C</text>
+<text x="68" y="225" font-size="86" font-weight="700" letter-spacing="-3.2" textLength="1364" lengthAdjust="spacingAndGlyphs">The close failed. <tspan fill="#ff9885">Four apps exited 0.</tspan></text>
+<text x="72" y="292" fill="#bed1e0" font-size="40" font-weight="400" letter-spacing="-0.6" textLength="1358" lengthAdjust="spacingAndGlyphs">Hub checks Git patches against recorded QNX tests of an I²C service restart.</text>
+<text x="72" y="396" fill="#bed1e0" font-size="37" font-weight="500" letter-spacing="-0.6" textLength="275" lengthAdjust="spacingAndGlyphs">Seven programs</text>
+<text x="468" y="396" fill="#f3f7fc" font-size="42" font-weight="700" letter-spacing="-1" textLength="319" lengthAdjust="spacingAndGlyphs">2 library patches</text>
+<text x="1038" y="396" fill="#f3f7fc" font-size="42" font-weight="700" letter-spacing="-1" textLength="276" lengthAdjust="spacingAndGlyphs">+ 4 caller fixes</text>
+<path d="M850 382h124m-15-15 15 15-15 15" stroke="#60dff1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M72 428H1528M72 571H1528M72 714H1528" fill="none" stroke="#325062" stroke-width="2"/>
+<text x="72" y="513" fill="#f3f7fc" font-size="44" font-weight="700" letter-spacing="-1" textLength="322" lengthAdjust="spacingAndGlyphs">Reported failure</text>
+<text x="468" y="527" fill="#ff9885" font-size="77" font-weight="700" letter-spacing="0" textLength="112" lengthAdjust="spacingAndGlyphs">3/7</text>
+<g transform="translate(624 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(676 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(728 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(780 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#402731" stroke="#ff9885" stroke-width="3"/>
+  <path d="M-8-8 8 8m-16 0L8-8" stroke="#ff9885" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(832 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#402731" stroke="#ff9885" stroke-width="3"/>
+  <path d="M-8-8 8 8m-16 0L8-8" stroke="#ff9885" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(884 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#402731" stroke="#ff9885" stroke-width="3"/>
+  <path d="M-8-8 8 8m-16 0L8-8" stroke="#ff9885" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(936 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#402731" stroke="#ff9885" stroke-width="3"/>
+  <path d="M-8-8 8 8m-16 0L8-8" stroke="#ff9885" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1038" y="527" fill="#76e6ba" font-size="77" font-weight="700" letter-spacing="0" textLength="112" lengthAdjust="spacingAndGlyphs">7/7</text>
+<g transform="translate(1194 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1246 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1298 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1350 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1402 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1454 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1506 497)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="72" y="656" fill="#f3f7fc" font-size="44" font-weight="700" letter-spacing="-1" textLength="353" lengthAdjust="spacingAndGlyphs">Next read passed</text>
+<text x="468" y="670" fill="#76e6ba" font-size="77" font-weight="700" letter-spacing="0" textLength="112" lengthAdjust="spacingAndGlyphs">7/7</text>
+<g transform="translate(624 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(676 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(728 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(780 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(832 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(884 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(936 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1038" y="670" fill="#76e6ba" font-size="77" font-weight="700" letter-spacing="0" textLength="112" lengthAdjust="spacingAndGlyphs">7/7</text>
+<g transform="translate(1194 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1246 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1298 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1350 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1402 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1454 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1506 640)">
+  <rect x="-21" y="-28" width="42" height="56" rx="7" fill="#76e6ba"/>
+  <path d="M-11 0l7 7 15-16" stroke="#083832" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(72 773)" stroke="#60dff1" fill="none" stroke-width="3.5">
+  <rect width="110" height="66" rx="6"/>
+  <rect x="10" y="13" width="90" height="40" rx="3"/>
+  <path d="M20 26h52M20 40h28" stroke-width="6"/>
+  <path d="M10 6h90" stroke-dasharray="3 3"/>
+</g>
+<text x="212" y="818" fill="#60dff1" font-size="39" font-weight="700" letter-spacing="-0.8" textLength="173" lengthAdjust="spacingAndGlyphs">LCD 1602</text>
+<text x="467" y="818" fill="#bed1e0" font-size="37" font-weight="500" letter-spacing="-0.6" textLength="339" lengthAdjust="spacingAndGlyphs">Cleanup returned −4</text>
+<text x="873" y="818" fill="#ff9885" font-size="39" font-weight="700" letter-spacing="-0.8" textLength="99" lengthAdjust="spacingAndGlyphs">Exit 0</text>
+<path d="M987 805h50m-12-12 12 12-12 12" stroke="#bed1e0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1062" y="818" fill="#76e6ba" font-size="39" font-weight="700" letter-spacing="-0.8" textLength="99" lengthAdjust="spacingAndGlyphs">Exit 1</text>
+<text x="1528" y="818" fill="#bed1e0" font-size="37" font-weight="500" letter-spacing="-0.6" textLength="297" lengthAdjust="spacingAndGlyphs" text-anchor="end">Read stayed at 73</text>
+</g>
+</svg>

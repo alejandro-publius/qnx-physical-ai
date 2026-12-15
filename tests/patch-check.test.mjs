@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { hubServer } from '../lib/server.mjs';
+import { testHub } from './helpers/http.mjs';
 import { patchKit, patchReport } from '../lib/patch.mjs';
 import { home, inputs, read, verify, samples, variants } from '../twins/bench/i2c/matrix.mjs';
 import { editCaller } from '../twins/bench/i2c/policy.mjs';
@@ -69,11 +68,7 @@ test('guest staging is self-contained and the staged shell records actual proces
 });
 
 test('served review checks its session, replays compiled samples and exports a reproducible kit', {timeout:150000}, async t=>{
-  const server=hubServer();
-  server.listen(0,'127.0.0.1');
-  await once(server,'listening');
-  t.after(()=>server.close());
-  const base='http://127.0.0.1:'+server.address().port;
+  const { base, fetch } = await testHub(t);
   const page=await (await fetch(base+'/patch.html')).text();
   const key=page.match(/name="hub-session" content="([^"]+)"/)[1];
   assert.notEqual(key,'__SESSION_KEY__');

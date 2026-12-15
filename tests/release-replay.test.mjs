@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { once } from 'node:events';
-import { hubServer } from '../lib/server.mjs';
+import { testHub } from './helpers/http.mjs';
 import { releaseData, releaseKit } from '../lib/release.mjs';
 import { validateRecipe } from '../lib/registry.mjs';
 import { recordings } from '../runtime/replay/record.mjs';
@@ -72,11 +71,7 @@ test('host C executes the full and reduced sign and all twelve twin runs', () =>
 });
 
 test('the viewer exposes only verified records and a deterministic test kit', async t => {
-  const app = hubServer();
-  app.listen(0, '127.0.0.1');
-  await once(app, 'listening');
-  t.after(() => app.close());
-  const base = 'http://127.0.0.1:' + app.address().port;
+  const { base, fetch } = await testHub(t);
   const html = await (await fetch(base + '/release.html')).text();
   const token = html.match(/name="hub-session" content="([a-f0-9]{48})"/)[1];
   const headers = { 'x-qnx-hub': token };

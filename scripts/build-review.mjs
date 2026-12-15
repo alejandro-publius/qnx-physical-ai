@@ -1,4 +1,10 @@
+import {reuseExamples} from '../lib/reuse.mjs';
+import {returnExamplePatch} from './return-example.mjs';
 import {sensorBundle} from '../lib/climate.mjs';
+import {guardBundle} from '../lib/guards.mjs';
+import {motorKitFiles} from '../twins/bench/motorkit/check.mjs';
+import {zip} from '../lib/archive.mjs';
+import {reviewTemplate} from './build-sensor-review.mjs';
 import {playgroundData} from '../lib/playground.mjs';
 import {reviewGzip} from './review-gzip.mjs';
 import {contributionKit} from '../lib/contribution.mjs';
@@ -26,36 +32,55 @@ export function buildReview() {
   const pair=['library','fixed'].map(k=>JSON.parse(get(checkout+k+'.json')));
   const inline=path=>get(path).replaceAll('export async function ','async function ').replaceAll('export function ','function ').replaceAll('export const ','const ');
   const selectionJS=[inline('twins/bench/i2c/recovery/binding.mjs'),inline('web/samples.mjs'),inline('twins/bench/i2c/recovery/review.mjs'),inline('twins/bench/i2c/selection/solve.mjs'),inline('web/append.mjs'),inline('web/finder.mjs'),
-    "const selectedSampleModel=JSON.parse(new TextDecoder().decode(sampleData));const sampleKit=()=>sampleBytes;mountFinder(selectedSampleModel,sampleKit);mountSamples(selectedSampleModel,sampleKit);"].join('\n');
+    "const {catalog:selectedSampleModel,builds:nativeIndex,examples:patchExamples,recordings:samplePair,extras:extraViews}=JSON.parse(new TextDecoder().decode(sampleData));const sampleKit=()=>sampleBytes;mountFinder(selectedSampleModel,sampleKit);mountSamples(selectedSampleModel,sampleKit);"].join('\n');
   const lab=writeLab();
   const lcdjs=['(()=>{',inline('lcd/stream.mjs'),inline('lcd/check.mjs').replace(/^import .*\n/,''),inline('web/lcd.mjs'),
     "mountWrites("+embed(lab.model)+",()=>lcdBytes);})();"].join('\n');
+  const index=checkoutModel();
   const regressionJS=[
     'const reviewIO=(()=>{',
     'const {inspectCheckout, changes}=(()=>{',inline(checkout+'judge.mjs'),'return {inspectCheckout, changes};})();',
     ...['lcd/stream.mjs','contribute/protocol.mjs','contribute/review.mjs',checkout+'report.mjs','web/regression.mjs'].map(path=>inline(path).replace(/^import .*$/gm,'')),
-    'return mountRegression('+[custom.model,checkoutModel(),pair].map(embed).join(',')+',customBytes,sampleKit);})();'
+    'return mountRegression('+embed(custom.model)+',nativeIndex,samplePair,customBytes,sampleKit);})();'
+  ].join('\n');
+  const motor=motorKitFiles();
+  const examples={
+    manifest:reuseExamples(index,selected.model.impact.original),
+    field:JSON.parse(get('twins/bench/field/host.json')),
+    combined:{patch:get('climate/all-seven.patch'),source:'ceb1b903ac660e36f5daf57612f3feafdf961d93f784d1b6819a709e7f5c4bcd',
+      packet:JSON.parse(get('climate/verified/seven-qnx.json')),host:JSON.parse(get('climate/verified/seven-host.json'))},
+    practice:{patch:returnExamplePatch(),source:'b9f9995b5b297340e0dc75d67dc38101bf66bc81e586f97cb35a93435d1d64d8',
+      packet:JSON.parse(get(checkout+'example-host.json'))}
+  };
+  const snapshotMark=get('web/icon.svg').trim().replace(/^<svg[^>]*>|<\/svg>$/g,'');
+  const impactJS=[
+    '(()=>{',
+    ...[checkout+'judge.mjs',checkout+'diff.mjs',checkout+'impact.mjs',checkout+'return.mjs',checkout+'copies.mjs','twins/bench/field/judge.mjs','web/field.mjs','twins/bench/i2c/recovery/compare.mjs','web/impact-tools.mjs','web/impact-snapshot.mjs','web/impact.mjs'].map(p=>inline(p).replace(/^import .*$/gm,'')),
+    'const snapshotMark='+embed(snapshotMark)+';',
+    'mountImpact(nativeIndex,selectedSampleModel,sampleKit,'+embed(JSON.parse(motor['motorkit/host.json']))+',motorBytes,patchExamples);})();'
   ].join('\n');
   const playable=playgroundData(lab.model,custom.model);
   const playJS=[
     '(()=>{',
     ...['lcd/stream.mjs','contribute/protocol.mjs','contribute/review.mjs','playground/engine.mjs','playground/return.mjs','web/playground.mjs','contribute/delta.mjs','twins/bench/i2c/recovery/compare.mjs','web/compare.mjs'].map(path=>inline(path).replace(/^import .*$/gm,'')),
-    'const clients='+embed(playable.model)+',settings='+embed(custom.model)+';',
+    'const clients=extraViews.playground,settings='+embed(custom.model)+';',
     'mountPlayground(clients,async()=>new TextDecoder().decode(await inflate('+embed(playable.compressed)+')),settings,customBytes);',
     'mountComparison(clients,settings,customBytes,reviewIO,selectedSampleModel,sampleKit);})();'
   ].join('\n');
-  const {kit:sensorKit,...sensor}=sensorBundle();
+  const {kit:sensorKit,archive,...sensor}=sensorBundle();
+  const guards=guardBundle(sensor.native);
+  const reviewPage=reviewTemplate({...sensor,archive});
   const sensorJS=[
     '(()=>{',
-    ...['climate/model.mjs','climate/replay.mjs','climate/handoff.mjs','climate/scan.mjs','web/sensor.mjs'].map(p=>inline(p).replace(/^import .*$/gm,'')),
-    'mountSensor('+embed(sensor)+',sensorBytes);})();'
+    ...['climate/model.mjs','climate/replay.mjs','climate/handoff.mjs','climate/pair.mjs','climate/scan.mjs','climate/cover.mjs','climate/guard-files.mjs','web/guard.mjs','web/sensor.mjs'].map(p=>inline(p).replace(/^import .*$/gm,'')),
+    'mountSensor('+embed(sensor)+',sensorBytes,new TextDecoder().decode(reviewBytes),JSON.parse(new TextDecoder().decode(guardData)),guardKit);})();'
   ].join('\n');
   const rb=recoveryBundle();
   const rjs=['(()=>{',inline('continuity/review.mjs'),inline('web/restart.mjs'),
-    "mountRestart("+JSON.stringify(rb.model).replaceAll('<','\\u003c')+",()=>bytes('"+rb.kit.toString('base64')+"'),()=>bytes('"+b64('QNX-Retry-Lab.html')+"'));})();"].join('\n');
+    "mountRestart(extraViews.restart,()=>retryKit.slice(),()=>retryPage.slice());})();"].join('\n');
   const q=queueBundle();
   const qjs=["(()=>{",inline('twins/bench/i2c/queue/judge.mjs'),inline('twins/bench/i2c/queue/gate-model.mjs'),inline('web/queue.mjs'),
-    "mountQueue("+JSON.stringify(q.model).replaceAll('<','\\u003c')+",()=>bytes('"+q.kit.toString('base64')+"'));})();"].join('\n');
+    "mountQueue(extraViews.queue,()=>queueBytes.slice());})();"].join('\n');
   const kit=packed(patchKit());
   // Never embed local returns from a user's checkout.
   const data=JSON.stringify(patchReport(undefined,false)).replaceAll('<','\\u003c');
@@ -72,7 +97,7 @@ async function api(path=''){
   const js=`
 const cleanSession=document.documentElement.cloneNode(true);
 // A reopened replay has data in its head. Exports start empty, even across tabs.
-for(const name of ['r-session','lcd-replay','lcd-native','play-start']){
+for(const name of ['r-session','lcd-replay','lcd-native','play-start','hub-sensor-request']){
   cleanSession.querySelector('meta[name="'+name+'"]').content='';
 }
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -80,8 +105,10 @@ async function inflate(data){
  const stream=new Blob([bytes(data)]).stream().pipeThrough(new DecompressionStream('gzip'));
  return new Uint8Array(await new Response(stream).arrayBuffer());
 }
-const [sampleData,sampleBytes,lcdBytes,customBytes,traceBytes,sensorBytes]=await Promise.all([
- '${packed(JSON.stringify(selected.model))}','${packed(selected.kit)}','${packed(lab.kit)}','${packed(custom.kit)}','${packed(get('trace/QNX-Hub-Trace.html'))}','${packed(sensorKit)}'
+const [sampleData,sampleBytes,lcdBytes,customBytes,traceBytes,sensorBytes,reviewBytes,guardData,guardKit,retryKit,retryPage,queueBytes,motorBytes]=await Promise.all([
+ '${packed(JSON.stringify({catalog:selected.model,builds:index,recordings:pair,examples,extras:{restart:rb.model,queue:q.model,playground:playable.model}}))}','${packed(selected.kit)}','${packed(lab.kit)}','${packed(custom.kit)}','${packed(get('trace/QNX-Hub-Trace.html'))}','${packed(sensorKit)}','${packed(reviewPage)}',
+ '${packed(JSON.stringify(guards.record))}','${packed(guards.kit)}','${packed(rb.kit)}','${packed(get('QNX-Retry-Lab.html'))}'
+, '${packed(q.kit)}','${packed(zip(motor))}'
 ].map(inflate));
 ${get('twins/bench/i2c/review-return.mjs').replace('export function','function')}
 ${ui}
@@ -97,10 +124,17 @@ const frame=el('pulse');
 const embeddedTrace=new TextDecoder().decode(traceBytes).replace('</style>',
   'header .brand{display:none} body:has(#trApply) header{display:none} .wrap{width:min(1232px,90%)}</style>');
 
+${get('web/review-nav.mjs')}
+const reviewNav=mountReviewNav();
 function route(){
  const pulse=location.hash==='#pulses';
  const issue=location.hash==='#queue';
  const saved=!!document.querySelector('meta[name="r-session"]').content;
+ const home=document.querySelector('meta[name="hub-home"]').content;
+ const localStart=!location.pathname.endsWith('/select.html')&&!home&&
+   !['lcd-replay','hub-sensor-request','play-start','lcd-native'].some(n=>document.querySelector('meta[name="'+n+'"]').content);
+ const impact=['#impact','#combined','#field','#copies','#motor'].includes(location.hash)||(!location.hash&&!saved&&(localStart||home==='impact'||home==='combined'));
+ el('impact').hidden=!impact;
  const restart=location.hash==='#restart'||(!location.hash&&saved);
  const writing=location.hash==='#writes'||(!location.hash&&!saved&&!!document.querySelector('meta[name="lcd-replay"]').content);
  el('writes').hidden=!writing;
@@ -108,20 +142,31 @@ function route(){
  el('regression').hidden=!testing;
  const playing=location.hash==='#play'||(!location.hash&&!writing&&!saved&&document.querySelector('meta[name="hub-home"]').content==='play');
  el('playground').hidden=!playing;
- const sensorView=location.hash==='#sensor'||(!location.hash&&!writing&&!saved&&document.querySelector('meta[name="hub-home"]').content==='sensor');
+ const guards=location.hash==='#guards'||(!location.hash&&!writing&&!saved&&document.querySelector('meta[name="hub-home"]').content==='guards');
+ const sensorView=guards||location.hash==='#sensor'||(!location.hash&&!writing&&!saved&&document.querySelector('meta[name="hub-home"]').content==='sensor');
  el('sensor').hidden=!sensorView;
+ el('sensor').classList.toggle('view-guards',guards);
+ el('gdPanel').hidden=!guards;
+ for(const a of el('sensor').querySelectorAll('.st-sections a')){
+   if(a.hash===(guards?'#guards':'#sensor'))a.setAttribute('aria-current','page');
+   else a.removeAttribute('aria-current');
+ }
  const comparing=location.hash==='#compare'||location.hash==='#lcd-compare'||(!location.hash&&!writing&&!saved&&document.querySelector('meta[name="hub-home"]').content==='compare');
  el('compare').hidden=!comparing;
- const field=location.hash==='#samples'||(!location.hash&&!sensorView&&!comparing&&!playing&&!testing&&!writing&&!saved&&!location.pathname.endsWith('/select.html'));
+ const field=location.hash==='#samples'||(!location.hash&&!impact&&!sensorView&&!comparing&&!playing&&!testing&&!writing&&!saved&&!location.pathname.endsWith('/select.html'));
  el('samples').hidden=!field;
  el('restart').hidden=!restart;
- const find=!sensorView&&!comparing&&!playing&&!testing&&!writing&&!field&&!restart&&!issue&&!['#patch','#pulses','#return'].includes(location.hash);
+ const find=!impact&&!sensorView&&!comparing&&!playing&&!testing&&!writing&&!field&&!restart&&!issue&&!['#patch','#pulses','#return'].includes(location.hash);
  el('queue').hidden=!issue;
- el('legacy').hidden=sensorView||comparing||playing||testing||pulse||find||issue||restart||field||writing;
+ el('legacy').hidden=impact||sensorView||comparing||playing||testing||pulse||find||issue||restart||field||writing;
  el('finder').hidden=!find;
  frame.hidden=!pulse;
- el('tabs').querySelectorAll('a').forEach((a,i)=>a.setAttribute('aria-current',i===(sensorView||comparing?7:playing?0:testing||field||writing?1:restart?2:issue?3:find?4:pulse?6:5)?'page':'false'));
- el('actions').hidden=sensorView||comparing||playing||testing||pulse||find||issue||restart||field||writing;
+ const active=impact?(location.hash==='#field'?'#field':'#impact'):
+   sensorView?(guards?'#guards':'#sensor'):comparing?'#compare':playing?'#play':
+   testing?(location.hash==='#checkouts'?'#checkouts':'#regression'):writing?'#writes':
+   field?'#samples':restart?'#restart':issue?'#queue':find?'#select':pulse?'#pulses':'#patch';
+ reviewNav(active);
+ el('actions').hidden=impact||sensorView||comparing||playing||testing||pulse||find||issue||restart||field||writing;
  el('save-pulse').hidden=!pulse;
  if(pulse&&!frame.srcdoc){
    frame.srcdoc=embeddedTrace.replace('<script>','<script>'+${JSON.stringify(links)});
@@ -132,6 +177,7 @@ function route(){
 el('save-pulse').onclick=()=>download(new Blob([traceBytes],{type:'text/html'}),'QNX-Hub-Trace.html');
 addEventListener('hashchange',route);route();
 ${regressionJS}
+${impactJS}
 ${playJS}
 ${sensorJS}`;
   const csp="default-src 'none'; script-src 'wasm-unsafe-eval' "+[js,links+script('trace/QNX-Hub-Trace.html'),script('trace/examples/fifo/QNX-Hub-Replay.html')].map(hash).join(' ')+
@@ -145,44 +191,29 @@ ${get('web/regression.css')}
 ${get('web/playground.css')}
 ${get('web/compare.css')}
 ${get('web/sensor.css')}
-  [hidden]{display:none!important}
-  .bar{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-  .bar>div,.brand,#tabs,#actions,.bar button{display:flex;align-items:center}
-  .bar>div{height:64px;gap:36px}.brand{font-weight:720;letter-spacing:-.9px;font-size:21px;white-space:nowrap;gap:9px}
-  #tabs{gap:16px;height:100%}#tabs a{border-block:3px solid transparent;color:var(--muted);letter-spacing:-.01em;font-weight:540;font-size:14px;display:flex;align-items:center;height:100%;text-decoration:none}
-  #tabs a[aria-current=page]{border-bottom-color:var(--blue);color:var(--blue)}
-  #actions,#save-pulse{margin-left:auto;gap:10px}.bar button{gap:6px}
-  #repeat,#save-pulse{background:var(--ink);border-color:var(--ink);color:white}
-  #pulse{display:block;width:100%;border:0;height:calc(100dvh - 65px)}
-  @media(max-width:1260px){.bar>div{display:grid;height:auto;grid-template-columns:1fr auto;gap:0;padding-top:10px}.brand{font-size:18px;gap:6px}
-  #tabs{grid-row:2;grid-column:1/3;height:40px}#tabs a{font-size:13px}.bar button{font-size:12px;padding:7px 10px}
-  #actions{gap:5px}#actions svg{display:none}#pulse{height:calc(100dvh - 83px)}.retain{scroll-margin-top:95px}}
-  @media(max-width:480px){#tabs{gap:0;justify-content:space-between}#tabs a{font-size:clamp(10px,2.9vw,12px)}#repeat{display:none}.brand img{width:24px}}
-  @media(max-width:675px){#tabs{gap:19px;white-space:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#tabs a{font-size:13px}.bar>div{grid-template-columns:minmax(0,1fr) auto}.bar>div.wrap{width:94%}}
-  @media(max-width:480px){#tabs{gap:9px}#tabs a{font-size:clamp(10px,2.78vw,12px)}}
-  @media(max-width:565px){
-    #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;gap:0 2px;padding:4px 0 6px}
-    #tabs a{justify-content:center;height:34px;font-size:clamp(10px,2.7vw,12px);white-space:normal;text-align:center;line-height:1.1;border:0;border-radius:6px}
-    #tabs a[aria-current=page]{background:#edf2ff}
-    #pulse{height:calc(100dvh - 128px)}
-    #samples :is(.s-fix,#sEvidence,#sReturn,#sGuide,#sDiff,#sArchive),.retain{scroll-margin-top:139px}
-  }
+${get('web/guard.css')}
+${get('web/impact.css')}
+${get('web/impact-tools.css')}
+${get('web/field.css')}
+${get('web/review-nav.css')}
   `;
-  const body=get('web/patch.html').split('<main')[1].split('</main>')[0].replace('href="/trace.html"','href="#pulses"').replace('href="/select.html"','href="#select"');
+  const body=get('web/patch.html').split('<main')[1].split('</main>')[0].replace('href="/trace.html"','href="#pulses"').replace('href="/select.html"','href="#select"').replace('href="/select.html#impact"','href="#impact"');
   const actions=get('web/patch.html').split('<div class="mast-tools">')[1].split('</div>')[0].replace('Run on host','Keep this test');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="hub-home" content="">
+<meta name="hub-sensor-request" content="">
 <meta name="play-start" content="">
 <meta name="r-session" content="">
 <meta name="lcd-replay" content="">
 <meta name="lcd-native" content="">
 <title>QNX Hub · Sample fixes</title><style>${css}</style></head>
-<body><header class="bar"><div class="wrap"><div class="brand"><img alt="" width="30" src="data:image/svg+xml;base64,${b64('web/icon.svg')}">QNX Hub</div>
-<nav id="tabs" aria-label="Experiments"><a href="#play">Playground</a><a href="#samples">Samples</a><a href="#restart">Recovery</a><a href="#queue">Job queue</a><a href="#select">Find a fix</a><a href="#patch">Patch review</a><a href="#pulses">Pulse trace</a><a href="#compare">Compare</a></nav>
+<body><header class="bar"><div class="wrap"><a class="brand" aria-label="QNX Hub · Review a Git patch" href="#impact"><img alt="" width="30" src="data:image/svg+xml;base64,${b64('web/icon.svg')}">QNX Hub</a>
+${get('web/review-nav.html')}
 <div id="actions">${actions}</div><button id="save-pulse" hidden>Save pulse replay</button></div></header>
+${get('web/impact.html').replace('<!-- field -->',get('web/field.html')).replace('<!-- patch-tools -->',get('web/impact-tools.html'))}
 ${get('web/sensor.html')}${get('web/compare.html')}${get('web/playground.html')}${get('web/regression.html')}${get('web/samples.html')}${get('web/lcd.html')}${get('web/restart.html')}${get('web/queue.html')}${get('web/finder.html')}<main id="legacy" hidden${body}</main><iframe id="pulse" hidden title="QNX 8 pulse replay"></iframe>
 <noscript>Enable JavaScript to compare the recordings, or run recording.mjs in the source kit.</noscript>
 <script type="module">${js}</script></body></html>\n`.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="hub-session" content="offline">');
@@ -191,7 +222,16 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
   const html=buildReview();
   if(Buffer.byteLength(html)>=3*1024*1024)throw Error('Review exceeds the local server size limit.');
   writeFileSync(new URL('QNX-Hub-Review.html',root),html);
-  if(process.argv[2]==='--sensor'&&process.argv[3]){
+  if(process.argv[2]==='--combined'&&process.argv[3]){
+    writeFileSync(process.argv[3],html.replace('name="hub-home" content=""','name="hub-home" content="combined"')
+      .replace('<title>QNX Hub · Sample fixes','<title>QNX Hub · Sensor repair'),{flag:'wx',mode:0o600});
+  }else if(process.argv[2]==='--impact'&&process.argv[3]){
+    writeFileSync(process.argv[3],html.replace('name="hub-home" content=""','name="hub-home" content="impact"')
+      .replace('<title>QNX Hub · Sample fixes','<title>QNX Hub · Patch impact'),{flag:'wx',mode:0o600});
+  }else if(process.argv[2]==='--guards'&&process.argv[3]){
+    writeFileSync(process.argv[3],html.replace('name="hub-home" content=""','name="hub-home" content="guards"')
+      .replace('<title>QNX Hub · Sample fixes','<title>QNX Hub · Regression tests'),{flag:'wx',mode:0o600});
+  }else if(process.argv[2]==='--sensor'&&process.argv[3]){
     writeFileSync(process.argv[3],html.replace('name="hub-home" content=""','name="hub-home" content="sensor"')
       .replace('<title>QNX Hub · Sample fixes','<title>QNX Hub · Sensor replay'),{flag:'wx',mode:0o600});
   }else if(process.argv[2]==='--compare'&&process.argv[3]){

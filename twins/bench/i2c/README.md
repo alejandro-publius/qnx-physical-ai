@@ -20,7 +20,7 @@ Use Node 22.14+, Git and a C11 compiler on macOS or Linux. In the test kit
 run `node keep.mjs --demo` from a fresh folder. In the repository run
 `node twins/bench/i2c/keep.mjs --demo` from the root. This writes
 `review.json` in the current directory and refuses to overwrite it. Open
-**Patch review → Open result** to inspect the return.
+**Wrapper → Open report** to inspect the return.
 
 The demo builds three temporary source trees in sequence. Direct caller fixes
 report 12 of 14 faults. The checked wrapper reports all 14. A deliberate
@@ -43,10 +43,10 @@ source is executed by the browser.
 
 ## See the difference in Hub
 
-From the Hub repository root run `npm start` and choose **Review a fix**.
+From the Hub repository root run `npm start` and choose **Labs → Wrapper test**.
 Select **PCA9685 controller** under **Library + apps**. The failed close
 reaches the library as `EBADF`, and cleanup returns −4. The wrapper drops
-the value, so the program exits 0. Select **Show wrapper fix** to see exit 1.
+the value, so the program exits 0. Select **View wrapper fix** to see exit 1.
 Switch to **Clean control** to see every exit return to zero. **Run on host**
 rebuilds the programs and starts fresh host processes. The page also exports
 the observed rows as CSV and the pinned sources, edits and runner as a ZIP.

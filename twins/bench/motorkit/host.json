@@ -1,0 +1,263 @@
+{
+  "schema": "hub.motorkit.host/1",
+  "source": "4d3db29046f3a732508f976bcb94970326838aba",
+  "harness": "97ba31deceba042c623fc00d7eaf5b8c09fee04bd7f4de1f37bd38d4281c7f05",
+  "variants": [
+    {
+      "id": "original",
+      "label": "QNX sample",
+      "inputs": "588af9801885d2e3757e03a6112640803b8f72f9f77d3361b80fff90a7759fff",
+      "clients": [
+        {
+          "id": "dc",
+          "name": "DC motor",
+          "clean": {
+            "transfers": 79,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          },
+          "fault": {
+            "transfers": 79,
+            "closeError": 9,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 1,
+            "locked": 1,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          }
+        },
+        {
+          "id": "stepper",
+          "name": "Stepper motor",
+          "clean": {
+            "transfers": 1622,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          },
+          "fault": {
+            "transfers": 1622,
+            "closeError": 9,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 1,
+            "locked": 1,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pr13",
+      "label": "PR #13",
+      "inputs": "dc18f0eaca044a58435006ae2b1feab2be9a4df9fb38348013f57a2800c36c07",
+      "clients": [
+        {
+          "id": "dc",
+          "name": "DC motor",
+          "clean": {
+            "transfers": 79,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          },
+          "fault": {
+            "transfers": 79,
+            "closeError": 9,
+            "cleanup": -4,
+            "exit": 0,
+            "cached": 1,
+            "locked": 1,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          }
+        },
+        {
+          "id": "stepper",
+          "name": "Stepper motor",
+          "clean": {
+            "transfers": 1622,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          },
+          "fault": {
+            "transfers": 1622,
+            "closeError": 9,
+            "cleanup": -4,
+            "exit": 0,
+            "cached": 1,
+            "locked": 1,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "label": "PR #3 + PR #13",
+      "inputs": "9281e6d10b5532e2acf15a47c1c4ae5a3b64593e9fe2c9f34f2a01e02ef7d573",
+      "clients": [
+        {
+          "id": "dc",
+          "name": "DC motor",
+          "clean": {
+            "transfers": 79,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          },
+          "fault": {
+            "transfers": 79,
+            "closeError": 9,
+            "cleanup": -4,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          }
+        },
+        {
+          "id": "stepper",
+          "name": "Stepper motor",
+          "clean": {
+            "transfers": 1622,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          },
+          "fault": {
+            "transfers": 1622,
+            "closeError": 9,
+            "cleanup": -4,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrapper",
+      "label": "Checked PWM API",
+      "inputs": "9db238cb4c8d9a638dcedaf6c8031c6d79a5ac81ab28d076a0982dae4f9a411c",
+      "clients": [
+        {
+          "id": "dc",
+          "name": "DC motor",
+          "clean": {
+            "transfers": 79,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          },
+          "fault": {
+            "transfers": 79,
+            "closeError": 9,
+            "cleanup": -4,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          }
+        },
+        {
+          "id": "stepper",
+          "name": "Stepper motor",
+          "clean": {
+            "transfers": 1622,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          },
+          "fault": {
+            "transfers": 1622,
+            "closeError": 9,
+            "cleanup": -4,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "repaired",
+      "label": "Checked MotorKit callers",
+      "inputs": "c71f52a2bc9431570fd51e4d991e6c83c27c4248e7bc0500a0a11c2906604c6f",
+      "clients": [
+        {
+          "id": "dc",
+          "name": "DC motor",
+          "clean": {
+            "transfers": 79,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          },
+          "fault": {
+            "transfers": 79,
+            "closeError": 9,
+            "cleanup": -4,
+            "exit": 1,
+            "cached": 0,
+            "locked": 0,
+            "trace": "78bd4fb442d99a02a529371c93ef76df22fb484db788fdc638e72ce34417e4c7"
+          }
+        },
+        {
+          "id": "stepper",
+          "name": "Stepper motor",
+          "clean": {
+            "transfers": 1622,
+            "closeError": 0,
+            "cleanup": 0,
+            "exit": 0,
+            "cached": 0,
+            "locked": 0,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          },
+          "fault": {
+            "transfers": 1622,
+            "closeError": 9,
+            "cleanup": -4,
+            "exit": 1,
+            "cached": 0,
+            "locked": 0,
+            "trace": "9ff39f631f4015e6a0f14101bd2c2834830ce31c34b6da61d9a114efa346fbd6"
+          }
+        }
+      ]
+    }
+  ],
+  "digest": "a6f408afc4277eee4c7634d16122ef3786973daa11438e9c728a2a8c137ca151"
+}

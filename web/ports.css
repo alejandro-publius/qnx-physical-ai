@@ -1,0 +1,109 @@
+/* Reuse the workspace typography and project navigation. */
+.library-jump,.library-jump a,.port-category,.port-hit,.port-actions,.stream-controls,
+.port-page dl>div,.port-layout aside nav {display:flex;align-items:center;gap:8px}
+.library-jump,.port-actions,.port-layout aside nav,.stream-controls {flex-wrap:wrap}
+.library-jump,.port-page dl>div {justify-content:space-between}
+.library-jump a,.port-category,.port-hit {font-weight:540;font-size:14px}
+.library-jump a,.port-page a,.port-hit b {color:var(--hub-blue)}
+.library-jump a:hover,.port-page a:hover,.port-hit:hover b {text-decoration:underline;text-underline-offset:3px}
+.port-category {padding:8px 10px;border-radius:6px;color:var(--hub-muted);min-height:36px}
+.port-category:hover,.port-hit:hover {background:var(--soft);color:var(--hub-ink)}
+.port-hit {padding:12px 6px;gap:12px;border-top:1px solid var(--hub-edge)}
+.port-hit span {flex:1;overflow-wrap:anywhere}
+.port-hit small,.port-table small {display:block;margin-top:4px;color:var(--hub-muted);font-size:13px;font-weight:400}
+.port-page {max-width:1040px;margin:30px auto 60px;overflow-wrap:anywhere;color:var(--hub-ink)}
+#libraries {max-width:940px}
+.port-page header {margin:22px 0 25px}
+.port-page h1 {font-size:clamp(28px,3.5vw,40px);line-height:1.15;letter-spacing:-.04em}
+.port-page h2,.port-page h3 {font-size:19px;letter-spacing:-.025em;line-height:1.35}
+.port-page p {font-size:15px;line-height:1.6;max-width:73ch;margin:8px 0 12px;color:#354459}
+.port-page header p {font-size:17px;margin-top:10px}
+.port-page button {font:550 14px/1.35 var(--hub-type);min-height:36px}
+.port-page .port-caption,.port-page .stream-note,.port-page .port-facts {color:var(--hub-muted);font-size:13px}
+.port-page pre,.port-page code {font:13px/1.56 var(--hub-code)}
+.port-page pre {text-wrap:wrap;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);
+  border:1px solid var(--hub-edge);border-radius:7px;padding:12px 14px;max-height:380px;overflow:auto;margin:12px 0}
+.port-page .port-sha {display:block;font-size:12px}
+.port-page [hidden] {display:none!important}
+.port-page .port-details {border-top:1px solid var(--hub-edge);margin-top:15px;padding-top:14px}
+.port-page .port-details summary {font-weight:540;font-size:14px;color:var(--hub-blue);cursor:pointer}
+.port-compare {justify-content:space-between;margin-top:18px;gap:12px}
+.port-compare strong,.port-case .port-facts strong {font-weight:600;font-size:15px;color:#11603b}
+.port-compare>div {flex:1 1 370px}
+.port-case .port-facts {display:grid;gap:4px;line-height:1.5;margin:16px 0 12px;font-variant-numeric:tabular-nums}
+.port-case .port-details h3 {font-size:14px;margin-top:20px}
+.port-compare p.port-caption {margin:4px 0;font-size:14px}
+.port-search {padding-top:20px;margin-top:20px;border-top:1px solid var(--hub-edge)}
+.port-search .port-caption {max-width:none}
+#port-status:empty {margin:0}
+#port-status {font-size:14px;font-weight:560}
+.port-table {margin:20px 0 12px;overflow-x:auto;border:1px solid var(--hub-edge);border-radius:8px}
+.port-table table {width:100%;border-collapse:collapse;font:14px/1.5 var(--hub-type);text-align:left;font-variant-numeric:tabular-nums}
+.port-table caption {text-align:left;padding:11px 16px;font-size:13px;color:var(--hub-muted)}
+.port-table th,.port-table td {padding:14px 16px;vertical-align:top}
+.port-table th {font-weight:590}
+.port-table tr+tr,.port-table thead+tbody {border-top:1px solid var(--hub-edge)}
+.port-table thead {background:var(--soft);font-size:13px}
+.port-table small {max-width:36ch}
+#port-rows td {white-space:nowrap}
+#port-rows th>a {font-size:16px}
+#port-rows th {width:43%}
+#port-rows tr:hover {background:#f8fafc}
+.port-layout {display:grid;grid-template-columns:minmax(0,2.15fr) minmax(260px,1fr);
+  gap:clamp(24px,4.25vw,55px);padding-top:22px;border-top:1px solid var(--hub-edge)}
+.port-layout :is(section,aside,#port-body) {min-width:0}
+.port-layout section+section {padding-top:20px;margin-top:22px;border-top:1px solid var(--hub-edge)}
+.port-layout aside h2 {font-size:16px}
+.port-layout aside p {font-size:14px}
+.port-layout aside nav {gap:6px 16px;margin-top:8px;font-size:14px}
+.port-layout dl {margin:10px 0;font-size:14px}
+.port-layout dl>div {padding:4px 0}
+.port-layout dd {margin:0;font:13px var(--hub-code)}
+.port-layout .results {margin:8px 0 12px}
+.results th,.results td {padding:10px 11px}
+.results td {font:13px/1.55 var(--hub-code)}
+.port-result,.stream-result {margin-top:12px;padding:12px 14px;border-radius:6px;font-size:14px}
+.port-good,.stream-result[data-state="accepted"] {background:#e5f6ec;color:#11603b}
+.port-host {background:var(--soft);color:var(--hub-ink)}
+.port-error {background:#fff1ef;color:#912824}
+.stream-result {background:var(--soft)}
+.port-page .stream-detail {font-size:14px;margin:3px 0 0;color:inherit}
+.port-page .stream-verdict {font-size:16px}
+.stream-case[aria-pressed="true"] {background:#eaf1ff;color:#164eaf;border-color:#97baf6}
+.stream-cut {display:grid;gap:4px;margin:14px 0 0;font-size:14px}
+.stream-cut input {width:100%;min-height:24px;padding:0;accent-color:var(--hub-blue)}
+@media (max-width:780px) {
+  .port-page {margin:20px auto 36px}
+  .port-layout {grid-template-columns:minmax(0,1fr)}
+  .port-layout aside {border-top:1px solid var(--hub-edge);padding-top:20px}
+  .port-category {font-size:13px}
+  .port-page button,.port-category {min-height:40px}
+  .port-table :is(td,th) {padding:10px}
+  .port-table table {font-size:13px}
+  #port-rows th {width:auto}
+}
+@media (max-width:570px) {
+  .port-page header p {font-size:16px}
+  .port-page h2,.port-page h3 {font-size:17px}
+  #libraries .port-table {border:0;border-radius:0}
+  #libraries .port-table table,#libraries .port-table tbody,#port-rows tr {display:block}
+  #libraries .port-table caption {display:block;padding:8px 0}
+  #libraries .port-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #port-rows tr {display:grid;grid-template-columns:1fr 1fr;padding:12px 0}
+  #port-rows th,#port-rows td {display:block;padding:5px 0}
+  #port-rows th,#port-rows td:nth-child(2) {grid-column:1/-1}
+  #port-rows td:nth-child(2)::before {content:'Referenced by '}
+  #port-rows td:nth-child(3)::before {content:'x86_64';display:block}
+  #port-rows td:nth-child(4)::before {content:'AArch64';display:block}
+  .results :is(th,td) {font-size:12px;padding:8px 5px}
+  .results table {table-layout:fixed}
+  .port-page .port-actions button {padding-inline:10px}
+  .stream-controls button {padding-inline:9px;font-size:13px}
+}
+
+#port-example-code {margin:18px 0 12px;padding:16px;background:var(--soft);border:1px solid var(--hub-edge);border-radius:8px}
+#port-example-code label,.port-reference summary {font-weight:550;font-size:14px}
+#port-example-code select {max-width:100%;padding:5px 7px;background:white}
+.port-reference summary {color:var(--hub-blue);cursor:pointer}
+#port-example-code .port-sha {margin-top:0}
+#port-example-code .port-caption {margin-bottom:5px}

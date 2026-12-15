@@ -6,7 +6,7 @@ export function mountFinder({table:original,names,edits,contract,samples,recover
   let wanted=127, candidate, plan, returned, table, restart=true;
   let view=2;
   const readCount=(entry,scope)=>entry.rows.filter((row,i)=>(scope&(1<<i))&&row.next===73).length;
-  const shownNames=[...names,'Unlock + clear handle'];
+  const shownNames=[...names,'Unlock and clear handle'];
   const appNames=['10K potentiometer','GG board','LED control','LCD 1602','BH1750 light sensor','SHT3x sensor','PCA9685 controller'];
   const flags=[1,2,4,8,16,32];
   const appList=mask=>appNames.filter((_,i)=>mask&(1<<i)).join(', ');
@@ -44,7 +44,7 @@ export function mountFinder({table:original,names,edits,contract,samples,recover
     const file=e.target.files[0];e.target.value='';if(!file)return;
     $('console').disabled=true;
     try{
-      if(file.size>1048576)throw Error('Choose a console log under 1 MiB.');
+      if(file.size>1048576)throw Error('Select a console log up to 1 MiB.');
       const r=checkConsole(await file.text(),recovery.plans,recovery.table);
       $('checked').className='fok';
       text('checked',(r.included?'Included boot ID':'Different boot ID')+' · '+r.token.slice(0,8)+' · '+r.runs+' of '+r.runs+
@@ -131,7 +131,7 @@ export function mountFinder({table:original,names,edits,contract,samples,recover
       text('score',pass+' of '+size+' pass both checks');
       const whyReport=seen===size?'Every selected app reports the failure. ':seen+' of '+size+' report the failure. ';
       text('why',whyReport+(reads===size?'A test read in each process reaches the new service.':'The lock stays busy, so the test skips the next read.'));
-      text('hint',best?'Uncheck the lock change to see what happens after cleanup.':'Restore the minimum to export the fix.');
+      text('hint',best?'Uncheck “Unlock and clear handle” to see how it affects the next read.':'Restore changes to download the fix.');
     }else text('why',why);
     text('count','Minimum · '+editCount+(editCount===1?' change':' changes'));
     text('clean',size===1?'The clean control passes.':table[candidate].rows.filter((r,i)=>wanted&(1<<i)&&!r.clean&&!r.normal).length+' of '+size+(size===1?' clean control passes.':' clean controls still pass.'));
@@ -141,13 +141,13 @@ export function mountFinder({table:original,names,edits,contract,samples,recover
       item.querySelector('input').checked=on;
       item.classList.toggle('off',!on);
     }
-    if(!restart)text('hint',best?'Uncheck a change to see which errors go missing.':'You’re viewing a smaller patch. Restore the minimum to export.');
+    if(!restart)text('hint',best?'Uncheck a change to see which errors go unreported.':'Restore changes to download the fix.');
     $('export').disabled=!best;
     $('plain').disabled=!best;
     const entry=table[candidate];
     text('source','Edit mask '+candidate+' · '+plan.candidates+' of '+table.length+' combinations cover your selection · 11 source files · SHA-256 '+entry.digest);
     text('raw',entry.rows.map((r,i)=>wanted&(1<<i)?appNames[i]+'\n'+r.raw.join('\n'):null).filter(Boolean).join('\n\n'));
-    text('diffcode',diff(candidate)||'No edits. This is the original sample code.');
+    text('diffcode',diff(candidate)||'No changes to the original sample.');
     showImport();
   }
   function select(n){
@@ -180,7 +180,7 @@ export function mountFinder({table:original,names,edits,contract,samples,recover
   $('file').onchange=async e=>{
     const f=e.target.files[0];e.target.value='';if(!f)return;
     try{
-      if(f.size>32000)throw Error('Expected a small review.json file.');
+      if(f.size>32000)throw Error('Select a review.json file up to 32 KB.');
       const data=JSON.parse(await f.text());
       summarizeRun(data,contract,reviewReturn,table,wanted);returned=data;showImport();
     }catch(err){
@@ -193,8 +193,8 @@ export function mountFinder({table:original,names,edits,contract,samples,recover
     restart=both;table=restart?recovery.table:original;
     $('report').setAttribute('aria-pressed',String(!restart));
     $('restart').setAttribute('aria-pressed',String(restart));
-    text('lead',restart?'If the I²C service stops, will your apps report it? Can the same process read again?':
-      'Pick the apps you ship to find the smallest tested patch for a failed I²C close.');
+    text('lead',restart?'Select samples to find the smallest tested patch that reports a failed close and lets the process read from the new service.':
+      'Select samples to find the smallest tested patch that reports a failed I²C close.');
     text('col1',restart?'Error':'PR #13');text('col2',restart?'Next read':'Your patch');
     text('mode',restart?'Service restart':'Preclosed handle');
     $('walk').hidden=$('plan').hidden=$('native').hidden=!restart;

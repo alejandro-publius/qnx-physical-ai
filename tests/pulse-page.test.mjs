@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {once} from 'node:events';
 import {Script} from 'node:vm';
-import {hubServer} from '../lib/server.mjs';
+import { testHub } from './helpers/http.mjs';
 import {pulsePage,pulseKit,sources,selection} from '../lib/pulse.mjs';
 import {pack} from '../web/pulse/archive.mjs';
 import {filesFor} from '../web/pulse/kit.mjs';
@@ -29,11 +28,8 @@ test('portable pulse review has a self-contained renderer, a valid script policy
   }
 });
 test('pulse review honors local server origin checks',async t=>{
-  const server=hubServer();
-  server.listen(0,'127.0.0.1');
-  t.after(()=>server.close());
-  await once(server,'listening');
-  const url='http://127.0.0.1:'+server.address().port+'/pulse.html';
+  const { base, fetch } = await testHub(t);
+  const url=base+'/pulse.html';
   const {html,policy}=pulsePage(true);
   const ok=await fetch(url);
   assert.equal(ok.status,200);

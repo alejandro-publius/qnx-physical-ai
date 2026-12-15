@@ -64,7 +64,7 @@ const errors=[];
       }
       await t.click('#q-feedback button');assert.match(await t.innerText('#q-focus'),/Keep the ID/);
     }
-    await t.click('#tabs a[href="#select"]');await t.waitForSelector('#fedit-16');await t.click('#tabs a[href="#queue"]');
+    await t.click('#viewPicker > summary');await t.click('#tabs a[href="#select"]');await t.waitForSelector('#fedit-16');await t.click('#viewPicker > summary');await t.click('#tabs a[href="#queue"]');
     await t.waitForSelector('#q-title');await fits();await t.close();
     console.log('OK',engine.name(),width);
    }

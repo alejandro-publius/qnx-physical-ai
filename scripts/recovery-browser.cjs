@@ -56,7 +56,7 @@ async function audit(engine,type){
   
   }
   for(const [tab,selector] of Object.entries({queue:'#queue',select:'#finder',patch:'#legacy',pulses:'#pulse',restart:'#restart'})){
-    await click('#tabs a[href="#'+tab+'"]');await page.locator(selector).waitFor({state:'visible'});await page.waitForTimeout(60);
+    await page.click('#viewPicker > summary');await click('#tabs a[href="#'+tab+'"]');await page.locator(selector).waitFor({state:'visible'});await page.waitForTimeout(60);
   }
   await check('tabs');
   console.log('PASS',type,w);await page.close()

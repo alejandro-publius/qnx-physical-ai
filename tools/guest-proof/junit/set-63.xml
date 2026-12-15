@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="QNX I²C service exit · set 63" tests="7" failures="0" errors="0" skipped="0">
+  <properties>
+    <property name="origin" value="Converted from a recorded QNX guest capture. No new execution."/>
+    <property name="target" value="QNX 8.0.0 x86_64"/>
+    <property name="environment" value="QEMU with simulated I²C"/>
+    <property name="set" value="63"/>
+    <property name="source" value="twins/bench/i2c/recovery/apps.txt"/>
+    <property name="sha256" value="8dca62efa8cf401d403ebb5e2590ee2b3f134e8a379c4ef71734c1bc66bcffd7"/>
+    <property name="contract" value="Clean exit 0. After the service exits, report the failed close with exit 1. The harness must read byte 73 from the replacement service."/>
+  </properties>
+  <testcase name="10K potentiometer">
+    <system-out>twins/bench/i2c/recovery/apps.txt#L885 clean · 63 29 0 APP 1 1 0 0 0 0 0 73 0 0 0
+twins/bench/i2c/recovery/apps.txt#L886 service exit · 63 29 1 APP 1 1 9 -4 1 0 0 73 0 0 1</system-out>
+  </testcase>
+  <testcase name="GG board">
+    <system-out>twins/bench/i2c/recovery/apps.txt#L887 clean · 63 30 0 APP 5 9 0 0 0 0 0 73 0 0 0
+twins/bench/i2c/recovery/apps.txt#L888 service exit · 63 30 1 APP 5 9 9 -4 1 0 0 73 0 0 1</system-out>
+  </testcase>
+  <testcase name="LED control">
+    <system-out>twins/bench/i2c/recovery/apps.txt#L889 clean · 63 31 0 APP 6 2 0 0 0 0 0 73 0 0 0
+twins/bench/i2c/recovery/apps.txt#L890 service exit · 63 31 1 APP 6 2 9 -4 1 0 0 73 0 0 1</system-out>
+  </testcase>
+  <testcase name="LCD 1602">
+    <system-out>twins/bench/i2c/recovery/apps.txt#L891 clean · 63 37 0 APP 2 7794 0 0 0 0 0 73 0 0 0
+twins/bench/i2c/recovery/apps.txt#L892 service exit · 63 37 1 APP 2 7794 9 -4 1 0 0 73 0 0 1</system-out>
+  </testcase>
+  <testcase name="BH1750 light sensor">
+    <system-out>twins/bench/i2c/recovery/apps.txt#L893 clean · 63 39 0 APP 4 2 0 0 0 0 0 73 0 0 0
+twins/bench/i2c/recovery/apps.txt#L894 service exit · 63 39 1 APP 4 2 9 -4 1 0 0 73 0 0 1</system-out>
+  </testcase>
+  <testcase name="SHT3x sensor">
+    <system-out>twins/bench/i2c/recovery/apps.txt#L895 clean · 63 41 0 APP 7 4 0 0 0 0 0 73 0 0 0
+twins/bench/i2c/recovery/apps.txt#L896 service exit · 63 41 1 APP 7 4 9 -4 1 0 0 73 0 0 1</system-out>
+  </testcase>
+  <testcase name="PCA9685 controller">
+    <system-out>twins/bench/i2c/recovery/apps.txt#L897 clean · 63 43 0 APP 8 9 0 0 0 0 0 73 0 0 0
+twins/bench/i2c/recovery/apps.txt#L898 service exit · 63 43 1 APP 8 9 9 -4 1 0 0 73 0 0 1</system-out>
+  </testcase>
+</testsuite>

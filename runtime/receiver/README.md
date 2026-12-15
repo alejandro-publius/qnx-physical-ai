@@ -9,7 +9,7 @@ cc -std=c11 -O2 -DFAULT=2 runner.c adapter.c -o stale
 ./stale > stale.json
 ```
 
-The first run should pass 2,139 cases. The second intentionally exits 1 with 341 failures. Open **Receiver tests** in QNX Hub or the portable review page and choose **Check my result** for either file. The page checks the suite digest and compares all 6,508 replies locally. In a full checkout you can also use `node runtime/receiver/check.mjs --verify path/to/result.json`.
+The first run should pass 2,139 cases. The second intentionally exits 1 with 341 failures. Open **Receiver tests** in QNX Hub or the portable review page and choose **Check result** for either file. The page checks the suite digest and compares all 6,508 replies locally. In a full checkout you can also use `node runtime/receiver/check.mjs --verify path/to/result.json`.
 
 ## Test your implementation
 

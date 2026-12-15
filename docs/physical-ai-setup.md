@@ -4,7 +4,7 @@ This was the initial robotics idea. For the working developer tool, its current 
 
 # QNX Physical AI
 
-A simulation-first QNX Global Hackathon project for robotics. Working baseline: replay a small simulated sensor stream through a native QNX process and show an explicit pause when its input goes stale. No physical actuators, cloud AI services, or robot hardware are needed for the first demo. This repository is private while the project is scoped.
+The early robotics proposal replayed a simulated sensor stream through a native QNX process to demonstrate how a controller could pause when its input went stale. These notes describe that proposal and its original setup plan.
 
 ## First target run
 

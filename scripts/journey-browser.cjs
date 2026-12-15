@@ -46,7 +46,7 @@ async function journey(browser,width,origin,root){
     // Playwright 1.56 inserts an inline body {} rule for WebKit screenshots.
     // Keep marketplace style-src strict. Check geometry and console errors
     // in both engines, and use Chromium for the marketplace image.
-    const allowCapture=browser.browserType()!==webkit||!['market','search'].includes(name);
+    const allowCapture=browser.browserType()!==webkit||!['market','search','project'].includes(name);
     if(allowCapture&&process.env.HUB_SCREENS&&(screen||issues.length)){
       const path=join(process.env.HUB_SCREENS,label+'-'+name+'.png');
       await page.screenshot({path,caret:'initial',fullPage:true});
@@ -55,7 +55,7 @@ async function journey(browser,width,origin,root){
   try{
     await page.goto(origin+'/');
     await check('market','.home-actions .solid',true);
-    assert.equal(await $('.home-actions .solid').getAttribute('href'),'/select.html#sensor');
+    assert.equal(await $('.home-actions .solid').getAttribute('href'),'#registry');
     if(width===1440||width===390){
       await click('.home-actions a[href="#registry"]');
       await $('#search').fill('SHT31');
@@ -68,10 +68,25 @@ async function journey(browser,width,origin,root){
       await check('search','#example-projects a');
       assert.equal(await $('#example-projects a').count(),1);
       await click('#example-projects a');
-    }else await click('.home-actions .solid');
+    }else {
+      await click('.featured-list a[href="#project/raspberry-pi"]');
+      await check('project','.source-revision',true);
+      await click('.sample-project a[href="/select.html#sensor"]');
+    }
     await check('replay','#stOutcomes .st-card',true);
+    await click('.st-sections a[href="#guards"]');
+    await $('#gdNext:enabled').waitFor();
+    assert.equal(await read('#gdScore'),'12 / 12');
+    await click('#gdNext');
+    await check('missed','#gdBit',true);
+    assert.equal(await read('#gdScore'),'12 / 13');
+    await click('#gdNext');
+    await check('covered','#gdPrograms',true);
+    assert.equal(await read('#gdScore'),'13 / 13');
+    await click('.st-sections a[href="#sensor"]');
+    await $('#stOutcomes').waitFor();
     assert.equal(await $('#stOutcomes .st-card').count(),3);
-    assert.match(await read('#stTitle'),/Zero valid/);
+    assert.match(await read('#stTitle'),/The client exited successfully with no valid readings/);
     assert.match(await read('#stScope'),/also ran on QNX/);
     await $('#stReduce').focus();await page.keyboard.press('Enter');
     await check('minimal','#stRecover',true);
@@ -105,8 +120,37 @@ async function journey(browser,width,origin,root){
       await $('#stFile').setInputFiles(join(dir,'return.json'));
       await $('#stNotice').filter({hasText:'89,259'}).waitFor();
       console.log('PASS',label,'catalog, clean patch, returned measurement, tampering, reload');
+      await page.goto(pathToFileURL(join(dir,'Start-Here.html')).href);
+      await check('reviewer','#fault3');
+      assert.equal(await $('#save').isVisible(),false);
+      await $('#fault3').selectOption('W');
+      await check('pair','#cases .track',true);
+      assert.match(await read('#agreement'),/6 of 6/);
+      assert.equal(await $('#cases .cell').count(),12);
+      const [reply]=await Promise.all([page.waitForEvent('download'),click('#save')]);
+      await reply.saveAs(join(dir,'comparison.json'));
+      await page.goto(origin+'/select.html#sensor');
+      await $('#stContent').waitFor();
+      await $('#stFile').setInputFiles(join(dir,'request.json'));
+      await $('#stNotice').filter({hasText:'restored'}).waitFor();
+      await $('#stFile').setInputFiles(join(dir,'comparison.json'));
+      await check('returned-pair','#stPair',true);
+      assert.match(await read('#stPairText'),/third consecutive failure/);
+      await click('#stGood');
+      assert.match(await read('#stPairText'),/reset the count/);
+      const [kept]=await Promise.all([page.waitForEvent('download'),click('#stKeep')]);
+      const output=join(dir,'kept');mkdirSync(output);
+      await kept.saveAs(join(output,'retained.zip'));
+      execFileSync('unzip',['-q','retained.zip'],{cwd:output});
+      const recheck=execFileSync(process.execPath,['review.mjs','test','comparison.json','bounded.c'],{cwd:output,encoding:'utf8',timeout:60000});
+      assert.match(recheck,/PASS recovery/);
+      console.log('PASS',label,'offline browser return, paired tests and clean C rebuild');
     }
     await page.goto(pathToFileURL(resolve('QNX-Hub-Review.html')).href);
+    await check('patch-review','#ipNext:enabled',true);
+    assert.equal(await read('#ipSelection'),'Pull request #13');
+    await click('#viewPicker > summary');
+    await click('#tabs a[href="#samples"]');
     await check('samples','#sRows button');
     await click('#samples a[href="#sensor"]');await check('offline','#stReduce');
     await click('#stReduce');await click('#stRecover');assert.match(await read('#stEffect'),/exit 0/);

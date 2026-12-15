@@ -1,0 +1,145 @@
+<main class="wrap" id="impact" hidden aria-label="Patch review for QNX samples">
+  <div id="ipOverview">
+  <header class="ip-top">
+    <div class="ip-origin">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="4" r="2"/><circle cx="5" cy="16" r="2"/><circle cx="15" cy="4" r="2"/><path d="M5 6v8m10-8v1a4 4 0 0 1-4 4H9a4 4 0 0 0-4 4"/></svg>
+      <span>Raspberry Pi samples</span><code>4d3db29</code>
+      <span class="ip-platform">Recorded on QNX OS 8.0.0 x86_64 in QEMU · Simulated I²C</span>
+    </div>
+    <div class="ip-actions">
+      <details class="review-picker" id="ipPicker">
+        <summary><span class="review-sr">Select a patch. Current patch </span><span id="ipSelection">Pull request #13</span></summary>
+        <div class="review-options">
+          <span class="review-group">Recorded patches for 4d3db29</span>
+          <div id="ipCases" role="group" aria-label="Select a recorded patch">
+            <button data-case="0">Original</button>
+            <button data-case="1">Pull request #13</button>
+            <button data-case="32">I²C change from #3</button>
+            <button data-case="33">Both library fixes</button>
+            <button data-case="63">Library and caller fixes</button>
+            <button data-case="sensor" id="ipSensorCase">Sensor patch</button>
+          </div>
+          <div class="ip-divider">
+            <button id="ipOther">View LCD patch</button>
+            <input type="file" accept=".patch,.diff,text/plain" hidden id="ipFile">
+            <button id="ipOpen">Open Git patch</button>
+          </div>
+        </div>
+      </details>
+      <details class="review-picker" id="ipExport">
+        <summary>Export</summary>
+        <div class="review-options">
+          <button id="ipNote" disabled>Download review</button>
+          <button id="ipSnapshot" disabled>Download snapshot</button>
+          <button id="ipKit" disabled>Download test kit</button>
+          <button id="ipDelta" disabled hidden>Download remaining fixes</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <p id="ipFeedback" role="status" tabindex="-1"></p>
+  <button class="ip-status" id="ipReceipt" hidden></button>
+  <div id="ipError" role="alert" hidden></div>
+  <div class="ip-summary">
+  <section class="ip-intro" aria-live="polite">
+    <h1 id="ipTitle" tabindex="-1">Checking QNX build inputs…</h1>
+    <p id="ipLead">Comparing each program’s source files with recorded QNX builds.</p>
+  </section>
+    <button class="ip-primary" id="ipNext" disabled hidden></button>
+  </div>
+  <div id="ipBody" hidden>
+    <div id="ipCompareRun" role="group" aria-label="Compare recorded results for the sensor patch" hidden>
+      <span>Recorded results for <code>ceb1b903ac66</code></span>
+      <button id="ipOnly">Archive only</button>
+      <button id="ipMac">Mac test</button>
+      <button id="ipQnx">QNX guest</button>
+      <strong id="ipDecision" role="status"></strong>
+    </div>
+    <div class="ip-layout">
+      <section class="ip-panel" aria-label="Checks by program">
+        <div class="ip-heading"><h2>Checks</h2><span id="ipMatched"></span></div>
+        <div class="ip-cols ip-labels" aria-hidden="true"><span>Program</span><span>Reports error</span><span>Reads again</span><span>Both</span></div>
+        <div id="ipMatrix"></div>
+        <div class="ip-cols ip-total" id="ipTotals"></div>
+        <p id="ipScope"></p>
+        <div class="ip-more-links">
+          <button id="ipShowField">View 3 downstream callers</button>
+          <button id="ipFind">Check a local project</button>
+          <button id="ipMoreMotor" hidden>View 2 MotorKit callers</button>
+        </div>
+      </section>
+      <section class="ip-panel ip-detail" aria-label="Selected program">
+        <div class="ip-heading"><h2 id="ipName" tabindex="-1"></h2><span id="ipBuild"></span></div>
+        <p id="ipStory"></p>
+        <div id="ipSteps"></div>
+        <figure id="ipChange" hidden><figcaption></figcaption><pre class="ip-code"></pre></figure>
+        <details id="ipRaw"><summary>View logs</summary><pre id="ipRows"></pre></details>
+      </section>
+    </div>
+    <div class="ip-inspection">
+    <details id="ipPatch">
+      <summary id="ipLabel">Files changed</summary>
+      <p id="ipDiffHelp"></p><pre class="ip-code" id="ipDiff"></pre>
+    </details>
+    <!-- patch-tools -->
+    <details id="ipSources">
+      <summary>About these checks</summary>
+      <p>Each program ran twice on QNX OS 8.0.0 x86_64 in QEMU with simulated I²C. In the first run, the program closed the connection normally. In the second, the I²C service exited before cleanup. A second thread checked the lock. The test read 73 from the replacement service only if the lock was free and the stale handle was gone.</p>
+      <p>The archive covers 64 combinations of changes across 7 programs. A second QNX boot repeated both tests for all 44 distinct builds. Hub shows an archived result only when every tracked file the program uses matches the recorded input byte for byte.</p>
+      <p><a target="_blank" rel="noreferrer" href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13">Pull request #13</a> returns cleanup status. The I²C change in <a target="_blank" rel="noreferrer" href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3">pull request #3 by Mohit242-bit</a> clears the descriptor and unlocks the mutex. These tests exclude the SPI changes. Hub combines the patches and caller fixes locally. Selecting a patch leaves the repository unchanged.</p>
+      <p>To review your own changes, select <strong>Open Git patch</strong> from the patch menu. Hub checks a unified diff against <code>4d3db29</code> in your browser without running your code. Programs with new build inputs need a new QNX run.</p>
+      <pre>git diff 4d3db29 -- common/rpi_i2c/rpi_i2c.c &gt; change.diff</pre>
+      <pre id="ipHashes"></pre>
+    </details>
+    </div>
+  </div>
+  </div>
+    <div class="ip-support" id="ipSupport" hidden>
+      <button id="ipBack">Back to patch review</button>
+      <!-- field -->
+<section hidden id="ipCopies" class="ip-panel ip-copycheck" aria-labelledby="ipCopyTitle">
+  <div class="ip-toolhead">
+    <div><h2 id="ipCopyTitle" tabindex="-1">Find copies of the I²C library</h2>
+      <p id="ipCopyIntro"></p>
+    </div>
+    <input id="ipFolder" type="file" webkitdirectory multiple hidden>
+    <button id="ipPickFolder">Check a local folder</button>
+  </div>
+  <div class="ip-choice">
+    <label for="ipProject">Public examples</label>
+    <select id="ipProject"></select>
+    <a id="ipLink" target="_blank" rel="noreferrer">View source on GitHub</a>
+  </div>
+  <p id="ipCopyState" role="status"></p>
+  <div id="ipPaths" role="region" tabindex="0" aria-label="Matched source paths"></div>
+  <button id="ipFieldMatch" hidden></button>
+  <div class="ip-toolhead" id="ipCopyExports" hidden>
+    <details id="ipCopyPreview"><summary>Files changed</summary><pre id="ipCopyPatch"></pre></details>
+    <button id="ipSaveCopies">Download project patch</button>
+  </div>
+  <details class="ip-help"><summary>How Hub matches files</summary>
+    <p>Hub reconstructs the examples from the QNX source and verified Git file IDs. For local folders, Hub reads only recognized sample files in your browser. It never builds or uploads your project.</p>
+    <p>The patch includes both library fixes for each exact copy of <code>rpi_i2c.c</code>. Hub includes a caller fix only if the caller and its dependencies match the original files and layout. The 3 VAct programs need both copies of the header. Keep the original CRLF line endings. A match shows source reuse only. Test the patch in your application.</p>
+    <p>Check a downloaded patch from the root of the matching checkout with <code>git apply --check qnx-copies.patch</code>. For large projects, select a smaller source folder or use <code>node scripts/check-copies.mjs DIRECTORY</code> from the kit.</p>
+  </details>
+</section>
+    <section id="ipMotor" hidden class="ip-panel" aria-label="MotorKit host checks">
+      <div class="ip-heading">
+        <span class="ip-host">Recorded host test · Simulated I²C</span>
+        <button id="ipMotorKit">Download MotorKit checks</button>
+      </div>
+      <h2 id="ipMotorTitle" tabindex="-1">MotorKit checks</h2>
+      <p id="ipMotorLead"></p>
+      <div class="ip-versions">
+        <label for="ipVariant">Tested revision</label><select id="ipVariant"></select>
+        <button id="ipMotorToggle">View caller fixes</button>
+      </div>
+      <div id="ipMotorRows"></div>
+      <details><summary>View logs and rerun checks</summary>
+        <p>Both programs call the PWM driver through MotorKit. The original cleanup function ignored the result. A new function returns the error and preserves the existing API. Both versions made the same simulated transfers.</p>
+        <p>To rerun these checks, extract the MotorKit archive and run <code>node motorkit/check.mjs --verify motorkit/host.json</code>. You need a C compiler and Git. These checks ran on the host only. Neither program has a recorded QNX result.</p>
+        <pre id="ipMotorRaw"></pre>
+      </details>
+    </section>
+    </div>
+</main>

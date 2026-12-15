@@ -2,6 +2,8 @@
 
 A sample with one deliberately unchecked transfer passes all eight cases in the first QNX guest run. The host scan exposes a fault in the fourth transfer of every six-byte instruction. Retesting at write 4 catches three failures in eight cases. A one-line repair passes all eight on the same schedule. The client, fault and alternate fix are controlled examples derived from the QNX LCD sample.
 
+**Modified sample.** Hub contributors changed line 66 of the 2025 BlackBerry LCD example in `examples/cleanup.c` to return 1 when `smbus_cleanup(BUS)` fails. Compare `lcd/sources/lcd-1602.c` in the project root. The modified file is preserved byte for byte with its [Apache 2.0 license](../lcd/sources/Apache-2.0.txt) so you can verify the recorded run. Its SHA-256 is `c5b1f598b847da4624231ce986a3cc6a22f80891c507979d39677e7c918925ec`.
+
 ## Keep a patch from breaking a previously passing case
 
 Use Node.js 22.14+, Git and a C11 compiler named cc on macOS or Linux. From the root of the LCD kit, run these commands in order. Only compile trusted code. The test launches native programs with your access rights.

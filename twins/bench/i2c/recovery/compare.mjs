@@ -56,7 +56,7 @@ export function recoveryNote(model,d){
     '','| Sample | Before | After | Extension |','| --- | --- | --- | --- |'];
   for(let j=0;j<7;j++)lines.push('| '+samples[j].name+' | '+[d.left,d.right,d.repaired].map(s=>status(s[j])).join(' | ')+' |');
   for(const w of d.witnesses)lines.push('','Without '+edits[Math.log2(w.bit)]+' (set '+w.reduced+'), '+samples[w.lost].name+' loses a required check.');
-  lines.push('','## Recorded service exits','','Source rows from recovery/apps.txt in the sample kit. The program must report a failed close and a second thread must be able to read 73 from the replacement service. The clean control must also succeed.','','~~~text');
+  lines.push('','## Recorded service exits','','Source rows from recovery/apps.txt in the sample kit. The program must report a failed close and the test must read 73 from the replacement service. The clean control must also succeed.','','~~~text');
   for(const m of new Set([d.a,d.b,d.best,...d.witnesses.map(w=>w.reduced)])){
     for(const r of recovery.table[m].rows)lines.push(...r.raw);
   }

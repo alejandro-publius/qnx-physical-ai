@@ -1,0 +1,4 @@
+# Preserve upstream Git blob IDs even on clients that convert line endings.
+sources/** -text
+# The pinned 3720c1b header has a space after the comment marker at line 49.
+sources/public/motor_kit/stepper_motor.h whitespace=-blank-at-eol

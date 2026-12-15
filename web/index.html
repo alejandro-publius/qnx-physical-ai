@@ -4,11 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="hub-session" content="__SESSION_KEY__" />
-    <title>QNX Hub · Shared tests for QNX developers</title>
-    <meta name="description" content="Explore QNX projects, fork versioned workflows and share fixes with test results through Git." />
+    <title>Build QNX projects together · QNX Hub</title>
+    <meta name="description" content="Browse open source QNX projects, run C samples in your browser, and fork test workflows. Review proposed fixes with recorded results for a specific revision and target." />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/community.css" />
+    <link rel="stylesheet" href="/ports.css" />
+    <link rel="stylesheet" href="/port-review.css" />
+    <link rel="stylesheet" href="/port-batch.css" />
     <link rel="stylesheet" href="/genome.css" />
     <script type="module" src="/app.mjs"></script>
   </head>
@@ -16,17 +19,17 @@
     <a href="#main" class="skip">Skip to content</a>
     <header class="mast" data-hub-nav="workspace">
       <div class="mast-tools">
-        <button class="plain" id="env" data-act="env">Local setup</button>
-        <button class="blue" id="create" data-act="new">New workflow</button>
-        <button class="hub-open" data-act="match">Match my code <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M2 12h20"/></svg></button>
+        <button type="button" data-act="match" data-icon="match">Find matching workflows</button>
+        <button type="button" data-act="new" data-icon="plus" id="create">New workflow</button>
+        <button type="button" data-act="env" data-icon="terminal">Local setup <span id="env"></span></button>
       </div>
     </header>
     <main class="contain" id="main" tabindex="-1">
-      <p class="muted">Opening the workspace…</p>
+      <p class="muted">Loading QNX Hub…</p>
       <noscript>Enable JavaScript to open QNX Hub.</noscript>
     </main>
     <footer class="contain">
-      <a class="foot-brand" href="#home"><img width="22" height="22" src="/icon.svg" alt=""> QNX Hub</a><span>Independent project · Unaffiliated with GitHub or QNX</span><a href="#codelab">Codelab ↗</a>
+      <a class="foot-brand" href="#home"><img width="22" height="22" src="/icon.svg" alt=""> QNX Hub</a><span>Independent project · Unaffiliated with GitHub or QNX</span><a href="#codelab">Codelab</a>
     </footer>
     <dialog id="dialog" aria-labelledby="modal-title"></dialog>
     <div id="feedback" role="status" aria-live="polite"></div>

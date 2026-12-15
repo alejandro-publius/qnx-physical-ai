@@ -1,9 +1,54 @@
 <main class="wrap" id="sensor" aria-label="SHT31 sensor replay" hidden>
   <header class="st-line">
-    <div class="st-sections"><a href="#compare">Service restart</a><a href="#lcd-compare">LCD writes</a><a href="#sensor" aria-current="page">Sensor data</a></div>
-    <div class="st-actions"><input id="stFile" type="file" hidden accept=".json,.gz"><button id="stOpen">Open result</button><button id="stCase">Save case ↓</button><button id="stHandoff">Download review kit ↓</button></div>
+    <nav class="st-sections" aria-label="Sensor tools"><a href="#sensor" aria-current="page">Sensor data</a><a href="#guards">Regression tests</a></nav>
+    <div class="st-actions"><input id="stFile" type="file" hidden accept=".json,.gz"><button id="stOpen">Open result</button></div>
   </header>
-  <div id="stNotice" role="status" hidden></div>
+  <section id="gdPanel" hidden aria-label="SHT31 regression tests">
+    <div class="st-hero">
+      <div class="st-meta"><span>QNX 8 recording · x86_64 guest</span> / SHT31 <code>4d3db29</code> <b>Local replay</b><span>Host tests · Simulated I²C</span></div>
+      <h1 id="gdTitle">Checking the recorded results…</h1>
+      <p id="gdLead">Comparing the output of all 3 clients with the QNX 8 recording.</p>
+    </div>
+    <div class="gd-layout">
+      <section class="st-box gd-suite" aria-label="Selected tests">
+        <div class="st-line"><h2 id="gdCount">Selected tests</h2><button id="gdReset">Reset tests</button></div>
+        <p>Clear a checkbox to see which bugs the remaining tests miss. Open a test to view the sensor bytes.</p>
+        <div id="gdList"></div>
+        <div id="gdCompare">
+          <p>Tests that match Hub’s proposed behavior</p>
+          <div id="gdPrograms"></div>
+        </div>
+        <div class="st-line gd-bottom"><button id="gdSave" disabled>Download C tests</button><code>make check</code></div>
+      </section>
+      <section class="st-box gd-results" aria-label="Regression test coverage">
+        <div class="st-meta">Faulty revisions detected</div>
+        <div class="gd-score"><strong id="gdScore">—</strong><span id="gdStatus"></span></div>
+        <div id="gdBars" aria-hidden="true"></div>
+        <div id="gdBit" hidden>
+          <span>Frame 1 · Temperature checksum</span>
+          <div id="gdBefore"></div>
+          <div id="gdAfter"></div>
+        </div>
+        <div id="gdUpdate" role="status"></div>
+        <button id="gdNext" class="st-primary" disabled>Test a new edit</button>
+        <details><summary>View results by revision</summary><div id="gdEdits"></div></details>
+      </section>
+    </div>
+    <div class="gd-foot">
+      <div><h2>Test your own revision</h2><p>Extract the <a href="#sensor">sensor review kit</a> and run this command with a trusted SHT3x source file. Open the scan to add a test for a failure.</p>
+        <code>node check.mjs candidate my-sensor.c scan.json.gz</code>
+      </div>
+      <div><button id="gdOpen">Open scan</button><input id="gdFile" hidden type="file" accept=".gz"></div>
+    </div>
+    <p id="gdNotice" role="status"></p>
+    <details id="gdEvidence"><summary>How Hub selects tests</summary>
+      <p>The QNX 8 recording covers 3 clients in QEMU with simulated I²C input. Your browser runs all 29,753 inputs in WebAssembly and compares each client’s output hash with the recording. Results for faulty revisions come from separate host builds.</p>
+      <p>Pull request #4 by Mohit242-bit adds checksum validation. Hub also proposes that supervised apps report an error after 3 consecutive failures. The original sample doesn’t require this behavior.</p>
+      <p>Hub groups tests that detect the same bugs, then tries combinations starting with the fewest tests. The selected tests only cover the revisions listed on this page. Other bugs may go undetected. Hub can’t verify who ran an imported scan or which machine they used.</p>
+      <p id="gdHash"></p>
+    </details>
+  </section>
+  <div id="stNotice" role="status" aria-atomic="true"></div>
   <section id="stRevision" class="st-box" hidden aria-label="Imported host measurements">
     <div class="st-line">
       <h2 id="stVerdict"></h2>
@@ -11,72 +56,101 @@
     </div>
     <p id="stOrigin"></p><p id="stDelta" role="status"></p>
   </section>
-  <section class="st-hero" aria-live="polite">
-    <div class="st-meta"><span>QNX samples</span> / SHT3x <code>4d3db29</code> <b>Live C · WebAssembly</b><span id="stScope"></span></div>
-    <h1 id="stTitle">Starting three C clients…</h1><p id="stIntro"></p>
+  <section class="st-hero">
+    <div class="st-meta"><span>QNX samples</span> / SHT3x <code>4d3db29</code> <b>Local replay · WebAssembly</b><span id="stScope" role="status"></span></div>
+    <div aria-live="polite" aria-atomic="true"><h1 id="stTitle" tabindex="-1">Starting 3 C clients…</h1><p id="stIntro"></p></div>
     <div class="st-guide" id="stGuide" hidden>
       <div class="st-actions">
-        <button id="stReduce" class="st-primary">Find shortest replay</button>
+        <button id="stReduce" class="st-primary">Reduce replay</button>
         <button id="stRecover" class="st-primary" hidden>Restore reading 3</button>
       </div>
-      <span id="stEffect"></span>
+      <span id="stEffect" role="status"></span>
     </div>
-    <p id="stPending" hidden></p>
+    <div id="stPending" hidden>
+      <p id="stRequestText"></p>
+      <button id="stReceive">Open result</button>
+      <details><summary>Review files</summary>
+        <div class="st-actions"><button id="stPage">Download reviewer page</button><button id="stRequestFile">Download request</button><button id="stBundle">Start a new review</button></div>
+      </details>
+    </div>
+  </section>
+  <section id="stPair" class="st-box" aria-label="Returned comparison" hidden>
+    <div class="st-line"><h2>Returned comparison</h2><button id="stDismiss">Close comparison</button></div>
+    <p id="stPairText"></p>
+    <div class="st-actions">
+      <button id="stFail" aria-pressed="true">Reading 3 fails</button>
+      <button id="stGood" aria-pressed="false">Reading 3 passes</button>
+      <button id="stKeep" class="st-primary">Keep both tests</button>
+    </div>
+    <p>Extract the kit and run <code>node review.mjs test comparison.json</code> to rebuild all 3 clients. To test your own revision, add the path to a trusted C file.</p>
   </section>
   <div id="stContent" hidden>
-    <div class="st-grid">
-      <section class="st-box st-capture">
-        <div class="st-line"><h2>Sensor replay</h2><span id="stSource"></span></div>
-        <div class="st-actions" id="stScenarios" aria-label="Replay presets">
-          <button data-climate="TTTTTT">Persistent</button><button data-climate="TH..R.">Transient</button><button data-climate=".WRH..">Bus errors</button><button data-climate="......">Clean</button><button data-climate="stale">Stale</button>
+    <section class="st-box st-result">
+      <div class="st-line"><h2>Client results</h2><span id="stCount"></span></div>
+      <div id="stOutcomes"></div>
+      <div id="stWhy"></div>
+      <div class="st-line">
+        <div class="st-actions">
+          <button id="stHandoff">Download review kit</button>
+          <button id="stReset" hidden>Reset input</button>
         </div>
-        <div id="stTimeline" aria-label="Choose a measurement"></div>
+        <span id="stSource"></span>
+      </div>
+      <details id="stEditor">
+        <summary>Edit readings and faults</summary>
+        <div class="st-grid"><div>
+        <div class="st-actions" id="stScenarios" role="group" aria-label="Replay presets">
+          <button data-climate="TTTTTT">Repeated failures</button><button data-climate="TH..R.">Intermittent failures</button><button data-climate=".WRH..">Bus errors</button><button data-climate="......">Valid readings</button><button data-climate="stale">Stale reading</button>
+        </div>
+        <div id="stTimeline" role="group" aria-label="Select a reading"></div>
         <div class="st-line st-select"><label id="stLabel" for="stFault">Input</label><select id="stFault"></select></div>
+        </div><div>
         <div class="st-parts"><span>Temperature + CRC</span><span>Humidity + CRC</span></div>
-        <div id="stBytes"></div>
-        <div id="stBits" aria-label="Toggle a bit in the selected byte"></div>
-        <p id="stReading"></p>
-        <details><summary>Try your own measurements</summary><p>Paste one to six 6-byte readings in hexadecimal, one per line. Each includes two checksums.</p><textarea id="stPaste" rows="3" aria-label="SHT31 readings" spellcheck="false" placeholder="67 a2 e4 48 7f e9"></textarea><button id="stLoad">Run these readings</button></details>
-      </section>
-      <section class="st-box st-result">
-        <div class="st-line"><h2>What each client reported</h2><span id="stCount"></span></div>
-        <div id="stOutcomes"></div>
-        <div id="stWhy"></div>
-        <div class="st-line"><button id="stReset">Reset input</button><button id="stBundle">Package this case ↓</button></div>
-        <details id="stInspect"><summary>Inspect output and source hashes</summary><pre id="stObserved"></pre></details>
-      </section>
-    </div>
+        <div id="stBytes" role="group" aria-label="Select a byte"></div>
+        <div id="stBits" role="group" aria-label="Toggle a bit in the selected byte"></div>
+        <p id="stReading" role="status"></p>
+        </div></div>
+        <details><summary>Use your own readings</summary><p>Paste up to 6 readings, one per line. Each reading needs 6 hexadecimal bytes, including both checksums.</p><textarea id="stPaste" rows="3" aria-label="SHT31 readings" spellcheck="false" placeholder="67 a2 e4 48 7f e9"></textarea><button id="stLoad">Replay readings</button></details>
+      </details>
+      <details id="stInspect">
+        <summary>Inspect output or save this case</summary>
+        <button id="stCase">Save case</button>
+        <pre id="stObserved"></pre>
+      </details>
+    </section>
     <section class="st-box st-tests">
-      <div class="st-line"><h2>Run the regression suite</h2><button id="stRun" class="st-primary">Test all 29,753 scenarios →</button></div>
-      <p id="stAudit" role="status">Run three C clients in WebAssembly and compare their outputs with QNX 8 in QEMU and two macOS builds on one Mac.</p>
+      <div class="st-line"><h2>Regression tests</h2><button id="stRun">Run all 29,753 tests</button></div>
+      <p id="stAudit" role="status">Run all 3 C clients in your browser with simulated I²C input. Compare the results with a recorded QNX 8 run in QEMU and 2 macOS builds on the same Mac.</p>
       <progress id="stProgress" hidden max="3" value="0" aria-label="Clients checked"></progress>
       <div id="stSummary" hidden></div>
       <div class="st-reference">
-        <div class="st-line"><b>Recorded on QNX 8 · x86-64 · QEMU</b><button id="stReceipt">Save QNX result ↓</button></div>
-        <p>Hub stopped all 12,800 sequences with three consecutive failures. It stopped early in 0 of the other 2,825. This test simulated sensor input. A stale reading with valid checksums still got through.</p>
-        <details><summary>Inspect the guest build and output hashes</summary><pre id="stRecord"></pre>
-          <p>In the source repository, run <code>node climate/guest.mjs recording</code> to decode and verify the full serial capture. Run <code>node check.mjs verify verified/qnx.json</code> in the C kit to compare fresh host builds with the guest result.</p></details>
+        <b>Recorded on QNX OS 8.0.0 · x86_64 QEMU · Simulated I²C</b>
+        <p>Hub stopped on the third consecutive failure in all 12,800 affected sequences. It finished the other 2,825 without stopping early. All 3 clients accepted a stale reading with valid checksums.</p>
+        <details><summary>View the QNX build and output hashes</summary><button id="stReceipt">Download QNX result</button><pre id="stRecord"></pre>
+          <p>Run <code>node climate/guest.mjs recording</code> in the repository to decode and verify the serial capture. In the C kit, run <code>node check.mjs verify verified/qnx.json</code> to compare new host builds with the QNX recording.</p>
+          <p>Compare <a href="#compare">service restart results</a> or <a href="#lcd-compare">LCD writes</a>.</p>
+        </details>
         <p>A separate QNX run tests the earlier cleanup fix when the I²C service stops.</p>
-        <a href="#samples" id="stNative">Inspect the recorded cleanup test →</a>
+        <a href="#samples" id="stNative">View the recorded cleanup test</a>
       </div>
     </section>
     <details class="st-info"><summary>Check another developer’s revision</summary>
-      <button id="stKit">Download C kit ↓</button>
-      <p>Download the C kit, extract it and run this command on a trusted local source file. Choose <b>Open result</b> above and select scan.json.gz. The viewer checks every recorded output against Hub’s policy. It never runs code from a report.</p>
+      <button id="stKit">Download C kit</button>
+      <p>Extract the C kit and run this command with a trusted local source file. Select <b>Open result</b> and choose scan.json.gz. Hub compares each output with the expected behavior without running code from the report.</p>
       <pre>node check.mjs candidate your-sample.c scan.json.gz</pre>
-      <p>Review a difference and choose <b>Save case</b>. To reproduce that input or the complete scan locally, run these commands with the same trusted source file.</p>
+      <p>To save a failing input, expand <b>Inspect output or save this case</b> and select <b>Save case</b>. Use the same trusted source file to replay one case or repeat the full scan.</p>
       <pre>node check.mjs replay case.json your-sample.c
 node check.mjs recheck your-sample.c scan.json.gz</pre>
-      <p>A policy difference gives the candidate test exit code 1. Recheck tests reproducibility, so it succeeds when the same failures recur. Source ID and host are self-reported until you recompile the source.</p>
+      <p>The candidate check returns 1 if any output differs. The recheck passes if it reproduces the scan, including any failures. The scan reports its own source ID and host. Rebuild the source to confirm the results.</p>
     </details>
-    <section class="st-finish">
-      <div><h2>Review the patch</h2><p>Start from the QNX sample or extend the checksum change by Mohit242-bit. The seven-sample patch includes the library changes from PRs #3 and #13.</p></div>
-      <div class="st-actions"><button id="stPatch">SHT3x patch ↓</button><button id="stAdd">After PR #4 ↓</button><button id="stAll">All seven ↓</button></div>
-    </section>
-    <details class="st-info"><summary>Data, limits and reproduction</summary>
-      <p>Hub replays the six data bytes from a sigrok SHT31 capture at address 0x45 into the sample’s simulated 0x44 interface. The addresses and command sequences differ. No physical bus, driver timing or QNX kernel is running here. The controls inject faults locally.</p>
-      <p>The test ends normally after the final scheduled attempt unless the program stops earlier. A normal exit reports how the sample handles that stop. The three-failure policy is a configurable choice for supervised use. An intact replay can pass a checksum despite being stale.</p>
-      <p>Extract the kit and run <code>node check.mjs test result.json</code>. Verify that file with <b>Open result</b>. Run a saved case with <code>node check.mjs replay case.json</code>. See NOTICE.md for all source links and credits.</p>
+    <details class="st-info"><summary>Download a patch</summary>
+      <p>Start with the original QNX sample or extend the checksum fix in pull request #4 by Mohit242-bit. The patch for all 7 samples includes library changes from pull requests #3 and #13.</p>
+      <div class="st-actions"><button id="stPatch">Download SHT3x patch</button><button id="stAdd">Download patch to extend #4</button><button id="stAll">Download patch for all 7 samples</button></div>
+    </details>
+    <details class="st-info"><summary>How to reproduce the replay</summary>
+      <p>Hub replays 6 bytes per reading from a sigrok SHT31 capture at address 0x45. The simulated interface uses address 0x44 and a different command sequence. Your browser simulates faults locally. It doesn’t run a QNX kernel, access a physical bus or reproduce driver timing.</p>
+      <p>The test ends after the last scheduled attempt unless the client stops earlier. The exit code shows how the client handles that stop. Hub uses a configurable limit of 3 consecutive failures for supervised apps. A stale reading can still have valid checksums.</p>
+      <p>Extract the C kit and run <code>node check.mjs test result.json</code>. Select <b>Open result</b> to verify the file. To replay a saved case, run <code>node check.mjs replay case.json</code>. See NOTICE.md for sources and credits.</p>
       <pre id="stCode"></pre>
     </details>
   </div>

@@ -7,7 +7,7 @@ Open **QNX-Hub-Trace.html** in a browser. The page works offline and opens on a 
 1. At **step 15**, R1 has closed. The receiver still holds its pulse. R5 has reused tag 0. The check looks only at the pending flag and the two tags, so it raises a warning against R5.
 2. Choose **Received** to return to step 13. Two priority-2 pulses passed R1 at priority 1. Advance to step 14 and watch R5 take tag 0. Advance again to see the stale warning.
 3. Select **Release on receipt** in the policy menu. This still fails because the receiver holds the old pulse after dequeueing it.
-4. Select **Apply fix**. Reserving the tag through the check gives R5 tag 1. The receiver rejects the stale pulse. Choose **Check real alert** to see R5’s own warning at step 19.
+4. Select **View fix**. Reserving the tag through the check gives R5 tag 1. The receiver rejects the stale pulse. Choose **View valid alert** to see R5’s own warning at step 19.
 5. Open **Show records** for the exact application rows and filtered kernel events. Change **Boot A** to **Boot B** to compare the same step from a separate run. **Save run** exports the selected capture. **Evidence** has the two full sweep reports and receipts.
 6. To send a regression to a teammate, choose **Review a run**, then **Use QNX 8 run**, accept the checked report and export it. Opening that JSON in another copy of the review page restores the selected case, policy and step. This review uses the full one-vCPU report. To exchange the focused kernel trace, use **Save run** instead.
 

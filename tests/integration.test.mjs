@@ -14,14 +14,14 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { buffer } from 'node:stream/consumers';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { createHub, ROOT } from '../lib/hub.mjs';
 import { hubServer } from '../lib/server.mjs';
+import { hubClient, inMemory, testHub } from './helpers/http.mjs';
 
 const recipe = {
   id: 'sample-host',
@@ -76,29 +76,13 @@ function checkout(t) {
   return { dir, options, command, cli };
 }
 
-async function listen(t) {
-  const server = hubServer(workspace(t));
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.after(() => new Promise((resolve) => server.close(resolve)));
-  return server.address().port;
+function isolatedHub(t) {
+  return testHub(t, hubServer(workspace(t)));
 }
 
-// Use real loopback requests so the Host and Origin checks see the intended headers.
-async function send(port, path, { status = 200, headers, body } = {}) {
-  const req = request({
-    hostname: '127.0.0.1',
-    port,
-    path,
-    headers,
-    agent: false,
-    method: body === undefined ? 'GET' : 'POST',
-    signal: AbortSignal.timeout(90_000),
-  });
-  const response = once(req, 'response');
-  req.end(body);
-  const [res] = await response;
-  const bytes = await buffer(res);
+async function send(client, path, { status = 200, ...options } = {}) {
+  const res = await client.send(path, options);
+  const { bytes } = res;
   assert.equal(res.statusCode, status, path + ' ' + bytes.toString('utf8', 0, 300));
   const json = res.headers['content-type']?.startsWith('application/json')
     ? JSON.parse(bytes.toString())
@@ -107,25 +91,26 @@ async function send(port, path, { status = 200, headers, body } = {}) {
   return { headers: res.headers, bytes, json };
 }
 
-async function session(port) {
-  const page = await send(port, '/');
+async function session(client) {
+  const page = await send(client, '/');
   const key = page.bytes.toString().match(/name="hub-session" content="([a-f0-9]{48})"/)?.[1];
   assert.ok(key, 'Home page did not provide a session key');
   const headers = {
     'x-qnx-hub': key,
-    origin: 'http://127.0.0.1:' + port,
+    origin: client.base,
     'sec-fetch-site': 'same-origin',
     'content-type': 'application/json',
   };
   const api = (route, data, status) =>
-    send(port, '/api/' + route, { headers, body: JSON.stringify(data), status });
+    send(client, '/api/' + route, { headers, body: JSON.stringify(data), status });
   const json = async (...args) => (await api(...args)).json;
   return { page, headers, api, json };
 }
 
 test('HTTP sessions reject foreign hosts, origins, request sites and stale keys before writes', async (t) => {
-  const port = await listen(t);
-  const { page, headers, json } = await session(port);
+  const client = await isolatedHub(t);
+  const { port } = client;
+  const { page, headers, json } = await session(client);
   assert.equal(page.headers['cache-control'], 'no-store');
   assert.equal(page.headers['x-content-type-options'], 'nosniff');
   assert.equal(page.headers['cross-origin-resource-policy'], 'same-origin');
@@ -133,14 +118,14 @@ test('HTTP sessions reject foreign hosts, origins, request sites and stale keys 
   assert.match(page.headers['content-security-policy'], /frame-ancestors 'none'/);
   assert.match(page.headers['content-security-policy'], /connect-src 'self'/);
   assert.equal(
-    (await send(port, '/mailbox.c')).bytes.toString(),
+    (await send(client, '/mailbox.c')).bytes.toString(),
     readFileSync(join(ROOT, 'examples/mailbox.c'), 'utf8'),
   );
-  assert.match((await send(port, '/match.mjs?v=1')).headers['content-type'], /javascript/);
-  await send(port, '/', { headers: { host: 'other.invalid:' + port }, status: 403 });
-  await send(port, '/api/catalog', { status: 403 });
-  await send(port, '/lib/hub.mjs', { headers, status: 404 });
-  const other = await session(await listen(t));
+  assert.match((await send(client, '/match.mjs?v=1')).headers['content-type'], /javascript/);
+  await send(client, '/', { headers: { host: 'other.invalid:' + port }, status: 403 });
+  await send(client, '/api/catalog', { status: 403 });
+  await send(client, '/lib/hub.mjs', { headers, status: 404 });
+  const other = await session(await isolatedHub(t));
   for (const change of [
     { 'x-qnx-hub': other.headers['x-qnx-hub'] },
     { host: 'other.invalid:' + port, origin: 'http://other.invalid:' + port },
@@ -149,22 +134,22 @@ test('HTTP sessions reject foreign hosts, origins, request sites and stale keys 
     { 'sec-fetch-site': 'same-site' },
     { 'sec-fetch-site': 'cross-site' },
   ]) {
-    await send(port, '/api/publish', {
+    await send(client, '/api/publish', {
       headers: { ...headers, ...change },
       body: JSON.stringify({ recipe }),
       status: 403,
     });
   }
   const host = 'localhost:' + port;
-  await send(port, '/api/catalog', { headers: { ...headers, host, origin: 'http://' + host } });
+  await send(client, '/api/catalog', { headers: { ...headers, host, origin: 'http://' + host } });
   assert.deepEqual((await json('catalog')).recipes, []);
 });
 
 test('API rejects malformed JSON, excess bytes and unsupported requests without creating state', async (t) => {
-  const port = await listen(t);
-  const { headers, json } = await session(port);
-  await send(port, '/api/publish', { headers, body: '{', status: 400 });
-  await send(port, '/api/publish', {
+  const client = await isolatedHub(t);
+  const { headers, json } = await session(client);
+  await send(client, '/api/publish', { headers, body: '{', status: 400 });
+  await send(client, '/api/publish', {
     headers: { ...headers, 'content-type': 'text/plain' },
     body: JSON.stringify({ recipe }),
     status: 400,
@@ -182,7 +167,7 @@ test('API rejects malformed JSON, excess bytes and unsupported requests without 
 });
 
 test('API publishes, measures, imports by exact version, compares and persists verified reports', async (t) => {
-  const { json } = await session(await listen(t));
+  const { json } = await session(await isolatedHub(t));
   const draft = { ...recipe, name: '  ' + recipe.name + '  ' };
   assert.deepEqual(await json('validate', { recipe: draft }), recipe);
   assert.deepEqual(await json('publish', { recipe: draft }, 201), recipe);
@@ -325,8 +310,12 @@ test('CLI preserves over-budget measurements and distinguishes them from invalid
   assert.equal(checked.digest, failed.digest);
 });
 
-test('CLI server exports the same native workflow as CLI install and ZIP, verified offline', async (t) => {
-  const { dir, cli, command, options } = checkout(t);
+async function cliHub(t, dir, options) {
+  if (inMemory) {
+    // Exercise the server from the same isolated checkout as install and export.
+    const app = await import(pathToFileURL(join(dir, 'lib/server.mjs')));
+    return testHub(t, app.hubServer());
+  }
   const child = spawn(process.execPath, ['hub.mjs', 'serve', '0'], options);
   t.after(async () => {
     if (child.exitCode !== null || child.signalCode !== null) return;
@@ -338,7 +327,13 @@ test('CLI server exports the same native workflow as CLI install and ZIP, verifi
   const [line] = await once(lines, 'line', { signal: AbortSignal.timeout(10_000) });
   const address = line.match(/http:\/\/127\.0\.0\.1:(\d+)\//);
   assert.ok(address, line);
-  const { api, json } = await session(Number(address[1]));
+  return hubClient(Number(address[1]));
+}
+
+const exporter = inMemory ? 'In-process API (no CLI listener)' : 'CLI server';
+test(exporter + ' exports the same native workflow as CLI install and ZIP, verified offline', async (t) => {
+  const { dir, cli, command, options } = checkout(t);
+  const { api, json } = await session(await cliHub(t, dir, options));
   const target = 'aarch64le';
   const input = { recipe: native, target };
   const bundle = await json('bundle', input);
@@ -389,8 +384,8 @@ test('CLI server exports the same native workflow as CLI install and ZIP, verifi
 });
 
 test('Genome Lab reproduces packet loss, recovers values, verifies receipts and isolates native installs', async (t) => {
-  const port = await listen(t);
-  const { json, api } = await session(port);
+  const client = await isolatedHub(t);
+  const { json, api } = await session(client);
   for (const path of [
     '/genome.mjs',
     '/genome.css',
@@ -400,7 +395,7 @@ test('Genome Lab reproduces packet loss, recovers values, verifies receipts and 
     '/genome/relay.c',
     '/helix.svg',
   ])
-    await send(port, path);
+    await send(client, path);
   const config = { scenario: 'mixed', seed: 42, budget: 8, repair: false };
   const { report } = await json('genome/run', { config });
   assert.equal(report.summary.count, 384);
@@ -426,10 +421,10 @@ test('Genome Lab reproduces packet loss, recovers values, verifies receipts and 
 });
 
 test('every Hub entry point serves its navigation, scripts and styles locally', async (t) => {
-  const port = await listen(t);
+  const client = await isolatedHub(t);
   const assets = new Set(['/icon.svg', '/helix.svg', '/chip.svg', '/icons.mjs']);
   for (const path of ['/', '/patch.html', '/release.html', '/twins.html']) {
-    const html = (await send(port, path)).bytes.toString();
+    const html = (await send(client, path)).bytes.toString();
     assert.match(html, /<header [^>]*data-hub-nav=/);
     assert.match(html, /class="[^"]*mast-tools/);
     assert.match(html, /href="\/style\.css"/);
@@ -441,7 +436,7 @@ test('every Hub entry point serves its navigation, scripts and styles locally', 
     }
   }
   for (const url of assets) {
-    const { bytes, headers } = await send(port, url);
+    const { bytes, headers } = await send(client, url);
     const type = url.endsWith('.svg') ? 'image/svg+xml' : url.endsWith('.css') ? 'text/css' : 'text/javascript';
     assert.ok(headers['content-type'].startsWith(type), url);
     assert.ok(bytes.length > 0, url);

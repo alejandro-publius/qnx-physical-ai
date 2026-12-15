@@ -57,9 +57,9 @@ function renderWrites(model,kit,data){
     const result=records.map(a=>parseHost(a[idx]).row);
     const extra=at?(result[0].calls-at):0;
     const both=scenario==='dual';
-    txt('Title',at?(extra?'One failed write. '+fmt(extra)+' more followed.':'The final write failed.'):(end?'The last write worked. Cleanup failed.':'All 7,794 writes went through.'));
+    txt('Title',at?(extra?'The client attempted '+fmt(extra)+(extra===1?' more write':' more writes')+' after a failure':'The final write failed'):(end?'Cleanup failed after the last write':'All 7,794 writes succeeded'));
     txt('Lead',at?(both?'The virtual service also exits before cleanup. All three programs report failure, but only one stops at the failed write.':
-      'The LCD sample checks cleanup. A write can still fail earlier and the program can exit 0. Select a write to compare three fixes.'):
+      'The client that checks only cleanup exits 0 even when a write fails. Select a write to compare the three clients in the recorded tests.'):
       end?'After the final transfer, the service exits before the client closes the handle. All three versions detect the failed cleanup.':
       'With no fault, all three versions must send the same byte sequence, clean up once and return success.');
     const frame=stream.frames[Math.floor((focus-1)/6)],step=(focus-1)%6;
@@ -85,7 +85,7 @@ function renderWrites(model,kit,data){
       row.append(tag('span',names[i]),tag('b',String(v.exit)),number,tag('b',String(v.cleanupCount)));
       return row;
     }));
-    txt('Interpret',at?(extra?'Checking the exit code misses the difference. Two versions report an error. Only the last one prevents further writes.':'There are no later writes to suppress. Both error checks catch the final failure.'):
+    txt('Interpret',at?(extra?'Only the client that stops on error avoids further writes. The exit code alone cannot show this difference.':'There are no later writes to suppress. Both error checks catch the final failure.'):
       end?'All three paths call cleanup exactly once and report its error.':'The normal path is unchanged. The ordering and data checksums agree.');
     const native=[...(returned&&returned.at===at?[returned]:[]),...model.guests].map(g=>({...g,subset:g.rows.filter(r=>r.at===at&&r.end===end)})).filter(g=>g.subset.length===3);
     txt('Origin',native[0]?.custom?'Returned QNX service · '+native[0].cpu+' vCPU':native.length===2?'QNX service · 2 and 4 vCPU':native.length?'QNX service · '+native[0].cpu+' vCPU':'Application test · QNX and Mac');
@@ -97,7 +97,7 @@ function renderWrites(model,kit,data){
     txt('Raw',(service?service+'\n\n':'')+app);
     txt('Coverage','The QNX resource manager ran 168 trials covering 28 different single-write positions and controls. The separate application test runs 7,794 single-write failures and four controls per implementation on both QNX x86_64 and macOS. FNV-1a checks the attempted byte sequence. These totals are test counts, not field failure rates. ARM64 is build-only.');
     txt('CheckTitle','Check write '+fmt(at||44)+' and three controls');
-    $('Kit').textContent='Download patch + test ↓';
+    $('Kit').textContent='Download test kit';
   }
   function move(n){
     position=Math.min(7794,Math.max(1,Math.round(n)||1));$('Scenario').value='write';update();
@@ -142,7 +142,7 @@ function renderWrites(model,kit,data){
     const file=e.target.files[0];e.target.value='';if(!file)return;
     $('Checked').replaceChildren();
     try{
-      if(file.size>8192)throw Error('Choose a small host return JSON.');
+      if(file.size>8192)throw Error('Select a JSON report up to 8 KiB.');
       const data=JSON.parse(await file.text());
       if(data?.schema==='hub.lcd.native/1'){await receive(data,false);return}
       const checked=inspectGate(data,model.contract,job);
@@ -160,6 +160,6 @@ function renderWrites(model,kit,data){
   update();
   const carry=document.querySelector('meta[name="lcd-native"]')?.content;
   if(carry){
-    Promise.resolve().then(()=>receive(JSON.parse(atob(carry)),true)).catch(e=>notify('Replay rejected. '+e.message,'fail'));
+    Promise.resolve().then(()=>receive(JSON.parse(atob(carry)),true)).catch(e=>notify('Could not open the replay. '+e.message,'fail'));
   }
 }

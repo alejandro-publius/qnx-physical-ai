@@ -1,12 +1,17 @@
 // Local application-level integration test. No listener or network traffic.
 // Run from QNX-Hub with jsdom and Node's --experimental-vm-modules flag.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {Readable}=require('node:stream'),{webcrypto}=require('node:crypto');
+const {Readable}=require('node:stream'),{createHash,webcrypto}=require('node:crypto');
 const {JSDOM}=require('jsdom'),{page}=require('./regression-dom.cjs');
 async function main(){
   const {hubServer}=await import('../lib/server.mjs');
+  const {recordedGuest}=await import('../ports/guest/recording.mjs');
+  const {reports}=recordedGuest();
+  const log=id=>fs.readFileSync('ports/'+id+'/host.txt','utf8').replaceAll('\r\n','\n');
+  const version=report=>report.match(/ version=([^\n]+)/)[1];
+  const caseCount=id=>reports[id].match(/^case=/gm).length;
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'hub-market-'));
-  const server=hubServer({registry:path.resolve('registry'),data:dir});
+  const server=hubServer({data:dir});
   const handler=server.listeners('request')[0];
   const origin='http://127.0.0.1:4173';
   const api=async(route,options={})=>{
@@ -29,9 +34,14 @@ async function main(){
     const home=await (await api('/')).text();
     dom=new JSDOM(home,{url:origin+'/',runScripts:'outside-only',pretendToBeVisual:true});
     const w=dom.window,doc=w.document,context=dom.getInternalVMContext(),source=new Map();
-    Object.assign(w,{TextDecoder,TextEncoder,structuredClone,fetch:api,Response,Blob,scrollTo(){}});
+    Object.assign(w,{TextDecoder,TextEncoder,structuredClone,fetch:api,Response,Blob,DecompressionStream,scrollTo(){}});
     Object.defineProperty(w,'crypto',{value:webcrypto});
-    w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open')};
+    w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','')};
+    w.HTMLDialogElement.prototype.close=function(){
+      if(!this.open) return;
+      this.removeAttribute('open');
+      this.dispatchEvent(new w.Event('close'));
+    };
     w.HTMLElement.prototype.scrollIntoView=()=>{};
     w.matchMedia=()=>({matches:false,addEventListener(){}});
     const link=async(id,parent)=>{
@@ -45,12 +55,391 @@ async function main(){
     };
     const app=await link('/app.mjs');await app.link(link);await app.evaluate();
     const $=s=>doc.querySelector(s),all=s=>Array.from(doc.querySelectorAll(s));
-    assert.equal(all('.platform-section a.portal').length,6,$('main').textContent.slice(0,168));
-    const first=$('.platform-section a.portal');
-    assert.equal(first.hash,'#sensor');
-    w.location.hash='registry';
-    await new Promise(done=>w.addEventListener('hashchange',done,{once:true}));
+    const [primary,explore] = all('.home-lead .home-actions a');
+    assert.equal(all('.home-lead .home-actions > *').length,2);
+    assert.equal($('main h1').textContent,'Build QNX projects together');
+    assert.match($('.home-lead p').textContent,/open source projects.*workflows.*recorded QNX results.*maintainer/i);
+    assert.equal(primary.textContent.trim(),'Review two PRs');
+    assert.equal(primary.href,origin+'/select.html#impact');
+    assert.equal(explore.textContent.trim(),'Explore projects');
+    assert.equal(explore.hash,'#registry');
+    assert.equal($('#platform-title').textContent,'Starter workflows');
+    assert.match($('.sample-scope').textContent,/Hub recording.*QNX 8.*x86_64 QEMU.*Simulated I²C/);
+    assert.equal(all('.featured-list li').length,3);
+    assert($('.library-jump a[href="#libraries"]'));
+    const overview=$('.featured-list a[href="#project/raspberry-pi"]');
+    assert(overview);
+    assert.equal($('.featured-list a[href*="#sensor"]').pathname,'/select.html');
+    assert.equal($('.featured-sample .sample-action').getAttribute('href'),'/challenge.html#35-61');
+    assert.equal($('.home-lead p a').hash,'#port-review/libarchive');
+    assert.equal($('.lcd-link').getAttribute('href'),'/select.html#play');
+    assert.deepEqual(all('.featured-list a[href^="#workflow/"]').map(a=>a.hash),
+      ['#workflow/posix-baseline/1.0.0','#workflow/mailbox-pair/1.0.0']);
+    assert.equal(all('.featured-list a[href="#people/Hub%20maintainers"]').length,2);
+    assert.deepEqual(all('.run-proof').map(el=>el.textContent),Array(2).fill('2/2 QEMU runs passed'));
+    const featured = all('.platform-section a.portal');
+    assert.deepEqual(featured.map(a=>a.getAttribute('href')).sort(),['#genome','/release.html','/select.html#queue']);
+    assert(!$('.more-projects').open);
+    $('.more-projects summary').click();
+    assert($('.more-projects').open);
+    assert.equal(all('.more-projects a[href^="#workflow/"]').length,7);
+    for(const href of ['/select.html#restart','/select.html','/patch.html','/select.html#field']){
+      assert($('.home-actions a[href="'+href+'"]'),'Missing home action '+href);
+      const response=await api(origin+href);
+      assert.equal(response.status,200,href);
+    }
+    const navigate=async hash=>{
+      w.location.hash=hash;
+      await new Promise(done=>w.addEventListener('hashchange',done,{once:true}));
+    };
+    await navigate(overview.hash);
+    assert.equal(doc.body.dataset.screen,'registry');
+    assert.equal($('.sample-project h1').textContent,'Raspberry Pi hardware samples');
+    assert.match($('.source-revision').href,/github\.com\/qnx\/Raspberry-Pi-Hardware-Component-Samples\/tree\/4d3db29[a-f0-9]{33}$/);
+    assert.equal(all('.sample-project a[target="_blank"][rel="noopener noreferrer"]').length,3);
+    assert($('.sample-project a[href="/select.html#play"]'));
+    assert($('.sample-project a[href="/select.html#sensor"]'));
+    assert.equal($('.sample-project a[href$="/pull/13"]').textContent,'PR #13 by alejandro-publius');
+    assert.equal($('.sample-project a[href$="/pull/3"]').textContent,'PR #3 by Mohit242-bit');
+    assert.match($('.sample-project').textContent,/Export.*Download review/);
+    const [review,rerun]=all('.sample-review a');
+    assert.equal(review.href,primary.href);
+    assert.equal(rerun.href,origin+'/select.html#combined');
+    assert.match(review.textContent,/896 archived observations/);
+    assert.match(rerun.textContent,/7\/7 passed · 4 controls matched/);
+    assert.match($('.sample-review').textContent,/QNX OS 8\.0\.0 · x86_64 QEMU · Simulated I²C/);
+    doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+    const quick=$('.hub-search[open] input');
+    assert.equal(quick.placeholder,'Search or jump to…');
+    quick.value='unmatched-999';quick.dispatchEvent(new w.Event('input',{bubbles:true}));
+    assert.match($('.hub-options').textContent,/No results found/);
+    quick.value='workflow runs';quick.dispatchEvent(new w.Event('input',{bubbles:true}));
+    assert.equal($('.hub-options a.highlight').hash,'#runs');
+    for(const [term,link] of [['I2C review',review],['sensor restart',rerun]]){
+      quick.value=term;quick.dispatchEvent(new w.Event('input',{bubbles:true}));
+      assert.equal($('.hub-options a.highlight').href,link.href);
+    }
+    for(const [term,href] of [['LCD','/select.html#play'],['Playground','/select.html#play'],
+      ['Raspberry Pi','/#project/raspberry-pi'],['sqlite','/#project/sqlite'],['queue restart','/select.html#restart'],
+      ['QNX 8 message passing','/#workflow/message-reply/1.0.0'],['clock-check@1.0.0','/#workflow/clock-check/1.0.0']]){
+      quick.value=term;quick.dispatchEvent(new w.Event('input',{bubbles:true}));
+      assert.equal($('.hub-options a.highlight').href,origin+href,term);
+    }
+    quick.value='Release replay';quick.dispatchEvent(new w.Event('input',{bubbles:true}));
+    assert.equal(all('.hub-options a[href="/release.html"]').length,1);
+    $('.hub-search').close();
+    await navigate(explore.hash);
+    $('.market-heading [data-act="contribute"]').click();
+    assert.equal($('#modal-title').textContent,'Contribute to QNX Hub');
+    assert.equal($('#dialog [data-act="fork"]').dataset.id,'posix-baseline');
+    $('#dialog').close();
     const change=(id,value,type='input')=>{$('#'+id).value=value;$('#'+id).dispatchEvent(new w.Event(type,{bubbles:true}))};
+    const links=()=>all('#example-projects a').map(a=>a.href);
+    assert.equal($('#search').placeholder,'Search Marketplace');
+    assert($('.market-summary [data-act="reset"]').hidden);
+    assert.equal($('#listing-title').textContent,'27 results');
+    assert.equal(links()[0],origin+'/#project/raspberry-pi');
+    assert.equal($('#example-projects a small').textContent,'Upstream project · qnx/Raspberry-Pi-Hardware-Component-Samples · 4d3db29');
+    assert($('#categories a[href="#libraries"]'));
+    change('search','sqlite');
+    assert.deepEqual(links(),[origin+'/#project/sqlite']);
+    assert.match($('#example-projects a small').textContent,/Library .*QNX 8\.0\.0 .*x86_64 QEMU .*Host test/);
+    for(const target of ['qemu','native','host']){
+      change('compat',target,'change');
+      assert.deepEqual(links(),[origin+'/#project/sqlite'],target);
+    }
+    change('compat','all','change');
+
+    const settle=async (root,pending)=>{
+      while(pending()) await new Promise(done=>{
+        const observer=new w.MutationObserver(()=>{observer.disconnect();done()});
+        observer.observe(root,{attributes:true,childList:true,subtree:true});
+      });
+    };
+    const openProject=async link=>{
+      const id=link.hash.split('/')[1];
+      await navigate(link.hash);
+      const body=$('#port-body');
+      await settle(body,()=>body.hasAttribute('aria-busy'));
+      assert($('#port-kit'),body.textContent);
+      const count=caseCount(id);
+      assert.equal($('.port-facts strong').textContent,count+' of '+count+' cases matched',id);
+      const [guestFacts,hostFacts]=all('.port-facts span').map(s=>s.textContent);
+      assert.match(guestFacts,/QNX 8\.0\.0 .*x86_64 QEMU/);
+      assert(guestFacts.includes(version(reports[id])),id);
+      assert.match(hostFacts,/Recorded on macOS/);
+      assert(hostFacts.includes(version(log(id))),id);
+      assert.equal($('.port-case pre').textContent,log(id),id);
+      assert.equal($('pre#port-guest-output').textContent,reports[id],id);
+      assert.match(reports[id],/system=QNX release=8\.0\.0 .*arch=x86_64/);
+    };
+    await openProject($('#example-projects a'));
+    assert.equal($('#port-sqlite h1').textContent,'SQLite');
+    assert.match($('.port-facts').textContent,/SQLite/);
+    assert.deepEqual(all('.port-case tbody tr').map(row=>row.cells[3].textContent),['1','0','0','0']);
+    const host=$('.port-case pre').textContent;
+    const choose=(button,files)=>{
+      let picker;
+      const proto=w.HTMLInputElement.prototype,click=proto.click;
+      proto.click=function(){picker=this};
+      try { $(button).click(); } finally { proto.click=click; }
+      assert.equal(picker.type,'file');
+      Object.defineProperty(picker,'files',{value:files});
+      picker.dispatchEvent(new w.Event('change'));
+      return picker;
+    };
+    const submit=async text=>{
+      const status=$('#port-return');
+      choose('#port-open',[new File([text],'run.txt')]);
+      await settle(status,()=>!status.textContent);
+      return status.textContent;
+    };
+    assert.match(await submit(host),/4 cases matched .*Host result only/);
+    assert.match(await submit(host.replace('orphans=1','orphans=0')),/Unexpected result for baseline/);
+    assert.match(await submit(reports.sqlite),/4 cases matched .*QNX 8\.0\.0 .*x86_64 .*supplied by the reviewer/);
+    assert($('#port-return').classList.contains('port-good'));
+    change('port-arch','aarch64','change');
+    assert.match($('#port-return').textContent,/selected target is aarch64/);
+    change('port-arch','x86_64','change');
+    assert($('#port-return').classList.contains('port-good'));
+    // Test the UI branch with an in-memory fixture. No QNX evidence is created.
+    const synthetic=host.replace(/system=Darwin release=[^ ]+ machine=[^ ]+ arch=[^\n]+/,
+      'system=QNX release=8.0.0 machine=virtual arch=aarch64');
+    assert.match(await submit(synthetic),/selected target is x86_64/);
+    assert($('#port-return').classList.contains('port-error'));
+    change('port-arch','aarch64','change');
+    assert.match($('#port-return').textContent,/supplied by the reviewer/);
+    change('port-arch','x86_64','change');
+    assert($('#port-return').classList.contains('port-error'));
+    assert.match(await submit(host),/Host result only/);
+    assert(!$('#port-return').classList.contains('port-good'));
+    let archive,filename;
+    w.URL.createObjectURL=blob=>{archive=blob;return 'blob:kit'};
+    w.URL.revokeObjectURL=()=>{};
+    const click=w.HTMLAnchorElement.prototype.click;
+    const captureDownload=(button,name)=>{
+      archive=filename=undefined;
+      w.HTMLAnchorElement.prototype.click=function(){filename=this.download};
+      try { button.click(); } finally { w.HTMLAnchorElement.prototype.click=click; }
+      assert.equal(filename,name);
+      return archive;
+    };
+    captureDownload($('#port-kit'),'Hub-sqlite-test.zip');
+    assert.equal(archive.type,'application/zip');
+    assert.equal(createHash('sha256').update(Buffer.from(await archive.arrayBuffer())).digest('hex'),$('.port-sha').textContent);
+
+    await openProject($('aside a[href="#project/zlib"]'));
+    assert.match($('#port-arch-note').textContent,/index lists zlib 1\.3\.1/);
+    assert.match($('#port-build').textContent,/--build-qnx x86_64/);
+    change('port-arch','aarch64','change');
+    assert.match($('#port-build').textContent,/zlib --build-qnx aarch64 zlib-check$/);
+    assert.match($('#port-verify').textContent,/zlib --verify result.txt --require qnx-aarch64$/);
+    assert.match($('#port-arch-note').textContent,/no listing for zlib/);
+    const result=$('.stream-result');
+    await settle(result,()=>result.dataset.state==='working');
+    assert.equal($('.stream-verdict').textContent,'0 bytes released');
+    $('.stream-case[data-case="valid"]').click();
+    await settle(result,()=>result.dataset.state==='working');
+    assert.equal($('.stream-verdict').textContent,'18 bytes released');
+    for(const id of ['libpng','curl']) await openProject($('aside a[href="#project/'+id+'"]'));
+
+    await navigate($('.e-trail a[href="#libraries"]').hash);
+    assert.deepEqual(all('#port-rows th a').map(a=>a.hash),['#project/sqlite','#project/zlib','#project/libpng','#project/curl']);
+    $('#port-batch-open').click();
+    assert($('#dialog').open);
+    assert.equal($('#modal-title').textContent,'Check results');
+    const batch=$('#port-batch'),status=$('#batch-status'),download=$('#batch-download');
+    await settle(batch,()=>$('#batch-choose').disabled && status.textContent.includes('Checking'));
+    assert.equal($('#batch-target').value,'qnx-x86_64');
+    assert.deepEqual(all('#batch-target option').map(o=>o.value),['qnx-x86_64','qnx-aarch64','host']);
+    assert.equal(status.getAttribute('role'),'status');
+    const states=()=>Object.fromEntries(all('#batch-rows tr').map(row=>[row.dataset.id,row.dataset.state]));
+    const checkRecording=()=>{
+      assert.equal($('#batch-target').value,'qnx-x86_64');
+      assert.equal($('#batch-source').textContent,'QNX guest');
+      assert.match(status.textContent,/Recorded QNX 8\.0\.0 .*x86_64 .*QEMU .*4 of 4 libraries matched .*12 cases matched/);
+      assert.deepEqual(states(),{sqlite:'matched',zlib:'matched',curl:'matched',libpng:'matched',control:'matched'});
+      assert($('#batch-qnx').hidden && !$('#batch-example').hidden);
+      assert(!download.disabled);
+      assert.equal($('#batch-issues').textContent,'');
+      for(const row of all('#batch-rows tr')){
+        const id=row.dataset.id;
+        const count=caseCount(id);
+        assert.equal(row.cells[1].textContent,version(log(id)),id);
+        assert.equal(row.cells[2].textContent,version(reports[id]),id);
+        assert.equal(row.cells[3].textContent,count+' of '+count+' matched',id);
+      }
+    };
+    checkRecording();
+    const reviewName='Hub-qnx-x86_64-review.md';
+    const recorded=await captureDownload(download,reviewName).text();
+    assert.match(recorded,/Recorded QNX 8\.0\.0 .*QEMU/);
+    assert.match(recorded,/12 cases matched/);
+    assert.match(recorded,/Runner control \(optional\) .*matched/);
+    assert(recorded.includes('QNX guest version '+version(reports.sqlite)));
+    assert(recorded.includes('Recorded Mac version '+version(log('sqlite'))));
+    assert.doesNotMatch(recorded,/locally selected files|Bundled Mac results|machine=/);
+    for(const text of Object.values(reports)) assert(recorded.includes(text.match(/source=([a-f0-9]{64})/)[1]));
+    change('batch-target','qnx-aarch64','change');
+    assert.match(status.textContent,/Recorded QNX .*0 of 4 libraries matched/);
+    assert.equal(all('#batch-rows [data-state="rejected"]').length,5);
+    for(const row of all('#batch-rows tr')) assert.match(row.cells[2].textContent,/qnx-x86_64.*qnx-aarch64/);
+    assert(download.disabled);
+    $('#batch-example').click();
+    assert.equal($('#batch-target').value,'host');
+    assert.equal($('#batch-source').textContent,'Mac example');
+    assert.match(status.textContent,/Bundled Mac results.*4 of 4 libraries matched/);
+    assert(!$('#batch-qnx').hidden && $('#batch-example').hidden);
+    assert.equal(all('#batch-rows [data-state="matched"]').length,5);
+    assert(!download.disabled);
+    assert.match(await captureDownload(download,'Hub-host-review.md').text(),/Bundled Mac results/);
+    $('#batch-qnx').click();
+    checkRecording();
+    $('#batch-example').click();
+    change('batch-target','qnx-aarch64','change');
+    assert.match(status.textContent,/0 of 4 libraries matched/);
+    assert.equal(all('#batch-rows [data-state="rejected"]').length,5);
+    assert(download.disabled);
+
+    const submitBatch=async (...texts)=>{
+      const picker=choose('#batch-choose',texts.map((s,i)=>new File([s],'private-'+i+'.txt')));
+      assert.equal(picker.accept,'.txt');
+      assert(picker.multiple);
+      await settle(batch,()=>status.textContent==='Checking files…');
+    };
+    // The same in-memory fixture tests target switching without producing a QNX report.
+    await submitBatch(synthetic);
+    assert.equal(states().sqlite,'matched');
+    change('batch-target','qnx-x86_64','change');
+    assert.equal(states().sqlite,'rejected');
+    assert(download.disabled);
+    await submitBatch(reports.zlib,reports.sqlite);
+    assert.deepEqual(states(),{sqlite:'matched',zlib:'matched',curl:'missing',libpng:'missing',control:'missing'});
+    assert.match(status.textContent,/^2 of 4 libraries matched.*7 cases matched.*Local files/);
+    // Even identical bytes selected locally must retain local provenance.
+    await submitBatch(...Object.values(reports));
+    assert.equal($('#batch-source').textContent,'Your run');
+    assert.match(status.textContent,/^4 of 4 libraries matched.*12 cases matched.*Local files/);
+    const local=await captureDownload(download,reviewName).text();
+    assert.match(local,/Results from locally selected files/);
+    assert.doesNotMatch(local,/Recorded QNX|QEMU|private-|machine=/);
+    change('batch-target','host','change');
+    assert(download.disabled);
+    await submitBatch(log('zlib'),log('libpng').replace('after_pixels=0','after_pixels=6'),host,log('zlib'),'<invalid>');
+    assert.deepEqual(states(),{sqlite:'matched',zlib:'duplicate',curl:'missing',libpng:'rejected',control:'missing'});
+    assert.match(status.textContent,/^1 of 4 libraries matched/);
+    assert.match($('#batch-issues').textContent,/1 file .*unrecognized/);
+    assert(!download.disabled);
+    const markdown=await captureDownload(download,'Hub-host-review.md').text();
+    assert.match(markdown,/Results from locally selected files/);
+    assert.match(markdown,/## SQLite/);
+    assert.doesNotMatch(markdown,/private-|<invalid>|machine=|Bundled Mac|## zlib/);
+    await submitBatch(log('control'));
+    assert.equal(states().control,'matched');
+    assert.equal(states().sqlite,'missing');
+    assert.match(status.textContent,/^0 of 4 libraries matched/);
+    assert.equal($('#batch-issues').textContent,'');
+    await submitBatch('unknown');
+    assert.deepEqual(states(),{sqlite:'missing',zlib:'missing',curl:'missing',libpng:'missing',control:'missing'});
+    assert(download.disabled);
+    $('#batch-qnx').click();
+    checkRecording();
+    assert.equal(await captureDownload(download,reviewName).text(),recorded);
+    $('#dialog').close();
+    assert(!$('#port-batch'));
+
+    $('#port-example').click();
+    assert.match($('#port-status').textContent,/2 libraries found in OpenCV/);
+    assert.deepEqual(all('#port-rows code').map(c=>c.textContent),['png.h','zlib.h']);
+    assert.deepEqual(all('#port-rows td:nth-child(2) a').map(a=>a.hash),['#L61','#L62']);
+    assert.equal(doc.activeElement.id,'port-ref');
+    for(const [id,header] of [['sqlite','sqlite3.h'],['curl','curl/curl.h'],['zlib','zlib.h']]){
+      change('port-ref',id,'change');
+      assert.deepEqual(all('#port-rows code').map(c=>c.textContent),[header]);
+    }
+    assert(!$('#port-example-code').hidden && !$('#port-clear').hidden);
+    $('#port-clear').click();
+    assert.equal($('#port-status').textContent,'');
+    assert.equal(all('#port-rows code').length,0);
+    assert($('#port-example-code').hidden && $('#port-clear').hidden);
+    assert.equal(doc.activeElement.id,'port-select');
+    const scan = async (contents,name) => {
+      choose('#port-select',[new File([contents],name)]);
+      await settle($('#port-status'),()=>$('#port-status').textContent==='Checking files…');
+    };
+    await scan('#include <sqlite3.h>','meeting<&>.c');
+    assert.match($('#port-status').textContent,/1 library found/);
+    assert.equal(all('#port-rows tr').length,1);
+    assert.match($('#port-rows small').textContent,/meeting<&>.c/);
+    assert.equal($('#port-rows code').textContent,'sqlite3.h');
+    await scan('invalid\0','file.c');
+    assert.match($('#port-status').textContent,/Unable to read/);
+    assert(!$('#port-rows').textContent.includes('meeting'));
+    assert.equal(all('#port-rows tr').length,4);
+    $('#port-clear').click();
+    await navigate($('.e-trail a[href="#registry"]').hash);
+    for(const [term,route] of [['playground','/select.html#play'],['Raspberry Pi','/#project/raspberry-pi'],
+        ['Queue restart','/select.html#restart'],['sensor','/select.html#sensor'],['seven raspberry pi samples','/select.html#samples']]){
+      change('search',term);assert.equal(links()[0],origin+route,term);
+    }
+    // A portable workflow also runs on QNX. A QEMU match needs a recording for this version.
+    for(const [target,total] of [['native',9],['qemu',9],['host',5]]){
+      change('search','');
+      change('compat',target,'change');
+      assert.equal(all('#cards .card').length,total,target);
+      assert.equal(Number($('#categories [data-id="Workflows"] span').textContent),total,target);
+      change('search','posix-baseline');
+      assert.equal($('#cards .card h3 a').hash,'#workflow/posix-baseline/1.0.0',target);
+      assert.match($('#cards .card small').textContent,/Host or QNX 8.*2\/2 passed/);
+      change('search','mailbox-pair');
+      assert.equal($('#count').textContent,target==='host'?'0':'1',target);
+    }
+    change('search','clock-check@1.0.0');
+    for(const target of ['host','native']){
+      change('compat',target,'change');
+      assert.equal($('#cards .card h3 a').hash,'#workflow/clock-check/1.0.0',target);
+      assert.doesNotMatch($('#cards .card small').textContent,/QEMU/);
+    }
+    change('compat','qemu','change');
+    assert.equal($('#count').textContent,'0','Older versions cannot inherit newer reports');
+    assert.equal($('.market-empty h3').textContent,'No results found');
+    change('compat','all','change');
+    change('search','');
+    $('#categories [data-id="I²C"]').click();
+    assert.deepEqual(links().slice(0,2),[review.href,rerun.href]);
+    assert($('#cards').hidden);
+    assert.equal(Number($('#count').textContent),links().length);
+    $('#categories [data-act="only-saved"]').click();
+    assert($('#example-projects').hidden);
+    assert.equal($('.market-empty h3').textContent,'You haven’t saved any workflows yet');
+    await new Promise(resolve=>setImmediate(resolve));
+    $('#categories [data-act="only-saved"]').click();
+    assert(!$('#cards').hidden);
+    for(const target of ['all','native','qemu']){
+      change('compat',target,'change');
+      for(const q of ['I²C patch review','I2C seven-sample PR #13','PR13','PR#3','Review two PRs','Mohit242-bit','alejandro-publius','rpi_i2c.c','896 Git','smbus_cleanup']){
+        change('search',q);assert.deepEqual(links(),[review.href],q);
+      }
+      for(const q of ['combined','sensor restart','QNX run latest','7/7 x86_64','14 observations']){
+        change('search',q);assert.deepEqual(links(),[rerun.href],q);
+      }
+      change('search','i2c seven samples');
+      assert.deepEqual(links().slice(0,2),[review.href,rerun.href]);
+      assert.equal(Number($('#count').textContent),links().length);
+    }
+    change('search','');
+    assert.equal(Number($('#count').textContent),links().length+all('#cards .card').length);
+    assert(!links().includes(origin+'/#genome'));
+    change('compat','host','change');
+    change('search','combined');assert($('#example-projects').hidden);
+    for(const q of ['VActTechnologies','18 observations','31485c4']){
+      change('search',q);assert.deepEqual(links(),[origin+'/select.html#field']);
+    }
+    change('compat','qemu','change');assert($('#example-projects').hidden);
+    change('compat','native','change');assert($('#example-projects').hidden);
+    change('compat','host','change');
+    change('search','I²C patch review');assert.deepEqual(links(),[review.href]);
+    change('compat','all','change');
     for(const q of ['sht31','CRC','Humidity','sigrok','sht3x']){
       change('search',q);
       assert.equal(all('#example-projects a').length,1);
@@ -72,10 +461,27 @@ async function main(){
     await view.until(()=>!view.el('sensor').hidden&&view.el('stOutcomes').children.length===3);
     view.el('stReduce').click();
     assert.deepEqual(JSON.parse(await view.save('stCase')),JSON.parse(fs.readFileSync('climate/example.json','utf8')));
+    view.w.location.hash=primary.hash;
+    await view.until(()=>!view.el('impact').hidden&&view.el('ipMatrix').children.length===7);
+    assert.match(view.el('ipMatched').textContent,/7\/7 exact matches/);
+    assert.equal(view.el('ipSelection').textContent,'Pull request #13');
+    view.el('ipNext').click();
+    await view.until(()=>view.el('ipSelection').textContent==='Both library fixes'&&!view.el('ipNote').disabled);
+    assert.deepEqual([...view.el('ipTotals').children].slice(1).map(el=>parseInt(el.textContent,10)),[3,7,3]);
+    assert.match(await view.save('ipNote'),/Both library changes[\s\S]*4d3db29[\s\S]*QEMU[\s\S]*PR #3 covers I²C only/);
+    view.w.location.hash=rerun.hash;
+    await view.until(()=>!view.el('ipRunOutput').hidden);
+    assert.match(view.el('ipDecision').textContent,/7\/7 passed · 4 controls matched/);
+    assert.match(view.el('ipMatched').textContent,/6\/7 exact matches/);
+    const record=JSON.parse(fs.readFileSync('climate/verified/seven-qnx.json','utf8'));
+    assert.equal(record.data.kind,'qnx');
+    assert(view.el('ipRunRows').textContent.includes(record.digest));
     assert(!server.listening);
-    console.log('PASS home → searchable project → host/QNX filters → review route → three-client replay → verified case. In-memory GET handlers only.');
+    console.log('PASS home and keyboard search → 4 library kits and 12 recorded QNX cases plus control → Mac and local reviews → stream demo and target filters → sensor replay, seven-sample archive and matching QNX rerun. In-memory GET handlers only.');
   }finally{
     view?.close();dom?.window.close();fs.rmSync(dir,{force:true,recursive:true});
   }
 }
-main().catch(e=>{console.error(e);process.exitCode=1});
+// A missing DOM update can leave an unsettled promise with no active Node handles.
+process.exitCode=1;
+main().then(()=>{process.exitCode=0},error=>console.error(error));

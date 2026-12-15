@@ -1,0 +1,122 @@
+{
+  "checked": "2026-12-14",
+  "blob": "649edff939997baffec5324f7068b7a55e2a32e5",
+  "projects": [
+    {
+      "repo": "2025F-COMP3106/project-group-151",
+      "commit": "340a75cc7dc6fa04b60199e3363f6059cd91921c",
+      "paths": [
+        "src/common/rpi_i2c/rpi_i2c.c"
+      ]
+    },
+    {
+      "repo": "VActTechnologies/QNX_Projects",
+      "commit": "31485c4f5e2939fa5c1baa7792ef25aeddae86b5",
+      "paths": [
+        "lcd-1602/src/rpi_i2c.c",
+        "llight_sensor/src/rpi_i2c.c",
+        "tempraturehumidity/src/rpi_i2c.c"
+      ],
+      "headerBlob": "9fa8f2fd476adfa6243e168cb6e1578da222d6dc",
+      "variants": [
+        {
+          "name": "LCD 1602",
+          "caller": "lcd-1602/src/lcd-1602.c",
+          "line": 50,
+          "blob": "7c07e5c5fb7481a8f541c59ebd2e468aa171a158",
+          "sha256": "034d8b4a7383e3f09f67ae57871fcae2c62987cc4ff524036ef328dd2832c1f3",
+          "patchedSha256": "16a55a6678c87f98e1426edb63b6f5d6cbba124f95d6eaf93f3f0845b44c8964",
+          "library": "lcd-1602/src/rpi_i2c.c",
+          "librarySha256": "285bb7f32fbe5aaf8d9b6f2866a33319aeb91082c06af0680c336e6280ab10f9",
+          "header": "lcd-1602/src/rpi_i2c.h",
+          "publicHeader": "lcd-1602/src/public/rpi_i2c.h",
+          "headerSha256": "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6"
+        },
+        {
+          "name": "BH1750 light sensor",
+          "caller": "llight_sensor/src/llight_sensor.c",
+          "line": 77,
+          "blob": "75268b309c7f2968e96482af965e207b7f8d6804",
+          "sha256": "87a03fd79ed14b2572a3cf3416ee978f7d21af030786bad3cd446f20126e4e4a",
+          "patchedSha256": "4a3cf434179a20b71f3213b001ffb748ead13da6e55e6ad931c11a00535af5f5",
+          "library": "llight_sensor/src/rpi_i2c.c",
+          "librarySha256": "285bb7f32fbe5aaf8d9b6f2866a33319aeb91082c06af0680c336e6280ab10f9",
+          "header": "llight_sensor/src/rpi_i2c.h",
+          "publicHeader": "llight_sensor/src/public/rpi_i2c.h",
+          "headerSha256": "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6"
+        },
+        {
+          "name": "SHT3x sensor",
+          "caller": "tempraturehumidity/src/tempraturehumidity.c",
+          "line": 142,
+          "blob": "e9f87e325eaf1925b82945168e1e90c48dc01190",
+          "sha256": "72b3ecd856a087776fcdb14194bed7896d472d7141693cd0651042a03086b3db",
+          "patchedSha256": "3af87b71682416c1d1f012fef4e3c346990a7a7e4caa1e624712d63ac36bbeb3",
+          "library": "tempraturehumidity/src/rpi_i2c.c",
+          "librarySha256": "285bb7f32fbe5aaf8d9b6f2866a33319aeb91082c06af0680c336e6280ab10f9",
+          "header": "tempraturehumidity/src/rpi_i2c.h",
+          "publicHeader": "tempraturehumidity/src/public/rpi_i2c.h",
+          "headerSha256": "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6"
+        }
+      ]
+    },
+    {
+      "repo": "Tarangrana/cosc3407-fire-evac-qnx",
+      "commit": "1f5c4e81a93d8c090f189af2e93049653169e5dc",
+      "paths": [
+        "hardware-component-samples/common/rpi_i2c/rpi_i2c.c"
+      ],
+      "samples": [
+        {
+          "path": "hardware-component-samples/lcd-1602/c/src/lcd-1602.c",
+          "source": "lcd-1602/c/src/lcd-1602.c",
+          "blob": "f7ac61a67bff16a960dd1e4603f94151ae2db985"
+        },
+        {
+          "path": "hardware-component-samples/light-sensor-bh-1750/c/src/light-sensor-bh-1750.c",
+          "source": "light-sensor-bh-1750/c/src/light-sensor-bh-1750.c",
+          "blob": "b1981296b0d43179ed2738f315d2adc666897e7c"
+        },
+        {
+          "path": "hardware-component-samples/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c",
+          "source": "temp-humidity-sht3x/c/src/temp-humidity-sht3x.c",
+          "blob": "450f84e5546adb83c69e31f12e5caa15835f838d"
+        },
+        {
+          "path": "hardware-component-samples/common/rpi_i2c/public/rpi_i2c.h",
+          "source": "common/rpi_i2c/public/rpi_i2c.h",
+          "blob": "9fa8f2fd476adfa6243e168cb6e1578da222d6dc"
+        }
+      ]
+    },
+    {
+      "repo": "Chaitanya84/QNX_Practice",
+      "commit": "7496974fd9890f5b4898b7c0f138c979ebedaa46",
+      "paths": [
+        "hardware-component-samples/common/rpi_i2c/rpi_i2c.c"
+      ],
+      "samples": [
+        {
+          "path": "hardware-component-samples/lcd-1602/c/src/lcd-1602.c",
+          "source": "lcd-1602/c/src/lcd-1602.c",
+          "blob": "f7ac61a67bff16a960dd1e4603f94151ae2db985"
+        },
+        {
+          "path": "hardware-component-samples/light-sensor-bh-1750/c/src/light-sensor-bh-1750.c",
+          "source": "light-sensor-bh-1750/c/src/light-sensor-bh-1750.c",
+          "blob": "b1981296b0d43179ed2738f315d2adc666897e7c"
+        },
+        {
+          "path": "hardware-component-samples/temp-humidity-sht3x/c/src/temp-humidity-sht3x.c",
+          "source": "temp-humidity-sht3x/c/src/temp-humidity-sht3x.c",
+          "blob": "450f84e5546adb83c69e31f12e5caa15835f838d"
+        },
+        {
+          "path": "hardware-component-samples/common/rpi_i2c/public/rpi_i2c.h",
+          "source": "common/rpi_i2c/public/rpi_i2c.h",
+          "blob": "9fa8f2fd476adfa6243e168cb6e1578da222d6dc"
+        }
+      ]
+    }
+  ]
+}

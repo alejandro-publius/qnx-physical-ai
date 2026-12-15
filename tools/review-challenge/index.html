@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review challenge · QNX Hub</title>
+  <!--STYLE-->
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <svg aria-hidden="true" viewBox="0 0 40 40" width="27" height="27">
+        <path d="m2 24 18 10 18-10v6L20 40 2 30z" fill="#102b91"/>
+        <path d="m2 15.5 18 10 18-10v6l-18 10-18-10z" fill="#436cff"/>
+        <path fill-rule="evenodd" d="M20 1 39 12 20 23 1 12zm0 7.2L13.3 12l6.7 3.8 6.7-3.8z" fill="#204ef5"/>
+      </svg>
+      <strong>QNX Hub</strong><span class="slash" aria-hidden="true">/</span>Review challenge
+      <span class="mode">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M2.5 8a7.5 7.5 0 1 1 .5 5M2.5 3v5H7m3-2v4l3 2"/></svg>
+        <span>Recorded QNX guest · </span>Offline replay
+      </span>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to review these recorded QNX results offline.</noscript>
+    <div id="challenge" hidden>
+      <div class="intro">
+        <div class="repo">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16V4a2 2 0 0 1 2-2h10v12H6a2 2 0 0 0 0 4h10v-4M8 2v6l2-1.5L12 8V2"/></svg>
+          Raspberry Pi samples <span aria-hidden="true">/</span> Simulated I²C
+        </div>
+        <h1 id="title" tabindex="-1"></h1>
+        <p id="lead"></p>
+        <label class="pick">Compare sets <select id="pair"></select></label>
+      </div>
+      <form id="review">
+        <div class="matrix panel">
+          <table aria-describedby="lead">
+            <caption class="sr">Program exit codes after a failed I²C close</caption>
+            <thead><tr>
+              <th scope="col">Program<span id="hint">Select any regressions</span></th>
+              <th scope="col" id="before"></th>
+              <th scope="col" id="after"></th>
+              <th scope="col" id="best" hidden></th>
+            </tr></thead>
+            <tbody id="samples"></tbody>
+          </table>
+        </div>
+        <div class="panel side" id="instructions">
+          <section>
+            <h2>Reading the exits</h2>
+            <p>The I²C service stopped. Cleanup returned <code>−4</code> in every program.</p>
+            <dl>
+              <div><dt><code>exit 1</code></dt><dd>Reports the failed close</dd></div>
+              <div><dt><code>exit 0</code></dt><dd>Falsely signals success</dd></div>
+            </dl>
+            <p>In both sets, the test still read byte <code>73</code> from the replacement service for all seven programs.</p>
+          </section>
+          <section id="decision">
+            <h2>Your review</h2>
+            <p id="rule">Select every program that stopped reporting the failure. Leave all unchecked if none did.</p>
+            <button type="submit" id="submit" aria-describedby="rule" aria-live="polite"></button>
+            <small>Local exercise. Nothing is sent.</small>
+          </section>
+        </div>
+        <div class="panel side" id="findings" hidden>
+          <section>
+            <h2 id="verdict"></h2>
+            <p id="choice"></p>
+            <div id="changes"></div>
+          </section>
+          <section>
+            <h2 id="repair"></h2>
+            <p id="reason"></p>
+            <div class="actions">
+              <button type="button" id="next"></button>
+              <button type="button" id="download" aria-describedby="kitStatus">Download review kit</button>
+            </div>
+            <small id="kitStatus" role="status" aria-live="polite" aria-atomic="true"></small>
+            <details id="verify">
+              <summary>Verify a returned kit</summary>
+              <label for="returnedKit" id="expectedKit"></label>
+              <p id="verifyHelp">Use a trusted copy of this page. Choose the unopened ZIP to compare every byte offline. Nothing is extracted or run. A match cannot identify the sender.</p>
+              <input type="file" id="returnedKit" accept=".zip,application/zip" aria-describedby="verifyHelp">
+              <p id="verifyStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+            </details>
+          </section>
+        </div>
+      </form>
+      <div class="evidence">
+        <details id="log">
+          <summary>Guest log <span>apps.txt</span></summary>
+          <p>Each pair shows a clean close, then a service exit. A clean close should exit 0. After a failed close, the program should exit 1 and the test should read byte 73.</p>
+          <p>Fields in order are set, binary, fault, APP, sample, requests, close error, cleanup, sample return, cached handle, lock, byte, retry, final cleanup and process exit.</p>
+          <div id="lines"></div>
+          <a id="back" href="#title">Back to review</a>
+        </details>
+        <details id="replay">
+          <summary>Recheck from source</summary>
+          <p>From the QNX Hub source folder, use Node.js 22.14 or later to compare the recorded results and audit all pairs.</p>
+          <pre id="commands"></pre>
+          <p id="audit"></p>
+          <p>Both sets include the library edits from PR #3 by Mohit242-bit and PR #13 by alejandro-publius, applied locally to <code>qnx/Raspberry-Pi-Hardware-Component-Samples</code> at <code>4d3db29</code>.</p>
+          <p>Set 33 includes both edits. Add 2 for LCD, 4 for BH1750, 8 for SHT3x or 16 for PCA9685. The smallest repair keeps all candidate edits and adds the fewest caller edits needed to retain every pass from either set.</p>
+          <p>For a fresh build, see <code>twins/bench/i2c/recovery/README.md</code> in the source folder.</p>
+          <p>Recorded input <code id="path"></code><br>SHA-256 <code id="digest"></code></p>
+        </details>
+      </div>
+      <footer>Recorded <span id="target"></span> guest on QEMU · Simulated I²C · Raspberry Pi samples at <code>4d3db29</code></footer>
+    </div>
+  </main>
+  <!--SCRIPT-->
+</body>
+</html>

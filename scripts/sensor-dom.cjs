@@ -25,7 +25,7 @@ async function main(){
   };
   try{
     assert(!el('sensor').hidden);assert.equal(p.d.querySelectorAll('main:not([hidden])').length,1);
-    assert.equal(get('Outcomes').children.length,3);assert.match(txt('Title'),/Zero valid/);
+    assert.equal(get('Outcomes').children.length,3);assert.match(txt('Title'),/The client exited successfully with no valid readings/);
     assert.match(txt('Reduce'),/3 readings/);
     assert.match(txt('Scope'),/also ran on QNX/);
     assert.equal(await p.save('stReceipt'),read('climate/verified/qnx.json'));
@@ -43,7 +43,7 @@ async function main(){
     p.change('stFault','W');assert.match(txt('Reading'),/bus error/);
     get('Timeline').children[1].click();assert.match(txt('Label'),/Reading 2/);
     const choose=i=>get('Scenarios').children[i].click();
-    choose(1);assert.match(txt('Title'),/resets/);assert.match(txt('Reduce'),/1 reading$/);
+    choose(1);assert.match(txt('Title'),/Hub printed 3 of 6 readings/);assert.match(txt('Reduce'),/1 reading$/);
     choose(2);assert.match(txt('Intro'),/attempt 4/);
     choose(3);assert.match(txt('Title'),/Every reading/);assert(get('Reduce').disabled);
     choose(4);assert.match(txt('Title'),/old reading/);assert.match(txt('Label'),/Reading 6/);

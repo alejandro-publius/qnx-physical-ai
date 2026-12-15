@@ -6,6 +6,24 @@ Hub proposes a configurable limit of three failed measurement attempts in a row.
 
 ## Private review
 
+### Browser review
+
+Open **Start-Here.html** locally in a browser with JavaScript and WebAssembly. This file works on its own. The selected input is inside the file, so treat it as private. Pick the first three faults. The second test replaces the third fault with a good reading. Readings four and five repeat the first two faults, then reading six is good. A correct repair stops on the third fault and continues through reading six in the recovery case.
+
+Choose **Save comparison**. Return only **comparison.json** through a private channel. The file includes the original request, your fault choices, both sets of measurements, the serial recording digest and an optional assessment. It contains no device, account or location information. The page checks the selected cases in WebAssembly against the recorded QNX measurements and an independent reference. This does not start a guest.
+
+The sender opens **QNX-Review-Desk.html** and uses **Open result**. In a regular Hub session, open the original **request.json** first. Compare the two outcomes and choose **Keep both tests**. In the extracted folder, run the commands below. The first two should pass. The third should detect the earlier sample's silent failure.
+
+~~~sh
+node review.mjs test comparison.json
+node review.mjs test comparison.json bounded.c
+node review.mjs test comparison.json pr4.c
+~~~
+
+The test applies the patch to a clean copy, compiles all three C samples and checks both outcomes byte for byte. A trusted compatible source file is optional. Exit 0 indicates a match, exit 1 indicates a different candidate result, and exit 2 indicates invalid evidence or a setup error. The reviewer’s opinion is advisory. The file does not establish identity or approval.
+
+### Full C review
+
 If the folder contains request.json, it includes the selected sensor readings and the observations to reproduce. Review the source and change.patch before running it. Use a fresh extraction on macOS or Linux with Git, Node 22.14+ and a C11 compiler named cc. No package install, credentials, network or hardware are required.
 
 1. In the extracted folder, run `node review.mjs`. It first runs the original sample and the checksum-only revision. It then applies change.patch to a clean temporary copy of the original and compiles that result. The three clients each run the selected case and the full 29,753-case suite.
@@ -52,7 +70,7 @@ Choose one patch for the version you have. Use git apply --check on a clean loca
 | all-seven.patch | QNX samples 4d3db29 | Library recovery and error propagation, four caller changes and the new sensor policy |
 | crc.patch | QNX sample 4d3db29 | Reference change from PR #4 alone |
 
-The original library returns success even after a failed close. The cleanup-failure control injects an error at the caller boundary. The combined patch includes library error propagation. The separate seven-sample checkout test measures a failed close and follow-up access. The new sensor build has no matching archived QNX run.
+The original library returns success even after a failed close. The cleanup-failure control injects an error at the caller boundary. The combined patch includes library error propagation. The separate seven-sample checkout test measures a failed close and follow-up access. The recorded sensor run covers the three pinned clients using simulated I²C. A separate QNX 8 guest ran the combined patch. All seven clients passed. The 14 application observations matched the host and all four LCD control rows matched the reference. In the full source checkout, run `node scripts/verify-combined.mjs` to check the recording.
 
 ## Send back a complete measurement file
 

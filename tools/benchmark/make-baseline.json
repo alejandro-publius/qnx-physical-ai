@@ -1,0 +1,372 @@
+{
+  "schema": "hub.make-baseline/1",
+  "host": "darwin arm64",
+  "make": "GNU Make 3.81",
+  "compiler": "Apple clang version 16.0.0 (clang-1600.0.26.6)",
+  "basis": "6f44572af7e8a84d0230c254952d715eae1efb45b52a42e83905db8e6c2334b2",
+  "driver": "d42caeafec80a1c40f64c2e96ea30197bf0a8e49c93bd6c2ed6f1053624f66d2",
+  "makefile": "f08a00bbc3561973b3c599a67a7fcd37ba2a5e79c5e2172c96f32a2f707567c4",
+  "summary": {
+    "candidates": 42,
+    "make": 18,
+    "hub": 18,
+    "matched": 84,
+    "stale": 14
+  },
+  "observations": "52fb91db7cfc5a0aa4fda4eb2051f70ca26deb9d6942664b8ef71199305d9c87",
+  "dependencies": {
+    "1": [
+      "app1/program.c",
+      "application.inc",
+      "helpers.inc",
+      "host.c",
+      "rpi_i2c.h",
+      "sys/neutrino.h"
+    ],
+    "2": [
+      "app2/program.c",
+      "application.inc",
+      "helpers.inc",
+      "host.c",
+      "rpi_i2c.h"
+    ],
+    "4": [
+      "app4/program.c",
+      "application.inc",
+      "helpers.inc",
+      "host.c",
+      "rpi_i2c.h"
+    ],
+    "5": [
+      "app5/program.c",
+      "application.inc",
+      "helpers.inc",
+      "host.c",
+      "rpi_i2c.h",
+      "sys/neutrino.h"
+    ],
+    "6": [
+      "app6/program.c",
+      "application.inc",
+      "helpers.inc",
+      "host.c",
+      "rpi_i2c.h",
+      "sys/neutrino.h"
+    ],
+    "7": [
+      "app7/program.c",
+      "application.inc",
+      "helpers.inc",
+      "host.c",
+      "rpi_i2c.h"
+    ],
+    "8": [
+      "app8/program.c",
+      "application.inc",
+      "helpers.inc",
+      "host.c",
+      "pca9685.c",
+      "pca9685.h",
+      "rpi_i2c.h"
+    ]
+  },
+  "baseline": {
+    "mask": 0,
+    "label": "Original",
+    "source": "83b1eb8427d96431accfe99ca0394a2e5acc3f770d8729e3b42c96fde3da2434",
+    "make": [
+      1,
+      5,
+      6,
+      2,
+      4,
+      7,
+      8
+    ],
+    "hub": [
+      1,
+      5,
+      6,
+      2,
+      4,
+      7,
+      8
+    ],
+    "passed": 0,
+    "rows": [
+      "APP 1 1 0 0 0 0 0 73 0 0 0",
+      "APP 1 1 9 0 0 1 16 0 99 99 0",
+      "APP 5 9 0 0 0 0 0 73 0 0 0",
+      "APP 5 9 9 0 0 1 16 0 99 99 0",
+      "APP 6 2 0 0 0 0 0 73 0 0 0",
+      "APP 6 2 9 0 0 1 16 0 99 99 0",
+      "APP 2 7794 0 0 0 0 0 73 0 0 0",
+      "APP 2 7794 9 0 0 1 16 0 99 99 0",
+      "APP 4 2 0 0 0 0 0 73 0 0 0",
+      "APP 4 2 9 0 0 1 16 0 99 99 0",
+      "APP 7 4 0 0 0 0 0 73 0 0 0",
+      "APP 7 4 9 0 0 1 16 0 99 99 0",
+      "APP 8 9 0 0 0 0 0 73 0 0 0",
+      "APP 8 9 9 0 0 1 16 0 99 99 0"
+    ]
+  },
+  "edits": [
+    {
+      "mask": 1,
+      "label": "Return cleanup error",
+      "source": "9bcca9019c9f2eb860e1bd69a1fbf50945596f1e00821c649e98ccf6d556516f",
+      "make": [
+        1,
+        5,
+        6,
+        2,
+        4,
+        7,
+        8
+      ],
+      "hub": [
+        1,
+        5,
+        6,
+        2,
+        4,
+        7,
+        8
+      ],
+      "passed": 0,
+      "rows": [
+        "APP 1 1 0 0 0 0 0 73 0 0 0",
+        "APP 1 1 9 -4 1 1 16 0 99 99 1",
+        "APP 5 9 0 0 0 0 0 73 0 0 0",
+        "APP 5 9 9 -4 1 1 16 0 99 99 1",
+        "APP 6 2 0 0 0 0 0 73 0 0 0",
+        "APP 6 2 9 -4 1 1 16 0 99 99 1",
+        "APP 2 7794 0 0 0 0 0 73 0 0 0",
+        "APP 2 7794 9 -4 0 1 16 0 99 99 0",
+        "APP 4 2 0 0 0 0 0 73 0 0 0",
+        "APP 4 2 9 -4 0 1 16 0 99 99 0",
+        "APP 7 4 0 0 0 0 0 73 0 0 0",
+        "APP 7 4 9 -4 0 1 16 0 99 99 0",
+        "APP 8 9 0 0 0 0 0 73 0 0 0",
+        "APP 8 9 9 -4 0 1 16 0 99 99 0"
+      ]
+    },
+    {
+      "mask": 33,
+      "label": "Release lock and handle",
+      "source": "ab4fc811927be5a506ea173a609aac5219618b1940cf2cb3e5a58057b93091f0",
+      "make": [
+        1,
+        5,
+        6,
+        2,
+        4,
+        7,
+        8
+      ],
+      "hub": [
+        1,
+        5,
+        6,
+        2,
+        4,
+        7,
+        8
+      ],
+      "passed": 3,
+      "rows": [
+        "APP 1 1 0 0 0 0 0 73 0 0 0",
+        "APP 1 1 9 -4 1 0 0 73 0 0 1",
+        "APP 5 9 0 0 0 0 0 73 0 0 0",
+        "APP 5 9 9 -4 1 0 0 73 0 0 1",
+        "APP 6 2 0 0 0 0 0 73 0 0 0",
+        "APP 6 2 9 -4 1 0 0 73 0 0 1",
+        "APP 2 7794 0 0 0 0 0 73 0 0 0",
+        "APP 2 7794 9 -4 0 0 0 73 0 0 0",
+        "APP 4 2 0 0 0 0 0 73 0 0 0",
+        "APP 4 2 9 -4 0 0 0 73 0 0 0",
+        "APP 7 4 0 0 0 0 0 73 0 0 0",
+        "APP 7 4 9 -4 0 0 0 73 0 0 0",
+        "APP 8 9 0 0 0 0 0 73 0 0 0",
+        "APP 8 9 9 -4 0 0 0 73 0 0 0"
+      ]
+    },
+    {
+      "mask": 35,
+      "label": "LCD 1602",
+      "source": "74eebcf72bdb2f738b4b2d201e25d5e408ce1453779a732eb1692f451404f20e",
+      "make": [
+        2
+      ],
+      "hub": [
+        2
+      ],
+      "passed": 4,
+      "rows": [
+        "APP 1 1 0 0 0 0 0 73 0 0 0",
+        "APP 1 1 9 -4 1 0 0 73 0 0 1",
+        "APP 5 9 0 0 0 0 0 73 0 0 0",
+        "APP 5 9 9 -4 1 0 0 73 0 0 1",
+        "APP 6 2 0 0 0 0 0 73 0 0 0",
+        "APP 6 2 9 -4 1 0 0 73 0 0 1",
+        "APP 2 7794 0 0 0 0 0 73 0 0 0",
+        "APP 2 7794 9 -4 1 0 0 73 0 0 1",
+        "APP 4 2 0 0 0 0 0 73 0 0 0",
+        "APP 4 2 9 -4 0 0 0 73 0 0 0",
+        "APP 7 4 0 0 0 0 0 73 0 0 0",
+        "APP 7 4 9 -4 0 0 0 73 0 0 0",
+        "APP 8 9 0 0 0 0 0 73 0 0 0",
+        "APP 8 9 9 -4 0 0 0 73 0 0 0"
+      ]
+    },
+    {
+      "mask": 39,
+      "label": "BH1750",
+      "source": "52621c917bc4a9eb1159e4a6f12ff731d50bc30f24e2cbb237d302ed17fa8bfc",
+      "make": [
+        4
+      ],
+      "hub": [
+        4
+      ],
+      "passed": 5,
+      "rows": [
+        "APP 1 1 0 0 0 0 0 73 0 0 0",
+        "APP 1 1 9 -4 1 0 0 73 0 0 1",
+        "APP 5 9 0 0 0 0 0 73 0 0 0",
+        "APP 5 9 9 -4 1 0 0 73 0 0 1",
+        "APP 6 2 0 0 0 0 0 73 0 0 0",
+        "APP 6 2 9 -4 1 0 0 73 0 0 1",
+        "APP 2 7794 0 0 0 0 0 73 0 0 0",
+        "APP 2 7794 9 -4 1 0 0 73 0 0 1",
+        "APP 4 2 0 0 0 0 0 73 0 0 0",
+        "APP 4 2 9 -4 1 0 0 73 0 0 1",
+        "APP 7 4 0 0 0 0 0 73 0 0 0",
+        "APP 7 4 9 -4 0 0 0 73 0 0 0",
+        "APP 8 9 0 0 0 0 0 73 0 0 0",
+        "APP 8 9 9 -4 0 0 0 73 0 0 0"
+      ]
+    },
+    {
+      "mask": 47,
+      "label": "SHT3x",
+      "source": "2dc66b777b883d4e8b72d8ea5104d1f710ab8ea631ceb08d232168811f73b855",
+      "make": [
+        7
+      ],
+      "hub": [
+        7
+      ],
+      "passed": 6,
+      "rows": [
+        "APP 1 1 0 0 0 0 0 73 0 0 0",
+        "APP 1 1 9 -4 1 0 0 73 0 0 1",
+        "APP 5 9 0 0 0 0 0 73 0 0 0",
+        "APP 5 9 9 -4 1 0 0 73 0 0 1",
+        "APP 6 2 0 0 0 0 0 73 0 0 0",
+        "APP 6 2 9 -4 1 0 0 73 0 0 1",
+        "APP 2 7794 0 0 0 0 0 73 0 0 0",
+        "APP 2 7794 9 -4 1 0 0 73 0 0 1",
+        "APP 4 2 0 0 0 0 0 73 0 0 0",
+        "APP 4 2 9 -4 1 0 0 73 0 0 1",
+        "APP 7 4 0 0 0 0 0 73 0 0 0",
+        "APP 7 4 9 -4 1 0 0 73 0 0 1",
+        "APP 8 9 0 0 0 0 0 73 0 0 0",
+        "APP 8 9 9 -4 0 0 0 73 0 0 0"
+      ]
+    },
+    {
+      "mask": 63,
+      "label": "PCA9685 wrapper",
+      "source": "5fddf3e86c488db060a07a01aa24e926380e5c48f85d0b6e85936e335cd05712",
+      "make": [
+        8
+      ],
+      "hub": [
+        8
+      ],
+      "passed": 7,
+      "rows": [
+        "APP 1 1 0 0 0 0 0 73 0 0 0",
+        "APP 1 1 9 -4 1 0 0 73 0 0 1",
+        "APP 5 9 0 0 0 0 0 73 0 0 0",
+        "APP 5 9 9 -4 1 0 0 73 0 0 1",
+        "APP 6 2 0 0 0 0 0 73 0 0 0",
+        "APP 6 2 9 -4 1 0 0 73 0 0 1",
+        "APP 2 7794 0 0 0 0 0 73 0 0 0",
+        "APP 2 7794 9 -4 1 0 0 73 0 0 1",
+        "APP 4 2 0 0 0 0 0 73 0 0 0",
+        "APP 4 2 9 -4 1 0 0 73 0 0 1",
+        "APP 7 4 0 0 0 0 0 73 0 0 0",
+        "APP 7 4 9 -4 1 0 0 73 0 0 1",
+        "APP 8 9 0 0 0 0 0 73 0 0 0",
+        "APP 8 9 9 -4 1 0 0 73 0 0 1"
+      ]
+    }
+  ],
+  "control": [
+    {
+      "mask": 1,
+      "make": [],
+      "staleFailedClose": [
+        1,
+        5,
+        6,
+        2,
+        4,
+        7,
+        8
+      ]
+    },
+    {
+      "mask": 33,
+      "make": [],
+      "staleFailedClose": [
+        1,
+        5,
+        6,
+        2,
+        4,
+        7,
+        8
+      ]
+    }
+  ],
+  "followUp": {
+    "source": "ceb1b903ac660e36f5daf57612f3feafdf961d93f784d1b6819a709e7f5c4bcd",
+    "make": [
+      7
+    ],
+    "unchangedRebuild": [],
+    "archiveMatches": 6,
+    "missing": [
+      7
+    ],
+    "rows": [
+      "APP 1 1 0 0 0 0 0 73 0 0 0",
+      "APP 1 1 9 -4 1 0 0 73 0 0 1",
+      "APP 5 9 0 0 0 0 0 73 0 0 0",
+      "APP 5 9 9 -4 1 0 0 73 0 0 1",
+      "APP 6 2 0 0 0 0 0 73 0 0 0",
+      "APP 6 2 9 -4 1 0 0 73 0 0 1",
+      "APP 2 7794 0 0 0 0 0 73 0 0 0",
+      "APP 2 7794 9 -4 1 0 0 73 0 0 1",
+      "APP 4 2 0 0 0 0 0 73 0 0 0",
+      "APP 4 2 9 -4 1 0 0 73 0 0 1",
+      "APP 7 4 0 0 0 0 0 73 0 0 0",
+      "APP 7 4 9 -4 1 0 0 73 0 0 1",
+      "APP 8 9 0 0 0 0 0 73 0 0 0",
+      "APP 8 9 9 -4 1 0 0 73 0 0 1"
+    ],
+    "local": {
+      "passed": 7,
+      "decision": "block",
+      "checksum": "a8adee9fda95e9a5ed1ca728f59b7b9d352eb50d18af8dfc64f379d141e0800b"
+    },
+    "guest": {
+      "passed": 7,
+      "decision": "allow",
+      "checksum": "a27a41e438ecd87ff664a370445ec9c47154eee5ef2f96d0b6670717b2191f71"
+    }
+  }
+}

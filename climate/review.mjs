@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {here,modules,host,browserBytes,data} from './check.mjs';
 import {engine,ensure,describe,hex,OUT,names,suite,compareResult,receipt,checkReceipt} from './model.mjs';
 import {inspectRequest,reviewReturn,inspectReturn} from './handoff.mjs';
+import {inspectPair,compareGuest} from './pair.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const read=f=>readFileSync(join(here,f));
@@ -16,13 +17,22 @@ const load=file=>{
 };
 function review(){
   const args=process.argv.slice(2);
-  ensure(!args.length||(args.length===2&&args[0]==='verify'),'Run node review.mjs or node review.mjs verify return.json');
+  const paired=args[0]==='test'&&[2,3].includes(args.length);
+  ensure(!args.length||(args.length===2&&args[0]==='verify')||paired,
+    'Run node review.mjs, node review.mjs verify return.json or node review.mjs test comparison.json [trusted-source.c]');
   const model=modules(),run=engine(model.clients),patch=sha(read('complete.patch'));
   const request=load(join(here,'request.json'));
   const input=inspectRequest(model,run,patch,request);
   const change=read('change.patch');
   ensure(sha(change)===patch,'The patch differs from complete.patch.');
-  const {rows,bytes}=suite(data()),inputs=sha(bytes),results={};
+  const capture=data();
+  let pair=null;
+  if(paired){
+    const recorded=JSON.parse(read('verified/pairs.json'));
+    pair=inspectPair(model,run,capture,patch,request,recorded.serial,load(resolve(args[1])));
+    compareGuest(pair,recorded.archive);
+  }
+  const {rows,bytes}=pair?{rows:[],bytes:Buffer.concat(pair.map(v=>v.input))}:suite(capture),inputs=sha(bytes),results={};
   const root=mkdtempSync(join(tmpdir(),'sht31-review-'));
   try{
     const source=join(root,'temp-humidity-sht3x/c/src/temp-humidity-sht3x.c');
@@ -44,9 +54,28 @@ function review(){
       ensure(hex(selected)===request.replay.clients[i].observed,'Selected case differs for '+name);
       const m=describe(selected);
       console.log(name+' · printed '+m.printed+' · exit '+m.exit+' · attempts '+m.attempts+' · cleanups '+m.cleanups);
+      if(pair){
+        ensure(all.equals(browserBytes(pair,run,name)),name+' differs on the returned comparison.');
+        continue;
+      }
       const stats=compareResult(rows,all,name);
       ensure(!stats.mismatches&&all.equals(browserBytes(rows,run,name)),name+' disagrees with the reference or WebAssembly.');
       results[name]={digest:sha(all),stats};
+    }
+    if(pair){
+      console.log('Both tests match the QNX recording, reference and three freshly compiled C clients. Operator unverified.');
+      const candidate=args[2]?host(null,bytes,undefined,resolve(args[2])):null;
+      if(candidate)ensure(candidate.length===OUT*pair.length,'Incomplete candidate results.');
+      for(const [i,item] of pair.entries()){
+        const wanted=run('bounded',item.input);
+        const actual=candidate?candidate.subarray(i*OUT,(i+1)*OUT):wanted;
+        const ok=Buffer.from(actual).equals(wanted);
+        const m=describe(actual);
+        console.log((ok?'PASS ':'FAIL ')+(i?'recovery':'failure')+' · '+item.pattern+' · exit '+m.exit+' · printed '+m.printed+' · cleanups '+m.cleanups+
+          (ok?'':' · expected exit '+wanted[0]+' and an exact 56-byte match'));
+        if(!ok)process.exitCode=1;
+      }
+      return;
     }
     const platform=process.platform+' '+(process.arch==='x64'?'x86_64':process.arch);
     ensure(checkReceipt(model,JSON.parse(read('verified/qnx.json')),inputs,results)==='qnx x86_64','Unexpected guest target.');

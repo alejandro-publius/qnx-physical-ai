@@ -13,7 +13,7 @@ node playground/recheck.mjs
 node playground/recheck.mjs --verify host-return.json
 ~~~
 
-This applies the LCD portion of the exact patch in a temporary directory, validates the bundled library change, recompiles both clients and runs eight trials. Each gets a clean control, a write failure, a cleanup failure and both faults together. Reproducing the original failure is a successful comparison. Open host-return.json in **Playground → Open result**. A downloaded case JSON also works on its own for browser replay.
+This applies the LCD portion of the exact patch in a temporary directory, validates the bundled library change, recompiles both clients and runs eight trials. Each gets a clean control, a write failure, a cleanup failure and both faults together. Reproducing the original failure is a successful comparison. Open host-return.json in **Playground → Open case or report**. A downloaded case JSON also works on its own for browser replay.
 
 The host return contains the request, platform, hashes and measured counters. The browser executes only bundled WebAssembly, even when reading a return. It compares the returned values against freshly calculated results. A match cannot authenticate the operator. A return for another case is marked separately.
 

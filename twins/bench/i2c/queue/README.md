@@ -6,7 +6,7 @@ You maintain a queue on a packing line. The I²C service stops while a client su
 
 1. Open the Job queue tab in QNX Hub. Select **Retry the write**. The left service exits before the queue receives the order. The right one exits after the queue accepts it. The application observes the same error in both cases.
 2. Select **Stop on error**. Which order is lost? Select **Check the order ID**. Confirm that both orders now produce one ticket. Pick **Erase history** to see a duplicate again.
-3. Select **Inspect 15 sequences**. Choose the cell for **Keep the ID**, sequence **AAA**. The client received no replies, even though the queue kept one job. Choose **BBB**. The same three errors now correspond to zero jobs. Reconciliation is necessary when the retry budget runs out.
+3. Select **View 15 sequences**. Choose the cell for **Keep the ID**, sequence **AAA**. The client received no replies, even though the queue kept one job. Choose **BBB**. The same three errors now correspond to zero jobs. Reconciliation is necessary when the retry budget runs out.
 4. Select **Download test kit**. In the extracted folder run the following commands on macOS or Linux with Node 22.14+, Git and a C11 compiler named cc. You can also run them from this source directory with a fresh working directory for the output.
 
 ~~~sh
@@ -14,7 +14,7 @@ node check.mjs --id 42
 node check.mjs --verify review.json
 ~~~
 
-5. Open **review.json** in a second copy of the page under **Open result**. The client compiles two versions in a temporary folder, applies **change.patch** between builds and checks all 15 schedules for 240 possible starting IDs. The chosen ID identifies the example included in the return. The runner refuses to overwrite an existing return. Change a count in a copy and check that the viewer rejects it.
+5. Open **review.json** in a second copy of the page under **Open report or log**. The client compiles two versions in a temporary folder, applies **change.patch** between builds and checks all 15 schedules for 240 possible starting IDs. The chosen ID identifies the example included in the return. The runner refuses to overwrite an existing return. Change a count in a copy and check that the viewer rejects it.
 
 Across 3,600 modeled cases per version, blind retries produced duplicates in 1,920 cases. Keeping a stable key and remembering accepted keys produced none. These are enumerated test cases, with equal weight per case. They say nothing about field failure rates. The host exercise makes no QNX calls. The C implementations are in policy.h and the configuration in choice.h.
 
@@ -27,7 +27,7 @@ node gate.mjs candidate.h
 node gate.mjs --verify review-gate.json
 ~~~
 
-For a failing control, change the condition in job_key from \`policy == REKEY\` to \`(policy == REKEY || policy == KEEP)\`. This plausible change gives each attempt a new ID. Open the resulting review-gate.json under **Open result**. The first counterexample occurs at ID 1 in ACC. The service exits after acceptance, then a retry queues a second job. Restore the original header and run the check from another fresh folder. It should pass all 3,600 portable cases.
+For a failing control, change the condition in job_key from \`policy == REKEY\` to \`(policy == REKEY || policy == KEEP)\`. This plausible change gives each attempt a new ID. Open the resulting review-gate.json under **Open report or log**. The first counterexample occurs at ID 1 in ACC. The service exits after acceptance, then a retry queues a second job. Restore the original header and run the check from another fresh folder. It should pass all 3,600 portable cases.
 
 Exit 0 means the reported policy meets the contract, 1 means a regression and 2 means invalid data or setup. Run the gate against a trusted header during CI and retain review-gate.json as an artifact. Use a fresh output directory. The compact report records seven single digits per case in schedule and ID order, covering attempts, reply, arrivals, queued, ignored, resets and the count after a distinct job. The viewer recomputes the outcome from those records. No source code is sent in a return. An edited header does not inherit a native result. The host gate measures behavior with a serialized queue and bounded IDs, not source equivalence or real-time performance.
 

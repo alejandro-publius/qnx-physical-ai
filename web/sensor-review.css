@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+:root{--ink:#14243c;--muted:#4a6079;--line:#d7e0ec;--blue:#214bd5;--good:#05614e;--bad:#9d391e;--mono:ui-monospace,Menlo,Consolas,monospace}
+body{margin:0;background:#f6f8fb;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(850px,92%);margin:auto}
+.line,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.line{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap{padding:17px 0}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.045em;gap:9px}
+.id{font:13px var(--mono);color:var(--muted)}
+main.wrap{padding:34px 0 50px}
+.kicker{font-size:13px;font-weight:630;color:var(--blue)}
+h1,h2,p,pre{margin:0}
+h1{font-size:clamp(31px,4.5vw,42px);line-height:1.09;letter-spacing:-.048em;text-wrap:balance;margin:9px 0 12px}
+h2{font-size:20px;line-height:1.28;letter-spacing:-.025em}
+p{color:var(--muted);margin-top:7px;font-size:14px}
+.lede{font-size:16px;max-width:745px}
+section,.request{background:white;border:1px solid var(--line);border-radius:14px;margin-top:16px;padding:22px 24px;box-shadow:0 2px 4px #19386605}
+.request{padding:14px 24px;background:#eef3fe;border-color:#d8e3fd;box-shadow:none}
+summary{cursor:pointer;color:var(--blue);font-weight:580;font-size:14px;overflow-wrap:anywhere}
+summary:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #4970ce;outline-offset:3px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+label{display:block;font-size:13px;font-weight:600;min-width:0}
+select,button{display:block;min-height:43px;line-height:1.35;font-family:inherit;font-size:14px;font-weight:550;background:white;color:var(--ink);border-radius:8px;border:1px solid #c1cfe0;cursor:pointer;padding:9px 10px;max-width:100%}
+select{margin-top:5px;width:100%;appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,#475b72 50%),linear-gradient(135deg,#475b72 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+@media(forced-colors:active){select{appearance:auto;background:none}}
+#fault3{border-color:#5277ed;color:#183eb8}
+button{background:var(--blue);color:white;border-color:var(--blue);padding:11px 17px}
+button:hover{background:#163999}
+.verified{font-size:13px;font-weight:600;color:var(--good)}
+.case{margin-top:18px}
+.case strong{font-size:14px}
+.case .line span{font:13px var(--mono)}
+.track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:7px 0 10px}
+.cell{font-size:13px;line-height:1.35;padding:10px 1px;border-radius:8px;text-align:center;min-width:0;font-weight:600}
+.cell small{display:block;font-size:11px;font-weight:550;margin-bottom:3px}
+.cell:nth-child(3){box-shadow:inset 0 0 0 2px currentColor}
+.bad{background:#fff0e9;color:var(--bad)}
+.good{background:#e0f7ef;color:var(--good)}
+.skip{background:repeating-linear-gradient(-50deg,#f5f7fa,#f5f7fa 4px,#eef1f6 4px,#eef1f6 6px);color:#51657e}
+#message{margin:16px 0 12px;color:var(--ink)}
+.table{margin-top:12px;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:first-child{color:var(--muted);font-weight:550}
+.row span{min-width:0;overflow-wrap:anywhere}
+.finish{background:#edf3ff;border-color:#d5e1fb}
+.finish .line{margin:13px 0;align-items:flex-end}
+.finish label{flex:1 1 230px}
+#saved:not(:empty){color:var(--good);font-weight:550}
+#error{padding:12px 16px;background:#fff0e9;color:var(--bad);border-radius:8px}
+.about{margin-top:16px;padding:0 4px}
+pre,code{font:12px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+pre{margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:620px){
+  main.wrap{padding-top:24px}.brand{font-size:19px}.id{font-size:11px}
+  section,.request{padding:16px 13px}.controls{grid-template-columns:1fr;gap:9px}
+  .controls label{display:grid;grid-template-columns:78px 1fr;align-items:center}
+  select{margin:0;min-width:0;padding-left:6px}.track{gap:3px}
+  .cell{font-size:11px;padding:8px 0}.cell small{font-size:10px}.case .line{gap:4px}
+  .case .line span,.row{font-size:12px}.finish button{width:100%}.finish select{margin-top:5px}
+}

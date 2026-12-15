@@ -1,10 +1,12 @@
-# From a POSIX baseline to a QNX pulse budget
+# Set a timing limit for QNX pulses
 
-The [mailbox example](../examples/mailbox.c) receives sensor updates and answers requests for the latest value. Which operation waits for a reply? Can a correct response still fail the build?
+The [mailbox example](../examples/mailbox.c) sends a pulse to update a reading and a message to fetch it. In this codelab, you’ll compare a host baseline with a strict timing limit, then measure pulse delivery on QNX 8.
 
-Start in a practice checkout with Bash, Node.js 22.14 or newer and a C11 compiler named `cc`. Steps 1–3 work on Linux or macOS. Step 5 adds one immutable version to the local registry.
+Start in a practice checkout with Bash, Node.js 22.14 or later, and a C11 compiler named `cc`. Steps 1–3 run on Linux or macOS. Step 4 requires a QNX target. Step 5 adds a new workflow version to this checkout. You can’t overwrite that version through QNX Hub.
 
-## 1. Read a host baseline
+For a guided example in the browser, start QNX Hub with `node hub.mjs serve` and open [Codelab](http://127.0.0.1:4173/#codelab). The commands below also work without the local server.
+
+## 1. Run the POSIX baseline on your host
 
 ```bash
 lab=$(mktemp -d)
@@ -14,20 +16,20 @@ node hub.mjs verify "$lab/host.json"
 node -e 'console.table(require(process.argv[1]).results)' "$lab/host.json"
 ```
 
-Look for `target` set to `host`, four rows and no timing limits. Find the pipe's `p99_ns` and `max_ns`. A zero duration can reflect clock resolution.
+Check that `target` is `host`. The report lists four probes without timing limits. For the pipe, compare `p99_ns` (the 99th percentile) with `max_ns` (the slowest sample). A reading of zero can reflect the clock’s resolution.
 
 **If the five slowest pipe transfers exceed a limit, can p99 still pass?**
 
 <details>
 <summary>Check your answer</summary>
 
-Yes. The [probe](../runtime/probes.c) sorts 500 durations from fastest to slowest and takes the 495th as p99. Equality passes. A sixth breach pushes p99 over. A passing p99 gives no worst-case guarantee.
+Yes. The [probe](../runtime/probes.c) sorts 500 durations from fastest to slowest and takes the 495th as p99. A sample at the limit passes. If six samples exceed it, p99 also exceeds it. A passing p99 still allows slower individual transfers.
 
 </details>
 
-## 2. Make a correct transfer fail its budget
+## 2. Test a 1 ns limit
 
-Try a one-nanosecond limit. The commands below accept exit code 1 for a measured failure. Stop on code 2 and check stderr for a setup or verification error.
+The pipe can transfer the right value and still exceed its timing limit. These commands accept exit code 1 when a check fails. If you see exit code 2, stop and check stderr for a setup or verification error.
 
 ```bash
 cat > "$lab/strict.json" <<'JSON'
@@ -43,16 +45,16 @@ node hub.mjs verify "$lab/miss.json" "$lab/strict.json" || test "$?" -eq 1
 cat "$lab/miss.json"
 ```
 
-If `p99_ns` exceeds 1 and the token arrived intact, `status` stays `pass` while `withinBudget` and `passed` are false. Verification reports `consistent` as true because the verdict agrees with the measurements and recipe.
+If the token arrives intact but `p99_ns` exceeds 1, `status` stays `pass` while `withinBudget` and `passed` are both `false`. Verification still returns `consistent: true` because the result matches the measurements and the workflow’s limit.
 
-## 3. Choose probes from source
+## 3. Find matching workflows for mailbox.c
 
 ```bash
 node hub.mjs match examples/mailbox.c
 node hub.mjs show mailbox-pair@1.0.0
 ```
 
-Follow the reported lines to `mailbox_update` and `mailbox_fetch`. The matcher suggests `mailbox-pair` because its two [fixed probes](../runtime/probes.c) cover both API families. The example itself never runs.
+Follow the reported lines to `mailbox_update` and `mailbox_fetch`. QNX Hub suggests `mailbox-pair` because its two [probes](../runtime/probes.c) cover both API families. It scans the example without running it. In the browser, select **Find matching workflows** in **Workspace**, then select **Try mailbox.c**.
 
 | Mailbox operation | What the corresponding probe times |
 | --- | --- |
@@ -99,15 +101,17 @@ node hub.mjs verify "$dir.json" || test "$?" -eq 1
 cat "$dir.json"
 ```
 
-Confirm `system` is `QNX`. Record the guest or board, load, release and pulse p99. The digest identifies inputs. It cannot authenticate the runner or its readings.
+Confirm that `system` is `QNX`. Record the guest or board, load, release, and pulse p99. The digest identifies the bundle inputs. It can’t authenticate the runner or its readings.
 
-## 5. Publish a gate and rerun
+## 5. Publish locally and run the new version
 
 ```bash
 node hub.mjs show mailbox-pair@1.0.0 > "$lab/gated.json"
 ```
 
-Edit `$lab/gated.json`. Set `version` to `1.1.0`, update the author and description, and choose a pulse limit from your application's latency allocation. For a 2 ms example, use `"budgetNs": {"pulse": 2000000}`. Keep the same steps and sample count.
+Edit `$lab/gated.json`. Set `version` to `1.1.0`, update the author and description, and choose a pulse limit based on your target measurements and application requirements. For a 2 ms example, use `"budgetNs": {"pulse": 2000000}`. Keep the same probes and sample count.
+
+The following command adds the version to your local checkout. It doesn’t push changes to a remote repository.
 
 ```bash
 node hub.mjs publish "$lab/gated.json"
@@ -120,12 +124,14 @@ Repeat **Install and measure** on the same target, then compare the reports.
 node hub.mjs compare "$lab/mailbox-1.0.0.json" "$lab/mailbox-1.1.0.json"
 ```
 
-A positive `deltaNs` means p99 increased. Did it also breach the limit? Check `withinBudget` in the second report. Repeat under representative load before adopting the gate.
+A positive `deltaNs` means p99 increased. Check `withinBudget` in the second report to see whether p99 exceeded the limit. Repeat under representative load before adopting the limit.
 
-For CI, follow the [runner guide](runner.md) to dispatch the reviewed workflow on the default branch. A completed measurement archives `qnx-hub-report.json` in `qnx-hub-<target>` even on a budget miss. For all six checks together, try `board-bringup@1.0.0` in a fresh directory.
+To compare the reports in the browser, open [Workflow runs](http://127.0.0.1:4173/#runs) in the checkout that contains both versions. Use **Import report** for each file, then select the earlier run under **Compare with**.
+
+For CI, follow the [runner guide](runner.md) to start the reviewed workflow manually from the default branch. GitHub Actions archives `qnx-hub-report.json` in `qnx-hub-<target>` after a completed measurement, even if it exceeds the limit. For all six checks together, try `board-bringup@1.0.0` in a fresh directory.
 
 | Symptom | Next check |
 | --- | --- |
 | `qcc` missing or SSH rejected | Check the runner account's SDP environment, `QNXHUB_SSH` alias, keys and trusted host key. |
-| Digest mismatch | Recover the original Hub revision and recipe. Reinstall in a fresh directory and check the saved digest. |
-| Comparison refused | Match recipe ID, step set, sample count, target, system and architecture. Host and QNX runs need separate baselines. |
+| Digest mismatch | Restore the original QNX Hub revision and workflow file. Reinstall in a fresh directory and check the saved digest. |
+| Comparison refused | Use the same workflow ID, probes, sample count, target, system, and architecture. Host and QNX runs need separate baselines. |

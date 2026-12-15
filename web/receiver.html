@@ -13,12 +13,12 @@
 <main class="review">
   <section class="intro">
     <div><div class="overline">Verification &nbsp; / &nbsp; Station display</div>
-      <h1>Five faults slipped through 255 tests.</h1>
-      <p>The original replay caught the station bug and one of six faults we added. Short sequences with new inputs exposed the other five.</p>
+      <h1>Test station display receivers</h1>
+      <p>The first 255 tests caught the station display error and 1 of 6 additional faults. The next 1,884 tests caught the other 5.</p>
     </div>
     <div class="actions">
       <button id="download" class="primary"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Download C kit</button>
-      <button id="choose">Check my result</button>
+      <button id="choose">Check result</button>
       <input hidden type="file" id="file" accept=".json,application/json">
     </div>
   </section>
@@ -34,14 +34,14 @@
     <section class="card detail" aria-label="Selected receiver" aria-live="polite" id="detail"></section>
   </div>
   <section class="guard">
-    <div><h2>Keep two cases in your build</h2>
+    <div><h2>Add 2 regression tests</h2>
       <p id="coverage"></p>
     </div>
     <button id="save">Download regression.c</button>
   </section>
   <details>
-    <summary>How to test your receiver and interpret these results</summary>
-    <p>Unzip the C kit and run the commands below from its folder. Choose <b>Check my result</b> and open the JSON file. The comparison runs in your browser. Replace <code>adapter.c</code> with your own implementation of <code>hub_reset</code> and <code>hub_receive</code> to check your code.</p>
+    <summary>Test your receiver</summary>
+    <p>Unzip the C kit and run the commands below from its folder. Choose <b>Check result</b> and open the JSON file. The comparison runs in your browser. Replace <code>adapter.c</code> with your own implementation of <code>hub_reset</code> and <code>hub_receive</code> to check your code.</p>
     <pre>cc -std=c11 -O2 runner.c adapter.c -o probe
 ./probe &gt; result.json</pre>
     <p>Add <code>-DFAULT=2</code> to the compiler flags for an example that accepts stale updates. The probe exits 1 on a mismatch. The JSON still contains every reply.</p>

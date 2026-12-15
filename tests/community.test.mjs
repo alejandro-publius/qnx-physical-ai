@@ -31,6 +31,42 @@ test('two recordings cover all nine exact releases and reject a changed but plau
   await assert.rejects(campaign(hub,rows), /Incomplete/);
 });
 
+test('only Clock check 1.1.0 gets the two archived 251 ns observations', async t => {
+  const {hub} = checkout(t);
+  const catalog = createHub();
+  const clocks = async () => (await campaign(hub)).entries.filter(e => e.report.recipeId === 'clock-check');
+  hub.publish(catalog.recipe('clock-check@1.0.0'));
+  assert.deepEqual(await clocks(), []);
+  const recipe = hub.publish(catalog.recipe('clock-check@1.1.0'));
+  const entries = await clocks();
+  assert.deepEqual(entries.map(e => e.boot), [1, 2]);
+  assert.notEqual(entries[0].capture, entries[1].capture);
+  for (const {report} of entries) {
+    assert.equal(report.version, recipe.version);
+    assert.equal(report.target, 'x86_64');
+    assert.equal(report.system, 'QNX');
+  }
+  assert.deepEqual(await hub.compare(...entries), [
+    {id: 'clock', beforeNs: 251, afterNs: 251, deltaNs: 0, regressed: false},
+  ]);
+  assert.deepEqual(hub.history(), []);
+});
+
+test('comparison rechecks both reports and preserves private history on rejection', async t => {
+  const {hub} = checkout(t);
+  const recipe = hub.publish(createHub().recipe('clock-check@1.1.0'));
+  const {entries} = await campaign(hub);
+  const saved = await hub.ingest(entries.find(e => e.report.recipeId === 'posix-baseline').report);
+  const pair = entries.filter(e => e.report.recipeId === recipe.id).map(({report}) => ({recipe, report}));
+  for (const [index, {report}] of pair.entries()) {
+    const compare = patch => hub.compare(...pair.with(index, {recipe, report: {...report, ...patch}}));
+    await assert.rejects(compare({samples: report.samples + 1}), /Recipe samples mismatch/);
+    await assert.rejects(compare({digest: '0'.repeat(64)}), /Bundle digest mismatch/);
+  }
+  await assert.rejects(hub.compare(pair[0], saved), /different recipeId/);
+  assert.deepEqual(hub.history(), [saved]);
+});
+
 test('a tested change travels through separate contributor, reviewer and consumer checkouts',async t=>{
   const a=checkout(t), b=checkout(t), c=checkout(t);
   const change=await a.review.prepare(a.request);

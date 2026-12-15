@@ -13,12 +13,12 @@ export function mountSamples({samples,recovery,field},kit){
   let base=33,index=3,active=minima[index],pending=null;
   function rank(){
     const count=table[base].rows.filter(r=>r.failure===1).length;
-    show('Title',({0:'All seven samples exit 0.',32:'The lock is free. All seven exit 0.',33:'Four of seven samples still exit 0.',63:'All seven report the failed cleanup.'})[base]);
+    show('Title',({0:'All 7 samples exit 0 after a failed close',32:'All 7 samples still exit 0 after a failed close',33:'4 of 7 samples exit 0 after a failed close',63:'All 7 samples report the cleanup error'})[base]);
     show('Lead',({
-      0:'The I²C service exits before cleanup. Every sample signals success and a second thread finds the lock busy.',
-      32:'PR #3 frees the lock and clears the handle. The library still returns success when closing the device fails.',
-      33:'Both proposed fixes are applied. The I²C service exits before cleanup. Three apps report the error. The other four tell the caller they succeeded.',
-      63:'Add the missing checks to three callers and one wrapper. All clean runs still exit 0. The harness can read from a new service after every failure.'
+      0:'The I²C service stopped before cleanup. Every sample reported success, and a second thread found the lock busy.',
+      32:'PR #3 released the lock and cleared the handle. The library still returned success when the close failed.',
+      33:'The I²C service stopped before cleanup. With both library fixes, 3 samples reported the error. The other 4 exited successfully despite the error.',
+      63:'With checks in three callers and one wrapper, all clean runs exited 0. The test read from the new service after every failure.'
     })[base]);
     show('Count',count+' of 7 report');
     show('Hint','Mask '+base+' · '+table[base].rows.filter(r=>r.clean===0).length+' of 7 clean controls exit 0');
@@ -60,7 +60,7 @@ export function mountSamples({samples,recovery,field},kit){
     show('Mask','Mask '+active);
     $('Signals').replaceChildren(...['Cleanup '+row.error,'Exit '+row.failure,'Read '+(row.next||'skipped')].map(v=>make('span',v)));
     for(const id of ['Download','Patch'])$(id).disabled=!pass;
-    show('Download',pass?'Download patch + test ↓':'Restore edits to export');
+    show('Download',pass?'Download test kit':'Restore edits to download');
     const src=field.refs[index];
     show('Source',src.name+' ↗');$('Source').href=src.href;
     show('Compare',item.name+' · service exit');
@@ -71,7 +71,7 @@ export function mountSamples({samples,recovery,field},kit){
       return box;
     }));
     show('Code',field.patches[m]);
-    $('Diff').querySelector('summary').textContent='Inspect the minimum patch · mask '+m;
+    $('Diff').querySelector('summary').textContent='View the smallest tested patch · mask '+m;
   }
   document.querySelectorAll('[data-s-base]').forEach(n=>n.onclick=()=>{base=+n.dataset.sBase;rank();inspect()});
   // A linked sensor replay opens the same upstream application in the older
@@ -124,7 +124,7 @@ export function mountSamples({samples,recovery,field},kit){
       const load=result.load?' · '+result.load.cycles+' FIFO worker cycles in '+(result.load.ms/1000).toFixed(3)+' s':'';
       show('Replay','Saved run · '+samples[i].name+' · '+r.cpus+' vCPU · '+result.count+'/88 rows · 46 matching executables'+load);
       $('Replay').dataset.kind='pass';summarize('Summary',result,r);
-    }catch(e){if(seq===replayNumber){show('Replay','Rejected. '+e.message);$('Replay').dataset.kind='error'}}
+    }catch(e){if(seq===replayNumber){show('Replay','Could not verify the file. '+e.message);$('Replay').dataset.kind='error'}}
   }
   $('Two').onclick=()=>replay(()=>field.archives[0]);
   $('Four').onclick=()=>replay(()=>field.archives[1]);
@@ -145,7 +145,7 @@ export function mountSamples({samples,recovery,field},kit){
     show('Token','ID '+r.token.slice(0,12));
     $('LoadBuild').disabled=false;$('LoadRun').disabled=true;
     show('Binding','');show('Live','');$('Receipt').onclick=null;
-    status('wait','Waiting for a build for this request. Starting another download replaces it.');
+    status('wait','Open build.json for this request. Downloading another kit replaces the request.');
     go($('Return'));
   };
   for(const mode of ['Build','Run']){
@@ -164,7 +164,7 @@ export function mountSamples({samples,recovery,field},kit){
           state.seal=seal;
           show('Binding','46 matching binaries · IFS '+images.ifs.slice(0,10)+' · disk '+images.disk.slice(0,10));
           btn.disabled=true;$('LoadRun').disabled=false;
-          status('wait','Build manifest matches the requested inputs. Waiting for the serial log.');
+          status('wait','The build manifest matches the request. Open console.log to verify the run.');
         }else{
           const result=state.session.accept(content);
           status('pass',result.count+' / 88 match. '+state.client+' passed all '+result.selected+' comparisons'+(result.load?' under load.':'.'));
@@ -174,7 +174,7 @@ export function mountSamples({samples,recovery,field},kit){
           $('Proof').hidden=false;btn.disabled=true;
           $('Receipt').onclick=()=>download(asBlob(JSON.stringify({request:state.r,build:state.seal,serial:result.block},null,2)+'\n'),'QNX-checked-'+state.r.token.slice(0,8)+'.json');
         }
-      }catch(err){if(state===pending)status('error','Rejected. '+err.message)}
+      }catch(err){if(state===pending)status('error','Could not verify the file. '+err.message)}
     };
   }
   rank();inspect();

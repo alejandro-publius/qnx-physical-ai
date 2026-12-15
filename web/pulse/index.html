@@ -12,13 +12,13 @@
 <main class="pulse">
   <section class="lead">
     <div><div class="label">Verification &nbsp; / &nbsp; Pulse review</div>
-      <h1>Same ID. Wrong request.</h1>
-      <p>Follow a delayed alert through a simulated display. See why a reused ID can fool two checks, then test a fix.</p>
+      <h1>Test request ID reuse</h1>
+      <p>Replay a delayed alert in a simulated display. Compare how each check handles two requests with the same ID.</p>
     </div>
     <div class="actions"><!--priority-->
-      <button id="import">Check a file</button>
+      <button id="import">Check file</button>
       <input type="file" id="file" hidden accept=".json,.txt">
-      <button class="primary" id="export"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export C + VS Code</button>
+      <button class="primary" id="export"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download C workspace</button>
     </div>
   </section>
   <div id="feedback" role="status"></div>
@@ -75,7 +75,7 @@ node verify.mjs 3</pre><small>Host C11 · Optional QNX 8 build instructions insi
     <p id="states"></p>
     <p>The two-request baseline follows ECG Replay Lab’s public experiment with distinct IDs. Hub recomputed both checks in all 22 orders from their three recordings. Slot reuse extends the experiment. It makes no claim about their original application.</p>
     <p id="sources"></p>
-    <p>Choose <b>Check a file</b> to verify a raw recording above or a JSON receipt from the exported C workspace. Your file stays in this tab. The built-in examples are model results cross-checked on the host. No new QNX or clinical measurements are presented.</p>
+    <p>Choose <b>Check file</b> to verify a raw recording above or a JSON receipt from the exported C workspace. Your file stays in this tab. The built-in examples are model results cross-checked on the host. No new QNX or clinical measurements are presented.</p>
   </details>
 </main>
 <noscript>Enable JavaScript to explore the replay.</noscript>

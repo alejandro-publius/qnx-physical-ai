@@ -622,15 +622,15 @@ function transport(){
  O:`The sender opened R${r.id} and sent tag ${r.tag} at priority ${r.prio}. Its pulse arrives at step ${d.step}.`,
  C:`The sender closed R${r.id}. Closing alone cannot withdraw a pulse the receiver has yet to check.`})[r.op];
  const first=[15,15,17,19][i];
- const routeTitle=j!==2?(i===0?'Reserve through check':'Apply fix'):n!==valid.step?'Check real alert':'Replay original';
+ const routeTitle=j!==2?(i===0?'Reserve through check':'View fix'):n!==valid.step?'View valid alert':'Replay original';
  const activeTag=r.pending?'Tag '+r.active:'Closed';
  const anchor=(t,label)=>`<button class="pathItem ${n===t.step?'chosen':''}" data-stop="${t.step}"><span>${label}</span><b>Step ${t.step}</b></button>`;
  const group=rows.filter(t=>t.op==='D').map(t=>'R'+t.id).join(' → ');
  main.innerHTML=`<div class="spread tie"><div class="crumb"><a href="#home">Case library</a> / <a href="#pulse">Priority pulses</a> / Trace</div>
  <span class="badge blue">${esc(backendName(h))} · ${label}</span></div>
- <div class="top traceTop"><div><h1>Who owns the alert?</h1>
- <p>${i===1?'Two urgent pulses pass R1. At step 15 its old alert can look like a warning for R5.':i===0?'With equal priorities, pulses arrive in the order they were sent.':'Change the release policy and inspect the captured decision.'}</p></div>
- <div class="actions">${sourceChoice}${btn('traceLoad','Load capture','secondary small')}${btn('traceSave','↓ Save run','ghost small')}</div></div>
+ <div class="top traceTop"><div><h1>Trace pulse delivery</h1>
+ <p>${i===1?'Two higher-priority pulses arrive before R1. At step 15, check whether the receiver assigns R1’s alert to R5.':i===0?'With equal priorities, pulses arrive in the order they were sent.':'Change the release policy and inspect the captured decision.'}</p></div>
+ <div class="actions">${sourceChoice}${btn('traceLoad','Load capture','secondary small')}${btn('traceSave','Save run','ghost small')}</div></div>
  <div id="traceMsg" role="status" ${transportMessage?'class="note traceMsg"':'hidden'}>${esc(transportMessage)}</div>
  <div class="work traceWork"><section class="box ts">
  <div class="tc"><div class="spread"><h3>Delivery order</h3><select id="trCase" aria-label="Capture case">${report.samples.map(([p,,,title],b)=>`<option value="${b}" ${b===i?'selected':''}>${title} · ${p}</option>`).join('')}</select></div>

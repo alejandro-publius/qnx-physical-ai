@@ -1,0 +1,12 @@
+{"version":2,"width":64,"height":18,"command":"node scripts/community-roundtrip.mjs --walk","title":"Local host workflow handoff","duration":20.0}
+[0.90196,"o","Local exercise   /   Three temporary copies   /   Host only\r\n"]
+[0.90204,"o","\r\n01  Contributor     event-pipe 1.0.0\r\n"]
+[0.90213,"o","    The source uses a clock. Only the pipe is tested.\r\n    Source match    67%\r\n"]
+[0.90224,"o","    Test both and propose 1.1.0? [y/N] "]
+[4.39308,"o","y\r\n"]
+[5.08358,"o","\r\n02  Maintainer      clock + pipe\r\n    Host checks passed. The base version is current.\r\n    Rerun and accept locally if it passes? [y/N] "]
+[9.95326,"o","y\r\n"]
+[10.81551,"o","    Accepted 1.1.0. Rejected the stale proposal.\r\n"]
+[10.85659,"o","\r\n03  New checkout    event-pipe 1.1.0\r\n    Source match    100%\r\n    Run the new version in this copy? [y/N] "]
+[15.59839,"o","y\r\n"]
+[16.04635,"o","    PASS   All three runs tested the same workflow.\r\n"]

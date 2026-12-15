@@ -1,7 +1,7 @@
 # QNX Hub · Keep the smallest tested patch
 
 1. In an extracted kit, open a terminal here and run `node selection/check.mjs`. Use Node 22.14+, Git and a C11 compiler named cc on macOS or Linux. The kit builds the included C samples locally. No network connection or SDK is needed.
-2. Open the resulting `review.json` in QNX Hub under **Find a fix → Open result**. The kit tests all seven applications and uses the requested selection for its exit status. Share the JSON to return the result. It contains a platform label, hashes and measurements. It does not establish who ran the test.
+2. Open the resulting `review.json` in QNX Hub under **Find a fix → Open report**. The kit tests all seven applications and uses the requested selection for its exit status. Share the JSON to return the result. It contains a platform label, hashes and measurements. It does not establish who ran the test.
 3. Inspect `change.patch` against the [original sample revision](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/tree/4d3db29046f3a732508f976bcb94970326838aba). From a separate checkout use `git apply --check /path/to/change.patch` to check that it still applies. The runner never edits a checkout.
 4. Use a fresh output folder for each run. Run `node /path/to/kit/selection/check.mjs --check /path/to/trusted/samples` to run against another revision. This compiles and runs that checkout's C code. Use only trusted sources. Alternatively pass `--verify review.json` to inspect a returned report without compiling the checkout.
 

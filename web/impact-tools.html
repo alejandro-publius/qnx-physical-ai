@@ -1,0 +1,36 @@
+<details id="ipRunPanel">
+  <summary id="ipRunSummary">Check a test result</summary>
+<section id="ipReturn" class="ip-panel ip-return" aria-labelledby="ipRunTitle">
+  <div class="ip-toolhead">
+    <div>
+      <h2 id="ipRunTitle" tabindex="-1">Test results for this patch</h2>
+      <p id="ipRunHint">Open a result for this patch to check all 11 source files and 14 observations.</p>
+    </div>
+    <div class="ip-tools">
+      <input id="ipRunFile" type="file" accept=".json,application/json" hidden>
+      <button id="ipCombined" hidden>View sensor patch on QNX</button>
+      <button id="ipExampleRun" hidden>View Mac results</button>
+      <button id="ipRunOpen">Open test result</button>
+    </div>
+  </div>
+  <p id="ipRunError" role="alert" hidden></p>
+  <div id="ipRunOutput" hidden>
+    <p id="ipRunVerdict" role="status"></p>
+    <details id="ipRunTrace">
+      <summary>View logs</summary><pre id="ipRunRows"></pre>
+      <div id="ipControls" hidden>
+        <p><strong>4 LCD controls</strong> check that the runner distinguishes the original caller from the fixed version. Both exited with code 0 after a clean close. After a failed close, the original exited with code 0 and the fixed caller exited with code 1.</p>
+        <pre id="ipControlRows"></pre>
+      </div>
+    </details>
+    <button id="ipRunClear">Clear result</button>
+    <p class="ip-transfer">The test kit includes this result, the platform and file hashes. It excludes imported source code. Select <strong>Clear result</strong> to exclude the result.</p>
+    <button id="ipRunExport">Download test kit</button>
+  </div>
+  <details class="ip-help"><summary>Run the LCD example</summary>
+    <p>Extract the test kit and run this command on macOS or Linux with Node.js 22.14 or later, Git and a C11 compiler. Select <strong>View LCD patch</strong> from the patch menu, then <strong>Open test result</strong> and choose <code>practice/result.json</code>. The LCD build still needs a QNX run.</p>
+    <pre>node scripts/return-example.mjs practice</pre>
+    <p>For your own change, select <strong>Open Git patch</strong> first. Follow the kit’s checkout guide to test trusted source on your host or QNX guest. Select <strong>Open test result</strong> to check the file hashes and observations. Hub can’t verify who ran the test.</p>
+  </details>
+</section>
+</details>

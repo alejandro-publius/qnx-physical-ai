@@ -49,7 +49,7 @@ const watch=t=>{
     assert.deepEqual(await peer.locator('#review-output strong').allTextContents(),['Fail','Pass','Fail']);
     await peer.close();console.log('PASS extracted kit, new C builds, fresh browser import and rejection of a changed decision');
   }
-  await t.locator('#tabs a[href="#pulses"]').click();
+  await t.click('#viewPicker > summary');await t.locator('#tabs a[href="#pulses"]').click();
   const pulse=t.frameLocator('#pulse');
   await pulse.locator('#trApply').waitFor();
   assert.equal(await pulse.locator('.trVerdict h2').innerText(),'False alert');
@@ -60,8 +60,42 @@ const watch=t=>{
   await pulse.locator('.kernelBridge a[href="#evidence"]').click();
   await pulse.locator('#runPanel').waitFor();
   assert.match(await pulse.locator('main').innerText(),/449,432/);
-  await t.locator('#tabs a[href="#patch"]').click();await t.waitForSelector('#panel');
-  assert.equal(await t.inputValue('#fault'),'clean');await t.close();
+  await t.click('#viewPicker > summary');await t.locator('#tabs a[href="#patch"]').click();await t.waitForSelector('#panel');
+  assert.equal(await t.inputValue('#fault'),'clean');
+  await t.click('#viewPicker > summary');await t.click('#tabs a[href="#impact"]');
+  await t.waitForSelector('#ipNext:enabled');
+  await t.click('#ipNext');await t.waitForSelector('#ipCases [data-case="33"][aria-pressed=true]',{state:'attached'});
+  assert.equal(await t.innerText('#ipSelection'),'Both library fixes');
+  assert.equal(await t.locator('#ipPicker').getAttribute('open'),null);
+  await t.click('#ipNext');await t.waitForSelector('#ipCases [data-case="63"][aria-pressed=true]',{state:'attached'});
+  assert.equal(await t.innerText('#ipSelection'),'Library and caller fixes');
+  assert.equal(await t.locator('#ipPicker').getAttribute('open'),null);
+  await t.click('#ipNext');await t.waitForSelector('#ipOnly[aria-pressed=true]');
+  await t.click('#ipNext');await t.waitForSelector('#ipMac[aria-pressed=true]');
+  await t.click('#ipNext');await t.waitForSelector('#ipQnx[aria-pressed=true]');
+  assert.match(await t.innerText('#ipDecision'),/7\/7 passed/);
+  await t.click('#ipPicker > summary');
+  await t.locator('#ipPicker #ipSensorCase').waitFor();
+  await t.keyboard.press('Escape');
+  assert(await t.locator('#ipPicker > summary').evaluate(n=>n===document.activeElement));
+  await t.click('#ipExport > summary');
+  assert.equal(await t.isVisible('#ipDelta'),false);
+  assert.equal(await t.isVisible('#ipNote'),true);
+  await t.click('#ipTitle');
+  assert.equal(await t.isVisible('#ipNote'),false);
+  await t.click('#ipShowField');
+  await t.waitForSelector('#ipFieldStages [data-stage="libraryOnly"][aria-pressed=true]');
+  assert.equal(await t.locator('#ipFieldRows td.bad').count(),3);
+  await t.click('#ipFieldNext');
+  assert.equal(await t.locator('#ipFieldRows td.good').count(),3);
+  assert.equal(await t.locator('#ipFieldRepo').getAttribute('rel'),'noreferrer');
+  assert.deepEqual(await t.evaluate(()=>[document.documentElement,...document.querySelectorAll(
+    '#tabs,#ipField,#ipField table,#ipField button,#ipCompareRun'
+  )].filter(n=>n.offsetWidth&&n.scrollWidth>n.clientWidth+3).map(n=>[n.id,n.scrollWidth,n.clientWidth])),[]);
+  await t.click('#ipBack');
+  await t.waitForSelector('#ipQnx[aria-pressed=true]');
+  assert.match(await t.innerText('#ipDecision'),/7\/7 passed/);
+  await t.close();
   console.log('PASS offline',width,'px');
  }
  if(!wk) {
@@ -69,13 +103,13 @@ const watch=t=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const t=await b.newPage({viewport:{width:1360,height:875}});watch(t);
   await t.goto('http://127.0.0.1:'+server.address().port+'/');
-  await t.click('.home-actions a[href="/select.html#restart"]');await t.waitForSelector('#r-cards');
+  await t.click('.more-projects > summary');await t.click('.home-actions a[href="/select.html#restart"]');await t.waitForSelector('#r-cards');
   assert.deepEqual(await t.locator('.r-result').allTextContents(),['0 tickets','2 tickets','1 ticket']);
   await t.goto('http://127.0.0.1:'+server.address().port+'/');
-  await t.click('.home-actions a[href="/select.html"]');await t.waitForSelector('#fedit-16');
+  await t.click('.more-projects > summary');await t.click('.home-actions a[href="/select.html"]');await t.waitForSelector('#fedit-16');
   await t.click('#fedit-16');assert.match(await t.innerText('#fscore'),/6 of 7/);
   await t.goto('http://127.0.0.1:'+server.address().port+'/');
-  await t.click('.home-actions a[href="/patch.html"]');
+  await t.click('.more-projects > summary');await t.click('.home-actions a[href="/patch.html"]');
   await t.waitForSelector('#swap');assert.equal(await t.inputValue('#target'),'guest');
   await t.click('#repeat');await t.waitForFunction(()=>document.getElementById('platform').textContent.startsWith('Fresh host'),{},{timeout:90000});
   await t.setInputFiles('#import',join(dir,'review.json'));await t.waitForSelector('#review-output strong');

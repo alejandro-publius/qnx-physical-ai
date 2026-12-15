@@ -1,6 +1,10 @@
+import { portReview } from './port-review.mjs';
+import { openBatch } from './port-batch.mjs';
+import { libraryUI, libraryProjects } from './ports.mjs';
+import { matchPorts } from './port-match.mjs';
 import { community } from './community.mjs';
 import { genomeLab } from './genome.mjs';
-import { icon as I, mountNavigation } from './icons.mjs';
+import { icon as I, mountNavigation, searchQuery } from './icons.mjs';
 import { matchSources, composeMatch, SOURCE_LIMITS } from './match.mjs';
 import { installHere } from './install.mjs';
 
@@ -17,7 +21,7 @@ const h = (v) =>
 const pretty = (o) => JSON.stringify(o, null, 2);
 const uniq = (r) => r.id + '@' + r.version;
 const categories = ['Timing', 'IPC', 'Concurrency', 'Diagnostics'];
-const targets = { host: 'Host preview', x86_64: 'QNX 8 · x86_64', aarch64le: 'QNX 8 · aarch64le' };
+const targets = { host: 'Host', x86_64: 'QNX 8 · x86_64', aarch64le: 'QNX 8 · aarch64le' };
 const order = [
   'posix-baseline',
   'mailbox-pair',
@@ -30,13 +34,13 @@ const order = [
   'board-bringup',
 ];
 const views = {
-  home: ['stack', 'Shared tests for QNX developers'],
-  changes: ['branch', 'Change review'],
+  home: ['stack', 'Build QNX projects together'],
+  changes: ['branch', 'Proposed changes'],
   address: ['repo', 'PCA9685 parser'],
-  registry: ['grid', 'Project marketplace'],
+  registry: ['grid', 'Marketplace'],
   genome: ['genome', 'Genome Lab'],
-  builder: ['builder', 'Builder'],
-  runs: ['history', 'Runs'],
+  builder: ['builder', 'Workflow builder'],
+  runs: ['history', 'Workflow runs'],
   codelab: ['book', 'Codelab'],
 };
 const getLocal = (key, fallback) => {
@@ -50,7 +54,7 @@ function put(key, value) {
   try {
     localStorage.setItem('hub:' + key, JSON.stringify(value));
   } catch {
-    notify('Browser storage unavailable. Changes last for this tab.');
+    notify('Your browser couldn’t save your changes. They’ll be available until you close this tab.');
   }
 }
 let catalog,
@@ -92,7 +96,7 @@ const ns = (n) =>
         ? (n / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 }) + ' µs'
         : n + ' ns';
 const badge = (r) =>
-  `<span class="dot-tag ${isNative(r) ? 'native' : ''}">${isNative(r) ? 'QNX only' : 'Host + QNX'}</span>`;
+  `<span class="dot-tag ${isNative(r) ? 'native' : ''}">${isNative(r) ? 'QNX 8 only' : 'Host or QNX 8'}</span>`;
 const jsonFile = (name, data) =>
   download(name, new Blob([pretty(data) + '\n'], { type: 'application/json' }));
 const btn = (act, label, icon, kind = '', extra = '') =>
@@ -137,7 +141,20 @@ async function request(path, body) {
   return path === 'zip' || path === 'genome/zip' ? res.blob() : res.json();
 }
 const exchange = community({main, dlg, modal, h, I, btn, ns, stepList, request, refresh, jsonFile, download,
-  chooseFile, readJSON, notify, go, getLocal, put, state: () => ({ catalog, runs }), bundleView});
+  chooseFile, readJSON, notify, go, getLocal, put, state: () => ({ catalog, runs, saved }), bundleView,
+  forkWithLimit(base, probe, limit) {
+    if (pick(base.id)?.version !== base.version || !base.steps.includes(probe) ||
+        !Number.isSafeInteger(limit) || limit < 1 || limit > 10000000000)
+      throw Error('Choose a valid limit on the latest release.');
+    draft = newDraft(base);
+    draft.budgetNs[probe] = limit;
+    if (base.budgetNs[probe] != null && base.budgetNs[probe] !== limit)
+      draft.description = 'Check ' + base.steps.map(id => step(id).name.toLowerCase()).join(', ') +
+        ' against the configured p99 ' + (base.steps.length > 1 ? 'limits.' : 'limit.');
+    dlg.close();
+    go('builder');
+  }
+});
 async function refresh() {
   [catalog, runs] = await Promise.all([request('catalog'), request('history'), exchange.load()]);
   $('#env').innerHTML =
@@ -165,18 +182,29 @@ const lab = genomeLab({
   readJSON,
   installHere,
 });
-const showPage = mountNavigation('workspace', { bedside: 'bedside' in views });
+const libraries = libraryUI({
+  main, h, I, chooseFile, request, download,
+  openResults: () => openBatch({ dlg, modal, h, chooseFile, request, download, fail }).catch(fail),
+});
+const searchWorkflows = query => query.workflows(catalog, exchange.boots, order);
+const showPage = mountNavigation('workspace', { bedside: 'bedside' in views, searchProjects, searchWorkflows });
 function render() {
   lab.leave();
   ++compileId;
   dlg.close();
   const fragment = location.hash.slice(1);
   const [page, slug, version, extra] = fragment.split('/');
-  const project = page === 'workflow' || page === 'people';
+  const hardwarePage = '#' + fragment === hardware.url;
+  const library = libraryProjects.find(p => p.url === '#' + fragment);
+  const project = page === 'workflow' || page === 'people' || hardwarePage || library || fragment === 'libraries' || page === 'port-review';
   current = project ? 'registry' : Object.hasOwn(views, fragment) ? fragment : 'home';
   showPage(current);
   document.title = views[current][1] + ' · QNX Hub';
-  if (page === 'workflow') exchange.release(extra === undefined ? slug : '', version);
+  if (library) libraries.project(slug);
+  else if (fragment === 'libraries') libraries.directory();
+  else if (page === 'port-review') portReview({main,h,download,sourceKey:slug});
+  else if (hardwarePage) sampleProject();
+  else if (page === 'workflow') exchange.release(extra === undefined ? slug : '', version);
   else if (page === 'people') {
     let name;
     try { name = decodeURIComponent(slug || ''); } catch { name = ''; }
@@ -204,6 +232,8 @@ function panelArt(kind) {
       const y=16+i*9, end=54+(i-5)*2.6;
       return `<path d="M-5 ${y}H${62+i*5}L${62+i*5+Math.abs(y-end)} ${end}H${190+i*6}L${190+i*6+Math.abs(y-end)} ${y}H390" stroke="currentColor" opacity="${.24+i*.065}" fill="none"/>`;
     }) + repeat(3,i=>`<g transform="translate(${108+i*76} 54)"><rect x="-19" y="-19" width="38" height="38" rx="9" fill="white" stroke="#8caafe"/><g transform="translate(-10 -10)">${I(['terminal','branch','check'][i],20)}</g></g>`),
+    rerun: () => '<path d="M0 55H368" stroke="currentColor" stroke-dasharray="3 3"/>' +
+      repeat(7,i=>`<g transform="translate(${40+i*48} 55)"><circle r="16" fill="white" stroke="currentColor"/><g transform="translate(-10 -10)">${I('check',20)}</g></g>`),
     wave: () => repeat(22,i=>{
       const pts=Array.from({length:123},(_,j)=>{
         const x=j*3.2-8, a=(x-175-i*3)/47;
@@ -242,42 +272,102 @@ function panelArt(kind) {
 // The projects are runnable examples. Workflow versions and authors come from
 // the developer's own checkout so imported contributions appear alongside them.
 const external = {
-  url: '#address', name: 'PCA9685 parser', kind: 'paths', label: 'Public PR · Two QNX boots',
-  description: 'See why 065 and 53 collide. Compare 408 inputs, then download a C regression test.',
-  keywords: 'address raspberry pi qnx hardware hex driver proposal 11'
+  url: '#address', name: 'PCA9685 parser', kind: 'paths', label: 'Pull request #11 · 2 QNX boots', qemu: true,
+  description: 'Compare 408 inputs to see why the parser treats 065 and 53 as the same address.',
+  keywords: 'address raspberry pi qnx 8 hardware hex driver proposal PR #11 C regression test review the parser'
+};
+const guestTarget = 'QNX OS 8.0.0 · x86_64 QEMU · Simulated I²C';
+const sampleReview = {
+  url: '/select.html#impact', name: 'I²C patch review', kind: 'paths', label: guestTarget, native: true, host: true, qemu: true,
+  description: 'Check a Git patch against 896 recorded results from 7 Raspberry Pi samples.',
+  keywords: 'impact seven samples 7 programs archived observations test kit rpi_i2c.c smbus_cleanup service restart driver recovery failed close copies two PRs pull requests PR #13 alejandro-publius PR #3 Mohit242-bit 4d3db29 64 combinations 44 builds'
+};
+const guestRerun = {
+  url: '/select.html#combined', name: 'QNX sensor rerun', kind: 'rerun', label: guestTarget, native: true, qemu: true,
+  description: 'A second QNX guest tested the sensor and service restart fixes. All 7 programs passed and 4 controls matched.',
+  keywords: 'combined patch 7/7 seven samples Raspberry Pi recovery driver latest recorded QNX run 14 observations test result'
 };
 const projects = [
   {
-    url: '/select.html#sensor', name: 'SHT31 sensor replay', kind: 'sensor', label: 'QNX 8 · QEMU recording + live WebAssembly', host: true, native: true,
-    description: 'Find the three bad readings that look like success. Test the fix and package the exact case for review.',
-    keywords: 'sht3x crc checksum temperature humidity sigrok raspberry pi i2c sensor corruption pr #4 repair'
+    url: '/select.html#sensor', name: 'SHT31 sensor replay', kind: 'sensor', label: 'QNX 8 · QEMU recording · WebAssembly', host: true, native: true, qemu: true,
+    description: 'Replay 3 invalid readings from a QNX run and download the regression tests in C.',
+    keywords: 'sht3x crc checksum temperature humidity sigrok raspberry pi i2c sensors corruption failure data pr #4 repair regression tests',
+    aliases: ['sensor', 'qnx sensor', 'qnx 8 sensor', 'raspberry pi sensor']
   },
   {
-    url: '/select.html#compare', name: 'Compare revisions', kind: 'compare', label: 'QNX 8 recordings · Live LCD test', host: true,
-    description: 'Spot a regression hidden by a tie. Compare seven samples, then check individual LCD writes.',
+    url: '/select.html#compare', name: 'Compare revisions', kind: 'compare', label: 'QNX 8 recordings · Live LCD test', host: true, qemu: true,
+    description: 'Compare 7 samples and inspect individual LCD writes to find regressions the pass count misses.',
     keywords: 'lcd diff service restart compare regression controller i2c patch 1602'
   },
   {
-    url: '/select.html#queue', name: 'I²C job queue', kind: 'wave', label: 'QNX 8 · Two boots',
-    description: 'One lost reply. Two tickets. Compare five retry policies and bring back a test result.',
+    url: '/select.html#queue', name: 'I²C job queue', kind: 'wave', label: 'QNX 8 · 2 boots', qemu: true,
+    description: 'Compare 5 retry policies to see which ones issue a duplicate ticket after a lost reply.',
     keywords: 'ticket order duplicate queue idempotency qnx retry replay i2c lost reply'
   },
   {
-    url: '/release.html', name: 'Release replay', kind: 'paths', label: 'Recorded QNX 8 runs',
-    description: 'Replay a station sign bug and take the regression test into your own project.',
+    url: '/release.html', name: 'Release replay', kind: 'paths', label: 'Recorded QNX 8 runs', qemu: true,
+    description: 'Replay a station sign failure and download the regression test.',
     keywords: 'ipc station platform message passing qemu regression'
   },
   {
-    url: '/select.html', name: 'I²C patch finder', kind: 'wave', label: 'QNX 8 · 896 app runs',
-    description: 'Stop a virtual device service, find the smallest tested fix and check a rerun.',
+    url: '/select.html', name: 'I²C patch finder', kind: 'wave', label: 'QNX 8 · 896 app runs', qemu: true,
+    description: 'Find the smallest tested fix for an I²C service failure and review the rerun.',
     keywords: 'i2c cleanup error return wrapper reconnect service restart'
   },
   {
     url: '#genome', name: 'Genome Lab', kind: 'dna', label: 'Synthetic data',
-    description: 'Trace missing packets and inspect four simulated instruments in 3D.',
+    description: 'Trace missing packets across 4 simulated instruments in 3D.',
     keywords: 'medical life sciences digital twins robot scanner sequencer bedside monitor'
   }
 ];
+// The catalog and keyboard search share one index. NFKC maps I²C to I2C.
+const downstreamReview = {
+  url: '/select.html#field', name: 'Downstream caller test', kind: 'paths', label: 'macOS arm64 · Simulated I²C · 31485c4', host: true,
+  description: 'Compare 18 host results for three callers from VActTechnologies/QNX_Projects before and after a local patch.',
+  keywords: '18 observations six-file host source reuse copied library callers field local folder check'
+};
+const sampleTools = [
+  {
+    url: '/select.html#play', name: 'LCD Playground', kind: 'wave', host: true, native: true, qemu: true,
+    label: 'WebAssembly · QNX 8 recordings · Simulated I²C',
+    description: 'Run the LCD 1602 sample in your browser and see what happens when a write fails.',
+    keywords: 'raspberry pi display fault injection transfer writes 7794',
+    aliases: ['lcd sample', 'run the lcd sample']
+  },
+  {
+    url: '/select.html#samples', name: 'Seven Raspberry Pi samples', kind: 'paths', native: true, qemu: true,
+    label: 'QNX 8 · QEMU recordings · Virtual I²C',
+    description: 'Check 7 programs against recorded results and see which ones report success after a failed close.',
+    keywords: 'rpi 4d3db29 service exit cleanup apps',
+    aliases: ['seven samples', '7 raspberry pi samples', 'check 7 raspberry pi samples']
+  },
+  {
+    url: '/select.html#restart', name: 'Queue restart replay', kind: 'wave', host: true, native: true, qemu: true,
+    label: 'QNX 8 · 2 QEMU recordings · Host test kit',
+    description: 'Compare recovery policies across 85 sequences to see when a retry loses or duplicates a job.',
+    keywords: 'order ticket lost reply process exit recovery'
+  }
+];
+const hardwareRepository = 'qnx/Raspberry-Pi-Hardware-Component-Samples';
+const hardwareRevision = '4d3db29046f3a732508f976bcb94970326838aba';
+const hardware = {
+  url: '#project/raspberry-pi', name: 'Raspberry Pi hardware samples', label: hardwareRepository + ' · ' + hardwareRevision.slice(0,7),
+  description: 'Try a display or sensor in your browser and test a shared library change across seven C programs.',
+  keywords: 'raspberry pi hardware components rpi I²C QNX 8 github source', aliases: ['raspberry pi', 'rpi'],
+  host: true, native: true, qemu: true
+};
+const projectIndex = [sampleReview, guestRerun, downstreamReview, ...projects, external, hardware, ...sampleTools, ...libraryProjects];
+function searchProjects(query) {
+  const { term, normalize, matches } = searchQuery(query);
+  // Keep exact titles unambiguous, and keep the default order when browsing a category.
+  const exact = projectIndex.filter(p => normalize(p.name) === term);
+  if (exact.length) return exact;
+  const rank = p => !term ? Number(p === hardware) : p.aliases?.includes(term) ? 2
+    : term !== 'i2c' && normalize(p.name).includes(term) ? 1 : 0;
+  return projectIndex.filter(p => matches([p.name, p.description, p.keywords, p.label,
+    p.qemu ? 'x86_64 QEMU' : '', p.host ? 'host' : '', p.native ? 'native' : '']))
+    .sort((a, b) => rank(b) - rank(a));
+}
 const illustrations = new Map();
 function projectCards(entries) {
   return entries.map(({ url, name, kind, label, description }) => {
@@ -295,46 +385,146 @@ function clearFilters() {
   onlySaved = false;
   compat = 'all';
 }
+const featuredSummaries = {
+  'posix-baseline@1.0.0': 'Measure clock calls, locks, pipes, and shared memory on your machine.',
+  'mailbox-pair@1.0.0': 'Check message replies and pulse delivery on a QNX channel.'
+};
+function forkButton(r) {
+  return btn('fork', 'Fork', 'branch', 'fork-action',
+    `data-id="${h(r.id)}" data-version="${h(r.version)}" aria-label="Fork ${h(r.name)} v${h(r.version)}"`);
+}
+function featuredWorkflow(r) {
+  const boots = exchange.boots(r).filter(e => e.boot && e.report.target === 'x86_64');
+  const passed = boots.filter(e => e.report.passed).length;
+  const proof = boots.length
+    ? `<span class="run-proof">${passed === boots.length ? I('check',15) : ''}${passed}/${boots.length} QEMU runs passed</span>`
+    : '';
+  return `<li>
+    ${I('repo',19)}
+    <div class="workflow-info">
+      <h3>${exchange.owner(r.author)} <span>/</span> <a href="${exchange.route(r)}">${h(r.name)}</a></h3>
+      <p>${h(featuredSummaries[uniq(r)] ?? r.description)}</p>
+      <div class="project-meta"><code>v${h(r.version)}</code> <span>${isNative(r) ? 'QNX 8 only' : 'Host or QNX 8'}</span>${proof}</div>
+    </div>
+    ${forkButton(r)}
+  </li>`;
+}
 function home() {
   clearFilters();
-  main.innerHTML=`<section class="intro-stage">
+  const related = projects.filter(p => ['/select.html#queue', '/release.html', '#genome'].includes(p.url));
+  const workflows = order.map(pick).filter(Boolean);
+  main.innerHTML = `<section class="intro-stage" aria-labelledby="featured-project">
     <div class="home-lead">
-      <div class="signal-label"><i></i> Community marketplace <span></span> QNX OS 8.0</div>
-      <h1>Share a fix.<br><em>Prove it on QNX.</em></h1>
-      <p>Why does a sensor report success with no usable data? Replay the failure, compare three C programs and hand a maintainer a patch they can test.</p>
+      <h1 id="featured-project">Build QNX projects together</h1>
+      <p>Discover open source projects, fork test workflows and <a href="#port-review/libarchive">compare test results</a>. Share a patch with recorded QNX results a maintainer can verify.</p>
       <div class="home-actions">
-        <a class="solid" href="/select.html#sensor">Replay the sensor failure ${I('arrow',18)}</a>
-        <a href="#registry">${I('grid',17)} Explore projects</a>
+        <a class="review-link" href="${sampleReview.url}">${I('branch',17)} Review two PRs</a>
+        <a class="solid" href="#registry">Explore projects ${I('arrow',18)}</a>
       </div>
     </div>
-    <figure class="blueprint">
-      <img src="/chip.svg" alt="Exploded view of a QNX processor, its socket and the circuit board below." width="720" height="540" fetchpriority="high">
-    </figure>
+    <ul class="featured-list featured-sample" aria-label="Featured project">
+      <li>
+        <h2>${I('repo',19)}<a href="${hardware.url}">qnx <span>/</span> <b>${hardware.name}</b></a>
+          <code title="Original source revision">${hardwareRevision.slice(0,7)}</code>
+        </h2>
+        <p>A patch takes the project from 4 of 7 checks passing to 6 of 7. Would you approve it?</p>
+        <a class="sample-action" href="/challenge.html#35-61">
+          ${I('branch',18)}
+          <span><b>Review the patch</b><small>Check which programs still report a failed close.</small></span>
+          ${I('arrow',17)}
+        </a>
+        <a class="sample-action" href="/select.html#sensor">
+          ${I('play',18)}
+          <span><b>Replay sensor failure</b><small>Find out why three failed reads look like success.</small></span>
+          ${I('arrow',17)}
+        </a>
+        <div class="sample-scope">Hub recording · QNX 8 · x86_64 QEMU · Simulated I²C</div>
+      </li>
+    </ul>
   </section>
-  ${exchange.pitch()}
-  <section aria-labelledby="platform-title" class="platform-section">
-    <div class="section-line"><h2 id="platform-title">Featured projects</h2>
-      <a href="#codelab" class="hub-text-link">Start the codelab ${I('arrow',16)}</a></div>
-    <div class="portals">${projectCards(projects)}</div>
-    <nav aria-label="More ways to test a project" class="home-actions more-projects">
-      <a href="/select.html#play">Run the LCD sample</a>
-      <a href="/select.html#samples">Check seven samples</a>
-      <a href="/select.html#restart">Replay a queue restart</a>
-      <a href="/select.html">Find a fix</a>
-      <a href="/select.html#regression">Test your own fix</a>
-      <a href="/patch.html">Review a fix</a>
-    </nav>
-    <a class="e-local hub-text-link" href="#address">Review a public QNX change · Why 065 becomes 53 ${I('arrow',16)}</a>
-  </section>
-  <section class="home-recent"><div class="section-line"><h2>Community workflows</h2>
-    <a class="hub-text-link" href="#registry">All workflows ${I('arrow',16)}</a></div>
-    <div class="quick-workflows">${order.slice(0,4).map(pick).filter(Boolean).map(r=>`
-    <a class="starter" href="${exchange.route(r)}">${glyph(r)}
-      <span class="intro-recipe"><b>${h(r.name)}</b><small>${h(r.author)} · v${h(r.version)}</small></span>
-      <span class="intro-steps">${r.steps.map(id=>h(step(id).name)).join(' / ')}</span>
-      ${badge(r)}${I('arrow',16)}
-    </a>`).join('')}</div>
-  </section>`;
+  <div class="platform-section">
+    <div class="community-land">
+      <section aria-labelledby="platform-title">
+        <div class="library-jump"><h2 id="platform-title">Starter workflows</h2><a href="#libraries">Explore libraries ${I('arrow',15)}</a></div>
+        <ul class="featured-list">
+          ${workflows.slice(0,2).map(featuredWorkflow).join('')}
+        </ul>
+      </section>
+      <aside class="browser-sample" aria-labelledby="play-title">
+        <h2 id="play-title">Try in your browser</h2>
+        <a href="/select.html#play" class="lcd-link">
+          <div class="lcd-art" aria-hidden="true">
+            <div class="lcd-pcb"><div class="lcd-glass">Hello, world!<br>C on QNX!</div></div>
+          </div>
+          <div class="lcd-body">
+            <h3>LCD Playground ${I('arrow',17)}</h3>
+            <p>Run the C sample, interrupt a write, and see what changes on the display. No board required.</p>
+          </div>
+        </a>
+      </aside>
+    </div>
+    <details class="more-projects">
+      <summary>More examples and workflows</summary>
+      <div class="portals">${projectCards(related)}</div>
+      <nav class="home-actions" aria-label="Samples, tests, and workflows">
+        <div>
+          <h3>Sample runs</h3>
+          <a href="/select.html#samples">Check 7 Raspberry Pi samples</a>
+          <a href="/select.html#restart">Replay a queue restart</a>
+          <a href="/select.html#compare">Compare revisions</a>
+          <a href="/trace.html">Trace a QNX pulse</a>
+        </div>
+        <div>
+          <h3>Patch tests</h3>
+          <a href="${sampleReview.url}">I²C patch review</a>
+          <a href="/challenge.html#35-61">Review a patch offline</a>
+          <a href="${guestRerun.url}">View QNX test results</a>
+          <a href="/select.html">Find an I²C fix</a>
+          <a href="/select.html#regression">Test a fix</a>
+          <a href="/select.html#checkouts">Compare checkout results</a>
+          <a href="${downstreamReview.url}">Check downstream callers</a>
+          <a href="/patch.html">Test the wrapper on this host</a>
+          <a href="${external.url}">Review the PCA9685 parser</a>
+        </div>
+        ${workflows.length > 2 ? `<div>
+          <h3>More workflows</h3>
+          ${workflows.slice(2).map(r => `<a href="${exchange.route(r)}">${h(r.name)} <small>v${h(r.version)}</small></a>`).join('')}
+        </div>` : ''}
+      </nav>
+    </details>
+  </div>`;
+}
+function sampleProject() {
+  const upstream = 'https://github.com/' + hardwareRepository;
+  document.title = hardware.name + ' · QNX Hub';
+  main.innerHTML = `<article class="sample-project">
+    <div class="e-trail"><a href="#registry">Marketplace</a> <span>/</span> Upstream project</div>
+    <h1>${hardware.name}</h1>
+    <p>These C examples show how QNX programs communicate with sensors and displays over I²C. Try them with simulated devices before connecting a board.</p>
+    <a class="source-revision" href="${upstream}/tree/${hardwareRevision}" target="_blank" rel="noopener noreferrer">
+      ${I('repo',17)} <span>${hardwareRepository}</span> <code>${hardwareRevision.slice(0,7)}</code> ${I('external',15)}
+    </a>
+    <section>
+      <h2>Run an example</h2>
+      <p>Use the <a href="/select.html#play">LCD Playground</a> to interrupt a write to a two-line display. The sample runs in your browser with WebAssembly.</p>
+      <p>In the <a href="/select.html#sensor">SHT31 sensor replay</a>, the program reports success even when all three readings fail. Compare the original code with two fixes and download the regression test.</p>
+    </section>
+    <section>
+      <h2>Review two pull requests</h2>
+      <p>Seven programs share one I²C library. <a href="${upstream}/pull/13" target="_blank" rel="noopener noreferrer">PR #13 by alejandro-publius</a> returns the cleanup error. <a href="${upstream}/pull/3" target="_blank" rel="noopener noreferrer">PR #3 by Mohit242-bit</a> lets the next read succeed. Hub tested the I²C changes together locally and found four programs that still ignored the error.</p>
+      <p><a href="/challenge.html#35-37">Try a code review</a> · Would you approve a patch if the number of passing tests stayed the same?</p>
+      <nav class="sample-review" aria-label="Recorded QNX tests">
+        <a href="${sampleReview.url}"><span>I²C patch review</span><small>896 archived observations</small></a>
+        <a href="${guestRerun.url}"><span>QNX sensor rerun</span><small>7/7 passed · 4 controls matched</small></a>
+        <div>${guestTarget}</div>
+      </nav>
+    </section>
+    <section>
+      <h2>Contribute a fix</h2>
+      <p>In the I²C patch review, choose <b>Open Git patch</b> from the patch menu. Hub compares your changes with recorded builds and shows which programs need a new QNX run.</p>
+      <p>Choose <b>Export</b> → <b>Download review</b> to get a report with the source revision, target and test results. Send it with your patch to the maintainer.</p>
+    </section>
+  </article>`;
 }
 function contribute() {
   const example = pick('posix-baseline') ?? catalog.recipes[0];
@@ -342,51 +532,74 @@ function contribute() {
     `<button class="result" data-act="${act}" ${id ? `data-id="${h(id)}"` : ''}>
        <span class="glyph">${I(icon,20)}</span><span><b>${h(title)}</b><small>${h(description)}</small></span>
        ${I('arrow',16)}</button>`;
-  modal('Contribute to QNX Hub', `<p>Start with a local copy. You choose when to share it.</p>
+  modal('Contribute to QNX Hub', `<p>Changes stay on your computer until you share them.</p>
     <div class="contribute-options">
       ${example ? choice('fork', 'branch', 'Fork ' + example.name,
-        example.author + ' · v' + example.version + ' · Edit a copy in the builder.', example.id) : ''}
-      ${choice('new','plus','Create a workflow','Choose the checks another developer can run.')}
-      ${choice('review-changes','branch','Review changes','Inspect a submission or try the full handoff locally.')}
-      ${choice('import-recipe','fileup','Import a recipe','Review a workflow JSON file from another developer.')}
+        example.author + ' · v' + example.version + ' · Edit a copy of this workflow.', example.id) : ''}
+      ${choice('new','plus','New workflow','Choose the checks to include in your workflow.')}
+      ${choice('review-changes','branch','Review changes','Open a proposal or try an example.')}
+      ${choice('import-recipe','fileup','Import workflow','Open a workflow from a JSON file.')}
     </div>
-    <div class="contribute-note"><b>Send your changes back</b>
-      <p>Fork a release, edit its checks and select Propose change. Send the tested JSON to a maintainer or include it in a Git pull request.</p></div>`);
+    <div class="contribute-note"><b>Propose changes</b>
+      <p>Fork a workflow, edit the checks, and select <b>Propose changes</b>. Download the proposal to share it with the maintainer.</p></div>`);
 }
 let layout = getLocal('catalog-layout', 'list') === 'grid' ? 'grid' : 'list';
+const catalogFilters = ['All', 'Projects', 'Workflows', 'I²C', ...categories];
+const projectFilters = ['Projects', 'I²C'];
 function registry() {
-  main.innerHTML = `<div class="page-title registry-intro"><div><div class="kicker">QNX Hub community</div>
-    <h1>Project marketplace</h1><p>Browse projects and fork workflows shared through this Git checkout.</p></div>
-    <div class="row wrap">${btn('match','Match my code','match')}${btn('contribute','Contribute','branch','blue')}</div></div>
-  <section class="catalog" aria-label="Project catalog"><div class="catalog-head">
-  <div class="row"><h2 id="listing-title">Workflows</h2><span id="count" aria-live="polite"></span></div>
-  <div class="row tools">
-   <label class="search">${I('search', 18)}<input id="search" autocomplete="off" type="search" value="${h(q)}" placeholder="Project or author" aria-label="Search projects or authors"><kbd>/</kbd></label>
-   <label class="target">${I('filter', 17)}<select id="compat" aria-label="Filter by target">
-   ${Object.entries({ all: 'All targets', host: 'Host compatible', native: 'QNX only' })
-     .map(([id, l]) => `<option value="${id}" ${id === compat ? 'selected' : ''}>${l}</option>`)
-     .join('')}</select>${I('down', 15)}</label>
-   <div class="catalog-layout" role="group" aria-label="Registry layout">
-     <button type="button" data-layout="list" title="List view" aria-label="List view">${I('menu',17)}</button>
-     <button type="button" data-layout="grid" title="Grid view" aria-label="Grid view">${I('grid',16)}</button>
-   </div>
-  </div>
- </div><div class="row categories" id="categories"></div><div id="cards" class="cards"></div>
-   <section id="example-projects" aria-labelledby="examples-title">
-     <div class="section-line"><h2 id="examples-title">Example projects</h2></div><div class="portals"></div>
-   </section></section>`;
-  const layouts = main.querySelectorAll('[data-layout]');
+  const resetting = document.activeElement?.matches('[data-act="reset"]');
+  main.innerHTML = `<section class="catalog" aria-labelledby="marketplace-title">
+    <div class="market-heading">
+      <h1 id="marketplace-title">Marketplace</h1>
+      ${btn('contribute', 'Contribute', 'branch')}
+    </div>
+    <div class="market-search" role="search" aria-label="Projects">
+      <label class="search">${I('search', 17)}
+        <input id="search" autocomplete="off" type="search" value="${h(q)}" placeholder="Search Marketplace"
+          aria-label="Search Marketplace by project, author, or version" aria-keyshortcuts="/">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <label class="target">${I('filter', 16)}<select id="compat" aria-label="Filter by target">
+        ${Object.entries({ all: 'All targets', host: 'Host', native: 'Native QNX', qemu: 'x86_64 QEMU' })
+          .map(([id, label]) => `<option value="${id}" ${id === compat ? 'selected' : ''}>${label}</option>`)
+          .join('')}
+      </select>${I('down', 15)}</label>
+    </div>
+    <div class="market-body">
+      <div id="categories">
+        <h2 id="category-title">Browse</h2>
+        <div role="group" aria-labelledby="category-title">
+          ${catalogFilters.map(c => `<button type="button" data-act="category" data-id="${c}">${c}<span></span></button>`).join('')}
+        </div>
+        <a class="port-category" href="#libraries">${I('repo',16)} Check libraries</a>
+        ${btn('only-saved', 'Saved', 'save')}
+      </div>
+      <div class="market-results">
+        <div class="market-summary">
+          <h2 id="listing-title" aria-live="polite" aria-atomic="true"><span id="count"></span> <span id="result-noun"></span></h2>
+          ${btn('reset', 'Clear filters', '', 'plain')}
+          <button type="button" id="market-view" class="icon-btn"></button>
+        </div>
+        <div class="market-items">
+          <div id="example-projects"></div>
+          <div id="cards"></div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+  const view = $('#market-view');
   const applyLayout = () => {
-    $('#cards').classList.toggle('as-list', layout === 'list');
-    layouts.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layout === layout)));
+    const grid = layout === 'grid';
+    $('.market-items').classList.toggle('as-grid', grid);
+    view.innerHTML = I(grid ? 'menu' : 'grid', 16);
+    view.title = grid ? 'Switch to list view' : 'Switch to grid view';
+    view.setAttribute('aria-label', view.title);
   };
-  layouts.forEach(button => {
-    button.onclick = () => {
-      layout = button.dataset.layout;
-      applyLayout();
-      put('catalog-layout', layout);
-    };
-  });
+  view.onclick = () => {
+    layout = layout === 'list' ? 'grid' : 'list';
+    applyLayout();
+    put('catalog-layout', layout);
+  };
   applyLayout();
   $('#search').oninput = (e) => {
     q = e.target.value;
@@ -397,91 +610,111 @@ function registry() {
     showCards();
   };
   showCards();
+  if (resetting) $('#search').focus();
 }
+
+function workflowResult({ r, target, boots }) {
+  const reviews = (catalog.reviews ?? []).filter(note => note.workflow === uniq(r));
+  const rating = reviews.length
+    ? (reviews.reduce((sum, v) => sum + v.rating, 0) / reviews.length).toFixed(1)
+    : null;
+  const evidence = boots.length
+    ? `x86_64 QEMU · ${boots.filter(e => e.report.passed).length}/${boots.length} passed`
+    : count(r.steps.length, 'probe');
+  return `<article class="card market-item" data-id="${h(r.id)}" data-version="${h(r.version)}">
+    ${I(nameFor(r), 18)}
+    <div class="market-title">
+      <h3><a href="${exchange.route(r)}">${h(r.name)}</a></h3>
+      <span class="mono">v${h(r.version)}</span>
+      <span class="byline">by ${exchange.owner(r.author)}</span>
+      ${saved.has(r.id) ? `<span class="market-saved">${I('save', 14, true)} Saved</span>` : ''}
+    </div>
+    <p>${h(r.description)}</p>
+    <small>Workflow · ${h(r.category)} · ${target} · ${evidence}${rating ? ' · ★ ' + h(rating) + '/5' : ''}</small>
+  </article>`;
+}
+
 function showCards() {
-  const active = document.activeElement ?? document.body;
-  const restore = active.closest('#categories, #cards') && active.dataset.act;
-  const focusId = active.closest('[data-id]')?.dataset.id;
-  $('#categories').innerHTML =
-    ['All', ...categories]
-      .map((c) => btn('category', c, '', 'pill', `data-id="${c}" aria-pressed="${filter === c}"`))
-      .join('') +
-    '<span class="divider"></span>' +
-    btn('only-saved', 'Saved', 'save', 'pill', 'aria-pressed="' + onlySaved + '"');
-  const query = q.toLowerCase().trim();
-  const examples = !onlySaved && filter === 'All'
-    ? [...projects,external].filter(p => (compat==='all'||(compat==='host'?p.host:p.native)) && [p.name, p.description, p.keywords, p.label].join(' ').toLowerCase().includes(query))
-    : [];
-  const list = catalog.recipes
-    .filter(
-      (r) =>
-        (!onlySaved || saved.has(r.id)) &&
-        (filter === 'All' || r.category === filter) &&
-        (compat === 'all' || (compat === 'native') === isNative(r)) &&
-        [r.id, r.name, r.description, r.author, r.category, ...r.steps.map((id) => step(id).name)]
-          .join(' ')
-          .toLowerCase()
-          .includes(query),
-    )
-    .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  $('#listing-title').textContent = query ? 'Search results' : 'Workflows';
-  $('#count').textContent = list.length + (query ? examples.length : 0);
-  $('#example-projects').hidden = !examples.length;
-  $('#example-projects .portals').innerHTML = projectCards(examples);
-  $('#cards').hidden = list.length === 0 && examples.length > 0;
-  $('#cards').innerHTML =
-    list
-      .map((r) => {
-        const save = saved.has(r.id);
-        const reviews = (catalog.reviews ?? []).filter((note) => note.workflow === uniq(r));
-        const rating = reviews.length
-          ? (reviews.reduce((sum, v) => sum + v.rating, 0) / reviews.length).toFixed(1)
-          : null;
-        return `<article class="card" data-id="${r.id}">
-   <div class="row spread"><div class="row">${glyph(r)}<span class="type">${h(r.category)}</span></div>
-   ${iconBtn('save', (save ? 'Unsave ' : 'Save ') + r.name, 'save', 'aria-pressed="' + save + '"', save)}</div>
-   <div class="card-title"><h3><a class="title-btn" href="${exchange.route(r)}">${h(r.name)}</a></h3><span class="v">v${r.version}</span><span class="byline">by ${exchange.owner(r.author)}</span></div>
-   <p>${h(r.description)}</p>
-   <div class="meta">${badge(r)}<span>${exchange.boots(r).length ? count(exchange.boots(r).length, 'guest run') : count(r.steps.length, 'probe')}</span>${rating ? '<span>★ ' + h(rating) + '/5</span>' : ''}</div>
-   <div class="card-actions">${btn('fork', 'Fork', 'branch', 'fork-action', `aria-label="Fork ${h(r.name)}"`) + (isNative(r) ? btn('install', 'Install', 'download', 'ghost-blue') : btn('run', 'Run preview', 'play', 'ghost-blue'))}</div></article>`;
-      })
-      .join('') ||
-    `<div class="empty"><h3>${onlySaved ? 'No saved matches' : 'No matching projects'}</h3><p>${onlySaved ? 'Bookmark a workflow to see it here.' : 'Try another search term or target.'}</p>${btn('reset', 'Clear filters')}</div>`;
-  if (restore) {
-    const replacement = [...main.querySelectorAll('button[data-act]')].find(button =>
-      button.dataset.act === restore && button.closest('[data-id]')?.dataset.id === focusId
-    );
-    (replacement ?? $('#categories button[aria-pressed=true]'))?.focus({ preventScroll: true });
+  const terms = searchQuery(q);
+  const query = terms.term;
+  // Counts describe the result of choosing each filter for this search and target.
+  const projectsFor = value => searchProjects(value).filter(p => compat === 'all' || p[compat]);
+  const projects = projectsFor(query);
+  const i2c = projectsFor('I²C ' + query);
+  const workflows = searchWorkflows(terms)
+    .filter(({ r }) => !onlySaved || saved.has(r.id))
+    .filter(({ native: requiresQnx, boots }) => {
+      if (compat === 'host') return !requiresQnx;
+      if (compat === 'qemu') return boots.length > 0;
+      // Every workflow can target QNX, including those that also run on a host.
+      return compat === 'all' || compat === 'native';
+    });
+  const projectsForFilter = key => key === 'I²C' ? i2c
+    : key === 'Projects' || (key === 'All' && !onlySaved) ? projects : [];
+  const workflowsForFilter = key => key === 'All' || key === 'Workflows' ? workflows
+    : workflows.filter(({ r }) => r.category === key);
+  for (const button of main.querySelectorAll('#categories [data-act="category"]')) {
+    const key = button.dataset.id;
+    button.setAttribute('aria-pressed', String(filter === key));
+    button.querySelector('span').textContent = projectsForFilter(key).length + workflowsForFilter(key).length;
   }
+  $('#categories [data-act="only-saved"]').setAttribute('aria-pressed', String(onlySaved));
+  const examples = projectsForFilter(filter);
+  const list = workflowsForFilter(filter);
+  // Keep the keyboard order identical to the visual order when a query names a workflow.
+  const first = list[0]?.rank > 0 ? $('#cards') : $('#example-projects');
+  if (first.previousElementSibling) first.parentElement.prepend(first);
+  const total = list.length + examples.length;
+  $('#count').textContent = total;
+  $('#result-noun').textContent = total === 1 ? 'result' : 'results';
+  $('#market-view').hidden = total < 2;
+  $('.market-items').classList.toggle('single', total < 2);
+  $('.market-summary [data-act="reset"]').hidden = !query && filter === 'All' && !onlySaved && compat === 'all';
+  $('#cards').hidden = !list.length && !!examples.length;
+  const noSaved = onlySaved && !saved.size;
+  $('#cards').innerHTML = list.map(workflowResult).join('') || (total ? '' :
+    `<div class="market-empty"><h3>${noSaved ? 'You haven’t saved any workflows yet' : onlySaved ? 'No saved workflows match your search' : 'No results found'}</h3>
+       <p>${noSaved ? 'Open a workflow and select Save to find it here.' : 'Try a different search or clear your filters.'}</p>
+     </div>`);
+  $('#example-projects').hidden = !examples.length;
+  $('#example-projects').innerHTML = examples.map(({ url, name, description, label, library }) =>
+    `<a class="market-item" href="${h(url)}" aria-label="${h(name)}">
+      ${I('repo', 18)}<h3>${h(name)}</h3>
+      <p>${h(description)}</p>
+      <small>${library ? 'Library test' : url === hardware.url ? 'Upstream project' : 'Hub example'} · ${h(label)}</small>
+    </a>`).join('');
 }
-function stepList(r) {
+function stepList(r, showMetric = false) {
   return r.steps
     .map(
       (id, i) =>
-        `<div class="step-line"><span class="mono num">0${i + 1}</span><div><b>${h(step(id).name)}</b>${step(id).native ? ' <span class="tag">QNX</span>' : ''}<p>${h(step(id).description)}</p></div><span class="mono">${r.budgetNs[id] ? '≤ ' + ns(r.budgetNs[id]) : 'Measure'}</span></div>`,
+        `<div class="step-line"><span class="mono num">0${i + 1}</span><div><b>${h(step(id).name)}</b>${step(id).native ? ' <span class="tag">QNX</span>' : ''}<p>${h(step(id).description)}</p></div><span class="mono">${r.budgetNs[id] ? (showMetric ? 'p99 ≤ ' : '≤ ') + ns(r.budgetNs[id]) : 'No limit'}</span></div>`,
     )
     .join('');
 }
-function details(r) {
+function details(r, reviewsOnly = false) {
   live = r;
   const reviews = (catalog.reviews ?? []).filter((note) => note.workflow === uniq(r));
   rating = 0;
   const versions = catalog.versions[r.id] ?? [r];
-  modal(
-    r.name,
+  const form = `${reviews.map((note) => `<div class="review"><b>@${h(note.reviewer)} · ${note.rating}/5</b><p>${h(note.text)}</p></div>`).join('')}
+ <p class="tiny">Reviews stay in this checkout. Export your review to share it. QNX Hub doesn’t verify reviewer names.</p>
+ <label class="field">Username<input id="reviewer" maxlength="39" placeholder="your-username" value="${h(getLocal('reviewer', ''))}"></label>
+ <div id="rating" class="row"></div><label class="field">Review<textarea id="notes" maxlength="600" placeholder="What did you test and what happened?"></textarea></label>
+ <div class="row">${btn('review', 'Save locally', 'check')}${btn('share-review', 'Export review', 'download')}</div>`;
+  if (reviewsOnly) {
+    modal('Reviews for ' + r.name + ' v' + r.version, form);
+  } else {
+    modal(r.name,
     `<div class="row spread"><div class="row">${glyph(r)}<div><b>${h(r.author)}</b><p class="tiny">${h(r.id)} · ${h(r.category)}</p></div></div>
  <select id="version" aria-label="Version">${versions.map((v) => `<option ${v.version === r.version ? 'selected' : ''} value="${v.version}">v${v.version}</option>`).join('')}</select></div>
  <p>${h(r.description)}</p><div class="row meta-info">${badge(r)}<span>${r.samples} samples per probe</span></div>
  <div class="section-label">Run order <span>p99 limit</span></div>${stepList(r)}
- <div class="row wrap btns">${btn('install', 'Install workflow', 'download', 'blue')}${isNative(r) ? '' : btn('run', 'Run preview', 'play')}${btn('fork', 'Fork', 'branch')}${btn('json', 'Recipe JSON', 'file')}</div>
+ <div class="row wrap btns">${btn('install', 'Install workflow', 'download', 'blue')}${isNative(r) ? '' : btn('run', 'Run on host', 'play')}${btn('fork', 'Fork', 'branch')}${btn('json', 'Workflow file', 'file')}</div>
  <details><summary>Reviews for v${r.version} (${reviews.length})</summary>
- ${reviews.map((note) => `<div class="review"><b>@${h(note.reviewer)} · ${note.rating}/5</b><p>${h(note.text)}</p></div>`).join('')}
- <p class="tiny">Add a review to this checkout. Names are self-reported. A Git contribution shares it with other checkouts.</p>
- <label class="field">Reviewer handle<input id="reviewer" maxlength="39" placeholder="your-handle" value="${h(getLocal('reviewer', ''))}"></label>
- <div id="rating" class="row"></div><label class="field">Notes<textarea id="notes" maxlength="600" placeholder="What did you test?"></textarea></label>
- <div class="row">${btn('review', 'Save locally', 'check')}${btn('share-review', 'Export review', 'download')}</div></details>`,
-  );
-  $('#version').onchange = (e) => details(versions.find((v) => v.version === e.target.value));
+ ${form}</details>`);
+    $('#version').onchange = (e) => details(versions.find((v) => v.version === e.target.value));
+  }
   drawRating();
 }
 function drawRating() {
@@ -502,21 +735,21 @@ function environment() {
   modal(
     'Local setup',
     `<p>${h(e.platform)} · ${h(e.arch)} · Node ${h(e.node)}</p>
- <div class="section-label">Host preview</div>${[
+ <div class="section-label">Host requirements</div>${[
    ['C compiler', e.compiler],
    ['Bash', e.bash],
  ]
    .map(([k, v]) => status(k, v))
    .join('')}
- <div class="section-label">QNX runner prerequisites</div>${[
+ <div class="section-label">QNX runner requirements</div>${[
    ['qcc on PATH', e.qcc],
-   ['SDP environment', e.sdp],
-   ['QNXHUB_SSH configured', e.sshAlias],
+   ['QNX_HOST and QNX_TARGET', e.sdp],
+   ['QNXHUB_SSH', e.sshAlias],
  ]
    .map(([k, v]) => status(k, v))
    .join('')}
- <p>Only local tool availability is checked. Native bundles run on a separately prepared runner. No SSH connection has been attempted.</p>
- <a class="link" href="#codelab" data-act="lab">Set up a native run →</a>`,
+ <p>QNX Hub checks local tools and environment variables only. It doesn’t connect over SSH. Set up a separate runner for QNX workflows.</p>
+ <a class="link" href="#codelab" data-act="lab">Set up a QNX runner</a>`,
   );
 }
 function status(k, v) {
@@ -551,16 +784,16 @@ function newDraft(r) {
 function builder() {
   draft ??= newDraft();
   const parent = forkSources.get(draft);
-  main.innerHTML = `<div class="page-title"><div><div class="kicker">Developer tools</div><h1>Workflow builder</h1><p>Choose probes, set timing limits and export a versioned workflow.</p></div>
- <div class="row">${btn('import-recipe', 'Import recipe', 'fileup')}${btn('publish', 'Publish locally', 'plus', 'blue')}</div></div>
- ${parent ? `<aside class="fork-source">${I('branch',18)}<span>Forked from <b>${h(parent.author)} / ${h(parent.name)}</b> · v${h(parent.version)}<br>Editing this copy leaves the original version unchanged.</span>
+  main.innerHTML = `<div class="page-title"><div><div class="kicker">Developer tools</div><h1>Workflow builder</h1><p>Choose the probes to run and set their timing limits.</p></div>
+ <div class="row">${btn('import-recipe', 'Import workflow', 'fileup')}${btn('publish', 'Publish locally', 'plus', 'blue')}</div></div>
+ ${parent ? `<aside class="fork-source">${I('branch',18)}<span>Forked from <b>${h(parent.author)} / ${h(parent.name)}</b> · v${h(parent.version)}<br>Changes to your fork won’t affect the original workflow.</span>
    <a href="${exchange.route(parent)}">View original</a>
-   ${pick(parent.id).version === parent.version ? btn('propose','Propose change','branch','blue') : '<a href="'+exchange.route(pick(parent.id))+'">Open latest to propose</a>'}</aside>` : ''}
+   ${pick(parent.id).version === parent.version ? btn('propose','Propose changes','branch','blue') : '<a href="'+exchange.route(pick(parent.id))+'">View the latest release to propose changes</a>'}</aside>` : ''}
  <div class="build-grid">
- <section class="block"><h2>Recipe details</h2>
+ <section class="block"><h2>Workflow details</h2>
  <div class="form-grid">
  ${[
-   ['name', 'Name', 80],
+   ['name', 'Workflow name', 80],
    ['id', 'Workflow ID', 64],
    ['version', 'Version', 50],
    ['author', 'Author', 64],
@@ -573,7 +806,7 @@ function builder() {
  <label class="field">Category<select data-field="category">${categories.map((c) => `<option ${c === draft.category ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
  <label class="field">Samples per probe<input type="number" min="20" max="5000" data-field="samples" value="${draft.samples}"></label>
  <label class="field span">Description<input maxlength="240" data-field="description" value="${h(draft.description)}"></label></div>
- <h2 class="spacer">Probes</h2><p class="tiny">Choose a probe to add or remove it. Native probes run on QNX 8.</p>
+ <h2 class="spacer">Probes</h2><p class="tiny">Select a probe to add or remove it. Probes labeled QNX require QNX 8.</p>
  <div class="probes">${Object.entries(catalog.steps)
    .map(
      ([
@@ -585,7 +818,7 @@ function builder() {
    )
    .join('')}</div></section>
  <section class="block outline"><div class="row spread"><h2>Run order</h2>${badge(draft)}</div>
- <p class="tiny">Set a p99 limit in nanoseconds or leave it blank to measure only. Lower limits can fail a run.</p>
+ <p class="tiny">A run fails if a probe’s p99 exceeds its limit. Leave it blank to skip the timing limit.</p>
  ${
    draft.steps
      .map(
@@ -596,8 +829,8 @@ function builder() {
      )
      .join('') || '<p>Select at least one probe.</p>'
  }
- <div class="row btns wrap">${btn('install', 'Install', 'download', 'blue')}${!isNative(draft) ? btn('run', 'Run preview', 'play') : ''}${btn('json', 'Export recipe', 'file')}</div>
- <p class="tiny">Publish locally to add one version to this checkout. Share it with another checkout by exporting the recipe JSON or contributing it through Git.</p></section>
+ <div class="row btns wrap">${btn('install', 'Install workflow', 'download', 'blue')}${!isNative(draft) ? btn('run', 'Run on host', 'play') : ''}${btn('json', 'Export workflow', 'file')}</div>
+ <p class="tiny">Publish locally to add this version to your checkout. To share it, export the workflow or open a pull request.</p></section>
  </div>`;
   main.querySelectorAll('[data-field]').forEach(
     (el) =>
@@ -618,18 +851,19 @@ function matchView(result) {
   match = result;
   const matches = result?.matches ?? [];
   modal(
-    'Match my code',
-    `<p>Find workflows from API calls in C and C++ files. Your source stays in this tab. The scanner skips comments and strings, but it cannot resolve macros.</p>
+    'Find matching workflows',
+    `<p>Find workflows and libraries in your C or C++ files. Your code stays in this tab. Hub skips comments and can’t expand macros.</p>
  <div class="dropzone" id="drop"><div class="row wrap">${btn('select-code', 'Choose files', 'folder', 'blue')}${btn('example', 'Try mailbox.c', 'play')}${btn('relay-source', 'Try relay.c', 'genome')}</div>
- <p class="tiny">Or drop up to 100 files here · 1 MiB each · 4 MiB total</p></div>
+ <p class="tiny">Or drop up to 100 files here. Each file can be up to 1 MiB, with a total limit of 4 MiB.</p></div>
  ${
    result
-     ? `<div class="section-label">${count(result.files, 'file')} scanned<span>${matches.length + (matches.length === 1 ? ' match' : ' matches')}</span></div>
+     ? `<div class="section-label">${count(result.files, 'file')} scanned<span>${count(matches.length, 'workflow')}</span></div>
+ ${result.libraries?.length ? libraries.matchLinks(result.libraries) : ''}
  ${
    result.hits.length
-     ? `<div class="direct"><div><b>Custom workflow</b><p class="tiny">${composeMatch(result)
+     ? `<div class="direct"><div><b>Suggested probes</b><p class="tiny">${composeMatch(result)
          .steps.map((id) => h(step(id).name))
-         .join(' + ')}</p></div>${btn('compose', 'Build from code', 'builder', 'blue')}</div>`
+         .join(' + ')}</p></div>${btn('compose', 'Create workflow', 'builder', 'blue')}</div>`
      : ''
  }
  ${
@@ -637,15 +871,19 @@ function matchView(result) {
      .slice(0, 5)
      .map(
        (m) =>
-         `<button class="result" data-id="${m.id}" data-act="details">${glyph(pick(m.id))}<span><b>${h(pick(m.id).name)}</b><small>${m.steps.map((i) => h(step(i).name)).join(' · ')}</small></span><span class="score">${m.score}% fit</span>${I('arrow')}</button>`,
+         `<button class="result" data-id="${m.id}" data-act="details">${glyph(pick(m.id))}<span><b>${h(pick(m.id).name)}</b><small>${m.steps.map((i) => h(step(i).name)).join(' · ')}</small></span><span class="score">${m.score}% match</span>${I('arrow')}</button>`,
      )
-     .join('') || '<p>No matching APIs found. Try the mailbox example or choose another file.</p>'
+     .join('') || (result.libraries?.length ? '' : '<p>No matching workflows found. Choose another file or try mailbox.c.</p>')
  }
- <p class="tiny">Fit measures overlap between detected APIs and recipe probes. The probes test the environment independently of your application.</p>
- ${result.hits.length ? `<details open><summary>Source matches</summary>${result.hits.map((hit) => `<div class="row spread code-hit"><code>${h(hit.api)}</code><span>${h(hit.path)} · line ${hit.line}</span></div>`).join('')}</details>` : ''}`
+ ${matches.length ? '<p class="tiny">The score compares the suggested probes with each workflow’s probes. A run checks the system without running your application.</p>' : ''}
+ ${result.hits.length ? `<details open><summary>Detected APIs</summary>${result.hits.map((hit) => `<div class="row spread code-hit"><code>${h(hit.api)}</code><span>${h(hit.path)} · line ${hit.line}</span></div>`).join('')}</details>` : ''}`
      : ''
  }`,
   );
+  for (const link of dlg.querySelectorAll('.port-hit')) link.onclick = () => {
+    dlg.close();
+    if (link.hash === location.hash) main.focus();
+  };
   const drop = $('#drop');
   drop.ondragover = (e) => {
     e.preventDefault();
@@ -675,16 +913,16 @@ async function scanFiles(files) {
     files.some((f) => f.size > s.fileBytes) ||
     files.reduce((a, f) => a + f.size, 0) > s.totalBytes
   )
-    throw new Error('Use up to 100 files, 1 MiB each and 4 MiB total.');
+    throw new Error('Choose up to 100 files. Each file can be up to 1 MiB, with a total limit of 4 MiB.');
   const data = await Promise.all(files.map(async (f) => ({ path: f.name, text: await f.text() })));
-  matchView(matchSources(data, catalog.recipes));
+  matchView({ ...matchSources(data, catalog.recipes), libraries: matchPorts(data) });
 }
 async function readJSON(f) {
-  if (f.size > 32768) throw new Error('Choose a JSON file smaller than 32 KiB.');
+  if (f.size > 32768) throw new Error('Choose a JSON file no larger than 32 KiB.');
   try {
     return JSON.parse(await f.text());
   } catch {
-    throw new Error('Choose a valid JSON file.');
+    throw new Error('Couldn’t read this file. Check the JSON syntax or choose another file.');
   }
 }
 function chooseRecipe(el) {
@@ -696,7 +934,7 @@ function chooseRecipe(el) {
   return null;
 }
 let compileId = 0;
-async function bundleView(r, target) {
+async function bundleView(r, target, returnTo) {
   const id = ++compileId;
   const t = target || 'x86_64';
   const bundle = await request('bundle', { recipe: r, target: t });
@@ -704,22 +942,33 @@ async function bundleView(r, target) {
   currentTarget = t;
   plan = bundle;
   live = r;
+  const parent = forkSources.get(r);
+  let reportHint = '';
+  if (returnTo) {
+    reportHint = `After the run, reopen <b>${h(returnTo)}</b> in this tab and select <b>Attach report</b> for <code>${h(uniq(r))}</code>.`;
+  } else if (parent) {
+    reportHint = 'This kit tests your fork. Export the workflow and import it with the report in <b>Workflow runs</b>. ' +
+      (pick(parent.id).version === parent.version
+        ? 'To test a proposal, get a separate kit from <b>Propose changes</b>.'
+        : 'To propose changes, fork the latest release.');
+  }
   modal(
     'Install workflow',
     `<div class="row spread"><div class="row">${glyph(r)}<div><h3>${h(r.name)}</h3><span class="tiny">${h(uniq(r))}</span></div></div>${badge(r)}</div>
- <label class="field">Run on<select id="target">${Object.entries(targets)
+ <label class="field">Target<select id="target">${Object.entries(targets)
    .filter(([k]) => k !== 'host' || !isNative(r))
    .map(([k, v]) => `<option value="${k}" ${t === k ? 'selected' : ''}>${v}</option>`)
    .join('')}</select></label>
- <p class="hint">${t === 'host' ? 'Manual GitHub Actions run on Ubuntu. Host evidence only.' : `Manual dispatch from your default branch. Prepare a Linux runner with QNX SDP 8, a running ${t} QNX guest or board, and QNXHUB_SSH. <a href="#codelab" data-act="lab">Setup guide</a>`}</p>
+ <p class="hint">${t === 'host' ? 'Run this workflow manually on Ubuntu with GitHub Actions. Results apply only to the host.' : `Run this workflow manually from the default branch. On a self-hosted Linux runner with QNX SDP 8, set QNXHUB_SSH to the SSH alias of a running ${t} QNX guest or board. <a href="#codelab" data-act="lab">Set up a runner</a>`}</p>
+ ${reportHint && `<p class="tiny">${reportHint}</p>`}
  <div class="row wrap btns">${btn('zip', 'Download ZIP', 'download', 'blue')}${window.showDirectoryPicker ? btn('folder', 'Install to folder', 'folder') : ''}${btn('copy', 'Copy YAML', 'copy')}</div>
- <p class="tiny" id="installed">Review all ${Object.keys(bundle.files).length} files. Add both hidden directories at your repository root. Commit them together. The YAML alone needs its companion runtime.</p>
+ <p class="tiny" id="installed">Review all ${Object.keys(bundle.files).length} files and add .github and .qnxhub to the root of your repository. Commit both directories together. The workflow needs the runtime in .qnxhub.</p>
  <div class="digest">SHA-256 &nbsp; <code>${bundle.digest}</code></div>
- <details><summary>Bundle contents</summary>${Object.keys(bundle.files)
+ <details><summary>Files to install</summary>${Object.keys(bundle.files)
    .map((p) => `<p class="tiny mono">${h(p)}</p>`)
    .join('')}</details>
  <details open><summary>GitHub Actions workflow</summary><pre>${h(bundle.workflow)}</pre></details>
- <details><summary>Verify locally</summary><p>From the installed repository root, compare with this independently recorded digest.</p><pre>node .qnxhub/run.mjs --verify ${bundle.digest}</pre><p>Then run <code>node .qnxhub/run.mjs</code> on your prepared runner.</p></details>`,
+ <details><summary>Verify the installation</summary><p>Save the SHA-256 digest separately. From the repository root, check the installed files against it.</p><pre>node .qnxhub/run.mjs --verify ${bundle.digest}</pre><p>Then run <code>node .qnxhub/run.mjs</code> on your prepared runner.</p></details>`,
     true,
   );
   $('#target').onchange = async (e) => {
@@ -730,7 +979,7 @@ async function bundleView(r, target) {
     ];
     for (const control of controls) control.disabled = true;
     try {
-      await bundleView(r, select.value);
+      await bundleView(r, select.value, returnTo);
     } catch (err) {
       if (!select.isConnected || !dlg.open) return;
       select.value = currentTarget;
@@ -743,23 +992,24 @@ async function bundleView(r, target) {
 async function runRecipe(r) {
   const runId = ++compileId;
   modal(
-    'Running host preview',
-    `<p class="row"><span class="spinner"></span>Compiling and measuring ${h(r.name)} on ${h(catalog.env.platform)}…</p>`,
+    'Running workflow on host',
+    `<p class="row"><span class="spinner"></span>Building and running ${h(r.name)} on ${h(catalog.env.platform)}…</p>`,
   );
   try {
     const record = await request('run', { recipe: r });
     runs = await request('history');
+    exchange.updateRuns();
     if (current === 'runs') historyPage();
     if (runId === compileId && dlg.open) reportView(record);
-    else notify('Preview finished. See Runs for the report.');
+    else notify('Run complete. View the report in Workflow runs.');
   } catch (e) {
-    if (runId === compileId && dlg.open) modal('Preview unavailable', '<p>' + h(e.message) + '</p>');
+    if (runId === compileId && dlg.open) modal('Couldn’t run workflow on host', '<p>' + h(e.message) + '</p>');
     else fail(e);
   }
 }
 
 function historyPage() {
-  main.innerHTML = `<div class="page-title"><div><div class="kicker">Developer tools</div><h1>Run history</h1><p>Compare your last 100 reports. Include the recipe JSON when importing a custom run.</p></div><div class="row">${btn('import-run', 'Import report', 'fileup')}${btn('run', 'Run baseline', 'play', 'blue', 'data-id="posix-baseline"')}</div></div>
+  main.innerHTML = `<div class="page-title"><div><div class="kicker">Developer tools</div><h1>Workflow runs</h1><p>Compare your last 100 reports. For a custom workflow, import the workflow file and report together.</p></div><div class="row">${btn('import-run', 'Import report', 'fileup')}${btn('run', 'Run baseline', 'play', 'blue', 'data-id="posix-baseline"')}</div></div>
  <div id="lab-history"></div><section class="block run-list">${
    runs.length
      ? runs
@@ -770,11 +1020,11 @@ function historyPage() {
              report: x,
              source,
            }) => `<button class="result" data-act="report" data-key="${h(key)}">
- ${glyph(r)}<span><b>${h(r.name)}</b><small>v${h(r.version)} · ${h(x.system)} ${h(x.arch)} · ${source === 'preview' ? 'Local host preview' : 'Imported ' + h(x.target)}</small></span>
+ ${glyph(r)}<span><b>${h(r.name)}</b><small>v${h(r.version)} · ${h(x.system)} ${h(x.arch)} · ${source === 'preview' ? 'Local host' : 'Imported · ' + h(x.target)}</small></span>
  <span class="run-date">${h(new Date(x.createdAt).toLocaleString())}</span><strong class="${x.passed ? 'good' : 'bad'}">${x.passed ? 'Passed' : 'Failed'}</strong>${I('arrow')}</button>`,
          )
          .join('')
-     : `<div class="empty">${I('activity', 30)}<h2>No runs yet</h2><p>Run the portable baseline to collect four local measurements, or import a QNX Hub report from your runner.</p></div>`
+     : `<div class="empty">${I('activity', 30)}<h2>No workflow runs yet</h2><p>Run the POSIX baseline on your host or import a report from your runner.</p></div>`
  }</section>`;
   lab.history($('#lab-history')).catch(fail);
 }
@@ -790,15 +1040,15 @@ function reportView(record) {
       t.results.every((a) => x.results.some((b) => a.id === b.id)),
   );
   modal(
-    x.passed ? 'Checks passed' : 'Check failed',
+    x.passed ? 'Checks passed' : 'Checks failed',
     `<div class="row spread"><div><h3>${h(r.name)} <span class="v">v${h(x.version)}</span></h3><p class="tiny">${h(x.system)} ${h(x.arch)} · ${x.samples} samples per probe</p></div><span class="status ${x.passed ? 'good' : 'bad'}">${x.passed ? 'Pass' : 'Fail'}</span></div>
- <p class="hint">${x.target === 'host' ? 'Host preview only. These measurements describe your computer.' : ''} ${record.source === 'import' ? 'Imported results were checked against the bundle and budgets. The runner identity is unverified.' : ''}</p>
+ <p class="hint">${x.target === 'host' ? 'Results apply only to the host. Run the workflow on QNX to check your target.' : ''} ${record.source === 'import' ? 'QNX Hub checked the imported report against the bundle digest and timing limits. It can’t verify the runner’s identity.' : ''}</p>
  <div class="scroll"><table><thead><tr><th>Probe</th><th>p50</th><th>p99</th><th>Max</th><th>p99 limit</th><th>Result</th></tr></thead>
  <tbody>${x.results.map((y) => `<tr><td>${h(step(y.id).name)}</td><td>${ns(y.p50_ns)}</td><td>${ns(y.p99_ns)}</td><td>${ns(y.max_ns)}</td><td>${ns(y.budgetNs)}</td><td class="${y.passed ? 'good' : 'bad'}">${y.passed ? 'Pass' : y.status === 'fail' ? 'Incorrect' : 'Over limit'}</td></tr>`).join('')}</tbody></table></div>
- <p class="tiny">p99 is the 99th percentile. Zero can reflect clock resolution. Repeated runs may vary.</p>
+ <p class="tiny">p99 is the 99th percentile. A reading of zero can reflect the clock’s resolution. Timings can vary between runs.</p>
  <div class="digest">SHA-256 &nbsp;<code>${h(x.digest)}</code></div>
- ${compatible.length ? `<label class="field">Compare with<select id="baseline"><option value="">Select another matching run</option>${compatible.map(({ key, report: t }) => `<option value="${h(key)}">v${h(t.version)} · ${h(new Date(t.createdAt).toLocaleString())} · ${t.passed ? 'Pass' : 'Fail'}</option>`).join('')}</select></label><div id="diff"></div>` : '<p class="tiny">Repeat this check to compare matching runs.</p>'}
- <div class="row btns wrap">${btn('report-json', 'Download report', 'download', 'blue')}${x.target === 'host' ? btn('run', 'Run again', 'play') : ''}${btn('install', 'Install workflow', 'folder') + btn('json', 'Recipe JSON', 'file')}</div>`,
+ ${compatible.length ? `<label class="field">Compare with<select id="baseline"><option value="">Choose a matching run</option>${compatible.map(({ key, report: t }) => `<option value="${h(key)}">v${h(t.version)} · ${h(new Date(t.createdAt).toLocaleString())} · ${t.passed ? 'Pass' : 'Fail'}</option>`).join('')}</select></label><div id="diff"></div>` : '<p class="tiny">To compare runs, repeat this workflow on the same system with the same probes and sample count.</p>'}
+ <div class="row btns wrap">${btn('report-json', 'Download report', 'download', 'blue')}${x.target === 'host' ? btn('run', 'Re-run workflow', 'play') : ''}${btn('install', 'Install workflow', 'folder') + btn('json', 'Workflow file', 'file')}</div>`,
     true,
   );
   if ($('#baseline'))
@@ -823,26 +1073,26 @@ function reportView(record) {
 
 function codelab() {
   main.innerHTML = `<section class="lab"><div class="kicker">Codelab · QNX 8.0</div>
- <h1>Catch a slow message before release</h1><p class="lead">Start with a portable check on your computer. Then build a workflow for the QNX message and pulse APIs used by a sample application.</p>
- <div class="lab-switch row spread wrap"><div><b>Genome Lab codelab</b><p class="tiny">Find 16 missing regions and test whether retries meet the deadline.</p></div>${btn('g-tour', 'Open lab guide', 'genome')}</div>
- <div class="block"><div class="lab-step"><span>1</span><div><h2>Measure the host</h2>
- <p>Run the POSIX baseline. The host C compiler builds four probes, each with 500 samples. Compare the median with p99, the time at or below which 99% of samples finished. Repeating the run enables a comparison in Runs.</p>
+ <h1>Check message timing on QNX</h1><p class="lead">Measure your host’s performance, then check the message and pulse APIs that mailbox.c uses on QNX 8.</p>
+ <div class="lab-switch row spread wrap"><div><b>Genome Lab</b><p class="tiny">Find 16 missing regions and test whether retries meet the deadline.</p></div>${btn('g-tour', 'Open guide', 'genome')}</div>
+ <div class="block"><div class="lab-step"><span>1</span><div><h2>Measure the POSIX baseline</h2>
+ <p>The host C compiler builds four probes. Each probe collects 500 samples. Compare the median (p50) with p99, the time at or below which 99% of samples finished. Run the baseline twice. Open Workflow runs to compare the reports.</p>
  ${btn('run', 'Run baseline', 'play', 'blue', 'data-id="posix-baseline"')}</div></div>
- <div class="lab-step"><span>2</span><div><h2>Make the limit fail</h2><p>Test the pipe with a deliberately strict limit of one nanosecond. A correct transfer can still fail its timing budget. Inspect the p99 and limit columns, then try the usual example budget. Real limits need measurements on the intended target.</p>
+ <div class="lab-step"><span>2</span><div><h2>Test a timing limit</h2><p>Try a 1 ns limit for the pipe probe. A correct transfer can still exceed the limit. Compare p99 with the limit in the report, then try 2 ms. Use measurements from your target to set your own limits.</p>
  <div class="row wrap">${btn('drill', 'Try 1 ns limit', 'activity')}${btn('run', 'Try 2 ms limit', 'play', '', 'data-id="pipe-check"')}</div></div></div>
- <div class="lab-step"><span>3</span><div><h2>Match the QNX code</h2><p>Open the small mailbox example. The scanner looks for QNX calls such as <code>MsgSend</code> and <code>MsgSendPulse</code>. QNX mailbox covers both families. A match identifies useful system checks. It does not test the application itself.</p>
- <div class="row wrap">${btn('example', 'Match mailbox.c', 'match')}<a class="link" href="/mailbox.c" download>Download source ↓</a></div></div></div>
- <div class="lab-step"><span>4</span><div><h2>Install on the runner</h2><p>Select x86_64 for an Intel QEMU guest, or aarch64le for an ARM64 target. Unpack both hidden folders into a clean project. Keep the bundle digest separate. Use Node 22.14+ and a Linux host with an activated QNX SDP 8 installation. Boot a matching QNX 8 target, configure SSH key access and confirm its host key.</p>
+ <div class="lab-step"><span>3</span><div><h2>Find probes for mailbox.c</h2><p>Scan mailbox.c for calls to <code>MsgSend</code> and <code>MsgSendPulse</code>. The QNX mailbox workflow tests both API families without running the sample application.</p>
+ <div class="row wrap">${btn('example', 'Match mailbox.c', 'match')}<a class="link" href="/mailbox.c" download>Download mailbox.c</a></div></div></div>
+ <div class="lab-step"><span>4</span><div><h2>Set up the QNX runner</h2><p>Match the target to your QEMU guest or board. Choose x86_64 for x86-64 or aarch64le for ARM64. Save the bundle digest separately. On a Linux runner with Node.js 22.14 or later and an activated QNX SDP 8 installation, unpack .github and .qnxhub into a clean project. Boot the matching QNX 8 target, set up SSH key access and verify its host key.</p>
  ${btn('install', 'Install QNX mailbox', 'download', 'blue', 'data-id="mailbox-pair"')}
  <pre>source ~/qnx800/qnxsdp-env.sh
 export QNXHUB_SSH=my-qnx-guest
 ssh "$QNXHUB_SSH" 'uname -s -r -p'
 node .qnxhub/run.mjs --verify
 node .qnxhub/run.mjs &gt; qnx-hub-report.json</pre>
- <p>Replace <code>my-qnx-guest</code> with your SSH alias. Confirm the OS, release and CPU. Compare the printed digest with the original. For CI, review and commit the generated files, configure an isolated runner and use manual dispatch on the default branch.</p></div></div>
- <div class="lab-step"><span>5</span><div><h2>Check the evidence</h2><p>Import the JSON result. The hub recomputes the bundle digest and budget verdict. It cannot authenticate a remote machine. Compare runs from the same environment. In the Builder, set a limit using your target measurements and publish your revised recipe under a new version.</p>
+ <p>Replace <code>my-qnx-guest</code> with your SSH alias. Check the OS, release and CPU. Compare the printed digest with the one you saved. For CI, review and commit the files, set up an isolated runner and start the workflow manually from the default branch.</p></div></div>
+ <div class="lab-step"><span>5</span><div><h2>Review the report</h2><p>Import qnx-hub-report.json. QNX Hub recalculates the bundle digest and checks the timing limits. It can’t verify the runner’s identity. Compare runs from the same environment. Fork QNX mailbox, set a limit based on your results and export the revised workflow.</p>
  <div class="row wrap">${btn('import-run', 'Import report', 'fileup')}${btn('fork', 'Fork QNX mailbox', 'branch', '', 'data-id="mailbox-pair"')}</div></div></div></div>
- <p>For the full command-line exercise and SSH setup, see <code>docs/codelab.md</code> and <code>docs/runner.md</code> in your checkout.</p></section>`;
+ <p>For command-line instructions and SSH setup, see <code>docs/codelab.md</code> and <code>docs/runner.md</code> in your checkout.</p></section>`;
 }
 
 async function action(el) {
@@ -880,13 +1130,16 @@ async function action(el) {
       if (saved.has(r.id)) saved.delete(r.id);
       else saved.add(r.id);
       put('saved', [...saved]);
-      showCards();
+      if ($('#cards')) showCards();
+      else exchange.updateSave(el);
       return;
     case 'category':
       filter = el.dataset.id;
+      if (projectFilters.includes(filter)) onlySaved = false;
       showCards();
       return;
     case 'only-saved':
+      if (projectFilters.includes(filter)) filter = 'All';
       onlySaved = !onlySaved;
       showCards();
       return;
@@ -895,7 +1148,7 @@ async function action(el) {
       registry();
       return;
     case 'details':
-      return details(r);
+      return details(r, el.hasAttribute('data-reviews'));
     case 'match':
       return matchView();
     case 'compose':
@@ -904,14 +1157,14 @@ async function action(el) {
       return go('builder');
     case 'relay-source': {
       const res = await fetch('/genome/relay.c');
-      if (!res.ok) throw new Error('Relay source unavailable.');
+      if (!res.ok) throw new Error('Couldn’t load relay.c. Try again or choose a local file.');
       return matchView(
         matchSources([{ path: 'genome/relay.c', text: await res.text() }], catalog.recipes),
       );
     }
     case 'example': {
       const res = await fetch('/mailbox.c');
-      if (!res.ok) throw new Error('Example unavailable.');
+      if (!res.ok) throw new Error('Couldn’t load mailbox.c. Try again or choose a local file.');
       return matchView(matchSources([{ path: 'mailbox.c', text: await res.text() }], catalog.recipes));
     }
     case 'select-code':
@@ -919,10 +1172,11 @@ async function action(el) {
     case 'rate':
       rating = Number(el.dataset.n);
       drawRating();
+      $('#rating [aria-pressed="true"]')?.focus({ preventScroll: true });
       return;
     case 'review':
     case 'share-review': {
-      if (!rating) throw new Error('Select a rating from one to five stars.');
+      if (!rating) throw new Error('Choose a rating from 1 to 5 stars.');
       const review = {
         workflow: uniq(live),
         reviewer: $('#reviewer').value.trim(),
@@ -930,14 +1184,14 @@ async function action(el) {
         text: $('#notes').value.trim(),
       };
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(review.reviewer) || !review.text)
-        throw new Error('Add a lowercase handle and a short review.');
+        throw new Error('Enter a review and a username. Use lowercase letters, numbers and single hyphens between words.');
       if (act === 'share-review') return jsonFile(review.reviewer + '.json', review);
       await request('review', { review });
       put('reviewer', review.reviewer);
       await refresh();
       dlg.close();
       if (current === 'registry') { if ($('#cards')) showCards(); else render(); }
-      return notify('Added ' + review.reviewer + '.json to this checkout.');
+      return notify('Saved your review as ' + review.reviewer + '.json in this checkout.');
     }
     case 'publish': {
       const published = await request('publish', { recipe: draft });
@@ -945,7 +1199,7 @@ async function action(el) {
       dlg.close();
       clearFilters();
       go('registry');
-      notify('Added ' + uniq(published) + ' to this checkout.');
+      notify('Published ' + uniq(published) + ' locally.');
       return;
     }
     case 'import-recipe':
@@ -953,13 +1207,13 @@ async function action(el) {
         draft = await request('validate', { recipe: await readJSON(f) });
         dlg.close();
         go('builder');
-        notify('Review the recipe before publishing locally.');
+        notify('Workflow imported. Review the details before you continue.');
       });
     case 'import-run':
       return chooseFile(
         '.json',
         async (files) => {
-          if (files.length > 2) throw new Error('Choose a report and optionally its recipe JSON.');
+          if (files.length > 2) throw new Error('Choose one report. You can also select its workflow file.');
           const reportFile =
             files.length === 1 ? files[0] : (await readJSON(files[0])).schema ? files[0] : files[1];
           const report = await readJSON(reportFile);
@@ -970,6 +1224,7 @@ async function action(el) {
             recipe: extra ? await readJSON(extra) : undefined,
           });
           runs = await request('history');
+          exchange.updateRuns();
           if (current === 'runs') historyPage();
           reportView(rec);
         },
@@ -1024,7 +1279,7 @@ async function action(el) {
       const { count, name } = await installHere(plan.files);
       if ($('#installed'))
         $('#installed').textContent =
-          'Installed ' + count + ' files in ' + name + '. Review and commit both hidden folders.';
+          'Installed ' + count + ' files in ' + name + '. Review and commit the files in .github and .qnxhub.';
       return;
     }
   }
@@ -1055,11 +1310,11 @@ document.addEventListener('keydown', (e) => {
   if (
     e.key === '/' &&
     !document.querySelector('dialog[open]') &&
-    current === 'registry' &&
+    $('#search') &&
     !e.metaKey &&
     !e.ctrlKey &&
     !e.altKey &&
-    !e.target.matches('input,textarea,select')
+    !e.target.matches?.('input,textarea,select,[contenteditable]')
   ) {
     e.preventDefault();
     $('#search')?.focus();
@@ -1070,6 +1325,7 @@ $('.skip').onclick = event => {
   main.focus();
 };
 window.addEventListener('hashchange', () => {
+  if (main.querySelector('#port-review')?.dataset.caseHash === location.hash) return;
   render();
   if (!document.querySelector('dialog[open]')) main.focus({ preventScroll: true });
 });
@@ -1077,5 +1333,5 @@ try {
   await refresh();
   render();
 } catch (e) {
-  main.innerHTML = `<div class="empty"><h2>Registry unavailable</h2><p>${h(e.message)}</p></div>`;
+  main.innerHTML = `<div class="empty"><h2>Couldn’t load QNX Hub</h2><p>${h(e.message)}</p></div>`;
 }

@@ -9,14 +9,14 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
   const note=(s,bad=false)=>{set('Notice',s);$('Notice').dataset.error=String(bad)};
   const save=(body,name,mime='text/plain')=>download(new Blob([body],{type:mime}),name);
   const filePacket=async(blob,gz)=>{
-    if(!blob.size||blob.size>2400000)throw Error('Choose a report under 2.4 MB.');
+    if(!blob.size||blob.size>2400000)throw Error('Select a report up to 2.4 MB.');
     if(!gz)return JSON.parse(await blob.text());
     const pieces=[],reader=blob.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
     let size=0;
     for(;;){
       const {value,done}=await reader.read();
       if(done)break;
-      if((size+=value.byteLength)>2400000){await reader.cancel();throw Error('Expanded result is too large.')}
+      if((size+=value.byteLength)>2400000){await reader.cancel();throw Error('Select a report up to 2.4 MB after decompression.')}
       pieces.push(value);
     }
     return JSON.parse(await new Blob(pieces).text());
@@ -57,10 +57,10 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
     $('Story').hidden=!block;
     $('Example').parentElement.hidden=!example;
     if(example)$('Example').value=example;
-    set('Title',block?'Eight checks passed. One bug survived.':example==='guard'?'The repair stops at the first error.':
-      example==='changed'?'The first wrong byte is at write 115.':example==='cleanup'?'Cleanup alone misses every failed write.':
+    set('Title',block?'8 checks missed a write failure':example==='guard'?'The fixed client stops at the first error':
+      example==='changed'?'First incorrect byte at write 115':example==='cleanup'?'Cleanup checks missed every write failure':
       fmt(summary.passed)+' of '+fmt(summary.rows.length)+' checks passed.');
-    set('Lead',block?'A deliberately missed error passed the QNX test at write 194. Checking all 7,794 writes exposed it in every LCD instruction.':
+    set('Lead',block?'The QNX test at write 194 passed. A host scan of all 7,794 writes found an unchecked transfer in every LCD instruction.':
       summary.first?summary.first.why:'All observed cases match the expected write sequence and cleanup behavior.');
     if(block){
       $('Story').replaceChildren(...[
@@ -96,7 +96,7 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
       b.setAttribute('aria-pressed',String(n===at));return b;
     }));
     set('Case',caseName(at,end));
-    set('Kind',available?.kind==='guest'?'QNX 8 · '+available.job.cpu+' vCPU':available?'Host only':'No observation');
+    set('Kind',available?.kind==='guest'?'QNX 8 · '+available.job.cpu+' vCPU':available?'Host only':'No result');
     set('Scope',dec?dec.instruction+' · '+dec.part+' half · '+dec.action+' · '+dec.byte:'No transfer fault');
     $('Rows').disabled=!row;
     $('Metrics').replaceChildren();
@@ -123,7 +123,7 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
     if(guest){
       const diff=after?compareGuests(guest,after):null;
       $('Swap').hidden=!!example||!after;
-      set('PairTitle',after?'Before and after on the same eight cases':'Eight guest cases');
+      set('PairTitle',after?'Compare 8 QNX test cases':'8 QNX test cases');
       set('PairMeta','QNX 8.0.0 · x86_64 · '+guest.job.cpu+' vCPU');
       set('PairLead',after?'Both revisions ran with the same failure positions. Select a case to compare the counters.':
         'Select a case to inspect the measured counters.');
@@ -145,8 +145,8 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
     const a=rev[0],b=rev.at(-1),pair=rev.length===2,diff=changes(a,b);
     const label=pair?diff.filter(r=>r.verdict==='Fixed').length+' fixed · '+diff.filter(r=>r.verdict==='Regressed').length+' regressed':'Single checkout';
     $('Reverse').hidden=!pair;
-    set('SuiteTitle',pair?a.passed+' → '+b.passed+' of 7 samples pass.':b.passed+' of 7 samples pass.');
-    set('SuiteLead',sourceNote+' '+label+'. Select a sample to inspect both close conditions.');
+    set('SuiteTitle',pair?a.passed+' → '+b.passed+' of 7 samples passed':b.passed+' of 7 samples passed');
+    set('SuiteLead',sourceNote+' '+label+'. Select a sample to compare successful and failed closes.');
     set('SuitePlatform',(b.guest?'Recorded QNX guest':'Host · '+b.label)+' · 14 cases per revision');
     set('Coverage',b.known+'/7 match archived QNX inputs');
     set('SuiteSource',pair?short(a.source)+' → '+short(b.source):short(b.source));
@@ -172,7 +172,7 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
         el('pre',[...modelPaths(r,focus),...r.results.map(x=>x.raw),...(r.ref?['Archived QNX build '+r.ref.bin+' · '+r.ref.binary,...r.ref.rows]:['No archived QNX build.'])].join('\n')));
       detail.append(details);
     }
-    if(d.after.id===2)detail.append(Object.assign(el('a','Test earlier write failures →'),{href:'#regression'}));
+    if(d.after.id===2)detail.append(Object.assign(el('a','Test earlier write failures'),{href:'#regression'}));
     if(!d.after.ref)detail.append(el('p',b.guest?'New guest input. Verify the record against your local checkout.':'Run this checkout on QNX to establish target behavior.'));
   }
   const modelPaths=(app,i)=>checkout.apps[i].deps.map((j,k)=>app.parts[k]+'  '+checkout.paths[j]);
@@ -194,11 +194,11 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
   $('Open').onclick=()=>$('Files').click();
   async function load(files){
     const ticket=++turn,kind=suite;
-    note('Checking source hashes and ordered observations…');
+    note('Checking source hashes and test results…');
     try {
       let next;
       if(files){
-        if(files.length>2)throw Error('Choose one or two results.');
+        if(files.length>2)throw Error('Select one or two reports.');
         const packets=await Promise.all(files.map(f=>filePacket(f,f.name.endsWith('.gz'))));
         if(kind){
           next=await Promise.all(packets.map(p=>inspectCheckout(p,checkout,sha)));
@@ -223,7 +223,7 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
       }
       if(ticket!==turn)return;
       if(kind){
-        rev=next;sourceNote=files?'Imported observations.':'Library changes alone versus all four caller repairs.';
+        rev=next;sourceNote=files?'Imported observations.':'Compare the library fixes with and without the four caller changes.';
         focus=Math.max(0,rev.at(-1).apps.findIndex(a=>!a.pass||!a.ref));
         if(!files)focus=3;
         printSuite();
@@ -235,7 +235,7 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
       $('Content').hidden=kind;$('Suite').hidden=!kind;
       note(files?'Imported results · Observations checked. File authorship is unverified.':
         kind?'Saved host runs · QNX matches use the inputs of each client.':'Recorded experiment · QNX 8 x86_64 guest and macOS host');
-    }catch(e){if(ticket===turn)note('Could not open results. '+(e instanceof SyntaxError?'Choose valid JSON.':e.message)+' Existing results are unchanged.',true)}
+    }catch(e){if(ticket===turn)note('Could not open the reports. '+(e instanceof SyntaxError?'Select valid JSON files.':e.message)+' Existing results are unchanged.',true)}
   }
   $('Files').onchange=e=>{const list=Array.from(e.target.files);e.target.value='';if(list.length)load(list)};
   $('Example').onchange=()=>load();
@@ -254,7 +254,7 @@ function mountRegression(lcd,checkout,examples,lcdKit,sampleKit){
     $('LCD').setAttribute('aria-current',suite?'false':'page');
     $('Seven').setAttribute('aria-current',suite?'page':'false');
     $('Content').hidden=$('Suite').hidden=true;
-    $('Kit').textContent=suite?'Download seven-sample kit ↓':'Download LCD kit ↓';
+    $('Kit').textContent=suite?'Download sample kit':'Download LCD kit';
     if(suite&&rev.length){printSuite();$('Suite').hidden=false;note(sourceNote)}
     else if(!suite&&lens){draw();$('Content').hidden=false;note(lens.example?'Saved example · QNX and host':'Imported results · Authorship unverified.')}
     else load();

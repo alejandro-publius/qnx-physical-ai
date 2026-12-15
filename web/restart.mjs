@@ -26,18 +26,18 @@ function mountRestart({logs,pinned,pins,code},kit,lesson){
  };
  const finalWords=()=>{
     if(run.custom)return 'Host return for your edited C header. Check the controls before applying this change. A new QNX run is still needed.';
-    if(selected==='TQC')return 'The ID alone hid a missing job. The job alone let a retry through. Saving the ID with the job kept exactly one ticket in this run.';
+    if(selected==='TQC')return 'Saving the ID first lost the job. Saving the job first created a duplicate. Saving both in one record kept exactly one job.';
     if(selected==='C')return 'All three pass without an exit. A normal success test would have missed both bugs.';
     if(lookup(0).jobs===0)return 'The first policy remembered the ID before it had the work. A complete record lets the next worker distinguish a retry from a missing job.';
     if(lookup(1).jobs>1)return 'The second policy wrote the job but missed its ID marker. Keeping both together lets the next worker recognize the repeat.';
     return meta.C;
  };
- function stop(){clearTimeout(timer);timer=null;$('play').textContent='▶ Replay exits';}
+ function stop(){clearTimeout(timer);timer=null;$('play').textContent='Replay exits';}
  function display(){
   const done=step===selected.length-1;
   $('play').hidden=selected.length===1;
   $('coords').textContent='Order '+ticketID()+'  /  '+selected;
-  $('lede').textContent=selected==='TQC'?'One packing order. Two lost replies. Three ways to save it.':
+  $('lede').textContent=selected==='TQC'?'The client retried the same order after two lost replies. Compare how each policy recorded the job.':
     selected==='C'?'One order, no process exits. All three versions get a reply.':
     'One order. '+(selected.length-1)+' interrupted '+(selected.length===2?'attempt':'attempts')+'. A fresh process opens the queue each time.';
   $('cards').innerHTML=names().map((name,i)=>{
@@ -70,7 +70,7 @@ function mountRestart({logs,pinned,pins,code},kit,lesson){
    $('badge').textContent=run.host?'Host return · '+run.host:'QNX 8.0.0 · x86_64 QEMU'+(run.external?' · imported':'');
    $('led').textContent=run.host?'Host · pipes':run.external?'Imported QNX recording':'Recorded QNX messages';
    $('path').innerHTML=choices.map((s,i)=>'<option value="'+s+'">'+s+' · '+(i+1)+' of '+choices.length+'</option>').join('');
-   $('sub').textContent=run.only?'One sequence from a host return':'Does the fix hold across 85 sequences?';
+   $('sub').textContent=run.only?'1 sequence from a host report':'Results for 85 sequences';
    $('about').textContent=run.only?'This result covers only '+run.only+'. Select a boot to restore the full comparison.':'Each column is one sequence of up to three exits, followed by a reply. Select a column to replay it.';
    $('matrix').innerHTML=names().map((n,i)=>{
       const cols=choices.map(p=>{
@@ -91,7 +91,7 @@ function mountRestart({logs,pinned,pins,code},kit,lesson){
     if(timer){stop();return}
     step=0;display();
     if(selected.length===1)return;
-    $('play').textContent='Ⅱ Pause';
+    $('play').textContent='Pause';
     const advance=()=>{step++;display();if(step===selected.length-1)stop();else timer=setTimeout(advance,2100)};
     timer=setTimeout(advance,2100);
  };
@@ -119,7 +119,7 @@ function mountRestart({logs,pinned,pins,code},kit,lesson){
    const file=e.target.files[0];e.target.value='';if(!file)return;
    const id=++epoch,status=$('verified');
    try{
-     must(file.size>0&&file.size<128*1024,'Select a host return or single guest log under 128 KB.');
+     must(file.size>0&&file.size<128*1024,'Select a host report or guest log smaller than 128 KiB.');
      const text=await file.text();if(id!==epoch)return;
      accept(text);
      window.scrollTo(0,0);
@@ -134,7 +134,7 @@ function mountRestart({logs,pinned,pins,code},kit,lesson){
         const known=pinned.some(p=>p.token===result.token);
         msg='255 QNX observations match. '+(known?'The boot ID is already included.':'The boot ID differs from both bundled recordings.')+' The recording cannot authenticate the machine.';
      }else{
-        let obj;try{obj=JSON.parse(text)}catch{throw Error('Expected recovery.json or a log beginning with HUB-START.')}
+        let obj;try{obj=JSON.parse(text)}catch{throw Error('Select recovery.json or a log that starts with HUB-START.')}
         const result=checkReport(obj,pins);
         const {bad,count,first}=result.stats[2];
         added={...result,key:obj.key,only:obj.only,host:obj.platform==='darwin'?'macOS':'Linux',header:obj.candidate};

@@ -1,15 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {once} from 'node:events';
-import {hubServer} from '../lib/server.mjs';
+import { testHub } from './helpers/http.mjs';
 import {readFileSync} from 'node:fs';
 
 test('the local Genome Lab serves its complete offline viewer with only explicit assets',async t=>{
-  const server=hubServer();
-  server.listen(0,'127.0.0.1');
-  await once(server,'listening');
-  t.after(()=>server.close());
-  const base='http://127.0.0.1:'+server.address().port;
+  const { base, fetch } = await testHub(t);
   const lab=await (await fetch(base+'/genome.mjs')).text();
   assert.match(lab,/href="\/twins.html"/);
   for(const [asset,type] of [['twins.html','text/html'],['twins.css','text/css'],['twins.js','text/javascript']]){
