@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # On a licensed Linux host, after sourcing qnxsdp-env.sh.
-# Shared runner for the two serial-only x86_64 experiments.
+# Shared runner for the serial-only x86_64 experiments.
 set -euo pipefail
 umask 077
 export LC_ALL=C
 here=$(cd -P "$(dirname "$0")" && pwd)
 case "${1-}" in
     pulse) target="$here/../pulse-guard/target"; seconds=180 ;;
+    mutations) target="$here/../pulse-guard/mutations"; seconds=180 ;;
     matrix) target="$here/../probe-matrix/target"; seconds=420 ;;
-    *) echo 'Expected pulse or matrix.' >&2; exit 2 ;;
+    *) echo 'Expected pulse, mutations or matrix.' >&2; exit 2 ;;
 esac
 experiment=$1
 shift

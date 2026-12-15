@@ -59,7 +59,31 @@ const trivia = new RegExp([
   /(?<=\d)'(?=\d)/, // C++ digit separator
   /'(?:\\[\s\S]|[^'\\\n])*'?/,
 ].map(pattern => pattern.source).join("|"), "g");
-const blank = text => text.replace(/[^\n]+/g, " ");
+// Preserve offsets as well as physical lines. Source maps use the position
+// of a real call's opening parenthesis to inspect literal resource names.
+const blank = text => text.replace(/[^\n]+/g, part=>" ".repeat(part.length));
+function visibleCode(source) {
+  const masked=source.replace(trivia,blank);
+  if(!masked.includes('#'))return masked;
+  // Ignore only conditions with a known literal outcome. Retain both arms
+  // of build-dependent branches without guessing a compiler configuration.
+  const stack=[];
+  let visible=true;
+  return masked.replace(/^[^\S\n]*#(?:\\\n|[^\n])*|^[^#\n][^\n]*/gm, line=>{
+    const directive=/^[^\S\n]*#\s*(\w+)\s*([\s\S]*)/.exec(line);
+    if(!directive)return visible?line:blank(line);
+    const [,op,value]=directive,condition=value.trim();
+    if(['if','ifdef','ifndef'].includes(op)){
+      stack.push({parent:visible,taken:op==='if' && condition==='1'});
+      if(op==='if' && condition==='0')visible=false;
+    }else if(stack.length && (op==='else'||op==='elif')){
+      const branch=stack.at(-1);
+      visible=branch.parent&&!branch.taken&&(op==='else'||condition!=='0');
+      if(condition==='1')branch.taken=true;
+    }else if(op==='endif' && stack.length)visible=stack.pop().parent;
+    return blank(line);
+  });
+}
 const tokens = /\b(?:return|co_return|co_await|throw|else|do)\b|[\p{ID_Continue}$]+(?:\s*::\s*[\p{ID_Continue}$]+)*|::|->|\S/gu;
 
 function looksDeclared(previous) {
@@ -71,8 +95,7 @@ function looksDeclared(previous) {
 
 // Lexical hints only. No preprocessor evaluation, includes, or symbol resolution.
 export function scan(source, record, extraCalls) {
-  const code = source.replace(/\r\n?/g, "\n").replace(trivia, blank)
-    .replace(/^[^\S\n]*#(?:\\\n|[^\n])*/gm, blank);
+  const code = visibleCode(source.replace(/\r\n?/g, "\n"));
   let line = 1;
   let newline = code.indexOf("\n");
   let previous = "";
@@ -88,7 +111,7 @@ export function scan(source, record, extraCalls) {
       if (candidate.api === "mmap" || candidate.api === "mmap64") {
         mapping = { ...candidate, depth: 0 };
       } else {
-        record(candidate);
+        record(candidate,index);
       }
     }
     candidate = undefined;

@@ -58,6 +58,21 @@ A match means both versions reproduced the expected observations, including the 
 
 For a private project, begin with **Open folder** on either map. Select a header, follow an **Included by** link and share that source location. Use **Open second folder** to see which files changed and which others include a changed header, directly or indirectly. The source map reads literal includes. It checks paths relative to the current file for quoted includes and then looks for a unique matching path suffix. Ambiguous names are skipped. Compiler flags, generated headers and conditional builds can produce a different dependency graph.
 
+## Inspect an automotive cockpit
+
+1. Choose **Automotive → Map the cockpit files**. On the local server, choose **Fetch and map from GitHub**. In the offline app, select the extracted [source ZIP](https://github.com/mrayan08/qnx-sdv-cockpit/archive/2849b809bddf5ba4fb9ca124847cf30c7cb10ea4.zip) with **Open folder**. Hub reads nine C and header files. The project belongs to [mrayan08](https://github.com/mrayan08/qnx-sdv-cockpit/tree/2849b809bddf5ba4fb9ca124847cf30c7cb10ea4). Hub stores [filenames and hashes](../web/cockpit.json).
+2. **Before** shows the layout of the published files. Four programs refer to headers under `../common/`. Those files sit at the top level. The map shows nine unresolved paths. A possible match by filename is a lead to investigate.
+3. **After** previews the [author’s Momentics instructions](https://github.com/mrayan08/qnx-sdv-cockpit/blob/2849b809bddf5ba4fb9ca124847cf30c7cb10ea4/README.md#folder-structure) in memory. All nine include references now resolve locally. Choose `common/cpu.h` and follow any of its four incoming links to the exact include line. In `brake/brake.c` select `MsgReceivePulse` to open line 236. **Revert** keeps that line selected in the original layout.
+4. Save a map and open it in a second copy. The location is restored after all nine paths and fingerprints match. Use the actual checkout layout when pairing VS Code. Editing a shared header flags possible dependents from the saved source. Reopen the folder to analyze newly saved text.
+
+The preview only reorganizes these nine files. It does not unpack nested archives, turn text attachments into code, supply missing files, run the build or confirm CPU affinity, latency or correct vehicle behavior. Changing a file disables the preset. Hub still inspects the source you selected.
+
+### Other C and C++ folders
+
+Hub reports literal names in `name_attach` and `name_open`, `resmgr_attach` and `open` for `/dev/` paths, `shm_open` and `mq_open`. Each name stays within its own namespace. Select a peer to inspect its call. A shared name alone cannot prove the two files participate in one running system. Constructed names, macro arguments and indirect calls may be absent. The inventory also shows recognized timer, scheduling, event and Screen calls. These observations do not grant test results.
+
+For a separate two-process test of stale notifications, choose **Automotive → Catch a stale alert**. The [mutation exercise](../tools/pulse-guard/mutations/README.md) uses Hub’s own C program and records its target separately.
+
 ## Try another team’s alarm code
 
 Choose [Bedside monitor](http://127.0.0.1:4173/#reproduce/phila) or **Medical devices → Unplug a simulated probe**. [Ebenworks Systems](https://github.com/ebenworks-systems/phila-bedside-monitor-qnx) wrote both versions of Phila and the fix. Hub contributes the [independent test](../tools/reproduce/probe.c), version comparison, visualization and reproducible kit.

@@ -1,0 +1,60 @@
+{
+  "project": "mrayan08/qnx-sdv-cockpit",
+  "revision": "2849b809bddf5ba4fb9ca124847cf30c7cb10ea4",
+  "files": [
+    {
+      "path": "brake.c",
+      "folder": "brake",
+      "blob": "ff8b18b1c17d1993e495e4bcb3aafb177efb8f22",
+      "sha256": "4cf1f26256622b34e38b6f55256633bb2bd4f7be63bf279c51c8476b5c4de6d6"
+    },
+    {
+      "path": "cluster.c",
+      "folder": "cluster",
+      "blob": "ec41047d0e78ce5a55c46a1a0beeca9740711d65",
+      "sha256": "555119a19a82fe83f879adbef0ad56a4f1807de108204c8665ee4e163d89474e"
+    },
+    {
+      "path": "cpu.h",
+      "folder": "common",
+      "blob": "296756173d93b4c31258a7a067e9f804dfb6effd",
+      "sha256": "2272bbf9e543c8361fc45284771dae3d98f94f9bde658db6eec83f4b5cedf4b8"
+    },
+    {
+      "path": "gpio.c",
+      "folder": "common",
+      "blob": "6287b882484fb72ecc5a3efe84e2990464bca9c0",
+      "sha256": "a495df7799d9e35ea14640b578945f010bc77adb701cdf0805bead45e1558e9a"
+    },
+    {
+      "path": "gpio.h",
+      "folder": "common",
+      "blob": "87ba74d3fe3398b97ab46d845e398ea6a6a1de7f",
+      "sha256": "3b28bfbae3d390f18199210dc9047b013c62094469236e7b271e9caa533c0cc1"
+    },
+    {
+      "path": "ipc.h",
+      "folder": "common",
+      "blob": "1efc68db3acb92a6ceb8738a04be49fe88f7e2ea",
+      "sha256": "85702564ce789c36af2b9b4a2bddaf5c323f1e8b0f2d07626293e1faaca0db3b"
+    },
+    {
+      "path": "media.c",
+      "folder": "media",
+      "blob": "0139c3159481165cfa7240ff83c0d9640bb3d09f",
+      "sha256": "1897ccf1f76058c7272cfb0a754e52c45e845d8f8c9aa44c73334cacfc547ba9"
+    },
+    {
+      "path": "priorities.h",
+      "folder": "common",
+      "blob": "550912992a3e9804202c21db22d67e72cb02f4c7",
+      "sha256": "6f23188baf9af8706769f486098041abbd9e715fbe52039bd394fa8a42c3feda"
+    },
+    {
+      "path": "watchdog.c",
+      "folder": "watchdog",
+      "blob": "af4b0ab75e7e1bb4da15191916cfd7e7fab5f12e",
+      "sha256": "c498f0d2b5f86e059b2ea5bab320c62e392abb2061e1ba31c7c8304955bd7563"
+    }
+  ]
+}

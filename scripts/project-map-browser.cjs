@@ -181,7 +181,12 @@ async function exercise(browser,url,width,full=false) {
         inspect(pop);
         await pop.locator('.pm-panel [data-map="side-1"]').click();
         await text('.pm-result',/Error reported/);
-        await pop.locator(btn('pop')).click();
+        // Docking closes the window in its click handler. The browser may
+        // deliver that event before Playwright finishes the click command.
+        await Promise.all([pop.waitForEvent('close',{timeout:14000}),
+          pop.locator(btn('pop')).click().catch(err=>{
+            if(!pop.isClosed() || !/has been closed/.test(err.message))throw err;
+          })]);
       }else{
         await page.evaluate(()=>{
           const d=window.documentPictureInPicture.window.document;
@@ -241,7 +246,7 @@ async function exercise(browser,url,width,full=false) {
       await click('navigate');await text('.pm-filepath',/sender\.c\s*Line 1/);
       await openFolder(b,'compare');
       await text('.pm-proof summary',/1 changed file · 1 possible dependent/);
-      await $('.pm-proof button[data-path="panel.h"]').click();
+      await $('.pm-proof [data-map="changed"][data-path="panel.h"]').click();
       await text('.pm-source',/LEVEL 43/);
       await click('save-map');
       const map=await download(btn('export-map'));
@@ -264,6 +269,32 @@ async function exercise(browser,url,width,full=false) {
       await click('show-sources');await openNote();await openFolder(b,'map-folder');
       await text('.pm-status',/All 2 file fingerprints match.*panel.h/);
       await text('.pm-source',/LEVEL 43/);
+      const dashboard=mkdtempSync(join(temp,'cockpit-'));
+      writeFileSync(join(dashboard,'cluster.cpp'),'#include "../common/dash.hh"\nvoid show(){name_open("traffic",0);}');
+      writeFileSync(join(dashboard,'service.c'),'void setup(){name_attach(NULL,"traffic",0);}');
+      writeFileSync(join(dashboard,'dash.hh'),'/* A possible match only. */');
+      await openFolder(dashboard);
+      await text('.pm-path-warning',/Possible file/);
+      await text('.pm-local',/Same name in/);
+      await $('.pm-local button[data-path="service.c"]').click();
+      await text('.pm-filepath',/service\.c\s*Line 1/);
+      await text('.pm-local',/Service · provider/);
+      await $('.pm-local button[data-path="cluster.cpp"]').click();
+      await text('.pm-filepath',/cluster\.cpp\s*Line 2/);
+      await page.goto(url+'#industry/automotive');
+      await $('.field-focus [href="#reproduce/local?project=cockpit"]').click();
+      await text('.pm-upstream',/Check the cockpit folder layout/);
+      assert.equal(await $(btn('fetch-source')).count(),offline?0:1);
+      await page.goto(url+'#mutations');
+      await text('.pl-scene',/R2089/);
+      await $('[data-case="prefix"]').click();
+      await text('.pl-scene',/right decision here/);
+      for(let i=0;i<11;i++){
+        await $('[data-fault="'+i+'"]').click();
+        await $('.pl-miss').waitFor();
+      }
+      const returned=unpack(await download('.pl-return [data-export]'));
+      execFileSync(process.execPath,['tools/pulse-guard/mutations/verify.mjs','verify',returned]);
     }
     await page.goto(url+'#packages');
     await text('.pkg-details',/8.23.0-r0/);

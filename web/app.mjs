@@ -4,6 +4,7 @@ import { subjects } from './qnx-resources.mjs';
 import { mountRepair } from './repair-view.mjs';
 import { mountProjectMap } from './project-map.mjs';
 import { showPackages } from './packages.mjs';
+import { showPulseLab } from './pulse-lab.mjs';
 import { contributions } from './listing-view.mjs';
 import { bindChecks } from './source-checks.mjs';
 import { portReview } from './port-review.mjs';
@@ -218,7 +219,7 @@ function render() {
   const browsing = page === 'registry' || field;
   const hardwarePage = '#' + fragment === hardware.url;
   const library = libraryProjects.find(p => p.url === '#' + fragment);
-  const project = page === 'packages' || page === 'reproduce' || fragment === 'topics' || page === 'workflow' || page === 'people' || hardwarePage || library || fragment === 'libraries' || page === 'port-review';
+  const project = page === 'mutations' || page === 'packages' || page === 'reproduce' || fragment === 'topics' || page === 'workflow' || page === 'people' || hardwarePage || library || fragment === 'libraries' || page === 'port-review';
   current = project || entry || browsing ? 'registry' : Object.hasOwn(views, fragment) ? fragment : 'home';
   showPage(current);
   document.title = views[current][1] + ' · QNX Hub';
@@ -234,6 +235,8 @@ function render() {
     q = params.get('q') || '';
     onlySaved = !projectFilters.includes(filter) && params.has('saved');
     registry();
+  } else if (page==='mutations') {
+    showPulseLab({main,h,I,download});
   } else if (page==='packages') {
     showPackages({main,h,I,download,options});
   } else if (page==='reproduce') {
@@ -571,7 +574,7 @@ function home() {
     </div>
     <details class="more-projects">
       <summary>More examples and workflows</summary>
-      <div class="home-tools"><a href="/select.html#pulse-patch">Test a pulse patch</a> · <a href="#port-review/libarchive">Compare test results</a></div>
+      <div class="home-tools"><a href="/select.html#pulse-patch">Test a pulse patch</a> · <a href="#mutations">Catch a stale alert</a> · <a href="#port-review/libarchive">Compare test results</a></div>
       <div class="portals">${projectCards(related)}</div>
       <nav class="home-actions" aria-label="Samples, tests, and workflows">
         <div>

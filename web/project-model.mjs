@@ -2,6 +2,7 @@ import {digest} from './repair-model.mjs';
 import {matchSources, SOURCE_LIMITS} from './match.mjs';
 import {sourceGraph} from './source-graph.mjs';
 import pins from '../tools/probe-matrix/sources.json' with {type:'json'};
+import cockpit from './cockpit.json' with {type:'json'};
 import {appendFiles} from './append.mjs';
 import {inspectRow} from '../twins/bench/i2c/checkout/judge.mjs';
 import {applySampleDiff} from '../twins/bench/i2c/checkout/diff.mjs';
@@ -16,6 +17,9 @@ export const baseName=p=>p.split('/').at(-1);
 export const versions=['Before','After'];
 export const label=id=>id==='display'?'LCD display':id==='phila'?'Bedside monitor':'Local project';
 export const operation={ipc:'Messages',pulse:'Pulses',clock:'Clock',mutex:'Mutex',shm:'Shared memory',pipe:'Pipe'};
+export const cockpitFiles=cockpit.files.map(f=>({...f,project:cockpit.project,revision:cockpit.revision}));
+const layoutPath=pin=>pin.folder+'/'+pin.path;
+const publicFiles=[...pins,...cockpitFiles];
 
 export function changedPaths(project) {
   if(project.cases.length!==2)return [];
@@ -101,7 +105,7 @@ export async function openFolder(files,data,{forceSource=false}={}) {
   const index=new Map();
   for(const file of files) {
     const p=relativePath(file);
-    if(!/\.(?:c|h|cc|cpp|cxx|hpp|hxx)$/i.test(p) || /(^|\/)(?:\.git|node_modules)\//.test(p))continue;
+    if(!/\.(?:c|h|cc|cpp|cxx|hpp|hh|hxx|ipp|inl|tpp|inc|ixx|cppm)$/i.test(p) || /(^|\/)(?:\.git|node_modules)\//.test(p))continue;
     if(index.has(p))throw Error('Duplicate path in the selected folder.');
     index.set(p,file);
   }
@@ -133,11 +137,25 @@ export async function openFolder(files,data,{forceSource=false}={}) {
   for(const path of Object.keys(sources)) {
     const hash=await digest(sources[path]);
     hashes.push([path,hash]);
-    for(const pin of pins)if(baseName(pin.path)===baseName(path) && hash===pin.sha256)verified.push({path,pin});
+    for(const pin of publicFiles)if(baseName(pin.path)===baseName(path) && hash===pin.sha256)verified.push({path,pin});
   }
   const name=files[0]?.webkitRelativePath?.split('/')[0] || 'Selected files';
   const source=await digest(JSON.stringify(Object.entries(sources)));
-  return {project:{id:'local',cases:[{name,source,files:sources,scan,graph,verified,hashes}]},side:0,count:index.size};
+  const skipped=files.length-index.size;
+  const cases=[{name,source,files:sources,scan,graph,verified,hashes,skipped}];
+  const project={id:'local',cases};
+  // The author's Momentics instructions put the same files in folders.
+  // Never propose this layout for a partial, edited or unrelated checkout.
+  const byPath=new Map(hashes);
+  if(byPath.size===cockpitFiles.length && cockpitFiles.every(f=>byPath.get(f.path)===f.sha256)){
+    const sorted=cockpitFiles.map(f=>[layoutPath(f),f]).sort(([a],[b])=>a<b?-1:1);
+    const files=Object.fromEntries(sorted.map(([path,f])=>[path,sources[f.path]]));
+    project.layout='cockpit';
+    cases.push({name:'Momentics folder preview',files,graph:sourceGraph(files),scan:inspectFiles(files),skipped,
+      hashes:sorted.map(([path,f])=>[path,f.sha256]),verified:sorted.map(([path,pin])=>({path,pin})),
+      source:await digest(JSON.stringify(Object.entries(files)))});
+  }
+  return {project,side:0,count:index.size};
 }
 
 // A handoff carries a location and file fingerprints only. All graph edges,
@@ -162,7 +180,8 @@ export function readMapNote(note) {
        path.split('/').some(s=>!s || s==='.' || s==='..' || /[\\\0-\x1f\x7f]/.test(s))||
        typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash))invalid();
     seen.add(path);
-    const pin=pins.find(p=>p.path===path && p.sha256===hash);
+    const pin=publicFiles.find(p=>p.path===path && p.sha256===hash)||
+      cockpitFiles.find(p=>layoutPath(p)===path && p.sha256===hash);
     if(pin)matches.push(pin);
   }
   if(!seen.has(note.path))invalid();

@@ -13,6 +13,10 @@ import {comparison, examples} from '../../web/probe-timing.mjs';
 import {archive} from './target/verify.mjs';
 
 export const pins = JSON.parse(readFileSync(new URL('sources.json',import.meta.url),'utf8'));
+// Map-only pins are independent of the probe study. No target times or
+// test results can be attributed to these files.
+const cockpit = JSON.parse(readFileSync(new URL('../../web/cockpit.json',import.meta.url),'utf8'));
+const mapPins = cockpit.files.map(file=>({...file,project:cockpit.project,revision:cockpit.revision}));
 const recipes = listRecipes();
 const hash = (alg,bytes) => createHash(alg).update(bytes).digest('hex');
 
@@ -22,11 +26,15 @@ export function publicPath({project,revision,path}) {
   return `https://raw.githubusercontent.com/${project}/${revision}/${path}`;
 }
 
-export function scan(pin, bytes) {
+function checkBytes(pin,bytes) {
   const blob = hash('sha1',Buffer.concat([Buffer.from('blob '+bytes.length+'\0'),bytes]));
   assert.equal(blob,pin.blob,'Git blob mismatch for '+pin.project);
   assert.equal(hash('sha256',bytes),pin.sha256,'File hash mismatch for '+pin.project);
-  const text = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+}
+
+export function scan(pin, bytes) {
+  const text = checkBytes(pin,bytes);
   const result = matchSources([{path:pin.path,text}],recipes);
   const recipe = composeMatch(result);
   assert.deepEqual(recipe.steps,pin.steps,'API families changed in '+pin.project);
@@ -58,11 +66,12 @@ async function fetchSource(pin) {
 // a URL, a filename, source text or executable instructions.
 export async function inspectPublicFile(request,read=fetchSource) {
   const pin=request && Object.keys(request).join()==='sha256' &&
-    pins.find(p=>p.sha256===request.sha256);
+    [...pins,...mapPins].find(p=>p.sha256===request.sha256);
   if(!pin)throw Error('Choose a file from the public source index.');
   try {
     const bytes=await read(pin);
-    scan(pin,bytes);
+    if(mapPins.includes(pin))checkBytes(pin,bytes);
+    else scan(pin,bytes);
     return {sha256:pin.sha256,text:bytes.toString('utf8')};
   } catch {
     throw Error('Could not fetch and verify '+pin.project+' at '+pin.revision.slice(0,10)+'. Open a local copy instead.');

@@ -4,7 +4,7 @@ import {dependentFiles} from './source-graph.mjs';
 import {digest} from './repair-model.mjs';
 import {lcd,light,lib,beds,score,sensor,operation,baseName,versions,label,changedPaths,
   monitorFrames,devices,callerImpact,verifyPair,checkReturn,openFolder,editorIndex,editorMatch,
-  snapshot,reproductionKit,mapNote,readMapNote,compareMap} from './project-model.mjs';
+  snapshot,reproductionKit,mapNote,readMapNote,compareMap,cockpitFiles} from './project-model.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const link=(to,name)=>`<a href="${esc(to)}" target="_blank" rel="noopener noreferrer">${esc(name)} ${I('external',13)}</a>`;
@@ -73,12 +73,43 @@ function stateFor(p,side,mode,index,selected) {
   }
   const entry=p.cases[side].graph.get(selected);
   const count=entry.usedBy.length;
-  const note=count?`${count} file${count===1?' includes':'s include'} this header. Select one to see its include line.`:
+  const gaps=entry.unresolved.length;
+  const note=gaps?`${gaps} include path${gaps===1?' needs':'s need'} review. Check the build’s search paths before relying on this map.`:
+    count?`${count} file${count===1?' includes':'s include'} this header. Select one to see its include line.`:
+    entry.resources.length?'Select a named resource or another file that mentions it. Matching names suggest a connection.':
     entry.calls.length?'Select an operation to see its source line.':
     entry.headers.length?'Choose a header to follow its dependencies.':
     entry.libraries.length?'Select a library header to see the source line.':
     'No recognized calls or local headers for this file. Try another source tab.';
   return {entry,note,verdict:'Source only',pass:null};
+}
+
+const jump=(path,line,caption,cls='')=>btn('navigate',esc(caption),'',cls,
+  `data-path="${esc(path)}" data-line="${line}" title="${esc(path)} · line ${line}"`);
+
+function resourceList(entry,path) {
+  const visible=entry.resources.slice(0,12);
+  return visible.map(({name,kind,role,line,sites})=>{
+    const peers=sites.filter(s=>s.path!==path);
+    return `<section class="pm-resource">
+      <small>${kind} · ${role.toLowerCase()} · line ${line}</small>
+      ${jump(path,line,name,'pm-resource-name')}
+      ${peers.length?`<small>Same name in</small><div>${peers.slice(0,10).map(s=>jump(s.path,s.line,s.path+' · '+s.role.toLowerCase())).join('')}</div>`:
+        '<small>No other file names this resource</small>'}
+      ${peers.length>10?'<small>Showing 10 of '+peers.length+' other sites</small>':''}
+    </section>`;
+  }).join('')+(entry.resources.length>12?'<small>Showing 12 of '+entry.resources.length+' resource references</small>':'');
+}
+
+function includeWarnings(entry,path) {
+  if(!entry.unresolved.length)return '';
+  return `<section class="pm-resource pm-path-warning">
+    <small>Check include paths · ${entry.unresolved.length}</small>
+    ${entry.unresolved.slice(0,8).map(({name,line,possible,ambiguous})=>
+      `<div>${jump(path,line,name+' · '+line)}<small>${ambiguous?'Multiple matches':possible?'Possible file':'Unresolved'}</small>${possible?jump(possible,1,possible):''}</div>`
+    ).join('')}
+    ${entry.unresolved.length>8?'<small>Showing first 8</small>':''}
+  </section>`;
 }
 
 function callers(project,path,fault) {
@@ -99,19 +130,21 @@ function callers(project,path,fault) {
 function diagram(state,focus) {
   if(!state.nodes) {
     const {calls,libraries,headers,usedBy,omitted}=state.entry;
-    const source=(hit,up=false)=>btn('navigate',esc(baseName(hit.path)), 'file','',
+    const source=(hit,up=false)=>btn('navigate',esc(hit.path)+(hit.exact?'':' · suffix match'), 'file','',
       `data-path="${esc(hit.path)}" data-line="${up?hit.line:1}" title="${esc(hit.path)}"`);
     const group=(name,items)=>items.length?`<small>${name}</small><div>${items.join('')}</div>`:'';
     return `<div class="pm-local">
       ${group('Included by',usedBy.map(hit=>source(hit,true)))}
       ${usedBy.length?'<i aria-hidden="true">↓</i>':''}
-      <span title="${esc(focus)}">${I('file',19)} ${esc(baseName(focus))}</span>
+      <span title="${esc(focus)}">${I('file',19)} ${esc(focus)}</span>
+      ${resourceList(state.entry,focus)}
+      ${includeWarnings(state.entry,focus)}
       ${headers.length+calls.length+libraries.length?'<i aria-hidden="true">↓</i>':''}
       ${group('Local includes',headers.map(hit=>source(hit)))}
       ${group('Library headers',libraries.map(hit=>btn('line-'+hit.line,esc(hit.name)+' · '+hit.line,'repo')))}
       ${group('Calls · first occurrence',calls.map(hit=>btn('line-'+hit.line,esc(hit.api)+' · '+hit.line,operation[hit.step]?hit.step:'chip')))}
       ${omitted?'<small>Skipped ambiguous header names</small>':''}
-      ${!calls.length&&!headers.length&&!libraries.length&&!usedBy.length?'<p>No matching operation in this file.</p>':''}</div>`;
+      ${!calls.length&&!headers.length&&!libraries.length&&!usedBy.length&&!state.entry.unresolved.length?'<p>No matching operation in this file.</p>':''}</div>`;
   }
   const node=([name,value,path,icon,tone],i)=>`<button type="button" class="pm-node n${i} ${tone}" data-map="file" data-path="${path}"
     aria-pressed="${path===focus}" title="${path}">${symbol(icon,26)}<span><strong>${name}</strong><small>${esc(value)}</small></span></button>`;
@@ -128,7 +161,7 @@ function sourceLine(p,side,path,mode,step) {
   const find=(s,start=0)=>Math.max(0,lines.findIndex((l,i)=>i>=start && l.includes(s)));
   if(p.id==='local'){
     const entry=c.graph.get(path);
-    return entry.calls[0]?.line||entry.libraries[0]?.line||entry.headers[0]?.line||1;
+    return entry.unresolved[0]?.line||entry.calls[0]?.line||entry.libraries[0]?.line||entry.headers[0]?.line||1;
   }
   if(path===lcd || path===light)return find('smbus_cleanup(BUS)')+1;
   if(path===lib)return find(side?'return status;':'return I2C_SUCCESS;',find('int smbus_cleanup('))+1;
@@ -206,6 +239,26 @@ function editor(project,side,path,line) {
     <span>${esc(selected?'Ln '+at:at+' / '+lines.length)} · ${project.id==='local'?'Local file':path===driver?'Hub test':current.patch?'Local patch':current.ref.slice(0,8)}</span></div>`;
 }
 
+function sourceOverview(c) {
+  const files=[...c.graph],warn=files.filter(([,x])=>x.unresolved.length);
+  const named=new Map();
+  for(const [,entry] of files)for(const r of entry.resources)named.set(r.kind+'\0'+r.name,r);
+  const rows=[...named.values()].sort((a,b)=>b.sites.length-a.sites.length);
+  return `${warn.length?`<aside class="pm-unresolved">
+      <strong>Check include paths in ${warn.length} file${warn.length===1?'':'s'}</strong>
+      <p>Quoted headers are missing or names are ambiguous. Possible files are shown separately and do not count as dependencies.</p>
+      ${warn.map(([path,x])=>jump(path,x.unresolved[0].line,path+' · '+x.unresolved.length)).join('')}
+    </aside>`:''}
+    ${rows.length?`<section class="pm-connections"><h3>Named resources · ${rows.length}</h3>
+      <p>Literal names in the source can link files for review. A match cannot confirm a running service or message delivery.</p>
+      ${rows.slice(0,24).map(({kind,name,sites})=>`<div><strong>${kind} <code>${esc(name)}</code></strong>
+        ${sites.map(s=>jump(s.path,s.line,s.path+' · '+s.api+' · '+s.line)).join('')}</div>`).join('')}
+      ${rows.length>24?'<p>Showing the 24 most referenced names.</p>':''}</section>`:''}
+    <details class="pm-inventory"><summary>Source files and operations · ${files.length}</summary>
+    ${files.map(([path,e])=>`<div>${jump(path,e.calls[0]?.line||e.headers[0]?.line||1,path)}
+      <span>${e.calls.length?esc(e.calls.map(h=>h.api).join(', ')):'No recognized calls'}${e.unresolved.length?' · Check includes':''}</span></div>`).join('')}</details>`;
+}
+
 function proof(project,side,state,mode,index) {
   const c=project.cases[side],medical=project.id==='phila';
   if(project.id==='local') {
@@ -215,11 +268,19 @@ function proof(project,side,state,mode,index) {
     const libraries=new Map([...c.graph.values()].flatMap(entry=>entry.libraries).map(lib=>[lib.id,lib]));
     const total=Object.keys(c.files).length;
     return `<h2>${esc(c.name)}</h2><p>Hub inspected ${total} source file${total===1?'':'s'} in this tab. Arrows follow literal includes, with a unique path suffix as a fallback. The build may resolve headers differently. The code has not run.</p>
-      ${c.verified.map(({path,pin})=>`<p>${esc(path)} matches the bytes in ${link('https://github.com/'+pin.project+'/blob/'+pin.revision+'/'+pin.path,pin.project+' · '+pin.revision.slice(0,8))}. This match covers one file.</p>`).join('')}
+      ${c.skipped?`<p>${c.skipped} other file${c.skipped===1?' was':'s were'} outside the C and C++ scan.</p>`:''}
+      ${project.layout?`<section class="pm-connections"><h3>Same files, different paths</h3>
+        <p>The published files sit together. The author’s ${link('https://github.com/'+cockpitFiles[0].project+'/blob/'+cockpitFiles[0].revision+'/README.md#folder-structure','Momentics setup')} puts four programs in separate folders and their headers in common. This preview moves no files on disk.</p>
+        <p>${project.cases.map((copy,i)=>versions[i]+' · '+[...copy.graph.values()].reduce((n,e)=>n+e.unresolved.length,0)+' unresolved includes').join(' → ')}. Only the nine listed C and header files are in scope. No build or vehicle run.</p>
+        <div>${c.verified.filter(({pin})=>pin.folder!=='common').map(({path})=>jump(path,c.graph.get(path).calls[0]?.line||1,path)).join('')}</div>
+        <p>${link('https://github.com/'+cockpitFiles[0].project+'/tree/'+cockpitFiles[0].revision,'Nine files matched · '+cockpitFiles[0].revision.slice(0,10))}</p></section>`:
+      c.verified.map(({path,pin})=>`<p>${esc(path)} matches the bytes in ${link('https://github.com/'+pin.project+'/blob/'+pin.revision+'/'+pin.path,pin.project+' · '+pin.revision.slice(0,8))}. This match covers one file.</p>`).join('')}
       ${libraries.size?`<p>Look up packages for the headers in this folder · ${[...libraries.values()].map(lib=>`<a href="#packages?name=${lib.packageName}">${esc(lib.name)}</a>`).join(' · ')}</p>`:''}
-      ${project.cases.length>1?`<details open><summary>${changes.length} changed file${changes.length===1?'':'s'} · ${near.length} possible dependent${near.length===1?'':'s'}</summary>
+      ${project.cases.length>1&&!project.layout?`<details open><summary>${changes.length} changed file${changes.length===1?'':'s'} · ${near.length} possible dependent${near.length===1?'':'s'}</summary>
         ${changes.map(path=>`<p>${changedPath(path)} ${!Object.hasOwn(project.cases[1].files,path)?'Removed':!Object.hasOwn(project.cases[0].files,path)?'Added':'Modified'}</p>`).join('')}
         ${near.length?`<p>Unchanged files that include a changed header, directly or indirectly, in either version</p>${near.map(changedPath).join('')}`:''}</details>`:''}
+      ${sourceOverview(c)}
+      ${c.scan.hits.some(x=>x.step==='pulse')?'<p>Explore this failure mode in a separate program. <a href="#mutations">Can an old pulse be mistaken for a new one? →</a></p>':''}
       <details><summary>Source fingerprints</summary>
         ${project.cases.map((s,i)=>`<p>${project.cases.length>1?versions[i]:'This folder'} · SHA-256 <code>${s.source}</code></p>`).join('')}
         <p>Computed from the sorted relative paths and file contents. Compare the same folder with another copy of Hub.</p></details>
@@ -291,6 +352,9 @@ const mapHead=`<div class="pm-map-head">
 </div>`;
 
 export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,notify,showTests,showReports,listProject,listing}) {
+  if(listing?.id==='cockpit' && listing.revision===cockpitFiles[0].revision &&
+     listing.source==='https://github.com/'+cockpitFiles[0].project+'/tree/'+cockpitFiles[0].revision)
+    listing={...listing,files:cockpitFiles,layout:true};
   let p,side=0,original=0,mode=0,index=0,path='',line=1,focus='',table;
   let note='',run='',sourceInfo='',follow=true,playing=false,closed=false,busy=false,paired='',lastFocus;
   let editorNote='',unmatched=false;
@@ -332,7 +396,8 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     if(!p.cases[next])return;
     side=next;
     const missing=!Object.hasOwn(active().files,path) && !(p.driver && path===(p.id==='display'?'application.c':'probe.c'));
-    select(missing?focusFirst():path);
+    const relocated=missing && p.layout ? files().find(f=>baseName(f)===baseName(path)):null;
+    select(relocated||(missing?focusFirst():path),relocated?line:undefined);
     if(missing || (local() && !Object.hasOwn(active().files,focus)))focus=path;
     note='';
     render();
@@ -348,9 +413,11 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     else if(!follow)editorNote='VS Code connected · follow paused';
     else if(match.changed) {
       const clients=p.id==='display'?callerImpact(p,match.path,index).filter(c=>c.affected):[];
+      const impacted=local()?dependentFiles(p.cases.map(c=>c.graph),[match.path]):[];
+      const dependentNote=impacted.length?'Check '+impacted.slice(0,3).join(', ')+(impacted.length>3?' and '+(impacted.length-3)+' more':'')+'. ':'';
       const detail=clients.length>1?'Retest all '+clients.length+' programs.':
-        clients.length?'Retest '+shortDevice[clients[0].id]+'.':local()?'Reopen the folder to refresh the map.':'Replay shows the saved version.';
-      editorNote=match.message+' '+detail;
+        clients.length?'Retest '+shortDevice[clients[0].id]+'.':local()?dependentNote+'Reopen the folder to refresh the map.':'Replay shows the saved version.';
+      editorNote=match.message+' Editor line '+state.focus.line+'. '+detail;
       if(Object.hasOwn(active().files,match.path) && path!==match.path){
         select(match.path);render();
       }
@@ -374,9 +441,10 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     const s=state(),medical=p.id==='phila',source=active();
     const owner=local()?source.name:medical?'Ebenworks Systems / Phila':'QNX / Raspberry Pi samples';
     const locationLabel=paired && !local()?(medical?source.ref.slice(0,8):side?'Hub patch':'QNX sample'):smallName(path)+':'+line;
-    const question=local()?'Which parts of QNX does this code use?':medical?
+    const question=p.layout?'Can the cockpit programs find their shared headers?':local()?'Which parts of QNX does this code use?':medical?
       'Does the alarm stay on when the sensor comes off?':'The device service stopped. Why did the display report success?';
-    const lede=local()?'Follow local includes and QNX calls. Open a second folder to see what changed.':
+    const lede=p.layout?'Before shows the published folder. After previews the author’s Momentics layout. Select a header to find the programs that use it.':
+      local()?'Follow headers, QNX calls and named resources. Open a second folder to see what changed.':
       medical?'A low oxygen reading triggers an alarm. Switch versions as the simulated probe disconnects.':
       'The display and light sensor share an I²C library. Trace a failed close back to each program.';
     $('.pm-kicker').textContent=owner;
@@ -450,6 +518,7 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     }
   }
   function checkMap(reference) {
+    if(p.layout && !compareMap(active(),reference).exact && compareMap(p.cases[1-side],reference).exact)side=1-side;
     const {exact,added,changed,missing}=compareMap(active(),reference);
     if(exact){
       off();focus=reference.path;select(focus,reference.line);
@@ -597,7 +666,10 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
       impact=false;focus=el.dataset.path;select(focus);render();return;
     }
     if(act==='navigate') {
-      focus=el.dataset.path;select(focus,+el.dataset.line);render();return;
+      const fromOverview=!!el.closest('.pm-proof');
+      focus=el.dataset.path;select(focus,+el.dataset.line);render();
+      if(fromOverview)$('.pm-layout').scrollIntoView?.({block:'start'});
+      return;
     }
     if(act==='changed') {
       const next=el.dataset.path;
@@ -625,7 +697,7 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     if(act==='fetch-source')return inspectListing();
     if(act==='some-files') {
       comparison=false;
-      return chooseFile('.c,.h,.cc,.cpp,.hpp,.cxx,.hxx',readFolder,true);
+      return chooseFile('.c,.h,.cc,.cpp,.hpp,.hh,.cxx,.hxx,.ipp,.inl,.tpp,.inc,.ixx,.cppm',readFolder,true);
     }
     if(act.startsWith('switch-')){
       const next=act.slice(7);
@@ -739,8 +811,11 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
       const source=listing?.source.split('/tree/')[0];
       $('.pm-proof').innerHTML=`${listing?`<p>${link(source+'/archive/'+listing.revision+'.zip','Get source ZIP · '+listing.revision.slice(0,10))} · ${link(listing.source,'Check the project and license')}</p>`:''}
         ${listing?.files?.length?`<section class="pm-upstream">
-          <h2>Files used to suggest tests</h2>
+          ${listing.layout?`<h2>Check the cockpit folder layout</h2>
+          <p>Compare nine source files with the project’s Momentics instructions. See which programs use the same headers, then jump to the pulse receiver. This is a source comparison.</p>
+          <details><summary>Nine pinned files</summary>`:'<h2>Files used to suggest tests</h2>'}
           ${listing.files.map(pin=>`<p>${link(source+'/blob/'+listing.revision+'/'+pin.path,pin.path)}</p>`).join('')}
+          ${listing.layout?'</details>':''}
           ${lookup.portable?'<p>Open the downloaded files below or start the local Hub server to fetch them directly.</p>':
             `<p>Read just these files from GitHub into this tab. Hub verifies each Git object and SHA-256 before showing the code. No project scripts run.</p>
             ${btn('fetch-source','Fetch and map from GitHub','repo','blue')}`}

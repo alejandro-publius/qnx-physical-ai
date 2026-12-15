@@ -44,6 +44,7 @@ Open the local address it prints. Saving a repair there adds a file under `sampl
 |---|---|
 | A comparison you can repeat | Choose **Open the floating project map → Get source → Fetch and test from GitHub**. Hub checks pinned inputs and runs the C test on your computer. **Share test** saves a ZIP with both versions. |
 | An example outside the display project | Choose **Bedside monitor**. Reproduce [Ebenworks Systems’ alarm fix](docs/project-map.md#try-another-teams-alarm-code) against two versions of Phila’s portable C code. The readings are synthetic. This is a host test with no clinical use. |
+| An automotive project | Choose **Automotive → Map the cockpit files**. [Compare the checkout with the author’s Momentics layout](docs/project-map.md#inspect-an-automotive-cockpit). Nine unresolved includes become local paths. Select `common/cpu.h` to see the four programs that include it. |
 | Package versions for your CPU | Choose **Workspace → QNX packages**. Search 2,417 names across QNX 8.0.3 and 8.0.5 on x86-64 and Arm64. [Check the indexes](docs/project-map.md#check-package-availability-before-you-build) before sharing a result. |
 | A project, an issue or a tutorial | Choose an [industry](docs/industries.md) or search for `rail open issues`, `medical device projects` or `robotics PRs`. Choose **Technologies and tutorials** for the QNX product and codelab directories. |
 | A file to review with a teammate | Find **ROS 2 graph** and choose **Map this project**. On the local server, fetch the two pinned files. Choose a call and **Save map**. A teammate can [open that line](docs/project-map.md#give-a-teammate-the-same-view) after checking a copy of the source. |
@@ -71,6 +72,8 @@ A receiver holds an alert from request 41. By the time it checks the alert, requ
 3. Choose **Try reserved tickets**. R41 keeps its ticket until the observer replies. The receiver rejects the old alert and keeps the current one.
 
 The longer test ran 100 times on each of two QNX 8.0.0 x86_64 QEMU guests. **The nine-bit rule failed in every trial. The ticket rule passed all 200.** The tradeoff is that a sender must wait when both tickets for a slot are busy.
+
+**Would ten bits fix it?** Choose **Automotive → Catch a stale alert** on the home page. The ten-bit rule passes through R1067 and fails at R2089. [Repeat the mutation test](tools/pulse-guard/mutations/README.md) or download its rows and JUnit. The Linux run caught 11 planted changes across alert identity, ticket ownership and the 1 ms deadline. The new range and fault cases have no fresh QNX recording.
 
 [Open the one-vCPU log](tools/pulse-guard/evidence/x86_64-1/serial.log#L1049) · [Open the two-vCPU log](tools/pulse-guard/evidence/x86_64-2/serial.log#L1049) · [Compare all three rules](docs/pulse-boundary.svg) · [Test your own C rule](tools/pulse-guard/README.md#send-one-editable-c-test)
 

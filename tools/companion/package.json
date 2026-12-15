@@ -2,7 +2,7 @@
   "name": "qnx-hub-companion",
   "displayName": "QNX Hub Companion",
   "description": "Follow the active C or C++ file in a local QNX Hub project map.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "alejandro-publius",
   "license": "MIT",
   "engines": {

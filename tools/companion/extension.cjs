@@ -10,7 +10,7 @@ function focus(editor, root) {
   const doc=editor?.document;
   const folder=doc && vscode.workspace.getWorkspaceFolder(doc.uri);
   if(!folder || folder.uri.toString()!==root.toString() || doc.uri.scheme!=='file' ||
-     !/\.(?:[ch]|cc|cpp|cxx|hpp|hxx)$/i.test(doc.uri.fsPath))return null;
+     !/\.(?:[ch]|cc|cpp|cxx|hpp|hh|hxx|ipp|inl|tpp|inc|ixx|cppm)$/i.test(doc.uri.fsPath))return null;
   const path=relative(root.fsPath,doc.uri.fsPath).split(sep).join('/');
   if(!path || path.startsWith('../') || doc.lineCount>100000)return null;
   const text=doc.getText();
