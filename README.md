@@ -2,27 +2,33 @@
 
 **See which QNX programs your edit affects and share a fix another engineer can test.**
 
-QNX Hub pairs a local marketplace for QNX 8 projects with a floating map that follows you through VS Code. Pick a project by industry, trace a dependency and compare two versions. In the display example below, one line hides a device failure from the program’s supervisor.
+QNX Hub combines a local marketplace for QNX 8 projects with a floating map that follows you through VS Code. In the display example, a shared library detects a failed connection. [Four of its seven callers still report success](#why-four-programs-still-reported-success). Follow the error to the line that hides it.
 
-**[Download the source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip)** · [Two-minute tour](#two-minute-tour) · [Architecture](#architecture) · [Connect VS Code](#run-the-marketplace) · [Verify the results](#verify-the-results) · [Contribute](CONTRIBUTING.md)
+**[Get the two-minute demo and source](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip)** · [Architecture](#architecture) · [VS Code setup](#run-the-marketplace) · [QNX evidence](#verify-the-results) · [QNX builds](#build-and-run-on-qnx-8) · [Codelab](docs/repair-codelab.md)
 
-[![VS Code at line 66 of the LCD program. The floating map shows the QNX service stopped while both the display and light sensor report success.](docs/floating-map.png)](docs/project-map.md)
+Extract the ZIP and open **QNX-Hub-Guided-Tour.html** in your browser. No board, SDK or account required.
 
-*The I²C service has stopped. Why does the program report success? The editor selection is live. The map shows a recorded QNX 8 test on a simulated I²C bus.*
+[![The floating project map beside VS Code. At line 66 the LCD program discards the cleanup result. The I²C service has stopped, but the display and light sensor still exit successfully.](docs/floating-map.png)](docs/project-map.md)
+
+*The map follows the editor live. Device behavior comes from a recorded QNX OS 8.0.0 run in x86-64 QEMU with a simulated I²C bus.*
 
 ## Two-minute tour
 
-The tour runs offline in a browser without an account, board or SDK. Open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) on GitHub, choose **Download raw file** and open the saved file. If you already extracted the source ZIP, open the same file at the top level. Choose **Play** if it starts paused.
+You’re adapting a display for a factory panel. Its device service stops, a replacement comes up and a test can read from it. **Did the display tell its supervisor that the old connection failed to close?**
 
-To try the failure yourself, choose **Exit tour**, click the **QNX Hub** logo to return home, then choose **Open the floating project map**.
+The tour runs offline. Choose **Play** if it starts paused. Use **Pause** and **Next** to inspect a step. To download just [the tour file](QNX-Hub-Guided-Tour.html), choose **Download raw file** on GitHub and open the saved copy.
 
-1. Select **Stop service**. The LCD program exits with code `0`. To the supervisor watching that program, shutdown looks normal.
-2. Choose **I²C library → All 7 programs**. Follow the LCD row across the three versions. Fixing the shared library still leaves four programs hiding the error.
-3. Select **LCD display → After**. The exit changes to `1`. Switch to **Normal close** and it returns to `0`. **Revert** restores the preview and leaves your files untouched.
+| Steps | What to watch | Check it yourself |
+| --- | --- | --- |
+| 1–5 | Switch from the LCD to the shared I²C library. One file affects seven programs. | [Follow the files in VS Code](docs/project-map.md#use-a-floating-window) |
+| 6–9 | Trace the failure from the industry directory to the original sample and two proposed library fixes. | [Inspect the library changes](twins/bench/i2c/recovery/pair.patch) |
+| 10–12 | The LCD exits successfully even when cleanup fails. One line changes the exit code. | [Read lines 66–67](twins/bench/i2c/sources/program2.c#L66-L67) |
+| 13–15 | Six programs pass with each patch. One patch fixes the light sensor but loses the LCD repair. Keep both fixes and all seven pass. | [Compare the two patches](docs/repair-codelab.md#3-fix-one-line-then-look-for-a-regression) |
+| 16–18 | A sensor edit passes on a Mac. Only six builds still match the QNX recording. | [Verify the new sensor run](docs/combined-evidence.md) |
 
-### Why four programs still reported success
+## Why four programs still reported success
 
-On QNX, a device service can stop while its clients keep running. In this test, the display tries to close its old connection. QNX reports `EBADF`. With both library fixes applied, `smbus_cleanup` returns `-4`. The [original display code](twins/bench/i2c/sources/program2.c#L66-L67) discards that result.
+QNX lets a device service run in its own process. The [test harness](twins/bench/i2c/recovery/application.c#L25-L31) stops that process just before the client closes its connection. QNX reports `EBADF`, meaning the handle is invalid. With both library fixes, `smbus_cleanup` returns `-4`. The LCD program throws that result away.
 
 ```diff
 -    smbus_cleanup(BUS);
@@ -36,25 +42,32 @@ On QNX, a device service can stop while its clients keep running. In this test, 
 | Library · both library fixes | `0` | 3 of 7 | 7 of 7 |
 | After · four callers repaired too | `1` | **7 of 7** | **7 of 7** |
 
-With both library fixes, the test harness reads `73` from the replacement service [before](twins/bench/i2c/recovery/apps.txt#L471-L472) and [after](twins/bench/i2c/recovery/apps.txt#L499-L500) the LCD edit. A test that checked only the next read would miss the bug.
-
-These runs used **QNX OS 8.0.0 in x86-64 QEMU**, a [QNX resource manager](twins/bench/i2c/selection/bus.c#L26-L65) and a simulated I²C bus.
+The [QNX resource manager](twins/bench/i2c/selection/bus.c#L26-L65) handles device commands through `devctl`. The [original service returns `42` and its replacement returns `73`](twins/bench/i2c/recovery/stage.mjs#L22-L36). Once the library is fixed, the [test harness](twins/bench/i2c/recovery/application.c#L68-L84) reads `73` [before](twins/bench/i2c/recovery/apps.txt#L471-L472) and [after](twins/bench/i2c/recovery/apps.txt#L499-L500) the LCD edit. Checking the next read alone would miss the bug.
 
 [Library patch](twins/bench/i2c/recovery/pair.patch) · [Three direct callers](twins/bench/i2c/clients.patch) · [Servo controller wrapper](twins/bench/i2c/wrapper.patch) · [Repeat the QNX test](#build-and-run-on-qnx-8)
 
-### Give the repair to a maintainer
+### Try the repair yourself
 
-Choose **Review and send the patch**. The workbench starts with both library fixes applied. Choose **Fix the display program → Fix the other 3 programs → Download repair kit**.
+At step 18, choose **Exit tour → Download repair kit**. This version includes the sensor edit and its QNX result. To start with just the caller fixes, follow the manual steps below.
 
-In a second browser tab, open the tour and choose **Exit tour**. Click the **QNX Hub** logo, choose **Try a repair → Open repair kit** and select the ZIP. Review the patch and choose **Keep v1 in this tab**.
+<details>
+<summary>Build the caller repair by hand</summary>
 
-Choose **Try the next sensor edit → Compare the host result**. All seven programs pass on a laptop. Only six still match their recorded QNX builds. Choose **Check the QNX rerun** to see the separate run that covers the edited sensor.
+Exit the tour and click the **QNX Hub** logo to return home.
 
-[Eight-minute repair codelab](docs/repair-codelab.md) · [Review a different patch with the CLI](CONTRIBUTING.md#return-a-sample-repair)
+1. Choose **Open the floating project map → Stop service → I²C library → All 7 programs**. Read across the LCD row.
+2. Select **LCD display → After**. The exit changes to `1`. Switch to **Normal close** and it returns to `0`. **Revert** restores the preview without touching your files.
+3. Choose **Review and send the patch**. Both library fixes are already applied. Choose **Fix the display program → Fix the other 3 programs → Download repair kit**.
+
+</details>
+
+**Review the kit as a maintainer.** Open a second copy of the tour, exit and click the **QNX Hub** logo. Choose **Try a repair → Open repair kit** and select the ZIP. Expand **Read the complete patch** before choosing **Keep v1 in this tab**.
+
+[Eight-minute repair codelab](docs/repair-codelab.md) · [Review your own patch](CONTRIBUTING.md#return-a-sample-repair)
 
 ## Architecture
 
-The editor tells Hub **where you are**. The source files and test records determine **which results still apply**.
+VS Code supplies the active line. Source files identify the affected programs. Test records show what happened to each build.
 
 ```mermaid
 flowchart TD
@@ -78,23 +91,25 @@ flowchart TD
     class kit,review checked
 ```
 
-The [browser](web/project-model.mjs) compares each program’s inputs with the recorded builds. A changed input without a match needs a new run. The [local runner](lib/reproduce.mjs) can compile the display and monitor examples on your computer. With the server running, use **Get source → Fetch and test from GitHub** to verify and compile the pinned files. A host run cannot fill a gap in QNX coverage.
+The [browser](web/project-model.mjs) matches each program’s source hashes to recorded builds. A [local C build](lib/reproduce.mjs) can reproduce a failure. Only a matching QNX run can establish that a revision passed on QNX.
 
 [System design](docs/architecture.md) · [How Hub chooses what to retest](docs/impact-trial.md) · [How a maintainer checks a repair](docs/architecture.md#two-exchange-formats)
 
 ## Run the marketplace
 
-For the live editor link and browser-based C builds, start the local server. Run this command from the extracted source folder with **Node.js 22.14 or newer** on macOS or Linux.
+Use **Node.js 22.14+** on macOS or Linux. From the extracted source folder, start the local server for the live editor connection and C builds.
 
 ```sh
 node hub.mjs serve
 ```
 
-Open the address printed in the terminal. The local marketplace stores accepted repairs in `sample-releases/`. The offline tour keeps them in the tab until reload. Neither sends patches upstream.
+Open the address printed in the terminal. In the floating map, **Get source → Fetch and test from GitHub** checks the pinned files before compiling the display or monitor example. These builds need Git, Bash and a C11 compiler named `cc`.
+
+The server stores accepted repairs in `sample-releases/`. The offline tour keeps them in the tab until reload. Neither sends patches upstream.
 
 ### Float the map over VS Code
 
-Use desktop VS Code 1.95 or newer with a local folder. Start from the server address printed above.
+Use desktop VS Code 1.95 or newer with a local folder.
 
 1. Choose **Open the floating project map → Save copy**. Extract the sample and open its root folder in a trusted local VS Code window.
 2. In Hub, choose **Connect VS Code → Download extension**. In VS Code, use **Extensions → … → Install from VSIX** and open `lcd-1602/c/src/lcd-1602.c`.
@@ -105,7 +120,7 @@ Use desktop VS Code 1.95 or newer with a local folder. Start from the server add
 
 The [companion](tools/companion/README.md) sends the line number, unsaved flag and SHA-256 fingerprints of the active file’s path and text to `127.0.0.1`. It sends no source text or debugger values. Click **QNX Hub** in the VS Code status bar to stop sharing.
 
-### Explore another project
+## Explore another project
 
 Browse [all eight industries](docs/industries.md) for projects, issues, pull requests and tutorials. Try `rail open issues` or `robotics PRs` in search.
 
@@ -120,27 +135,38 @@ For your own C or C++ project, use **Open folder** to inspect files locally, the
 
 ## When does an old alert look new?
 
-A QNX pulse is a small notification. In this [two-process test](tools/pulse-guard/target/README.md#how-the-sender-and-observer-coordinate), the receiver keeps a copy of the pulse for request 41. The sender reuses the same slot every other request. How long can the receiver tell the old alert from the current one?
+A change to the way our QNX test application identifies alerts passed every original test. When we kept the test running past request 553, the application accepted an old alert at request 1065 in all 200 trials.
+
+<details>
+<summary>Inspect the pulse, the two QNX console logs and the fix</summary>
+
+A QNX pulse is a small notification. In this [two-process test](tools/pulse-guard/target/README.md#how-the-sender-and-observer-coordinate), the receiver keeps a copy of the pulse for request 41. The sender reuses that slot every other request. The [C implementation](trace/examples/fifo/src/bridge.c#L78-L91) uses `MsgSendPulse` and `MsgReceivePulse` for events, and `MsgSend` and `MsgReply` for acknowledgments.
 
 [![The pulse reviewer shows requests 41 and 1065 with the same nine-bit value. The application accepts both alerts.](docs/pulse-review.png)](docs/pulse-codelab.md)
 
-On the home page, choose **Test a pulse patch → Test past R553**. The nine-bit check works at request 553. At request 1065 the slot reaches generation 513. The low nine bits of 513 and 1 are identical. The application accepts the old alert in **all 200 recorded QNX trials**, 100 each on [one vCPU](tools/pulse-guard/evidence/x86_64-1/serial.log#L1049) and [two vCPUs](tools/pulse-guard/evidence/x86_64-2/serial.log#L1049).
+On the home page, choose **Test a pulse patch → Test past R553**. The nine-bit check works at request 553. At request 1065 the slot reaches generation 513. The low nine bits of 513 and 1 are identical. We ran 100 trials each on [one vCPU](tools/pulse-guard/evidence/x86_64-1/serial.log#L1049) and [two vCPUs](tools/pulse-guard/evidence/x86_64-2/serial.log#L1049).
 
 Choose **Try reserved tickets**. The sender holds each ticket until the observer replies. The receiver rejects the old alert and keeps the current one in all 200 trials through request 1067. When both tickets for a slot are busy, the sender has to wait.
 
 **Would ten bits last?** Try **Automotive → Catch a stale alert → First miss**. The first error moves to request 2089. This [extended Linux test](tools/pulse-guard/mutations/README.md) caught 11 of 11 planted defects using POSIX pipes. The QNX recordings cover the shorter range.
 
+</details>
+
 ## Verify the results
 
-Run these commands from the repository root with Node.js and Git. They check saved evidence offline.
+From the repository root on macOS or Linux, use Node.js 22.14+ and Git. These commands check saved evidence offline without a QNX SDK.
 
 ```sh
-node hub.mjs check
+node scripts/verify-combined.mjs
 node scripts/repair-roundtrip.mjs
 node tools/pulse-guard/check.mjs --target qnx
 ```
 
-The repair check uses three temporary copies of Hub. It rejects a changed observation, accepts the first repair once and requires a separate QNX result for the sensor revision. The pulse check confirms the recorded nine-bit failure and the passing ticket rule.
+| Check | Expected result |
+| --- | --- |
+| [Display and sensor](docs/combined-evidence.md) | Seven programs pass both conditions. All 14 host and guest observations agree. Four LCD controls match. |
+| [Repair exchange](scripts/repair-roundtrip.mjs) | Three temporary copies reject a changed observation, check the release order and require a QNX result for the sensor edit. |
+| [Pulse delivery](tools/pulse-guard/target/README.md) | A nine-bit counter accepts an old alert at request 1065 in all 200 trials. The reserved-ticket rule rejects it every time. |
 
 To **compile fresh host tests**, add Bash and a C11 compiler named `cc`. Both commands use bundled source. A match includes reproducing the original failure.
 
@@ -167,7 +193,7 @@ node tools/port-review/retest/check.mjs
 
 </details>
 
-### Build and run on QNX 8
+## Build and run on QNX 8
 
 We compiled the C tests with **QNX SDP 8.0** using `qcc -Vgcc_ntox86_64` (GCC 12.2.0). The tests ran on **QNX OS 8.0.0 in x86-64 QEMU**. Hub runs on the development computer.
 
