@@ -91,9 +91,12 @@ test('rejects invalid framing, out-of-range values and overflow before printing 
     assert.equal(result.stdout, '');
     assert.ok(result.stderr.trim());
   }
-  const extra = invoke(valid, binary, ['host']);
+  // Bad arguments exit before the first read. Writing to this pipe can
+  // race the diagnostic, so check the argument error itself with empty stdin.
+  const extra = invoke('', binary, ['host']);
   assert.notEqual(extra.status, 0);
   assert.equal(extra.stdout, '');
+  assert.match(extra.stderr, /expected a packet stream on standard input only/);
 });
 
 test('a stalled input stream triggers the relay deadline with no partial JSON', async () => {
