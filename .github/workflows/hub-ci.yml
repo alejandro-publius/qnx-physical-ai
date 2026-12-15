@@ -83,6 +83,8 @@ jobs:
           node trace/tests/qnx.mjs
           node trace/examples/fifo/native/verify.mjs
           node tools/pulse-guard/check.mjs --target qnx
+          node tools/probe-matrix/target/verify.mjs
+          node tools/probe-matrix/sources.mjs
           node trace/examples/fifo/tests/native.mjs
           node scripts/verify-pulse-review.mjs
           node trace/examples/fifo/src/build.mjs
@@ -143,6 +145,7 @@ jobs:
           node scripts/recheck-dom.cjs
           node scripts/field-dom.cjs
           node trace/examples/fifo/tests/webkit.cjs
+          node tools/probe-matrix/browser.cjs
       - name: Test marketplace, live sensor repair and review handoff
         run: node scripts/journey-browser.cjs
       - name: Keep fixture screenshots for a week

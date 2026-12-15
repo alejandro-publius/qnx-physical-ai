@@ -1,0 +1,977 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+# ---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+HUB-SERIAL-ONLY-v1
+---> Starting misc
+
+HUB-178b75f8c49e5fd0aa20b87140adbb62-BEGIN
+QNX
+8.0.0
+x86_64
+HUB-MATRIX-SRC-81ae92a5ac4f5d2e82885d8316bcf0e49818df3949d4afd32b0fb65fe9a8b41a
+HUB-MATRIX-ELF-88c7b7cf6128c637d0e04296bc1e86044eccc333bda06c77af0db12235938fba
+MATRIX 1 2 5 63 500
+RUN 1 1 1 clock
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":11744}]}
+DONE 217105 0
+RUN 1 2 2 mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":103999}]}
+DONE 221201 0
+RUN 1 3 3 clock,mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":11532},{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":380,"max_ns":30837}]}
+DONE 225297 0
+RUN 1 4 4 pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":107168,"p99_ns":293708,"max_ns":860339}]}
+DONE 229393 0
+RUN 1 5 5 clock,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":10940},{"id":"pipe","status":"pass","p50_ns":106196,"p99_ns":254000,"max_ns":410717}]}
+DONE 233489 0
+RUN 1 6 6 mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":380,"max_ns":99311},{"id":"pipe","status":"pass","p50_ns":105435,"p99_ns":243060,"max_ns":581966}]}
+DONE 237585 0
+RUN 1 7 7 clock,mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":10223},{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":381,"max_ns":63954},{"id":"pipe","status":"pass","p50_ns":105351,"p99_ns":243693,"max_ns":361886}]}
+DONE 241681 0
+RUN 1 8 8 shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":104337}]}
+DONE 245777 0
+RUN 1 9 9 clock,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":253,"p99_ns":255,"max_ns":10476},{"id":"shm","status":"pass","p50_ns":253,"p99_ns":255,"max_ns":13644}]}
+DONE 249873 0
+RUN 1 10 10 mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":98465},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":20065}]}
+DONE 253969 0
+RUN 1 11 11 clock,mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":9884},{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":33624},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":13813}]}
+DONE 258065 0
+RUN 1 12 12 pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105816,"p99_ns":294721,"max_ns":1263537},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":16685}]}
+DONE 262161 0
+RUN 1 13 13 clock,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":10307},{"id":"pipe","status":"pass","p50_ns":106238,"p99_ns":359816,"max_ns":618336},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":295,"max_ns":15165}]}
+DONE 266257 0
+RUN 1 14 14 mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":95847},{"id":"pipe","status":"pass","p50_ns":102353,"p99_ns":301944,"max_ns":709578},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":16473}]}
+DONE 270353 0
+RUN 1 15 15 clock,mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":17530},{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":31090},{"id":"pipe","status":"pass","p50_ns":104379,"p99_ns":245134,"max_ns":315167},{"id":"shm","status":"pass","p50_ns":295,"p99_ns":337,"max_ns":44286}]}
+DONE 274449 0
+RUN 1 16 16 ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":16659,"p99_ns":49348,"max_ns":364326}]}
+DONE 278545 0
+RUN 1 17 17 clock,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":9996},{"id":"ipc","status":"pass","p50_ns":16913,"p99_ns":68243,"max_ns":227504}]}
+DONE 282641 0
+RUN 1 18 18 mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":339,"max_ns":107172},{"id":"ipc","status":"pass","p50_ns":16702,"p99_ns":63518,"max_ns":147874}]}
+DONE 286737 0
+RUN 1 19 19 clock,mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10292},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":339,"max_ns":32476},{"id":"ipc","status":"pass","p50_ns":16787,"p99_ns":44540,"max_ns":192160}]}
+DONE 290833 0
+RUN 1 20 20 pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105949,"p99_ns":238933,"max_ns":549232},{"id":"ipc","status":"pass","p50_ns":16913,"p99_ns":69297,"max_ns":295114}]}
+DONE 294929 0
+RUN 1 21 21 clock,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10417},{"id":"pipe","status":"pass","p50_ns":104936,"p99_ns":238133,"max_ns":361332},{"id":"ipc","status":"pass","p50_ns":16912,"p99_ns":67061,"max_ns":215863}]}
+DONE 299025 0
+RUN 1 22 22 mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":101858},{"id":"pipe","status":"pass","p50_ns":104557,"p99_ns":599802,"max_ns":1720450},{"id":"ipc","status":"pass","p50_ns":16660,"p99_ns":112276,"max_ns":235307}]}
+DONE 303121 0
+RUN 1 23 23 clock,mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10460},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":464,"max_ns":52342},{"id":"pipe","status":"pass","p50_ns":102660,"p99_ns":430292,"max_ns":572007},{"id":"ipc","status":"pass","p50_ns":16744,"p99_ns":115016,"max_ns":412239}]}
+DONE 307217 0
+RUN 1 24 24 shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":99876},{"id":"ipc","status":"pass","p50_ns":19866,"p99_ns":186298,"max_ns":238722}]}
+DONE 311313 0
+RUN 1 25 25 clock,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":295,"max_ns":255846},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":14593},{"id":"ipc","status":"pass","p50_ns":17420,"p99_ns":50318,"max_ns":233788}]}
+DONE 315409 0
+RUN 1 26 26 mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":339,"max_ns":108690},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":13369},{"id":"ipc","status":"pass","p50_ns":17335,"p99_ns":94181,"max_ns":740421}]}
+DONE 319505 0
+RUN 1 27 27 clock,mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":9362},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":339,"max_ns":29734},{"id":"shm","status":"pass","p50_ns":295,"p99_ns":296,"max_ns":21215},{"id":"ipc","status":"pass","p50_ns":17292,"p99_ns":61790,"max_ns":200595}]}
+DONE 323601 0
+RUN 1 28 28 pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105443,"p99_ns":299964,"max_ns":611991},{"id":"shm","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":16364},{"id":"ipc","status":"pass","p50_ns":16323,"p99_ns":53565,"max_ns":336532}]}
+DONE 327697 0
+RUN 1 29 29 clock,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":11852},{"id":"pipe","status":"pass","p50_ns":107215,"p99_ns":296674,"max_ns":371329},{"id":"shm","status":"pass","p50_ns":252,"p99_ns":254,"max_ns":15732},{"id":"ipc","status":"pass","p50_ns":16913,"p99_ns":54325,"max_ns":178241}]}
+DONE 331793 0
+RUN 1 30 30 mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":96036},{"id":"pipe","status":"pass","p50_ns":105569,"p99_ns":256647,"max_ns":364031},{"id":"shm","status":"pass","p50_ns":295,"p99_ns":337,"max_ns":16090},{"id":"ipc","status":"pass","p50_ns":16934,"p99_ns":51724,"max_ns":174506}]}
+DONE 335889 0
+RUN 1 31 31 clock,mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":14531},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":380,"max_ns":60022},{"id":"pipe","status":"pass","p50_ns":104627,"p99_ns":243373,"max_ns":767228},{"id":"shm","status":"pass","p50_ns":252,"p99_ns":296,"max_ns":17142},{"id":"ipc","status":"pass","p50_ns":16848,"p99_ns":65835,"max_ns":387004}]}
+DONE 339985 0
+RUN 1 32 32 pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pulse","status":"pass","p50_ns":5012,"p99_ns":14826,"max_ns":213215}]}
+DONE 344081 0
+RUN 1 33 33 clock,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10403},{"id":"pulse","status":"pass","p50_ns":5012,"p99_ns":10235,"max_ns":113895}]}
+DONE 348177 0
+RUN 1 34 34 mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":100204},{"id":"pulse","status":"pass","p50_ns":4971,"p99_ns":6485,"max_ns":99615}]}
+DONE 352273 0
+RUN 1 35 35 clock,mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10025},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":32139},{"id":"pulse","status":"pass","p50_ns":4971,"p99_ns":17355,"max_ns":96498}]}
+DONE 356369 0
+RUN 1 36 36 pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105976,"p99_ns":238445,"max_ns":349307},{"id":"pulse","status":"pass","p50_ns":5055,"p99_ns":9646,"max_ns":93172}]}
+DONE 360465 0
+RUN 1 37 37 clock,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":295,"max_ns":10908},{"id":"pipe","status":"pass","p50_ns":105428,"p99_ns":315274,"max_ns":682145},{"id":"pulse","status":"pass","p50_ns":4970,"p99_ns":15626,"max_ns":109262}]}
+DONE 364561 0
+RUN 1 38 38 mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":92791},{"id":"pipe","status":"pass","p50_ns":102564,"p99_ns":313462,"max_ns":476132},{"id":"pulse","status":"pass","p50_ns":4928,"p99_ns":10025,"max_ns":122782}]}
+DONE 368657 0
+RUN 1 39 39 clock,mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":9983},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":29190},{"id":"pipe","status":"pass","p50_ns":105639,"p99_ns":359037,"max_ns":725991},{"id":"pulse","status":"pass","p50_ns":5097,"p99_ns":14489,"max_ns":136387}]}
+DONE 372753 0
+RUN 1 40 40 shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":86179},{"id":"pulse","status":"pass","p50_ns":5054,"p99_ns":12341,"max_ns":152814}]}
+DONE 376849 0
+RUN 1 41 41 clock,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":295,"max_ns":13899},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":14910},{"id":"pulse","status":"pass","p50_ns":5097,"p99_ns":7708,"max_ns":98731}]}
+DONE 380945 0
+RUN 1 42 42 mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":117854},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":14195},{"id":"pulse","status":"pass","p50_ns":5055,"p99_ns":73459,"max_ns":130448}]}
+DONE 385041 0
+RUN 1 43 43 clock,mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10572},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":31001},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":14279},{"id":"pulse","status":"pass","p50_ns":5012,"p99_ns":5559,"max_ns":98690}]}
+DONE 389137 0
+RUN 1 44 44 pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105932,"p99_ns":229767,"max_ns":524317},{"id":"shm","status":"pass","p50_ns":252,"p99_ns":254,"max_ns":16259},{"id":"pulse","status":"pass","p50_ns":5139,"p99_ns":34497,"max_ns":130701}]}
+DONE 393233 0
+RUN 1 45 45 clock,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10404},{"id":"pipe","status":"pass","p50_ns":105133,"p99_ns":207612,"max_ns":261906},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":17902},{"id":"pulse","status":"pass","p50_ns":5097,"p99_ns":11668,"max_ns":91064}]}
+DONE 397329 0
+RUN 1 46 46 mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":338,"max_ns":96162},{"id":"pipe","status":"pass","p50_ns":105470,"p99_ns":230653,"max_ns":317380},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":15879},{"id":"pulse","status":"pass","p50_ns":4971,"p99_ns":11878,"max_ns":103237}]}
+DONE 401425 0
+RUN 1 47 47 clock,mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":11795},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":32727},{"id":"pipe","status":"pass","p50_ns":108754,"p99_ns":459880,"max_ns":3528509},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":254,"max_ns":19563},{"id":"pulse","status":"pass","p50_ns":5259,"p99_ns":29829,"max_ns":326851}]}
+DONE 405521 0
+RUN 1 48 48 ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":16828,"p99_ns":84690,"max_ns":217003},{"id":"pulse","status":"pass","p50_ns":5049,"p99_ns":24738,"max_ns":168832}]}
+DONE 409617 0
+RUN 1 49 49 clock,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10055},{"id":"ipc","status":"pass","p50_ns":16913,"p99_ns":83258,"max_ns":215993},{"id":"pulse","status":"pass","p50_ns":5216,"p99_ns":16871,"max_ns":124994}]}
+DONE 413713 0
+RUN 1 50 50 mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":505,"p99_ns":589,"max_ns":114055},{"id":"ipc","status":"pass","p50_ns":17122,"p99_ns":86288,"max_ns":180443},{"id":"pulse","status":"pass","p50_ns":5217,"p99_ns":9592,"max_ns":90326}]}
+DONE 417809 0
+RUN 1 51 51 clock,mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":252,"p99_ns":254,"max_ns":10855},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":378,"max_ns":39884},{"id":"ipc","status":"pass","p50_ns":17544,"p99_ns":82966,"max_ns":234126},{"id":"pulse","status":"pass","p50_ns":5049,"p99_ns":42407,"max_ns":91462}]}
+DONE 421905 0
+RUN 1 52 52 pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":107954,"p99_ns":420963,"max_ns":1263482},{"id":"ipc","status":"pass","p50_ns":16828,"p99_ns":64369,"max_ns":200384},{"id":"pulse","status":"pass","p50_ns":5007,"p99_ns":12117,"max_ns":96932}]}
+DONE 426001 0
+RUN 1 53 53 clock,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":9759},{"id":"pipe","status":"pass","p50_ns":104336,"p99_ns":229709,"max_ns":266857},{"id":"ipc","status":"pass","p50_ns":16998,"p99_ns":52251,"max_ns":207705},{"id":"pulse","status":"pass","p50_ns":5048,"p99_ns":16324,"max_ns":111026}]}
+DONE 430097 0
+RUN 1 54 54 mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":97942},{"id":"pipe","status":"pass","p50_ns":104042,"p99_ns":234337,"max_ns":637799},{"id":"ipc","status":"pass","p50_ns":16577,"p99_ns":115107,"max_ns":259915},{"id":"pulse","status":"pass","p50_ns":4964,"p99_ns":12116,"max_ns":89107}]}
+DONE 434193 0
+RUN 1 55 55 clock,mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":9970},{"id":"mutex","status":"pass","p50_ns":337,"p99_ns":420,"max_ns":29745},{"id":"pipe","status":"pass","p50_ns":103874,"p99_ns":758964,"max_ns":2974768},{"id":"ipc","status":"pass","p50_ns":23854,"p99_ns":412844,"max_ns":671204},{"id":"pulse","status":"pass","p50_ns":5384,"p99_ns":75981,"max_ns":223734}]}
+DONE 438289 0
+RUN 1 56 56 shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":252,"p99_ns":295,"max_ns":154528},{"id":"ipc","status":"pass","p50_ns":17208,"p99_ns":90199,"max_ns":211112},{"id":"pulse","status":"pass","p50_ns":5217,"p99_ns":91715,"max_ns":226510}]}
+DONE 442385 0
+RUN 1 57 57 clock,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":296,"max_ns":10770},{"id":"shm","status":"pass","p50_ns":252,"p99_ns":294,"max_ns":19353},{"id":"ipc","status":"pass","p50_ns":16955,"p99_ns":132313,"max_ns":236607},{"id":"pulse","status":"pass","p50_ns":5300,"p99_ns":29071,"max_ns":105094}]}
+DONE 446481 0
+RUN 1 58 58 mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":378,"p99_ns":421,"max_ns":96048},{"id":"shm","status":"pass","p50_ns":294,"p99_ns":336,"max_ns":14641},{"id":"ipc","status":"pass","p50_ns":17543,"p99_ns":97059,"max_ns":393071},{"id":"pulse","status":"pass","p50_ns":5344,"p99_ns":13547,"max_ns":102696}]}
+DONE 450577 0
+RUN 1 59 59 clock,mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":252,"p99_ns":294,"max_ns":28650},{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":43207},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":19690},{"id":"ipc","status":"pass","p50_ns":17123,"p99_ns":88012,"max_ns":216582},{"id":"pulse","status":"pass","p50_ns":5175,"p99_ns":39505,"max_ns":219611}]}
+DONE 454673 0
+RUN 1 60 60 pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":110479,"p99_ns":458029,"max_ns":3922253},{"id":"shm","status":"pass","p50_ns":547,"p99_ns":632,"max_ns":18680},{"id":"ipc","status":"pass","p50_ns":18090,"p99_ns":110269,"max_ns":209556},{"id":"pulse","status":"pass","p50_ns":5511,"p99_ns":11402,"max_ns":92135}]}
+DONE 458769 0
+RUN 1 61 61 clock,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":294,"max_ns":10223},{"id":"pipe","status":"pass","p50_ns":107659,"p99_ns":278519,"max_ns":843458},{"id":"shm","status":"pass","p50_ns":252,"p99_ns":337,"max_ns":19627},{"id":"ipc","status":"pass","p50_ns":20383,"p99_ns":135539,"max_ns":273560},{"id":"pulse","status":"pass","p50_ns":5296,"p99_ns":17736,"max_ns":123351}]}
+DONE 462865 0
+RUN 1 62 62 mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":109188},{"id":"pipe","status":"pass","p50_ns":105952,"p99_ns":342108,"max_ns":1141560},{"id":"shm","status":"pass","p50_ns":252,"p99_ns":294,"max_ns":28832},{"id":"ipc","status":"pass","p50_ns":22317,"p99_ns":193413,"max_ns":329624},{"id":"pulse","status":"pass","p50_ns":5212,"p99_ns":40305,"max_ns":120452}]}
+DONE 466961 0
+RUN 1 63 63 clock,mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":252,"p99_ns":420,"max_ns":14584},{"id":"mutex","status":"pass","p50_ns":336,"p99_ns":337,"max_ns":44801},{"id":"pipe","status":"pass","p50_ns":105617,"p99_ns":510430,"max_ns":723931},{"id":"shm","status":"pass","p50_ns":336,"p99_ns":420,"max_ns":162228},{"id":"ipc","status":"pass","p50_ns":19668,"p99_ns":79980,"max_ns":211233},{"id":"pulse","status":"pass","p50_ns":5170,"p99_ns":57789,"max_ns":311217}]}
+DONE 471057 0
+RUN 2 1 14 mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":336,"p99_ns":673,"max_ns":198162},{"id":"pipe","status":"pass","p50_ns":106162,"p99_ns":383043,"max_ns":519926},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":294,"max_ns":16517}]}
+DONE 475153 0
+RUN 2 2 24 shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":211,"p99_ns":294,"max_ns":86073},{"id":"ipc","status":"pass","p50_ns":17106,"p99_ns":127303,"max_ns":278181}]}
+DONE 479249 0
+RUN 2 3 34 mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":379,"max_ns":109483},{"id":"pulse","status":"pass","p50_ns":5168,"p99_ns":52367,"max_ns":206988}]}
+DONE 483345 0
+RUN 2 4 44 pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":104103,"p99_ns":251453,"max_ns":570990},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":294,"max_ns":130832},{"id":"pulse","status":"pass","p50_ns":5002,"p99_ns":9120,"max_ns":97168}]}
+DONE 487441 0
+RUN 2 5 54 mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":378,"max_ns":96917},{"id":"pipe","status":"pass","p50_ns":106205,"p99_ns":16927424,"max_ns":215338716},{"id":"ipc","status":"pass","p50_ns":23766,"p99_ns":700897,"max_ns":18743491},{"id":"pulse","status":"pass","p50_ns":5165,"p99_ns":30107,"max_ns":168002}]}
+DONE 491537 0
+RUN 2 6 1 clock
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":251,"p99_ns":294,"max_ns":11296}]}
+DONE 495633 0
+RUN 2 7 11 clock,mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":11379},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":377,"max_ns":31241},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":336,"max_ns":14235}]}
+DONE 499729 0
+RUN 2 8 21 clock,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":13311},{"id":"pipe","status":"pass","p50_ns":104766,"p99_ns":268987,"max_ns":897788},{"id":"ipc","status":"pass","p50_ns":16628,"p99_ns":116438,"max_ns":326305}]}
+DONE 503825 0
+RUN 2 9 31 clock,mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":10162},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":378,"max_ns":37622},{"id":"pipe","status":"pass","p50_ns":105983,"p99_ns":514797,"max_ns":863692},{"id":"shm","status":"pass","p50_ns":252,"p99_ns":253,"max_ns":20953},{"id":"ipc","status":"pass","p50_ns":16754,"p99_ns":66386,"max_ns":358300}]}
+DONE 507921 0
+RUN 2 10 41 clock,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":9784},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":294,"max_ns":82846},{"id":"pulse","status":"pass","p50_ns":4956,"p99_ns":5962,"max_ns":102918}]}
+DONE 512017 0
+RUN 2 11 51 clock,mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":10078},{"id":"mutex","status":"pass","p50_ns":335,"p99_ns":378,"max_ns":38001},{"id":"ipc","status":"pass","p50_ns":17510,"p99_ns":87928,"max_ns":198234},{"id":"pulse","status":"pass","p50_ns":4955,"p99_ns":5627,"max_ns":99474}]}
+DONE 516113 0
+RUN 2 12 61 clock,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":253,"max_ns":10455},{"id":"pipe","status":"pass","p50_ns":105017,"p99_ns":270541,"max_ns":567578},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":253,"max_ns":17132},{"id":"ipc","status":"pass","p50_ns":22255,"p99_ns":59751,"max_ns":189584},{"id":"pulse","status":"pass","p50_ns":5165,"p99_ns":24690,"max_ns":94603}]}
+DONE 520209 0
+RUN 2 13 8 shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":251,"p99_ns":293,"max_ns":85114}]}
+DONE 524305 0
+RUN 2 14 18 mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":114674},{"id":"ipc","status":"pass","p50_ns":17089,"p99_ns":56687,"max_ns":245684}]}
+DONE 528401 0
+RUN 2 15 28 pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105479,"p99_ns":275118,"max_ns":547087},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":78185},{"id":"ipc","status":"pass","p50_ns":16711,"p99_ns":65210,"max_ns":184378}]}
+DONE 532497 0
+RUN 2 16 38 mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":95704},{"id":"pipe","status":"pass","p50_ns":103926,"p99_ns":235084,"max_ns":411008},{"id":"pulse","status":"pass","p50_ns":4951,"p99_ns":10154,"max_ns":98514}]}
+DONE 536593 0
+RUN 2 17 48 ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":16530,"p99_ns":54082,"max_ns":353192},{"id":"pulse","status":"pass","p50_ns":4994,"p99_ns":13510,"max_ns":118821}]}
+DONE 540689 0
+RUN 2 18 58 mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":377,"p99_ns":419,"max_ns":107536},{"id":"shm","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":14224},{"id":"ipc","status":"pass","p50_ns":16574,"p99_ns":74600,"max_ns":194596},{"id":"pulse","status":"pass","p50_ns":5203,"p99_ns":19426,"max_ns":88780}]}
+DONE 544785 0
+RUN 2 19 5 clock,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":293,"max_ns":10280},{"id":"pipe","status":"pass","p50_ns":103089,"p99_ns":208316,"max_ns":262357}]}
+DONE 548881 0
+RUN 2 20 15 clock,mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":44097},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":337,"max_ns":30126},{"id":"pipe","status":"pass","p50_ns":103717,"p99_ns":226777,"max_ns":349710},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":1049,"max_ns":44726}]}
+DONE 552977 0
+RUN 2 21 25 clock,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":294,"max_ns":11371},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":293,"max_ns":20475},{"id":"ipc","status":"pass","p50_ns":16740,"p99_ns":103633,"max_ns":380255}]}
+DONE 557073 0
+RUN 2 22 35 clock,mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":11665},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":420,"max_ns":34783},{"id":"pulse","status":"pass","p50_ns":4950,"p99_ns":5413,"max_ns":118612}]}
+DONE 561169 0
+RUN 2 23 45 clock,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":295,"max_ns":10406},{"id":"pipe","status":"pass","p50_ns":104262,"p99_ns":208904,"max_ns":501552},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":15356},{"id":"pulse","status":"pass","p50_ns":4910,"p99_ns":12042,"max_ns":217042}]}
+DONE 565265 0
+RUN 2 24 55 clock,mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":27020},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":377,"max_ns":31509},{"id":"pipe","status":"pass","p50_ns":104892,"p99_ns":279810,"max_ns":447008},{"id":"ipc","status":"pass","p50_ns":16573,"p99_ns":73216,"max_ns":179785},{"id":"pulse","status":"pass","p50_ns":4910,"p99_ns":19468,"max_ns":358857}]}
+DONE 569361 0
+RUN 2 25 2 mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":337,"max_ns":120122}]}
+DONE 573457 0
+RUN 2 26 12 pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105060,"p99_ns":248301,"max_ns":372660},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":15315}]}
+DONE 577553 0
+RUN 2 27 22 mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":295,"p99_ns":461,"max_ns":146722},{"id":"pipe","status":"pass","p50_ns":103969,"p99_ns":230973,"max_ns":406184},{"id":"ipc","status":"pass","p50_ns":16657,"p99_ns":60879,"max_ns":339599}]}
+DONE 581649 0
+RUN 2 28 32 pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pulse","status":"pass","p50_ns":4993,"p99_ns":10993,"max_ns":184694}]}
+DONE 585745 0
+RUN 2 29 42 mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":335,"p99_ns":337,"max_ns":107283},{"id":"shm","status":"pass","p50_ns":252,"p99_ns":546,"max_ns":113199},{"id":"pulse","status":"pass","p50_ns":4993,"p99_ns":54795,"max_ns":320551}]}
+DONE 589841 0
+RUN 2 30 52 pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":103927,"p99_ns":229253,"max_ns":361919},{"id":"ipc","status":"pass","p50_ns":17161,"p99_ns":62348,"max_ns":179575},{"id":"pulse","status":"pass","p50_ns":4950,"p99_ns":11455,"max_ns":134388}]}
+DONE 593937 0
+RUN 2 31 62 mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":99731},{"id":"pipe","status":"pass","p50_ns":104011,"p99_ns":219729,"max_ns":317362},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":294,"max_ns":17694},{"id":"ipc","status":"pass","p50_ns":16603,"p99_ns":59663,"max_ns":280875},{"id":"pulse","status":"pass","p50_ns":4947,"p99_ns":18113,"max_ns":174420}]}
+DONE 598033 0
+RUN 2 32 9 clock,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":10063},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":253,"max_ns":15472}]}
+DONE 602129 0
+RUN 2 33 19 clock,mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":10649},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":32158},{"id":"ipc","status":"pass","p50_ns":16771,"p99_ns":65407,"max_ns":193623}]}
+DONE 606225 0
+RUN 2 34 29 clock,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":10063},{"id":"pipe","status":"pass","p50_ns":102807,"p99_ns":257898,"max_ns":317058},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":23312},{"id":"ipc","status":"pass","p50_ns":16226,"p99_ns":41760,"max_ns":190311}]}
+DONE 610321 0
+RUN 2 35 39 clock,mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":10146},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":29768},{"id":"pipe","status":"pass","p50_ns":103981,"p99_ns":235843,"max_ns":758767},{"id":"pulse","status":"pass","p50_ns":5200,"p99_ns":25282,"max_ns":104569}]}
+DONE 614417 0
+RUN 2 36 49 clock,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":47126},{"id":"ipc","status":"pass","p50_ns":17485,"p99_ns":122681,"max_ns":265235},{"id":"pulse","status":"pass","p50_ns":4907,"p99_ns":14255,"max_ns":88720}]}
+DONE 618513 0
+RUN 2 37 59 clock,mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":11572},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":29014},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":13627},{"id":"ipc","status":"pass","p50_ns":16562,"p99_ns":70523,"max_ns":181297},{"id":"pulse","status":"pass","p50_ns":4947,"p99_ns":11530,"max_ns":141883}]}
+DONE 622609 0
+RUN 2 38 6 mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":103561},{"id":"pipe","status":"pass","p50_ns":102430,"p99_ns":247333,"max_ns":316680}]}
+DONE 626705 0
+RUN 2 39 16 ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":16267,"p99_ns":54590,"max_ns":217730}]}
+DONE 630801 0
+RUN 2 40 26 mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":93038},{"id":"shm","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":20922},{"id":"ipc","status":"pass","p50_ns":16394,"p99_ns":63269,"max_ns":247291}]}
+DONE 634897 0
+RUN 2 41 36 pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":104443,"p99_ns":225613,"max_ns":326827},{"id":"pulse","status":"pass","p50_ns":4947,"p99_ns":11488,"max_ns":90313}]}
+DONE 638993 0
+RUN 2 42 46 mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":377,"p99_ns":419,"max_ns":100500},{"id":"pipe","status":"pass","p50_ns":101843,"p99_ns":218612,"max_ns":299827},{"id":"shm","status":"pass","p50_ns":293,"p99_ns":295,"max_ns":19119},{"id":"pulse","status":"pass","p50_ns":5283,"p99_ns":39329,"max_ns":122094}]}
+DONE 643089 0
+RUN 2 43 56 shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":77902},{"id":"ipc","status":"pass","p50_ns":16562,"p99_ns":90354,"max_ns":191191},{"id":"pulse","status":"pass","p50_ns":4988,"p99_ns":10188,"max_ns":99201}]}
+DONE 647185 0
+RUN 2 44 3 clock,mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":9768},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":336,"max_ns":30608}]}
+DONE 651281 0
+RUN 2 45 13 clock,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":15556},{"id":"pipe","status":"pass","p50_ns":103059,"p99_ns":225236,"max_ns":545858},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":253,"max_ns":15346}]}
+DONE 655377 0
+RUN 2 46 23 clock,mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":251,"p99_ns":293,"max_ns":61215},{"id":"mutex","status":"pass","p50_ns":335,"p99_ns":377,"max_ns":37945},{"id":"pipe","status":"pass","p50_ns":103645,"p99_ns":208550,"max_ns":459571},{"id":"ipc","status":"pass","p50_ns":17736,"p99_ns":96308,"max_ns":242050}]}
+DONE 659473 0
+RUN 2 47 33 clock,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":9769},{"id":"pulse","status":"pass","p50_ns":4947,"p99_ns":11699,"max_ns":98405}]}
+DONE 663569 0
+RUN 2 48 43 clock,mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":251,"p99_ns":253,"max_ns":11027},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":337,"max_ns":38154},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":13542},{"id":"pulse","status":"pass","p50_ns":4948,"p99_ns":5995,"max_ns":102094}]}
+DONE 667665 0
+RUN 2 49 53 clock,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":10104},{"id":"pipe","status":"pass","p50_ns":103331,"p99_ns":221547,"max_ns":426909},{"id":"ipc","status":"pass","p50_ns":16467,"p99_ns":73120,"max_ns":199665},{"id":"pulse","status":"pass","p50_ns":5195,"p99_ns":16719,"max_ns":87869}]}
+DONE 671761 0
+RUN 2 50 63 clock,mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":10476},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":30505},{"id":"pipe","status":"pass","p50_ns":102996,"p99_ns":229583,"max_ns":277311},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":293,"max_ns":16049},{"id":"ipc","status":"pass","p50_ns":16509,"p99_ns":57658,"max_ns":277981},{"id":"pulse","status":"pass","p50_ns":4903,"p99_ns":17096,"max_ns":186214}]}
+DONE 675857 0
+RUN 2 51 10 mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":336,"max_ns":96208},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":294,"max_ns":90886}]}
+DONE 679953 0
+RUN 2 52 20 pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":103038,"p99_ns":212571,"max_ns":378337},{"id":"ipc","status":"pass","p50_ns":16551,"p99_ns":88959,"max_ns":252630}]}
+DONE 684049 0
+RUN 2 53 30 mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":377,"max_ns":103205},{"id":"pipe","status":"pass","p50_ns":104505,"p99_ns":215463,"max_ns":282506},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":335,"max_ns":20323},{"id":"ipc","status":"pass","p50_ns":16593,"p99_ns":75759,"max_ns":194175}]}
+DONE 688145 0
+RUN 2 54 40 shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":251,"p99_ns":294,"max_ns":108736},{"id":"pulse","status":"pass","p50_ns":5071,"p99_ns":16425,"max_ns":245841}]}
+DONE 692241 0
+RUN 2 55 50 mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":377,"max_ns":116447},{"id":"ipc","status":"pass","p50_ns":22669,"p99_ns":88372,"max_ns":250451},{"id":"pulse","status":"pass","p50_ns":5028,"p99_ns":7919,"max_ns":107732}]}
+DONE 696337 0
+RUN 2 56 60 pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":104086,"p99_ns":214540,"max_ns":322062},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":19233},{"id":"ipc","status":"pass","p50_ns":16677,"p99_ns":89253,"max_ns":219484},{"id":"pulse","status":"pass","p50_ns":4985,"p99_ns":11397,"max_ns":110162}]}
+DONE 700433 0
+RUN 2 57 7 clock,mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":251,"p99_ns":293,"max_ns":50995},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":419,"max_ns":38215},{"id":"pipe","status":"pass","p50_ns":103708,"p99_ns":212362,"max_ns":295412}]}
+DONE 704529 0
+RUN 2 58 17 clock,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":293,"max_ns":10391},{"id":"ipc","status":"pass","p50_ns":16719,"p99_ns":51037,"max_ns":169369}]}
+DONE 708625 0
+RUN 2 59 27 clock,mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":9764},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":377,"max_ns":35491},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":293,"max_ns":14289},{"id":"ipc","status":"pass","p50_ns":16803,"p99_ns":78652,"max_ns":185712}]}
+DONE 712721 0
+RUN 2 60 37 clock,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":293,"max_ns":129814},{"id":"pipe","status":"pass","p50_ns":103709,"p99_ns":202808,"max_ns":327132},{"id":"pulse","status":"pass","p50_ns":4904,"p99_ns":10099,"max_ns":144605}]}
+DONE 716817 0
+RUN 2 61 47 clock,mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":20993},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":40059},{"id":"pipe","status":"pass","p50_ns":102535,"p99_ns":214959,"max_ns":275424},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":17850},{"id":"pulse","status":"pass","p50_ns":4945,"p99_ns":33647,"max_ns":89756}]}
+DONE 720913 0
+RUN 2 62 57 clock,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":253,"max_ns":10099},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":253,"max_ns":69056},{"id":"ipc","status":"pass","p50_ns":17264,"p99_ns":101236,"max_ns":191871},{"id":"pulse","status":"pass","p50_ns":5111,"p99_ns":9176,"max_ns":103833}]}
+DONE 725009 0
+RUN 2 63 4 pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105175,"p99_ns":224052,"max_ns":331951}]}
+DONE 729105 0
+RUN 3 1 27 clock,mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":15579},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":31745},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":292,"max_ns":13778},{"id":"ipc","status":"pass","p50_ns":16710,"p99_ns":61187,"max_ns":184818}]}
+DONE 733201 0
+RUN 3 2 44 pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":106082,"p99_ns":267573,"max_ns":493810},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":293,"max_ns":28144},{"id":"pulse","status":"pass","p50_ns":5151,"p99_ns":43723,"max_ns":202701}]}
+DONE 737297 0
+RUN 3 3 61 clock,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":252,"max_ns":11266},{"id":"pipe","status":"pass","p50_ns":106626,"p99_ns":227828,"max_ns":369803},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":15286},{"id":"ipc","status":"pass","p50_ns":16920,"p99_ns":59930,"max_ns":206135},{"id":"pulse","status":"pass","p50_ns":5109,"p99_ns":18177,"max_ns":109894}]}
+DONE 741393 0
+RUN 3 4 15 clock,mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":11517},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":31955},{"id":"pipe","status":"pass","p50_ns":105580,"p99_ns":221630,"max_ns":315902},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":37441}]}
+DONE 745489 0
+RUN 3 5 32 pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pulse","status":"pass","p50_ns":5192,"p99_ns":15076,"max_ns":170243}]}
+DONE 749585 0
+RUN 3 6 49 clock,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":12103},{"id":"ipc","status":"pass","p50_ns":16627,"p99_ns":105747,"max_ns":262589},{"id":"pulse","status":"pass","p50_ns":5025,"p99_ns":14994,"max_ns":108846}]}
+DONE 753681 0
+RUN 3 7 3 clock,mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":10344},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":377,"max_ns":30739}]}
+DONE 757777 0
+RUN 3 8 20 pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":102230,"p99_ns":350203,"max_ns":768671},{"id":"ipc","status":"pass","p50_ns":16711,"p99_ns":139211,"max_ns":294586}]}
+DONE 761873 0
+RUN 3 9 37 clock,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":251,"p99_ns":253,"max_ns":13945},{"id":"pipe","status":"pass","p50_ns":105329,"p99_ns":432832,"max_ns":773906},{"id":"pulse","status":"pass","p50_ns":5235,"p99_ns":27600,"max_ns":225441}]}
+DONE 765969 0
+RUN 3 10 54 mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":106752},{"id":"pipe","status":"pass","p50_ns":107046,"p99_ns":243198,"max_ns":508175},{"id":"ipc","status":"pass","p50_ns":17632,"p99_ns":108972,"max_ns":226446},{"id":"pulse","status":"pass","p50_ns":4984,"p99_ns":11978,"max_ns":141472}]}
+DONE 770065 0
+RUN 3 11 8 shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":211,"p99_ns":293,"max_ns":83677}]}
+DONE 774161 0
+RUN 3 12 25 clock,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":251,"p99_ns":335,"max_ns":10806},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":253,"max_ns":13863},{"id":"ipc","status":"pass","p50_ns":17003,"p99_ns":112700,"max_ns":387099}]}
+DONE 778257 0
+RUN 3 13 42 mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":334,"p99_ns":2974,"max_ns":682564},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":21861},{"id":"pulse","status":"pass","p50_ns":5026,"p99_ns":10637,"max_ns":151899}]}
+DONE 782353 0
+RUN 3 14 59 clock,mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":10260},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":45607},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":293,"max_ns":15579},{"id":"ipc","status":"pass","p50_ns":16752,"p99_ns":59344,"max_ns":180755},{"id":"pulse","status":"pass","p50_ns":5151,"p99_ns":32876,"max_ns":99801}]}
+DONE 786449 0
+RUN 3 15 13 clock,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":10512},{"id":"pipe","status":"pass","p50_ns":105957,"p99_ns":246298,"max_ns":313726},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":253,"max_ns":72579}]}
+DONE 790545 0
+RUN 3 16 30 mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":336,"max_ns":112742},{"id":"pipe","status":"pass","p50_ns":105489,"p99_ns":291445,"max_ns":704518},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":293,"max_ns":26875},{"id":"ipc","status":"pass","p50_ns":16787,"p99_ns":193062,"max_ns":2019575}]}
+DONE 794641 0
+RUN 3 17 47 clock,mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":13019},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":35708},{"id":"pipe","status":"pass","p50_ns":104359,"p99_ns":249658,"max_ns":453478},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":14399},{"id":"pulse","status":"pass","p50_ns":4982,"p99_ns":27670,"max_ns":408018}]}
+DONE 798737 0
+RUN 3 18 1 clock
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":250,"p99_ns":252,"max_ns":10130}]}
+DONE 802833 0
+RUN 3 19 18 mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":334,"p99_ns":377,"max_ns":105154},{"id":"ipc","status":"pass","p50_ns":16786,"p99_ns":68107,"max_ns":202230}]}
+DONE 806929 0
+RUN 3 20 35 clock,mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10381},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":30558},{"id":"pulse","status":"pass","p50_ns":5065,"p99_ns":10088,"max_ns":102517}]}
+DONE 811025 0
+RUN 3 21 52 pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105907,"p99_ns":245891,"max_ns":520916},{"id":"ipc","status":"pass","p50_ns":17248,"p99_ns":60322,"max_ns":200889},{"id":"pulse","status":"pass","p50_ns":4981,"p99_ns":5819,"max_ns":110555}]}
+DONE 815121 0
+RUN 3 22 6 mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":377,"max_ns":112815},{"id":"pipe","status":"pass","p50_ns":107707,"p99_ns":429785,"max_ns":4184659}]}
+DONE 819217 0
+RUN 3 23 23 clock,mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":250,"p99_ns":292,"max_ns":17917},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":336,"max_ns":34158},{"id":"pipe","status":"pass","p50_ns":105071,"p99_ns":219434,"max_ns":303533},{"id":"ipc","status":"pass","p50_ns":16452,"p99_ns":43577,"max_ns":221444}]}
+DONE 823313 0
+RUN 3 24 40 shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":80498},{"id":"pulse","status":"pass","p50_ns":4981,"p99_ns":6573,"max_ns":98751}]}
+DONE 827409 0
+RUN 3 25 57 clock,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":10550},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":14024},{"id":"ipc","status":"pass","p50_ns":16828,"p99_ns":70117,"max_ns":182680},{"id":"pulse","status":"pass","p50_ns":5024,"p99_ns":6656,"max_ns":106033}]}
+DONE 831505 0
+RUN 3 26 11 clock,mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":10590},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":377,"max_ns":68902},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":14484}]}
+DONE 835601 0
+RUN 3 27 28 pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":104778,"p99_ns":244593,"max_ns":391440},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":293,"max_ns":21014},{"id":"ipc","status":"pass","p50_ns":17038,"p99_ns":152792,"max_ns":286537}]}
+DONE 839697 0
+RUN 3 28 45 clock,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":250,"p99_ns":252,"max_ns":10926},{"id":"pipe","status":"pass","p50_ns":104694,"p99_ns":219309,"max_ns":438116},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":17917},{"id":"pulse","status":"pass","p50_ns":4981,"p99_ns":11302,"max_ns":119303}]}
+DONE 843793 0
+RUN 3 29 62 mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":116373},{"id":"pipe","status":"pass","p50_ns":106201,"p99_ns":289510,"max_ns":1009557},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":16576},{"id":"ipc","status":"pass","p50_ns":16619,"p99_ns":70745,"max_ns":211188},{"id":"pulse","status":"pass","p50_ns":4981,"p99_ns":11553,"max_ns":168113}]}
+DONE 847889 0
+RUN 3 30 16 ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":16787,"p99_ns":57098,"max_ns":252798}]}
+DONE 851985 0
+RUN 3 31 33 clock,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10256},{"id":"pulse","status":"pass","p50_ns":5149,"p99_ns":6697,"max_ns":96781}]}
+DONE 856081 0
+RUN 3 32 50 mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":105280},{"id":"ipc","status":"pass","p50_ns":16912,"p99_ns":62791,"max_ns":192643},{"id":"pulse","status":"pass","p50_ns":5023,"p99_ns":18078,"max_ns":122987}]}
+DONE 860177 0
+RUN 3 33 4 pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":104860,"p99_ns":345755,"max_ns":1986744}]}
+DONE 864273 0
+RUN 3 34 21 clock,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":61511},{"id":"pipe","status":"pass","p50_ns":104316,"p99_ns":254578,"max_ns":621213},{"id":"ipc","status":"pass","p50_ns":16360,"p99_ns":53518,"max_ns":221354}]}
+DONE 868369 0
+RUN 3 35 38 mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":376,"max_ns":111012},{"id":"pipe","status":"pass","p50_ns":104694,"p99_ns":340441,"max_ns":567319},{"id":"pulse","status":"pass","p50_ns":5105,"p99_ns":35526,"max_ns":282028}]}
+DONE 872465 0
+RUN 3 36 55 clock,mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10084},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":419,"max_ns":48580},{"id":"pipe","status":"pass","p50_ns":105530,"p99_ns":314665,"max_ns":530622},{"id":"ipc","status":"pass","p50_ns":16487,"p99_ns":67829,"max_ns":222776},{"id":"pulse","status":"pass","p50_ns":5022,"p99_ns":26864,"max_ns":213487}]}
+DONE 876561 0
+RUN 3 37 9 clock,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10503},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":1004,"max_ns":35358}]}
+DONE 880657 0
+RUN 3 38 26 mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":98206},{"id":"shm","status":"pass","p50_ns":250,"p99_ns":252,"max_ns":13600},{"id":"ipc","status":"pass","p50_ns":16612,"p99_ns":139215,"max_ns":386344}]}
+DONE 884753 0
+RUN 3 39 43 clock,mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":250,"p99_ns":293,"max_ns":73771},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":42764},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":13933},{"id":"pulse","status":"pass","p50_ns":5064,"p99_ns":16403,"max_ns":107957}]}
+DONE 888849 0
+RUN 3 40 60 pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105321,"p99_ns":262487,"max_ns":417937},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":293,"max_ns":78079},{"id":"ipc","status":"pass","p50_ns":17867,"p99_ns":152856,"max_ns":437101},{"id":"pulse","status":"pass","p50_ns":5064,"p99_ns":11883,"max_ns":151642}]}
+DONE 892945 0
+RUN 3 41 14 mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":336,"max_ns":96116},{"id":"pipe","status":"pass","p50_ns":105154,"p99_ns":235120,"max_ns":366425},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":14561}]}
+DONE 897041 0
+RUN 3 42 31 clock,mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":21925},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":376,"max_ns":31928},{"id":"pipe","status":"pass","p50_ns":104776,"p99_ns":227881,"max_ns":530999},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":16109},{"id":"ipc","status":"pass","p50_ns":17030,"p99_ns":73018,"max_ns":214408}]}
+DONE 901137 0
+RUN 3 43 48 ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":16487,"p99_ns":72474,"max_ns":236459},{"id":"pulse","status":"pass","p50_ns":4896,"p99_ns":9499,"max_ns":92307}]}
+DONE 905233 0
+RUN 3 44 2 mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":135824}]}
+DONE 909329 0
+RUN 3 45 19 clock,mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":30421},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":32304},{"id":"ipc","status":"pass","p50_ns":18955,"p99_ns":106158,"max_ns":196038}]}
+DONE 913425 0
+RUN 3 46 36 pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":103773,"p99_ns":386511,"max_ns":684272},{"id":"pulse","status":"pass","p50_ns":4979,"p99_ns":8745,"max_ns":103982}]}
+DONE 917521 0
+RUN 3 47 53 clock,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":10419},{"id":"pipe","status":"pass","p50_ns":103611,"p99_ns":333753,"max_ns":593890},{"id":"ipc","status":"pass","p50_ns":16606,"p99_ns":54963,"max_ns":190321},{"id":"pulse","status":"pass","p50_ns":4978,"p99_ns":20872,"max_ns":93654}]}
+DONE 921617 0
+RUN 3 48 7 clock,mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":292,"max_ns":11168},{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":376,"max_ns":31580},{"id":"pipe","status":"pass","p50_ns":105115,"p99_ns":278163,"max_ns":529094}]}
+DONE 925713 0
+RUN 3 49 24 shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":250,"p99_ns":293,"max_ns":86084},{"id":"ipc","status":"pass","p50_ns":16941,"p99_ns":76338,"max_ns":188649}]}
+DONE 929809 0
+RUN 3 50 41 clock,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":292,"max_ns":12131},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":460,"max_ns":14724},{"id":"pulse","status":"pass","p50_ns":5020,"p99_ns":11043,"max_ns":106915}]}
+DONE 933905 0
+RUN 3 51 58 mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":97671},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":13553},{"id":"ipc","status":"pass","p50_ns":16941,"p99_ns":132974,"max_ns":456061},{"id":"pulse","status":"pass","p50_ns":5019,"p99_ns":11001,"max_ns":98757}]}
+DONE 938001 0
+RUN 3 52 12 pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105492,"p99_ns":258586,"max_ns":426822},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":15770}]}
+DONE 942097 0
+RUN 3 53 29 clock,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":11043},{"id":"pipe","status":"pass","p50_ns":104824,"p99_ns":261849,"max_ns":443428},{"id":"shm","status":"pass","p50_ns":250,"p99_ns":292,"max_ns":18656},{"id":"ipc","status":"pass","p50_ns":16522,"p99_ns":50990,"max_ns":256578}]}
+DONE 946193 0
+RUN 3 54 46 mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":98256},{"id":"pipe","status":"pass","p50_ns":106077,"p99_ns":327771,"max_ns":629443},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":334,"max_ns":28528},{"id":"pulse","status":"pass","p50_ns":4936,"p99_ns":5438,"max_ns":93697}]}
+DONE 950289 0
+RUN 3 55 63 clock,mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":250,"p99_ns":252,"max_ns":52495},{"id":"mutex","status":"pass","p50_ns":334,"p99_ns":376,"max_ns":41202},{"id":"pipe","status":"pass","p50_ns":103066,"p99_ns":261514,"max_ns":660856},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":293,"max_ns":53834},{"id":"ipc","status":"pass","p50_ns":16438,"p99_ns":99970,"max_ns":186054},{"id":"pulse","status":"pass","p50_ns":4936,"p99_ns":10917,"max_ns":107961}]}
+DONE 954385 0
+RUN 3 56 17 clock,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10583},{"id":"ipc","status":"pass","p50_ns":17233,"p99_ns":95998,"max_ns":253400}]}
+DONE 958481 0
+RUN 3 57 34 mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":459,"max_ns":112897},{"id":"pulse","status":"pass","p50_ns":4936,"p99_ns":13260,"max_ns":103109}]}
+DONE 962577 0
+RUN 3 58 51 clock,mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":293,"max_ns":13846},{"id":"mutex","status":"pass","p50_ns":334,"p99_ns":10792,"max_ns":30201},{"id":"ipc","status":"pass","p50_ns":16647,"p99_ns":59188,"max_ns":214708},{"id":"pulse","status":"pass","p50_ns":4936,"p99_ns":12005,"max_ns":92359}]}
+DONE 966673 0
+RUN 3 59 5 clock,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10499},{"id":"pipe","status":"pass","p50_ns":102899,"p99_ns":295648,"max_ns":737653}]}
+DONE 970769 0
+RUN 3 60 22 mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":376,"max_ns":178944},{"id":"pipe","status":"pass","p50_ns":104196,"p99_ns":294142,"max_ns":907604},{"id":"ipc","status":"pass","p50_ns":16271,"p99_ns":63245,"max_ns":203414}]}
+DONE 974865 0
+RUN 3 61 39 clock,mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":16230},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":460,"max_ns":31581},{"id":"pipe","status":"pass","p50_ns":104791,"p99_ns":334840,"max_ns":761036},{"id":"pulse","status":"pass","p50_ns":5102,"p99_ns":13549,"max_ns":139498}]}
+DONE 978961 0
+RUN 3 62 56 shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":78070},{"id":"ipc","status":"pass","p50_ns":16643,"p99_ns":104122,"max_ns":222628},{"id":"pulse","status":"pass","p50_ns":5018,"p99_ns":12753,"max_ns":153046}]}
+DONE 983057 0
+RUN 3 63 10 mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":334,"p99_ns":377,"max_ns":121432},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":13465}]}
+DONE 987153 0
+RUN 4 1 40 shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":83339},{"id":"pulse","status":"pass","p50_ns":5017,"p99_ns":28728,"max_ns":198751}]}
+DONE 991249 0
+RUN 4 2 3 clock,mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":292,"max_ns":10789},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":31571}]}
+DONE 995345 0
+RUN 4 3 29 clock,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":250,"p99_ns":252,"max_ns":12754},{"id":"pipe","status":"pass","p50_ns":105167,"p99_ns":245041,"max_ns":350291},{"id":"shm","status":"pass","p50_ns":250,"p99_ns":252,"max_ns":18566},{"id":"ipc","status":"pass","p50_ns":17187,"p99_ns":183488,"max_ns":1455320}]}
+DONE 999441 0
+RUN 4 4 55 clock,mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":11249},{"id":"mutex","status":"pass","p50_ns":334,"p99_ns":753,"max_ns":37216},{"id":"pipe","status":"pass","p50_ns":105668,"p99_ns":286773,"max_ns":488452},{"id":"ipc","status":"pass","p50_ns":16559,"p99_ns":66069,"max_ns":195406},{"id":"pulse","status":"pass","p50_ns":4976,"p99_ns":14384,"max_ns":109433}]}
+DONE 1003537 0
+RUN 4 5 18 mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":376,"max_ns":104330},{"id":"ipc","status":"pass","p50_ns":16893,"p99_ns":82670,"max_ns":213638}]}
+DONE 1007633 0
+RUN 4 6 44 pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105083,"p99_ns":311905,"max_ns":564640},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":292,"max_ns":15765},{"id":"pulse","status":"pass","p50_ns":4976,"p99_ns":15472,"max_ns":113865}]}
+DONE 1011729 0
+RUN 4 7 7 clock,mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":9869},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":377,"max_ns":73846},{"id":"pipe","status":"pass","p50_ns":104665,"p99_ns":273435,"max_ns":662364}]}
+DONE 1015825 0
+RUN 4 8 33 clock,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":251,"p99_ns":293,"max_ns":10244},{"id":"pulse","status":"pass","p50_ns":5061,"p99_ns":18441,"max_ns":336660}]}
+DONE 1019921 0
+RUN 4 9 59 clock,mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10034},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":33119},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":13757},{"id":"ipc","status":"pass","p50_ns":16684,"p99_ns":79241,"max_ns":197538},{"id":"pulse","status":"pass","p50_ns":4976,"p99_ns":13340,"max_ns":99313}]}
+DONE 1024017 0
+RUN 4 10 22 mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":102281},{"id":"pipe","status":"pass","p50_ns":105292,"p99_ns":222670,"max_ns":301033},{"id":"ipc","status":"pass","p50_ns":16643,"p99_ns":76650,"max_ns":321272}]}
+DONE 1028113 0
+RUN 4 11 48 ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":18273,"p99_ns":192436,"max_ns":437771},{"id":"pulse","status":"pass","p50_ns":5102,"p99_ns":24337,"max_ns":146941}]}
+DONE 1032209 0
+RUN 4 12 11 clock,mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10413},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":32449},{"id":"shm","status":"pass","p50_ns":250,"p99_ns":252,"max_ns":14635}]}
+DONE 1036305 0
+RUN 4 13 37 clock,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":250,"p99_ns":292,"max_ns":11792},{"id":"pipe","status":"pass","p50_ns":105042,"p99_ns":222043,"max_ns":555984},{"id":"pulse","status":"pass","p50_ns":5310,"p99_ns":20783,"max_ns":102073}]}
+DONE 1040401 0
+RUN 4 14 63 clock,mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":9911},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":36588},{"id":"pipe","status":"pass","p50_ns":105167,"p99_ns":236177,"max_ns":351212},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":17394},{"id":"ipc","status":"pass","p50_ns":16978,"p99_ns":213595,"max_ns":2756044},{"id":"pulse","status":"pass","p50_ns":4934,"p99_ns":19696,"max_ns":126034}]}
+DONE 1044497 0
+RUN 4 15 26 mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":418,"max_ns":101529},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":13674},{"id":"ipc","status":"pass","p50_ns":16388,"p99_ns":103342,"max_ns":187158}]}
+DONE 1048593 0
+RUN 4 16 52 pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":102672,"p99_ns":327120,"max_ns":666532},{"id":"ipc","status":"pass","p50_ns":16597,"p99_ns":78258,"max_ns":215293},{"id":"pulse","status":"pass","p50_ns":4933,"p99_ns":38042,"max_ns":128633}]}
+DONE 1052689 0
+RUN 4 17 15 clock,mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":13795},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":34447},{"id":"pipe","status":"pass","p50_ns":107061,"p99_ns":410897,"max_ns":5445709},{"id":"shm","status":"pass","p50_ns":251,"p99_ns":628,"max_ns":23661}]}
+DONE 1056785 0
+RUN 4 18 41 clock,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":11162},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":15761},{"id":"pulse","status":"pass","p50_ns":5016,"p99_ns":11496,"max_ns":124410}]}
+DONE 1060881 0
+RUN 4 19 4 pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":106141,"p99_ns":273067,"max_ns":372730}]}
+DONE 1064977 0
+RUN 4 20 30 mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":376,"max_ns":104971},{"id":"pipe","status":"pass","p50_ns":106267,"p99_ns":259020,"max_ns":277081},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":14674},{"id":"ipc","status":"pass","p50_ns":16721,"p99_ns":61118,"max_ns":214750}]}
+DONE 1069073 0
+RUN 4 21 56 shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":250,"p99_ns":292,"max_ns":130932},{"id":"ipc","status":"pass","p50_ns":16597,"p99_ns":65717,"max_ns":173196},{"id":"pulse","status":"pass","p50_ns":5017,"p99_ns":5602,"max_ns":92848}]}
+DONE 1073169 0
+RUN 4 22 19 clock,mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10033},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":375,"max_ns":31520},{"id":"ipc","status":"pass","p50_ns":16764,"p99_ns":71067,"max_ns":233855}]}
+DONE 1077265 0
+RUN 4 23 45 clock,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10117},{"id":"pipe","status":"pass","p50_ns":105765,"p99_ns":422184,"max_ns":683462},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":15133},{"id":"pulse","status":"pass","p50_ns":4891,"p99_ns":15050,"max_ns":122319}]}
+DONE 1081361 0
+RUN 4 24 8 shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":86368}]}
+DONE 1085457 0
+RUN 4 25 34 mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":336,"max_ns":97112},{"id":"pulse","status":"pass","p50_ns":4975,"p99_ns":13838,"max_ns":118056}]}
+DONE 1089553 0
+RUN 4 26 60 pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":109570,"p99_ns":291126,"max_ns":413321},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":14840},{"id":"ipc","status":"pass","p50_ns":17516,"p99_ns":103048,"max_ns":290834},{"id":"pulse","status":"pass","p50_ns":5058,"p99_ns":11622,"max_ns":224658}]}
+DONE 1093649 0
+RUN 4 27 23 clock,mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10534},{"id":"mutex","status":"pass","p50_ns":334,"p99_ns":419,"max_ns":41220},{"id":"pipe","status":"pass","p50_ns":105181,"p99_ns":241964,"max_ns":917025},{"id":"ipc","status":"pass","p50_ns":17181,"p99_ns":142178,"max_ns":782079}]}
+DONE 1097745 0
+RUN 4 28 49 clock,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":461,"p99_ns":962,"max_ns":20986},{"id":"ipc","status":"pass","p50_ns":16805,"p99_ns":67555,"max_ns":718411},{"id":"pulse","status":"pass","p50_ns":5142,"p99_ns":13085,"max_ns":93601}]}
+DONE 1101841 0
+RUN 4 29 12 pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":102756,"p99_ns":213361,"max_ns":382720},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":14210}]}
+DONE 1105937 0
+RUN 4 30 38 mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":103233},{"id":"pipe","status":"pass","p50_ns":101979,"p99_ns":199945,"max_ns":419785},{"id":"pulse","status":"pass","p50_ns":4933,"p99_ns":11284,"max_ns":95835}]}
+DONE 1110033 0
+RUN 4 31 1 clock
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":21651}]}
+DONE 1114129 0
+RUN 4 32 27 clock,mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":11117},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":42004},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":13124},{"id":"ipc","status":"pass","p50_ns":16843,"p99_ns":76776,"max_ns":210185}]}
+DONE 1118225 0
+RUN 4 33 53 clock,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10825},{"id":"pipe","status":"pass","p50_ns":102857,"p99_ns":216370,"max_ns":291391},{"id":"ipc","status":"pass","p50_ns":16175,"p99_ns":62733,"max_ns":279939},{"id":"pulse","status":"pass","p50_ns":5099,"p99_ns":28796,"max_ns":269742}]}
+DONE 1122321 0
+RUN 4 34 16 ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":17094,"p99_ns":76191,"max_ns":1015274}]}
+DONE 1126417 0
+RUN 4 35 42 mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":375,"p99_ns":377,"max_ns":102020},{"id":"shm","status":"pass","p50_ns":292,"p99_ns":334,"max_ns":14795},{"id":"pulse","status":"pass","p50_ns":5015,"p99_ns":9989,"max_ns":101686}]}
+DONE 1130513 0
+RUN 4 36 5 clock,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10240},{"id":"pipe","status":"pass","p50_ns":104862,"p99_ns":262010,"max_ns":553987}]}
+DONE 1134609 0
+RUN 4 37 31 clock,mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10491},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":30844},{"id":"pipe","status":"pass","p50_ns":102397,"p99_ns":231961,"max_ns":392953},{"id":"shm","status":"pass","p50_ns":250,"p99_ns":919,"max_ns":178338},{"id":"ipc","status":"pass","p50_ns":16509,"p99_ns":45807,"max_ns":244080}]}
+DONE 1138705 0
+RUN 4 38 57 clock,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":9864},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":292,"max_ns":14252},{"id":"ipc","status":"pass","p50_ns":17261,"p99_ns":95710,"max_ns":229034},{"id":"pulse","status":"pass","p50_ns":4973,"p99_ns":9948,"max_ns":101226}]}
+DONE 1142801 0
+RUN 4 39 20 pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":102690,"p99_ns":230956,"max_ns":374980},{"id":"ipc","status":"pass","p50_ns":15924,"p99_ns":49234,"max_ns":189246}]}
+DONE 1146897 0
+RUN 4 40 46 mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":292,"p99_ns":335,"max_ns":92409},{"id":"pipe","status":"pass","p50_ns":104487,"p99_ns":297117,"max_ns":2861924},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":14629},{"id":"pulse","status":"pass","p50_ns":5057,"p99_ns":10115,"max_ns":110547}]}
+DONE 1150993 0
+RUN 4 41 9 clock,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10115},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":13541}]}
+DONE 1155089 0
+RUN 4 42 35 clock,mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":9989},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":36027},{"id":"pulse","status":"pass","p50_ns":4931,"p99_ns":5350,"max_ns":117568}]}
+DONE 1159185 0
+RUN 4 43 61 clock,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":11033},{"id":"pipe","status":"pass","p50_ns":101645,"p99_ns":217874,"max_ns":351116},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":293,"max_ns":14628},{"id":"ipc","status":"pass","p50_ns":16174,"p99_ns":46475,"max_ns":208262},{"id":"pulse","status":"pass","p50_ns":5057,"p99_ns":25411,"max_ns":105781}]}
+DONE 1163281 0
+RUN 4 44 24 shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":76568},{"id":"ipc","status":"pass","p50_ns":16425,"p99_ns":82585,"max_ns":201868}]}
+DONE 1167377 0
+RUN 4 45 50 mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":543,"p99_ns":628,"max_ns":94915},{"id":"ipc","status":"pass","p50_ns":16802,"p99_ns":74018,"max_ns":181598},{"id":"pulse","status":"pass","p50_ns":5224,"p99_ns":10699,"max_ns":117066}]}
+DONE 1171473 0
+RUN 4 46 13 clock,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":41377},{"id":"pipe","status":"pass","p50_ns":102835,"p99_ns":239558,"max_ns":276416},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":23191}]}
+DONE 1175569 0
+RUN 4 47 39 clock,mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10614},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":30086},{"id":"pipe","status":"pass","p50_ns":101832,"p99_ns":203372,"max_ns":321541},{"id":"pulse","status":"pass","p50_ns":4890,"p99_ns":11449,"max_ns":103587}]}
+DONE 1179665 0
+RUN 4 48 2 mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":418,"max_ns":110022}]}
+DONE 1183761 0
+RUN 4 49 28 pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":102292,"p99_ns":233625,"max_ns":387313},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":292,"max_ns":23776},{"id":"ipc","status":"pass","p50_ns":16255,"p99_ns":38484,"max_ns":188872}]}
+DONE 1187857 0
+RUN 4 50 54 mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":92012},{"id":"pipe","status":"pass","p50_ns":103921,"p99_ns":232873,"max_ns":417774},{"id":"ipc","status":"pass","p50_ns":16589,"p99_ns":60798,"max_ns":212439},{"id":"pulse","status":"pass","p50_ns":4930,"p99_ns":10279,"max_ns":109104}]}
+DONE 1191953 0
+RUN 4 51 17 clock,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":9736},{"id":"ipc","status":"pass","p50_ns":16464,"p99_ns":64058,"max_ns":181142}]}
+DONE 1196049 0
+RUN 4 52 43 clock,mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10195},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":30755},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":13121},{"id":"pulse","status":"pass","p50_ns":5015,"p99_ns":10906,"max_ns":111234}]}
+DONE 1200145 0
+RUN 4 53 6 mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":377,"max_ns":104380},{"id":"pipe","status":"pass","p50_ns":102334,"p99_ns":208302,"max_ns":297140}]}
+DONE 1204241 0
+RUN 4 54 32 pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pulse","status":"pass","p50_ns":4973,"p99_ns":13079,"max_ns":157323}]}
+DONE 1208337 0
+RUN 4 55 58 mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":294,"p99_ns":377,"max_ns":117084},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":13580},{"id":"ipc","status":"pass","p50_ns":16923,"p99_ns":61592,"max_ns":181309},{"id":"pulse","status":"pass","p50_ns":5014,"p99_ns":13037,"max_ns":93474}]}
+DONE 1212433 0
+RUN 4 56 21 clock,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10112},{"id":"pipe","status":"pass","p50_ns":102625,"p99_ns":216242,"max_ns":338007},{"id":"ipc","status":"pass","p50_ns":16590,"p99_ns":64558,"max_ns":235923}]}
+DONE 1216529 0
+RUN 4 57 47 clock,mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":292,"p99_ns":294,"max_ns":10488},{"id":"mutex","status":"pass","p50_ns":376,"p99_ns":419,"max_ns":35142},{"id":"pipe","status":"pass","p50_ns":104255,"p99_ns":231829,"max_ns":313435},{"id":"shm","status":"pass","p50_ns":292,"p99_ns":294,"max_ns":14374},{"id":"pulse","status":"pass","p50_ns":5014,"p99_ns":9652,"max_ns":89797}]}
+DONE 1220625 0
+RUN 4 58 10 mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":102167},{"id":"shm","status":"pass","p50_ns":334,"p99_ns":376,"max_ns":16380}]}
+DONE 1224721 0
+RUN 4 59 36 pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":104005,"p99_ns":232330,"max_ns":338758},{"id":"pulse","status":"pass","p50_ns":4973,"p99_ns":13830,"max_ns":138061}]}
+DONE 1228817 0
+RUN 4 60 62 mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":376,"max_ns":101121},{"id":"pipe","status":"pass","p50_ns":105258,"p99_ns":221632,"max_ns":337169},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":17716},{"id":"ipc","status":"pass","p50_ns":16589,"p99_ns":63223,"max_ns":202327},{"id":"pulse","status":"pass","p50_ns":4973,"p99_ns":10364,"max_ns":113282}]}
+DONE 1232913 0
+RUN 4 61 25 clock,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10070},{"id":"shm","status":"pass","p50_ns":210,"p99_ns":252,"max_ns":13539},{"id":"ipc","status":"pass","p50_ns":16548,"p99_ns":91803,"max_ns":187117}]}
+DONE 1237009 0
+RUN 4 62 51 clock,mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10654},{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":31877},{"id":"ipc","status":"pass","p50_ns":17650,"p99_ns":161851,"max_ns":417155},{"id":"pulse","status":"pass","p50_ns":5256,"p99_ns":11141,"max_ns":96635}]}
+DONE 1241105 0
+RUN 4 63 14 mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":335,"max_ns":109109},{"id":"pipe","status":"pass","p50_ns":107816,"p99_ns":390378,"max_ns":720838},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":17567}]}
+DONE 1245201 0
+RUN 5 1 53 clock,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":251,"max_ns":10932},{"id":"pipe","status":"pass","p50_ns":103810,"p99_ns":300502,"max_ns":434146},{"id":"ipc","status":"pass","p50_ns":16982,"p99_ns":72977,"max_ns":187887},{"id":"pulse","status":"pass","p50_ns":4965,"p99_ns":11725,"max_ns":98054}]}
+DONE 1249297 0
+RUN 5 2 30 mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":292,"p99_ns":335,"max_ns":93631},{"id":"pipe","status":"pass","p50_ns":104105,"p99_ns":264243,"max_ns":517388},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":251,"max_ns":14604},{"id":"ipc","status":"pass","p50_ns":16690,"p99_ns":74229,"max_ns":188805}]}
+DONE 1253393 0
+RUN 5 3 7 clock,mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10514},{"id":"mutex","status":"pass","p50_ns":333,"p99_ns":375,"max_ns":34213},{"id":"pipe","status":"pass","p50_ns":104771,"p99_ns":273715,"max_ns":520058}]}
+DONE 1257489 0
+RUN 5 4 47 clock,mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10056},{"id":"mutex","status":"pass","p50_ns":292,"p99_ns":335,"max_ns":41974},{"id":"pipe","status":"pass","p50_ns":101809,"p99_ns":229904,"max_ns":316106},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":16773},{"id":"pulse","status":"pass","p50_ns":4924,"p99_ns":12976,"max_ns":108318}]}
+DONE 1261585 0
+RUN 5 5 24 shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":209,"p99_ns":292,"max_ns":85537},{"id":"ipc","status":"pass","p50_ns":21863,"p99_ns":87330,"max_ns":169320}]}
+DONE 1265681 0
+RUN 5 6 1 clock
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":9889}]}
+DONE 1269777 0
+RUN 5 7 41 clock,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":10181},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":25827},{"id":"pulse","status":"pass","p50_ns":5006,"p99_ns":12809,"max_ns":151920}]}
+DONE 1273873 0
+RUN 5 8 18 mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":333,"p99_ns":376,"max_ns":130974},{"id":"ipc","status":"pass","p50_ns":16106,"p99_ns":75397,"max_ns":198026}]}
+DONE 1277969 0
+RUN 5 9 58 mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":293,"p99_ns":376,"max_ns":105105},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":14395},{"id":"ipc","status":"pass","p50_ns":16857,"p99_ns":80403,"max_ns":179834},{"id":"pulse","status":"pass","p50_ns":5008,"p99_ns":11557,"max_ns":117288}]}
+DONE 1282065 0
+RUN 5 10 35 clock,mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":250,"p99_ns":293,"max_ns":36844},{"id":"mutex","status":"pass","p50_ns":292,"p99_ns":375,"max_ns":48567},{"id":"pulse","status":"pass","p50_ns":5091,"p99_ns":22907,"max_ns":109946}]}
+DONE 1286161 0
+RUN 5 11 12 pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":103979,"p99_ns":240210,"max_ns":632841},{"id":"shm","status":"pass","p50_ns":250,"p99_ns":252,"max_ns":18526}]}
+DONE 1290257 0
+RUN 5 12 52 pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":103561,"p99_ns":201989,"max_ns":418125},{"id":"ipc","status":"pass","p50_ns":16399,"p99_ns":73978,"max_ns":240544},{"id":"pulse","status":"pass","p50_ns":4924,"p99_ns":10514,"max_ns":102185}]}
+DONE 1294353 0
+RUN 5 13 29 clock,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":417,"p99_ns":418,"max_ns":10264},{"id":"pipe","status":"pass","p50_ns":102935,"p99_ns":245008,"max_ns":332172},{"id":"shm","status":"pass","p50_ns":417,"p99_ns":501,"max_ns":44645},{"id":"ipc","status":"pass","p50_ns":16732,"p99_ns":92212,"max_ns":201657}]}
+DONE 1298449 0
+RUN 5 14 6 mutex,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":292,"p99_ns":335,"max_ns":95967},{"id":"pipe","status":"pass","p50_ns":101850,"p99_ns":207456,"max_ns":370349}]}
+DONE 1302545 0
+RUN 5 15 46 mutex,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":292,"p99_ns":335,"max_ns":98679},{"id":"pipe","status":"pass","p50_ns":101391,"p99_ns":227401,"max_ns":548431},{"id":"shm","status":"pass","p50_ns":209,"p99_ns":252,"max_ns":15980},{"id":"pulse","status":"pass","p50_ns":4965,"p99_ns":17733,"max_ns":91335}]}
+DONE 1306641 0
+RUN 5 16 23 clock,mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":12922},{"id":"mutex","status":"pass","p50_ns":297,"p99_ns":340,"max_ns":33554},{"id":"pipe","status":"pass","p50_ns":103924,"p99_ns":203144,"max_ns":274446},{"id":"ipc","status":"pass","p50_ns":17159,"p99_ns":82825,"max_ns":177640}]}
+DONE 1310737 0
+RUN 5 17 63 clock,mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":12836},{"id":"mutex","status":"pass","p50_ns":297,"p99_ns":340,"max_ns":36605},{"id":"pipe","status":"pass","p50_ns":105831,"p99_ns":254746,"max_ns":372481},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":339,"max_ns":42408},{"id":"ipc","status":"pass","p50_ns":17159,"p99_ns":68039,"max_ns":230385},{"id":"pulse","status":"pass","p50_ns":4999,"p99_ns":11354,"max_ns":122438}]}
+DONE 1314833 0
+RUN 5 18 40 shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":296,"p99_ns":340,"max_ns":130868},{"id":"pulse","status":"pass","p50_ns":4956,"p99_ns":10507,"max_ns":99518}]}
+DONE 1318929 0
+RUN 5 19 17 clock,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":10889},{"id":"ipc","status":"pass","p50_ns":17920,"p99_ns":82783,"max_ns":208651}]}
+DONE 1323025 0
+RUN 5 20 57 clock,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":424,"p99_ns":509,"max_ns":24826},{"id":"shm","status":"pass","p50_ns":424,"p99_ns":509,"max_ns":14362},{"id":"ipc","status":"pass","p50_ns":17158,"p99_ns":58466,"max_ns":173954},{"id":"pulse","status":"pass","p50_ns":5423,"p99_ns":6100,"max_ns":141164}]}
+DONE 1327121 0
+RUN 5 21 34 mutex,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":297,"p99_ns":340,"max_ns":101763},{"id":"pulse","status":"pass","p50_ns":4999,"p99_ns":10126,"max_ns":100577}]}
+DONE 1331217 0
+RUN 5 22 11 clock,mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":11609},{"id":"mutex","status":"pass","p50_ns":297,"p99_ns":382,"max_ns":32750},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":13387}]}
+DONE 1335313 0
+RUN 5 23 51 clock,mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":10083},{"id":"mutex","status":"pass","p50_ns":298,"p99_ns":382,"max_ns":60160},{"id":"ipc","status":"pass","p50_ns":16566,"p99_ns":60329,"max_ns":208017},{"id":"pulse","status":"pass","p50_ns":4999,"p99_ns":12244,"max_ns":105194}]}
+DONE 1339409 0
+RUN 5 24 28 pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":103755,"p99_ns":227844,"max_ns":358118},{"id":"shm","status":"pass","p50_ns":254,"p99_ns":255,"max_ns":94645},{"id":"ipc","status":"pass","p50_ns":21861,"p99_ns":139977,"max_ns":428616}]}
+DONE 1343505 0
+RUN 5 25 5 clock,pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":10083},{"id":"pipe","status":"pass","p50_ns":103118,"p99_ns":214710,"max_ns":310330}]}
+DONE 1347601 0
+RUN 5 26 45 clock,pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":10845},{"id":"pipe","status":"pass","p50_ns":103924,"p99_ns":232080,"max_ns":299611},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":15803},{"id":"pulse","status":"pass","p50_ns":4957,"p99_ns":11015,"max_ns":100238}]}
+DONE 1351697 0
+RUN 5 27 22 mutex,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":381,"p99_ns":425,"max_ns":108711},{"id":"pipe","status":"pass","p50_ns":104729,"p99_ns":200602,"max_ns":336555},{"id":"ipc","status":"pass","p50_ns":16649,"p99_ns":66260,"max_ns":202043}]}
+DONE 1355793 0
+RUN 5 28 62 mutex,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":297,"p99_ns":340,"max_ns":98078},{"id":"pipe","status":"pass","p50_ns":102949,"p99_ns":221616,"max_ns":429633},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":15633},{"id":"ipc","status":"pass","p50_ns":16565,"p99_ns":74438,"max_ns":179080},{"id":"pulse","status":"pass","p50_ns":5000,"p99_ns":9956,"max_ns":117438}]}
+DONE 1359889 0
+RUN 5 29 39 clock,mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":10294},{"id":"mutex","status":"pass","p50_ns":297,"p99_ns":340,"max_ns":42450},{"id":"pipe","status":"pass","p50_ns":103797,"p99_ns":193739,"max_ns":258262},{"id":"pulse","status":"pass","p50_ns":4957,"p99_ns":11269,"max_ns":103203}]}
+DONE 1363985 0
+RUN 5 30 16 ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":16734,"p99_ns":53889,"max_ns":213778}]}
+DONE 1368081 0
+RUN 5 31 56 shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":77742},{"id":"ipc","status":"pass","p50_ns":16915,"p99_ns":58777,"max_ns":207351},{"id":"pulse","status":"pass","p50_ns":4947,"p99_ns":11755,"max_ns":98526}]}
+DONE 1372177 0
+RUN 5 32 33 clock,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":10107},{"id":"pulse","status":"pass","p50_ns":4989,"p99_ns":10021,"max_ns":100429}]}
+DONE 1376273 0
+RUN 5 33 10 mutex,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":96496},{"id":"shm","status":"pass","p50_ns":253,"p99_ns":255,"max_ns":18183}]}
+DONE 1380369 0
+RUN 5 34 50 mutex,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":103050},{"id":"ipc","status":"pass","p50_ns":16830,"p99_ns":69348,"max_ns":209441},{"id":"pulse","status":"pass","p50_ns":4948,"p99_ns":10530,"max_ns":110536}]}
+DONE 1384465 0
+RUN 5 35 27 clock,mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":380,"p99_ns":423,"max_ns":13531},{"id":"mutex","status":"pass","p50_ns":423,"p99_ns":507,"max_ns":36831},{"id":"shm","status":"pass","p50_ns":339,"p99_ns":382,"max_ns":13616},{"id":"ipc","status":"pass","p50_ns":16830,"p99_ns":63514,"max_ns":178573}]}
+DONE 1388561 0
+RUN 5 36 4 pipe
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":102797,"p99_ns":220139,"max_ns":336806}]}
+DONE 1392657 0
+RUN 5 37 44 pipe,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":103515,"p99_ns":210456,"max_ns":385097},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":16450},{"id":"pulse","status":"pass","p50_ns":4948,"p99_ns":11459,"max_ns":104151}]}
+DONE 1396753 0
+RUN 5 38 21 clock,pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":10402},{"id":"pipe","status":"pass","p50_ns":103684,"p99_ns":209949,"max_ns":300778},{"id":"ipc","status":"pass","p50_ns":16576,"p99_ns":72182,"max_ns":207919}]}
+DONE 1400849 0
+RUN 5 39 61 clock,pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":11248},{"id":"pipe","status":"pass","p50_ns":104869,"p99_ns":253588,"max_ns":522483},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":17338},{"id":"ipc","status":"pass","p50_ns":17041,"p99_ns":87658,"max_ns":191259},{"id":"pulse","status":"pass","p50_ns":4948,"p99_ns":10571,"max_ns":118062}]}
+DONE 1404945 0
+RUN 5 40 38 mutex,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":380,"max_ns":112268},{"id":"pipe","status":"pass","p50_ns":104404,"p99_ns":281919,"max_ns":495547},{"id":"pulse","status":"pass","p50_ns":5202,"p99_ns":13869,"max_ns":110873}]}
+DONE 1409041 0
+RUN 5 41 15 clock,mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":213,"p99_ns":255,"max_ns":11756},{"id":"mutex","status":"pass","p50_ns":297,"p99_ns":339,"max_ns":34166},{"id":"pipe","status":"pass","p50_ns":111085,"p99_ns":437532,"max_ns":4410913},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":296,"max_ns":42920}]}
+DONE 1413137 0
+RUN 5 42 55 clock,mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":253,"p99_ns":592,"max_ns":14124},{"id":"mutex","status":"pass","p50_ns":338,"p99_ns":380,"max_ns":60849},{"id":"pipe","status":"pass","p50_ns":104445,"p99_ns":252278,"max_ns":562696},{"id":"ipc","status":"pass","p50_ns":16280,"p99_ns":64147,"max_ns":283865},{"id":"pulse","status":"pass","p50_ns":4989,"p99_ns":9726,"max_ns":97426}]}
+DONE 1417233 0
+RUN 5 43 32 pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pulse","status":"pass","p50_ns":5032,"p99_ns":35309,"max_ns":164111}]}
+DONE 1421329 0
+RUN 5 44 9 clock,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":10613},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":14504}]}
+DONE 1425425 0
+RUN 5 45 49 clock,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":11501},{"id":"ipc","status":"pass","p50_ns":17083,"p99_ns":53703,"max_ns":299002},{"id":"pulse","status":"pass","p50_ns":5074,"p99_ns":13531,"max_ns":92437}]}
+DONE 1429521 0
+RUN 5 46 26 mutex,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":105504},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":13616},{"id":"ipc","status":"pass","p50_ns":16746,"p99_ns":74804,"max_ns":492714}]}
+DONE 1433617 0
+RUN 5 47 3 clock,mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":295,"max_ns":65755},{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":380,"max_ns":47571}]}
+DONE 1437713 0
+RUN 5 48 43 clock,mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":10191},{"id":"mutex","status":"pass","p50_ns":297,"p99_ns":465,"max_ns":81527},{"id":"shm","status":"pass","p50_ns":253,"p99_ns":296,"max_ns":17422},{"id":"pulse","status":"pass","p50_ns":5032,"p99_ns":16195,"max_ns":105376}]}
+DONE 1441809 0
+RUN 5 49 20 pipe,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":105117,"p99_ns":258065,"max_ns":400161},{"id":"ipc","status":"pass","p50_ns":17097,"p99_ns":93340,"max_ns":220028}]}
+DONE 1445905 0
+RUN 5 50 60 pipe,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":104316,"p99_ns":207279,"max_ns":402948},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":17267},{"id":"ipc","status":"pass","p50_ns":16928,"p99_ns":75356,"max_ns":209896},{"id":"pulse","status":"pass","p50_ns":4940,"p99_ns":45677,"max_ns":144925}]}
+DONE 1450001 0
+RUN 5 51 37 clock,pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":9751},{"id":"pipe","status":"pass","p50_ns":103598,"p99_ns":232735,"max_ns":447401},{"id":"pulse","status":"pass","p50_ns":5151,"p99_ns":38205,"max_ns":203100}]}
+DONE 1454097 0
+RUN 5 52 14 mutex,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":95197},{"id":"pipe","status":"pass","p50_ns":103048,"p99_ns":213316,"max_ns":320628},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":295,"max_ns":104230}]}
+DONE 1458193 0
+RUN 5 53 54 mutex,pipe,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":464,"max_ns":97350},{"id":"pipe","status":"pass","p50_ns":104272,"p99_ns":210868,"max_ns":269970},{"id":"ipc","status":"pass","p50_ns":16506,"p99_ns":86204,"max_ns":285715},{"id":"pulse","status":"pass","p50_ns":4981,"p99_ns":7557,"max_ns":94353}]}
+DONE 1462289 0
+RUN 5 54 31 clock,mutex,pipe,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10977},{"id":"mutex","status":"pass","p50_ns":297,"p99_ns":379,"max_ns":42384},{"id":"pipe","status":"pass","p50_ns":104442,"p99_ns":244218,"max_ns":427392},{"id":"shm","status":"pass","p50_ns":212,"p99_ns":255,"max_ns":15240},{"id":"ipc","status":"pass","p50_ns":16633,"p99_ns":60875,"max_ns":182329}]}
+DONE 1466385 0
+RUN 5 55 8 shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"shm","status":"pass","p50_ns":211,"p99_ns":255,"max_ns":86120}]}
+DONE 1470481 0
+RUN 5 56 48 ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"ipc","status":"pass","p50_ns":16547,"p99_ns":139270,"max_ns":340343},{"id":"pulse","status":"pass","p50_ns":4982,"p99_ns":16465,"max_ns":129306}]}
+DONE 1474577 0
+RUN 5 57 25 clock,shm,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":422,"p99_ns":465,"max_ns":74722},{"id":"shm","status":"pass","p50_ns":423,"p99_ns":507,"max_ns":82743},{"id":"ipc","status":"pass","p50_ns":16971,"p99_ns":66067,"max_ns":457618}]}
+DONE 1478673 0
+RUN 5 58 2 mutex
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":506,"p99_ns":549,"max_ns":112546}]}
+DONE 1482769 0
+RUN 5 59 42 mutex,shm,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":339,"max_ns":94901},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":13551},{"id":"pulse","status":"pass","p50_ns":4982,"p99_ns":16085,"max_ns":97899}]}
+DONE 1486865 0
+RUN 5 60 19 clock,mutex,ipc
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":211,"p99_ns":254,"max_ns":10343},{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":381,"max_ns":33393},{"id":"ipc","status":"pass","p50_ns":17055,"p99_ns":80042,"max_ns":288502}]}
+DONE 1490961 0
+RUN 5 61 59 clock,mutex,shm,ipc,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":212,"p99_ns":295,"max_ns":15156},{"id":"mutex","status":"pass","p50_ns":296,"p99_ns":380,"max_ns":30522},{"id":"shm","status":"pass","p50_ns":211,"p99_ns":295,"max_ns":14607},{"id":"ipc","status":"pass","p50_ns":16802,"p99_ns":58679,"max_ns":172451},{"id":"pulse","status":"pass","p50_ns":4982,"p99_ns":15451,"max_ns":108495}]}
+DONE 1495057 0
+RUN 5 62 36 pipe,pulse
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"pipe","status":"pass","p50_ns":102922,"p99_ns":249325,"max_ns":619980},{"id":"pulse","status":"pass","p50_ns":4939,"p99_ns":9963,"max_ns":101824}]}
+DONE 1499153 0
+RUN 5 63 13 clock,pipe,shm
+{"schema":1,"target":"x86_64","system":"QNX","arch":"x86_64","samples":500,"results":[{"id":"clock","status":"pass","p50_ns":295,"p99_ns":338,"max_ns":10258},{"id":"pipe","status":"pass","p50_ns":105497,"p99_ns":402695,"max_ns":1702049},{"id":"shm","status":"pass","p50_ns":295,"p99_ns":339,"max_ns":32717}]}
+DONE 1503249 0
+HUB-178b75f8c49e5fd0aa20b87140adbb62-END
+
+To exit QEMU, type <ctrl>a x
+
+[?7hProcess count:18
+Startup complete
+QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

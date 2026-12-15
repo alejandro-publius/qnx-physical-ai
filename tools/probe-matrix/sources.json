@@ -1,0 +1,215 @@
+[
+  {
+    "project": "eclipse-score/baselibs",
+    "revision": "26d5c8a3a82a25d4be51b48f48606473d1facdb9",
+    "path": "score/os/qnx/channel_impl.cpp",
+    "blob": "4fb0bf2c7f67260159c19f2140f2ad9de7a3e8cf",
+    "sha256": "384c46906a74bbc62c1a30796106c9f6d9231cbe74293a01ad01aa892a3fdf24",
+    "steps": [
+      "ipc",
+      "pulse"
+    ]
+  },
+  {
+    "project": "martinhaefner/qnxcomm",
+    "revision": "1e55f30543624b259971f146d7e0a53ca8020119",
+    "path": "userspace/userspace.cpp",
+    "blob": "085fb10e43b529ea3b74780b9a921f453a37a720",
+    "sha256": "841ea80533ed84e5f2cbb88b4db385d991a14dc837362168cf3d37b3d2ab4216",
+    "steps": [
+      "clock",
+      "mutex"
+    ]
+  },
+  {
+    "project": "qt/qtbase",
+    "revision": "b8c13af70d8c1275c06e4aeb899aa19f7ac018dc",
+    "path": "src/plugins/platforms/qnx/qqnxscreeneventthread.cpp",
+    "blob": "5cb3c7164d9cd8021709751f12bcc901000e00b2",
+    "sha256": "8a15c034f125a3862e2e6d6c5308514242feb656f4c7f498948fcba451e3f9db",
+    "steps": [
+      "ipc",
+      "pulse"
+    ]
+  },
+  {
+    "project": "fzi-forschungszentrum-informatik/gpu-voxels",
+    "revision": "d77afbb557cd400ed4c81504444cd3db612d67e7",
+    "path": "packages/icl_core/src/icl_core_thread/PeriodicThreadImplQNX.cpp",
+    "blob": "d39105bccad235f5b3cf60c9fcf0151ad501ecd0",
+    "sha256": "5e51cad41f3a2e83fae3c140656fd2ded78abe0c37e52c659aba69fe42f8e1f5",
+    "steps": [
+      "pulse"
+    ]
+  },
+  {
+    "project": "daileyet/qnx-beginner",
+    "revision": "b2092e2fe8f4f49aa7e5c9961f786d0194cedfc4",
+    "path": "code/qnxipc/sample7_event_client.c",
+    "blob": "da71a4eac8cf50d1b0ff2d5d5e59b78a5625e13b",
+    "sha256": "1920561245f7e44b3e258bf88a9f73199331c59cad0c6fda510d5d3c151cb342",
+    "steps": [
+      "ipc",
+      "pulse"
+    ]
+  },
+  {
+    "project": "jhu-cisst/cisst",
+    "revision": "51b0837dfc05ae338d37a02eace4af45fce0e864",
+    "path": "cisstOSAbstraction/code/osaThreadBuddy.cpp",
+    "blob": "4027ea8e02fc016ae643a33e44078503e8e47982",
+    "sha256": "038e308c6e1d40f299c87fd209a3e123a540a6752f11bc8d874bf83388d46603",
+    "steps": [
+      "pulse"
+    ]
+  },
+  {
+    "project": "qt/qtmultimedia",
+    "revision": "f7747150b0114675f85711809139c74412138bba",
+    "path": "src/plugins/multimedia/qnx/common/qqnxmediaeventthread.cpp",
+    "blob": "05a2a171744efb2adc03d0480cbaa64dda89f91e",
+    "sha256": "e38bf61166a13ae228ddd18f43a4c2c9fe37a7372609f815c249601226e98618",
+    "steps": [
+      "ipc",
+      "pulse"
+    ]
+  },
+  {
+    "project": "cariad-tech/dev_essential",
+    "revision": "99fa01256306f81db2db0a209da3de719e991344",
+    "path": "src/system/timer.cpp",
+    "blob": "9a5f2656074a7b4fd626b869a8d9cecae3c1a99b",
+    "sha256": "0dbdecc7a6882792feb9566d38d3c27c80e94ac2f85964c477512fbd3feb5d47",
+    "steps": [
+      "mutex",
+      "pulse"
+    ]
+  },
+  {
+    "project": "selenium132/qnx-resmgr-restart-test",
+    "revision": "bdc5346cf55af2bb234e0e9b498e5db041e915a7",
+    "path": "src/qnxtick.c",
+    "blob": "6cc55ce8b85b314056461b7a8943a97438ced1f3",
+    "sha256": "b8d85049b4c20b96eeec2331e1e60811348cded9017442161939436fd06f5f4f",
+    "steps": [
+      "clock",
+      "ipc",
+      "pulse"
+    ]
+  },
+  {
+    "project": "eclipse-score/communication",
+    "revision": "8243711bec723ee75c36560627cbdbc21557b3f4",
+    "path": "score/message_passing/qnx_dispatch/qnx_dispatch_engine.cpp",
+    "blob": "db574e9f59d4c9e47f89a069a355725bd252d4db",
+    "sha256": "8004497f59eec203c97de70eeb17d7ffe9b6ea7799d64c7b8a84bfb0b544aef8",
+    "steps": [
+      "mutex",
+      "pulse"
+    ]
+  },
+  {
+    "project": "NikhilGogu/qnx-trace-studio",
+    "revision": "b264346baf3b62766f51215a726196035f4233d4",
+    "path": "workload/ts_pool.c",
+    "blob": "077b102f3e965e9d8a57e620bf3bfec2f307fde5",
+    "sha256": "fdf77f8862423d45cbaa29e335b5e3b5cbc83bd1421639e8db80ca7a3aa3e627",
+    "steps": [
+      "clock",
+      "ipc"
+    ]
+  },
+  {
+    "project": "shineyrbl-byte/pulsekeeper",
+    "revision": "5c14442ae085b259f590303b119cdf64d7e4689a",
+    "path": "qnx/pumpd.c",
+    "blob": "b18e969f8d2dba841b9e399d826bf6ae7f18973c",
+    "sha256": "bbafbb51e6af455ae2bab8ab86491e6c0f9f620cda7144897b095a8fcd49db31",
+    "steps": [
+      "clock",
+      "mutex",
+      "ipc",
+      "pulse"
+    ]
+  },
+  {
+    "project": "MirzaAliAkbar/qnx-realtime-latency-lab",
+    "revision": "d64087e06dae51822524d1900f8c27a55a86e203",
+    "path": "src/measure/qnx_latency_measure.c",
+    "blob": "e1d69c68cb5454881fcf16c5e37929fa36c2e435",
+    "sha256": "d278b8bbbbf2b388eaff54c05f771ba5f72cc9e0bc8ee1d974257dc36b853f65",
+    "steps": [
+      "clock",
+      "mutex",
+      "ipc",
+      "pulse"
+    ]
+  },
+  {
+    "project": "wenizmohamed/qnx-pulse-studio",
+    "revision": "98912ddc08c2abfb454b827c13184610e2fd4ccd",
+    "path": "target-qnx8/src/sensor_broker.c",
+    "blob": "2418718e76f335f850d12fa887b008de2fc523e5",
+    "sha256": "391be51ebeb621387068add72fb8d4ed9af1c8594b1c5aa996a5c88f40890507",
+    "steps": [
+      "clock",
+      "ipc",
+      "pulse"
+    ]
+  },
+  {
+    "project": "Marc-Dvci/rmw_qnx",
+    "revision": "d2fccc0c44ea92175ee7a70bbf79e98393799330",
+    "path": "rmw_qnx/src/ros2graphd.cpp",
+    "blob": "815a41a5bcaa91a5172c3d263b5020aa5ca202b2",
+    "sha256": "e94927d0659b02e84805b454d947957b700184e6339dcd712d2c5a9ac8ae22b1",
+    "steps": [
+      "shm",
+      "ipc"
+    ]
+  },
+  {
+    "project": "Marc-Dvci/rmw_qnx",
+    "revision": "d2fccc0c44ea92175ee7a70bbf79e98393799330",
+    "path": "bench/pinv/pinv.c",
+    "blob": "f2876677cf73171555fbc020e7be0658549f7b87",
+    "sha256": "fc3501d1f1d49573e7718bdb9e8e324145e8a66366b881ecea8f2a67d687fc09",
+    "steps": [
+      "clock",
+      "shm",
+      "ipc"
+    ]
+  },
+  {
+    "project": "Mohit242-bit/ghostboard",
+    "revision": "3cfa716826b7719ee046d9ca1b62d3ad06ef5af6",
+    "path": "src/ghostd/ipc.c",
+    "blob": "213075c9c8992a50f6eca46ce22b1d2bc424c963",
+    "sha256": "9d1842fc79f64f5fc2cf9273834ae9f65c6db3c41383a4660e64f458da8f4fe6",
+    "steps": [
+      "ipc"
+    ]
+  },
+  {
+    "project": "Anshul-bajaj17/trimaran",
+    "revision": "9e0f0c9e3abe25e23a00773f4f997765b90c4f48",
+    "path": "src/proxy/main.c",
+    "blob": "6678ce007ff8b90a8a329c7c754c49489d041882",
+    "sha256": "a0aa600075ae9eb14270b892aafa87f0f892b75f665c34a91975cdd89b04358d",
+    "steps": [
+      "mutex",
+      "pulse"
+    ]
+  },
+  {
+    "project": "LSUDOKO/tactile-qnx",
+    "revision": "60a6f7bb704dabf97d0e14685ad3d9384c164dc8",
+    "path": "src/mtouch_virtio.c",
+    "blob": "a548dfca2ac9319c44f77815603aca1c1ba8e476",
+    "sha256": "af9711b21c547fd56ef9b65666d157f4c6e0998f10b69b01ffa61bd5223f06ae",
+    "steps": [
+      "clock",
+      "pulse"
+    ]
+  }
+]

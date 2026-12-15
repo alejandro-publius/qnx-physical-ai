@@ -6,3 +6,4 @@
 trace/evidence/guest-*/serial.log -text
 trace/examples/fifo/evidence/*/serial.log -text -diff
 tools/pulse-guard/evidence/*/serial.log -text -diff
+tools/probe-matrix/evidence/*/serial.log -text -diff

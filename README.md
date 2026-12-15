@@ -20,12 +20,23 @@ The longer test ran 100 times on each of two QNX 8.0.0 x86_64 QEMU guests. **The
 
 [Open the one-vCPU log](tools/pulse-guard/evidence/x86_64-1/serial.log#L1049) · [Open the two-vCPU log](tools/pulse-guard/evidence/x86_64-2/serial.log#L1049) · [Compare all three rules](docs/pulse-boundary.svg) · [Test your own C rule](tools/pulse-guard/README.md#send-one-editable-c-test)
 
+## Which tests fit your code?
+
+Open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) from the ZIP. Choose **Exit tour** on the first screen, **find tests for your code**, then **Try mailbox.c**. Or choose a C or C++ file. Hub reads it in your browser.
+
+[![The matcher suggests message and pulse tests for mailbox.c. Two message runs missed the example limit.](docs/probe-timing.png)](tools/probe-matrix/README.md)
+
+At 100 µs, two message runs missed the limit. Select the longest bar and check [line 624 in the guest log](tools/probe-matrix/evidence/x86_64-2/serial.log#L624). Try `192.435`, then `192.436`. One nanosecond changes the verdict. **Use limit in workflow** saves the limit in a draft for your own target.
+
+The timings come from Hub’s probes. Your application never runs in this step. We ran [all 63 combinations of six probes](tools/probe-matrix/README.md#what-ran-on-qnx) ten times each on QNX. In [19 public files](tools/probe-matrix/SOURCES.md), the closest preset missed an operation four times. Hub suggests a test for each operation it recognizes.
+
 ## Check the results
 
 From the extracted root on macOS or Linux, use Node.js 22.14+ and Git. These commands read the saved results offline.
 
 ~~~sh
 node tools/pulse-guard/check.mjs --target qnx
+node tools/probe-matrix/target/verify.mjs
 node scripts/field-qnx.mjs verify
 node tools/port-review/retest/check.mjs
 ~~~
@@ -38,7 +49,7 @@ node tools/port-review/retest/check.mjs
 
 The [pulse probe](tools/pulse-guard/sweep.c) uses [two processes](trace/examples/fifo/src/bridge.c) and real `MsgSendPulse`, `MsgReceivePulse`, `MsgSend` and `MsgReply` calls. The [I²C harness](twins/bench/i2c/selection/bus.c) uses a QNX resource manager and `devctl` with a simulated bus. The QNX runs used **QNX SDP 8.0**, `qcc -Vgcc_ntox86_64` and GCC 12.2.0. [Build a fresh guest and capture the console](tools/pulse-guard/target/README.md#make-a-new-recording).
 
-The browser replays recorded decisions. The pulse recordings include full console logs. The downstream and library retests include summaries and reproduction steps. We tested external code ourselves. We have no independent adoption or physical hardware measurements.
+The browser replays recorded decisions. The pulse and timing recordings include full console logs. The downstream and library retests include summaries and reproduction steps. We tested external code ourselves. We have no independent adoption or physical hardware measurements.
 
 ## Run the marketplace
 

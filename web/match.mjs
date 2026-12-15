@@ -162,11 +162,18 @@ export function matchSources(files, recipes) {
   return { files: files.length, hits, matches };
 }
 
+// Order shared with the QNX probe recordings. Each bit selects one probe.
+export const probeOrder = Object.freeze(['clock','mutex','pipe','shm','ipc','pulse']);
+
 // Cover all recognized API families even when the closest catalog entry
 // is only a partial match. The draft carries no code, paths or identifiers.
 export function composeMatch(result) {
-  const found = new Set(result.hits.map(h => h.step));
-  const steps = ['clock','mutex','pipe','shm','ipc','pulse'].filter(id => found.has(id));
+  return recipeForProbes(result.hits.map(h => h.step));
+}
+
+export function recipeForProbes(ids) {
+  const found = new Set(ids);
+  const steps = probeOrder.filter(id => found.has(id));
   if (!steps.length) throw new Error('No supported API families detected. Select probes in the Builder.');
   const names = {clock:'clock',mutex:'mutex',pipe:'pipe',shm:'shared memory',ipc:'messages',pulse:'pulses'};
   const native = found.has('ipc') || found.has('pulse');

@@ -50,11 +50,13 @@ Compare the versions and check the report. **Accept changes locally** saves the 
 
 ## Find matching workflows
 
-1. In **Workspace**, select **Find matching workflows**, then **Try mailbox.c**. Inspect the five calls under **Detected APIs**. A pulse carries an update. A synchronous message requests the current value.
-2. Select **Create workflow** to edit the two suggested probes. Use **Export workflow** to save the workflow file for later.
-3. Select **Install workflow** and switch **Target** between `x86_64` and `aarch64le`. Review the generated YAML and save the SHA-256 digest for the target you choose.
-4. Select **Download ZIP** or, if your browser supports it, **Install to folder**. Review all seven files before you commit them together.
-5. Follow the [runner guide](docs/runner.md) to measure the probes on QNX 8. In [Workflow runs](http://127.0.0.1:4173/#runs), select **Import report** and choose both the report and the workflow file. Use the same QNX Hub revision that generated the bundle.
+1. In **Workspace**, select **Find matching workflows**, then **Try mailbox.c**. Scroll down to the five calls under **Detected APIs**. A pulse carries an update. A synchronous message requests the current value.
+2. Under **Ten runs of these probes**, select the longest message bar. On the second guest, run 4 had a p99 of 192.436 µs. Try a limit of `192.435` and then `192.436`. Equality counts. These [recordings](tools/probe-matrix/README.md) time Hub’s probes. The app only reads your source as text.
+3. **Save comparison** exports the timings and limit without the source or filenames. Open **Find matching workflows** again and choose **Open a saved comparison** to check the file against the two recordings.
+4. **Use limit in workflow** carries one limit into the builder in nanoseconds. **Create workflow** starts with neither probe limited. Set a budget for your own target. Use **Export workflow** to save the workflow file for later.
+5. Select **Install workflow** and switch **Target** between `x86_64` and `aarch64le`. Review the generated YAML and save the SHA-256 digest for the target you choose.
+6. Select **Download ZIP** or, if your browser supports it, **Install to folder**. Review all seven files before you commit them together.
+7. Follow the [runner guide](docs/runner.md) to measure the probes on QNX 8. In [Workflow runs](http://127.0.0.1:4173/#runs), select **Import report** and choose both the report and the workflow file. Use the same QNX Hub revision that generated the bundle.
 
 ## Compare two QNX runs
 

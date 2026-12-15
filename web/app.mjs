@@ -6,6 +6,8 @@ import { community } from './community.mjs';
 import { genomeLab } from './genome.mjs';
 import { icon as I, mountNavigation, searchQuery } from './icons.mjs';
 import { matchSources, composeMatch, SOURCE_LIMITS } from './match.mjs';
+import { checkComparison } from './probe-timing.mjs';
+import { showTimings } from './probe-view.mjs';
 import { installHere } from './install.mjs';
 
 const $ = (s) => document.querySelector(s);
@@ -436,7 +438,7 @@ function home() {
   main.innerHTML = `<section class="intro-stage" aria-labelledby="featured-project">
     <div class="home-lead">
       <h1 id="featured-project">Find and test QNX projects</h1>
-      <p>Fork a workflow, run it on your target and <a href="#port-review/libarchive">compare test results</a>. Send the maintainer a fix with the C test that caught the bug.</p>
+      <p>Fork a workflow or <button type="button" data-act="match" class="home-match">find tests for your code</button>. <a href="#port-review/libarchive">Compare test results</a> and send the maintainer a fix with a failing C test.</p>
       <div class="home-actions">
         <a class="review-link" href="/select.html#pulse-patch">${I('branch',17)} Test a pulse patch</a>
         <a class="solid" href="#registry">Explore projects ${I('arrow',18)}</a>
@@ -867,14 +869,31 @@ function builder() {
   );
 }
 
+function timings(steps, start) {
+  showTimings(dlg.querySelector('.probe-timing'),steps,{
+    start, name:id=>h(step(id).name), save:jsonFile,
+    draft(recipe) {
+      draft = recipe;
+      dlg.close();
+      go('builder');
+    }
+  });
+}
+async function openComparison([file]) {
+  const review = checkComparison(await readJSON(file));
+  modal('Saved probe comparison', `<p>Checked against both QNX recordings. Probes in this set are
+    ${review.steps.map(id=>h(step(id).name)).join(' + ')}.</p><section class="probe-timing"></section>`,true);
+  timings(review.steps, review);
+}
 function matchView(result) {
   match = result;
   const matches = result?.matches ?? [];
   modal(
     'Find matching workflows',
-    `<p>Find workflows and libraries in your C or C++ files. Your code stays in this tab. Hub skips comments and can’t expand macros.</p>
- <div class="dropzone" id="drop"><div class="row wrap">${btn('select-code', 'Choose files', 'folder', 'blue')}${btn('example', 'Try mailbox.c', 'play')}${btn('relay-source', 'Try relay.c', 'genome')}</div>
- <p class="tiny">Or drop up to 100 files here. Each file can be up to 1 MiB, with a total limit of 4 MiB.</p></div>
+    `${!result?'<p>Choose C or C++ files to find tests and libraries. See ten QNX runs for the suggested probes. Your code stays in this tab.</p>':''}
+ <div class="dropzone${result?' compact':''}" id="drop"><div class="row wrap">${btn('select-code', 'Choose files', 'folder', result ? '' : 'blue')}${btn('example', 'Try mailbox.c', 'play')}${btn('relay-source', 'Try relay.c', 'genome')}</div>
+ ${!result?'<p class="tiny">Or drop up to 100 files here. Each file can be up to 1 MiB, with a total limit of 4 MiB.</p>':''}</div>
+ ${!result?`<p class="tiny">Hub skips comments and can’t expand macros.</p>${btn('open-timing','Open a saved comparison','folder')}`:''}
  ${
    result
      ? `<div class="section-label">${count(result.files, 'file')} scanned<span>${count(matches.length, 'workflow')}</span></div>
@@ -883,7 +902,8 @@ function matchView(result) {
    result.hits.length
      ? `<div class="direct"><div><b>Suggested probes</b><p class="tiny">${composeMatch(result)
          .steps.map((id) => h(step(id).name))
-         .join(' + ')}</p></div>${btn('compose', 'Create workflow', 'builder', 'blue')}</div>`
+         .join(' + ')}</p></div>${btn('compose', 'Create workflow', 'builder', 'blue')}</div>
+       <section class="probe-timing"></section>`
      : ''
  }
  ${
@@ -900,6 +920,8 @@ function matchView(result) {
      : ''
  }`,
   );
+  dlg.classList.toggle('wide', Boolean(result?.hits.length));
+  if (result?.hits.length) timings(composeMatch(result).steps);
   for (const link of dlg.querySelectorAll('.port-hit')) link.onclick = () => {
     dlg.close();
     if (link.hash === location.hash) main.focus();
@@ -1171,6 +1193,8 @@ async function action(el) {
       return details(r, el.hasAttribute('data-reviews'));
     case 'match':
       return matchView();
+    case 'open-timing':
+      return chooseFile('.json', openComparison);
     case 'compose':
       draft = composeMatch(match);
       dlg.close();

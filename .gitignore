@@ -74,3 +74,5 @@ Start-Here.html
 !tools/pulse-guard/evidence/*/serial.log
 # Disposable SDK builds and downstream checkouts must stay outside commits.
 pulse-[12].????????/
+!tools/probe-matrix/evidence/x86_64-[12]/serial.log
+matrix-[12].????????/

@@ -1,5 +1,7 @@
 # How well does the catalog cover real source?
 
+The [expanded check](../tools/probe-matrix/SOURCES.md) includes these five files and 14 more. You can now repeat the scan with one command and find ten QNX recordings for each suggested set of tests.
+
 We used five individual public translation units from four projects as a convenience sample. The [input manifest](field-check.json) pins their commit and Git blob IDs. We checked the blob IDs, read source as text, ran the matcher and compiled workflow bundles targeting x86_64 and aarch64le. We did not compile or run those applications. These results describe the matcher, not the quality of the projects or their authors' endorsement.
 
 | Public input | Top preset | Fit | Custom probes |
