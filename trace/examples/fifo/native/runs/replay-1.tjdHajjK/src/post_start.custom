@@ -1,0 +1,10 @@
+(
+echo
+echo HUB-38ffeccddb474a5e4c23101736d41d29-BEGIN
+uname -s
+uname -r
+uname -p
+/system/bin/hub-cores || exit 1
+/system/bin/hub-probe 38ffeccddb474a5e4c23101736d41d29 || exit 1
+echo HUB-38ffeccddb474a5e4c23101736d41d29-END
+) || echo HUB-38ffeccddb474a5e4c23101736d41d29-FAILED

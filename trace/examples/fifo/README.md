@@ -21,7 +21,20 @@ The arrows step through events. Play stops at each check by default. The order s
 
 Fresh Linux x86-64 C11 execution with GCC 14.2.0 and a separate JavaScript state machine with Node 24.24.0 agreed on each decision. The capture contains 44 checks for the control and 633 checks for reuse. The test oracle uses request identity and the independent interval check uses open and close positions. Only the two rule functions see the pending bit and tokens. A mismatch count is per order. Required alerts are per check. These are exhaustive orders under this model, with no probability weighting.
 
-**Native status** — No QNX build, guest execution or hardware execution of the extension has been verified. The archived external records below concern only the shared control. Earlier private Hub boots cover different code. The host queue is a C array. The native path requires a real QNX build, creates a private channel, and calls MsgSendPulse and MsgReceivePulse for each request. The single-thread driver scripts event order. Even on QNX, it tests transport and the decision rule without measuring scheduling, timing or latency.
+## QNX 8 guest runs on December 15, 2026
+
+The same C program ran in QEMU on QNX OS 8.0.0 x86-64 with one and two virtual CPUs. Each run matched all 677 decisions across 233 scripted orders. Checking the generation reduced the number of failing three-request orders from 25 to zero and kept all 93 required alerts. These runs exercise QNX pulses in a fixed sequence. They measure neither scheduler behavior nor hardware latency.
+
+The standalone page starts with the host recording. Open **QNX capture** and import the [one-vCPU transcript](native/runs/replay-1.tjdHajjK/qnx.txt) or [two-vCPU transcript](native/runs/replay-2.Q8tZnUN3/qnx.txt). Both come from the adjacent serial logs. To compare each transcript with the local model, run these commands from this directory.
+
+~~~sh
+node check.mjs verify native/runs/replay-1.tjdHajjK/qnx.txt
+node check.mjs verify native/runs/replay-2.Q8tZnUN3/qnx.txt
+~~~
+
+In a separate [two-process experiment](src/bridge.c), a sender and an observer exchanged 2,186 messages across 16 cases per boot. A held pulse stayed distinguishable from the current one even after 512 intervening requests. See the [one-vCPU](native/runs/bridge-1.r20AyHrb) and [two-vCPU](native/runs/bridge-2.epVvjUwz) records. The [Arm64 cross-build](native/aarch64-build.txt) covers compilation only.
+
+Each capture includes the original source, run ID, program and image hashes, and raw serial bytes. Run `shasum -a 256 -c verified.sha256` inside a capture directory to check its files. The SDK, binaries and guest images are excluded. The scripts in `native/` use a separately configured Mac-QNX environment. The guest instructions below use SSH instead.
 
 ## Model and scope
 

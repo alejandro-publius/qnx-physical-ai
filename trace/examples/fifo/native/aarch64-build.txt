@@ -1,0 +1,8 @@
+Preparing a private Linux VM for Hub. No project or home folders are shared.
+AArch64 QNX 8 cross-build only. No execution.
+replay: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=afbd7ba47814dbf2d64d211c913f09f9, with debug_info, not stripped
+2f962da6866b0c074a53704197edd79ba230ce3dd4936a0b8896fce29d43b358  replay.c
+a156d8e0e26be971717620f00a39e8f89cf85519cd0826564fa7285eb17b6b3f  replay
+bridge: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=f0b235190068c6ab9bc727fa947234a2, with debug_info, not stripped
+60387f0f3f3ea34f3eefb923e4ba81d88e188bfd1c6360ddfdf13b48c1cf3dde  bridge.c
+dac8224ed43dde123c95a62626e1fc4a5ae6709328d9aa894baa95e6352d1889  bridge

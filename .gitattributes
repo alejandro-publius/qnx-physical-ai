@@ -4,3 +4,4 @@
 *.wasm -text
 *.patch -text whitespace=-blank-at-eol
 trace/evidence/guest-*/serial.log -text
+trace/examples/fifo/native/runs/*/serial.log -text -diff

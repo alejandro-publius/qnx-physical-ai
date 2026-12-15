@@ -1,0 +1,10 @@
+(
+echo
+echo HUB-faac46f6fa63ebdb9cf249f6c8b04ebe-BEGIN
+uname -s
+uname -r
+uname -p
+/system/bin/hub-cores || exit 1
+/system/bin/hub-probe faac46f6fa63ebdb9cf249f6c8b04ebe || exit 1
+echo HUB-faac46f6fa63ebdb9cf249f6c8b04ebe-END
+) || echo HUB-faac46f6fa63ebdb9cf249f6c8b04ebe-FAILED

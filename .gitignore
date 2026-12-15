@@ -66,3 +66,6 @@ Start-Here.html
 # Generated local portable previews
 /tools/portable/QNX-Hub.html
 /tools/portable/QNX-Hub-Offline.html
+
+# New local guest captures stay private until reviewed.
+/trace/examples/fifo/native/runs/*/
