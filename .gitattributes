@@ -5,3 +5,4 @@
 *.patch -text whitespace=-blank-at-eol
 trace/evidence/guest-*/serial.log -text
 trace/examples/fifo/evidence/*/serial.log -text -diff
+tools/pulse-guard/evidence/*/serial.log -text -diff

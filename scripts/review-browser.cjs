@@ -49,8 +49,19 @@ const watch=t=>{
     assert.deepEqual(await peer.locator('#review-output strong').allTextContents(),['Fail','Pass','Fail']);
     await peer.close();console.log('PASS extracted kit, new C builds, fresh browser import and rejection of a changed decision');
   }
-  await t.click('#viewPicker > summary');await t.locator('#tabs a[href="#pulses"]').click();
+  await t.click('#viewPicker > summary');await t.locator('#tabs a[href="#pulse-patch"]').click();
   const pulse=t.frameLocator('#pulse');
+  await pulse.locator('#longRun').click();
+  assert.equal(await pulse.locator('#rulingTitle').innerText(),'200 of 200 trials failed');
+  await pulse.locator('#reviewAction').click();
+  assert.equal(await pulse.locator('#rulingTitle').innerText(),'All 200 trials passed');
+  if(width===1440){
+    const [d]=await Promise.all([t.waitForEvent('download'),t.click('#save-pulse')]);
+    assert.equal(d.suggestedFilename(),'QNX-Hub-Replay.html');
+    assert.deepEqual(readFileSync(await d.path()),readFileSync(join(root,'trace/examples/fifo/QNX-Hub-Replay.html')));
+  }
+  assert(await pulse.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await t.click('#viewPicker > summary');await t.locator('#tabs a[href="#pulses"]').click();
   await pulse.locator('#trApply').waitFor();
   assert.equal(await pulse.locator('.trVerdict h2').innerText(),'False alert');
   await pulse.locator('#trApply').click();

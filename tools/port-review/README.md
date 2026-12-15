@@ -58,7 +58,7 @@ Choose **Public projects** and **PortPilot · libarchive across three runs**. Al
 
 The middle run added 28 passes and lost two. Both failure logs mention errors creating temporary directories. The developer [added cleanup and a free-space check](https://github.com/HyunsikParker/portpilot/commit/298f0202f9b157680a1859db3c312bc7de910d1f) for the persistent guest. The third run kept all 32 tests that had passed in either earlier run. The reports alone cannot isolate a cause. Record free space and repeat with identical binaries and fixtures in a fresh guest.
 
-For an upgrade, select **libjpeg-turbo** or **libxml2**. Hub compares the exact JUnit files with the corresponding CTest logs. [See the source changes and focused retest commands](RELEASES.md). Missing evidence is different from a recorded failure.
+For an upgrade, select **libjpeg-turbo** or **libxml2**. Hub compares the original JUnit files with their CTest logs. Under the comparison, two new Hub boots show what happened when we ran the earlier JPEG image and the XML thread group on QNX. [Inspect the source changes](RELEASES.md) or [repeat the builds and check your own results](retest/README.md).
 
 The first command below checks the offline data. The second reads eleven pinned public files on GitHub without executing any code from them. It checks each SHA-256, reconstructs results and line numbers, then compares the entire derived module. An offline source audit can replace `--fetch` with the root directory containing the paths in [history-pins.json](history-pins.json).
 

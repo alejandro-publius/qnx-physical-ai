@@ -69,3 +69,8 @@ Start-Here.html
 
 # New local guest captures stay private until reviewed.
 /trace/examples/fifo/native/runs/*/
+
+# Complete console bytes for the longer pulse checks.
+!tools/pulse-guard/evidence/*/serial.log
+# Disposable SDK builds and downstream checkouts must stay outside commits.
+pulse-[12].????????/

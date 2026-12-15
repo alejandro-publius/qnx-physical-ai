@@ -29,6 +29,11 @@ with sync_playwright() as pl, tempfile.TemporaryDirectory() as folder:
         t=page(b,w,h)
         t.goto(url)
         t.fill('#search','Guest')
+        assert t.locator('[data-find]:visible').count()==2
+        t.fill('#search','r1065')
+        assert t.locator('[data-find]:visible').count()==1
+        assert t.locator('[data-find]:visible').get_attribute('href')=='#fifo'
+        t.fill('#search','Reconnect')
         assert t.locator('[data-find]:visible').count()==1
         t.fill('#search','')
         t.click('#start');t.wait_for_selector('text=False alert',strict=False)
@@ -45,7 +50,9 @@ with sync_playwright() as pl, tempfile.TemporaryDirectory() as folder:
             t.goto(url+'#'+s)
             checkwidth(t,s)
         assert len(t.frames)==2
-        assert 'Can a stale pulse' in t.frames[1].locator('body').inner_text()
+        t.frames[1].get_by_role('heading',name='Would you merge this patch?').wait_for()
+        t.frames[1].click('#longRun')
+        assert '200 of 200 trials failed' in t.frames[1].locator('#rulingTitle').inner_text()
         print('PASS ',w,h,'catalog search, false alert, repair, genuine alert, all views and embedded FIFO')
         t.close()
     t=page(b,1280,800);t.goto(url+'#pulse')

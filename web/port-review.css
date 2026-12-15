@@ -83,11 +83,29 @@
 .pv #pv-trace th {font:540 13px/1.5 var(--hub-code)}
 .pv #pv-trace td:last-child {min-width:90px}
 .pv #pv-trace td:last-child a {font:inherit;margin-left:0}
-.pv .pv-foot {align-items:center}
+.pv .pv-foot {align-items:center;margin-bottom:14px}
 .pv .pv-table:has(#pv-trace) {max-height:50vh}
+.pv .pv-retest-table {margin:10px 0}
+.pv .pv-retest-table table {min-width:545px}
+.pv .pv-retest-table th,.pv .pv-retest-table td {padding:7px 10px}
+.pv .pv-retest-table td,.pv .pv-retest-table thead th:not(:first-child) {text-align:right}
+.pv .pv-retest-table td.bad {font-weight:600}
+.pv .pv-compact {display:none}
+.pv #pv-panel .pv-detail {background:white}
+.pv #pv-local {margin:10px 0}
 .pv pre {max-width:100%;overflow:auto}
 @media(max-width:650px){
+  .pv #pv-panel .pv-detail {padding:13px}
+  .pv .pv-wide {display:none}
+  .pv .pv-compact {display:inline}
+  .pv .pv-retest-table table {min-width:0}
+  .pv .pv-retest-table th,.pv .pv-retest-table td {padding:8px 4px;overflow-wrap:normal}
+  .pv .pv-retest-table thead th {white-space:normal}
+  .pv .pv-retest-table tbody th {min-width:52px}
   .pv .pv-table:has(#pv-trace) table {min-width:520px}
   .pv #pv-trace th {max-width:160px}
   .pv #pv-result table:has(th:nth-child(5)) {min-width:440px}
+}
+@media(max-width:390px){
+  .pv .pv-retest-table thead th,.pv .pv-retest-table th,.pv .pv-retest-table td {padding:7px 2px;font-size:11px}
 }

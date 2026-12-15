@@ -57,15 +57,15 @@ async function main(){
     const $=s=>doc.querySelector(s),all=s=>Array.from(doc.querySelectorAll(s));
     const [primary,explore] = all('.home-lead .home-actions a');
     assert.equal(all('.home-lead .home-actions > *').length,2);
-    assert.equal($('main h1').textContent,'Build QNX projects together');
-    assert.match($('.home-lead p').textContent,/open source projects.*workflows.*compare test results.*send back a fix with a test/i);
-    const pulseReview=$('.home-lead p a[href="/trace.html#fifo"]');
-    assert.equal(pulseReview.textContent,'a stale pulse gets through');
-    const replay=await api(pulseReview.href);
+    assert.equal($('main h1').textContent,'Find and test QNX projects');
+    assert.match($('.home-lead p').textContent,/fork a workflow.*compare test results.*maintainer.*C test/i);
+    assert.equal(primary.textContent.trim(),'Test a pulse patch');
+    assert.equal(primary.href,origin+'/select.html#pulse-patch');
+    const replay=await api(primary.href);
     assert.equal(replay.status,200);
-    assert.equal(await replay.text(),fs.readFileSync('trace/QNX-Hub-Trace.html','utf8'));
-    assert.equal(primary.textContent.trim(),'Review two PRs');
-    assert.equal(primary.href,origin+'/select.html#impact');
+    assert.equal(await replay.text(),fs.readFileSync('QNX-Hub-Review.html','utf8'));
+    const both=$('.featured-sample a[href="/select.html#impact"]');
+    assert.equal(both.textContent.trim(),'Review both fixes');
     assert.equal(explore.textContent.trim(),'Explore projects');
     assert.equal(explore.hash,'#registry');
     assert.equal($('#platform-title').textContent,'Starter workflows');
@@ -108,7 +108,7 @@ async function main(){
     assert.equal($('.sample-project a[href$="/pull/3"]').textContent,'PR #3 by Mohit242-bit');
     assert.match($('.sample-project').textContent,/Export.*Download review/);
     const [review,rerun]=all('.sample-review a');
-    assert.equal(review.href,primary.href);
+    assert.equal(review.href,both.href);
     assert.equal(rerun.href,origin+'/select.html#combined');
     assert.match(review.textContent,/896 archived observations/);
     assert.match(rerun.textContent,/7\/7 passed · 4 controls matched/);
@@ -142,7 +142,7 @@ async function main(){
     const links=()=>all('#example-projects a').map(a=>a.href);
     assert.equal($('#search').placeholder,'Search Marketplace');
     assert($('.market-summary [data-act="reset"]').hidden);
-    assert.equal($('#listing-title').textContent,'27 results');
+    assert.equal($('#listing-title').textContent,'30 results');
     assert.equal(links()[0],origin+'/#project/raspberry-pi');
     assert.equal($('#example-projects a small').textContent,'Upstream project · qnx/Raspberry-Pi-Hardware-Component-Samples · 4d3db29');
     assert($('#categories a[href="#libraries"]'));
@@ -437,11 +437,16 @@ async function main(){
     assert(!links().includes(origin+'/#genome'));
     change('compat','host','change');
     change('search','combined');assert($('#example-projects').hidden);
-    for(const q of ['VActTechnologies','18 observations','31485c4']){
-      change('search',q);assert.deepEqual(links(),[origin+'/select.html#field']);
+    for(const target of ['all','host','native','qemu']){
+      change('compat',target,'change');
+      for(const q of ['VActTechnologies','18 observations','31485c4']){
+        change('search',q);assert.deepEqual(links(),[origin+'/select.html#field']);
+      }
+      for (const [q,destination] of [['R1065','/select.html#pulse-patch'],['pulse patch','/select.html#pulse-patch'],
+          ['libxml2','/#port-review/libxml2'],['libjpeg-turbo','/#port-review/libjpeg-turbo']]) {
+        change('search',q);assert.deepEqual(links(),[origin+destination],q);
+      }
     }
-    change('compat','qemu','change');assert($('#example-projects').hidden);
-    change('compat','native','change');assert($('#example-projects').hidden);
     change('compat','host','change');
     change('search','I²C patch review');assert.deepEqual(links(),[review.href]);
     change('compat','all','change');
@@ -466,7 +471,7 @@ async function main(){
     await view.until(()=>!view.el('sensor').hidden&&view.el('stOutcomes').children.length===3);
     view.el('stReduce').click();
     assert.deepEqual(JSON.parse(await view.save('stCase')),JSON.parse(fs.readFileSync('climate/example.json','utf8')));
-    view.w.location.hash=primary.hash;
+    view.w.location.hash=both.hash;
     await view.until(()=>!view.el('impact').hidden&&view.el('ipMatrix').children.length===7);
     assert.match(view.el('ipMatched').textContent,/7\/7 exact matches/);
     assert.equal(view.el('ipSelection').textContent,'Pull request #13');

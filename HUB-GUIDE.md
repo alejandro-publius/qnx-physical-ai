@@ -17,6 +17,12 @@ Open [QNX Hub](http://127.0.0.1:4173/). To change ports, pass a number after `se
 
 Press **⌘K** on macOS or **Ctrl+K** on Linux to search QNX Hub. In [Marketplace](http://127.0.0.1:4173/#registry), press **/** to search projects. Try `clock-check@1.0.0` and switch versions to see which release has recorded guest results. Select **Save** to find the workflow again under **Saved**.
 
+## Test a pulse patch
+
+Choose **Test a pulse patch** on the home page. Select **Test past R553**, then **View log**. Check why the receiver treated R41 as R1065. The [pulse codelab](docs/pulse-codelab.md) shows how to fix the test and export a review. To check your own C code, choose **Test your C guard** and open the output from the downloaded test. Hub reads the result locally.
+
+In Marketplace, search for `R1065` to find the two guest runs. Search for `VActTechnologies` to inspect the external callers, or `libxml2` to compare a library release with the [focused retests](tools/port-review/retest/README.md).
+
 ## Find a library
 
 Select **Explore libraries**. Choose files to find SQLite, zlib, libpng or libcurl references without uploading the code. Use **Try OpenCV** to see a recorded example from an upstream file. Each library page links to the upstream project, its license and the QNX package listings. The C tests check application behavior. The included runs cover macOS. [Reproduce a scan or check a target result](docs/open-source-libraries.md)

@@ -6,15 +6,22 @@
  const boot=()=>boots[state.cpu-1], row=()=>boot().rows.find(r=>r.gap===state.gap&&r.delay===state.delay);
  const fmt=ns=>(ns/1000).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' µs';
  const label=x=>x==='lease'?'Hold ticket':x==='quiet'?'Mute all':x==='0'?'Slot only':x+'-bit counter';
- const route=wrap=>{
-   stop();$('fifoLab').hidden=wrap;$('wrapLab').hidden=!wrap;
-   $('labMode').setAttribute('aria-pressed',wrap);$('fifoMode').setAttribute('aria-pressed',!wrap);
-   $('evidence').onclick=wrap?raw:evidence;
-   if(!wrap)render();
+ const route=mode=>{
+   stop();patchReview.stop();
+   for(const [key,panel] of [['review','reviewLab'],['lab','wrapLab'],['fifo','fifoLab']]){
+     $(panel).hidden=mode!==key;
+     $(key+'Mode').setAttribute('aria-pressed',mode===key);
+   }
+   $('evidence').onclick=mode==='review'?patchReview.evidence:mode==='lab'?raw:evidence;
+   if(mode==='fifo')render();
    window.scrollTo(0,0);
  };
- $('labMode').onclick=()=>route(true);
- $('fifoMode').onclick=$('seeFIFO').onclick=()=>route(false);
+ $('reviewMode').onclick=()=>route('review');
+ $('labMode').onclick=()=>route('lab');
+ $('fifoMode').onclick=$('seeFIFO').onclick=()=>route('fifo');
+ $('inspectShort').onclick=()=>{
+   state.rule=patchReview.rule();state.gap=512;state.delay=0;state.cpu=1;paint();route('lab');
+ };
  $('rule').innerHTML=['8','lease','quiet','0','1','2','3','4','5','6','7','9'].map(x=>'<option value="'+x+'">'+label(x)+'</option>').join('');
  $('rule').onchange=()=>{state.rule=$('rule').value;paint()};
  const arc=(a,r)=>[80+Math.sin(a)*r,78-Math.cos(a)*r].map(x=>x.toFixed(2)).join(' ');
@@ -142,5 +149,5 @@
    };
  }
  $('handoff').onclick=ci;
- paint();route(location.hash!=='#orders');
+ paint();route(location.hash==='#orders'?'fifo':location.hash==='#timing'?'lab':'review');
 })();

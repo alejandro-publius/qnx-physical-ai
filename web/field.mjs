@@ -1,6 +1,6 @@
 // The downstream test has its own evidence. Changes here never qualify a QNX
 // build or replace the result attached to the seven-program sample review.
-async function mountField({model,original,packet,hash,$,set,make,focus}){
+async function mountField({model,original,packet,linux,guest,hash,$,set,make,focus}){
   let receipt,verified,attempt=0,stage='libraryOnly';
   const labels={original:'Original',libraryOnly:'Library fixes',checked:'Library and caller fixes'};
   const buttons=[...$('FieldStages').children];
@@ -35,17 +35,33 @@ async function mountField({model,original,packet,hash,$,set,make,focus}){
     $('FieldError').hidden=true;
     try{
       const candidate=await read();
-      const value=await inspectField(candidate,model,original,hash);
+      const comparison=imported?null:await inspectOutcomes(guest,candidate,linux,model,original,hash);
+      const value=comparison?comparison.mac:await inspectField(candidate,model,original,hash);
       if(ticket!==attempt)return;
       verified=value;
       receipt=candidate;
       stage='libraryOnly';
       const {repo,commit,platform,apps,observations,cleanPassed,digest,patchSha256}=value;
-      set('FieldHost',(imported?'Imported':'Recorded')+' host test · '+platform+' · Simulated I²C');
+      set('FieldHost',imported?'Imported host test · '+platform+' · Simulated I²C':
+        'Recorded QNX 8 · x86-64 QEMU · Simulated I²C');
       set('FieldRepo',repo+' @ '+commit.slice(0,7));
       $('FieldRepo').href='https://github.com/'+repo+'/tree/'+commit;
-      set('FieldIntro','These programs use the same I²C library in another repository. Compare the recorded host results after a failed close.');
-      set('FieldControls',cleanPassed+' / '+observations/2+' clean closes returned exit code 0 across all 3 versions. These host results don’t count toward QNX coverage.');
+      set('FieldIntro',imported?'These are the results from your host file.':
+        'We tested each program with a clean close and a service failure. All '+comparison.matched+' outcomes matched on QNX, macOS and Linux.');
+      set('FieldControls',cleanPassed+' / '+observations/2+' clean closes returned exit code 0 across all 3 versions. '+
+        (imported?'These host results don’t count toward QNX coverage.':'Hub tested the callers in isolation with a simulated bus.'));
+      $('FieldTarget').hidden=imported;
+      $('FieldTarget').open=false;
+      if(comparison){
+        const {columns,outcomes,receipts}=guest.data;
+        const lines=[guest.data.platform+' · '+guest.data.compiler, 'Summary SHA-256 '+guest.digest,
+          'macOS SHA-256 '+packet.digest,'Linux SHA-256 '+linux.digest,'',columns.join('  ')];
+        for(const [i,key] of fieldStages.entries()){
+          lines.push('',labels[key]+' · receipt '+receipts[i]);
+          for(const app of outcomes[key])lines.push(app.name,'  Clean   '+app.clean.join(' '),'  Failed  '+app.failed.join(' '));
+        }
+        set('FieldNumbers',lines.join('\n'));
+      }
       const rows=['Host · '+platform,'Revision '+commit,'Patch SHA-256 '+patchSha256,'Result SHA-256 '+digest,
         '','Input hashes',...Object.entries(candidate.data.inputs).map(([path,sha])=>sha+'  '+path),
         '','Raw rows · APP id calls error cleanup return cached lock next retry last exit'];
@@ -66,11 +82,14 @@ async function mountField({model,original,packet,hash,$,set,make,focus}){
       set('FieldError','Hub couldn’t verify this host result. Choose an unchanged JSON file from the field test (32 KiB or smaller).'+
         (receipt?' Hub is still showing the previous result.':''));
       $('FieldError').hidden=false;
-      if(!receipt)set('FieldIntro','No verified host result is available.');
+      if(!receipt)set('FieldIntro','Hub couldn’t verify the recorded comparison.');
     }
   }
   for(const button of buttons)button.onclick=()=>{stage=button.dataset.stage;render()};
   $('FieldScan').onclick=()=>focus('CopyTitle');
+  const save=(item,name)=>download(new Blob([JSON.stringify(item,null,2)+'\n'],{type:'application/json'}),name);
+  $('FieldSummarySave').onclick=()=>save(guest,'QNX-Field-Outcomes.json');
+  $('FieldLinux').onclick=()=>save(linux,'QNX-Field-Linux.json');
   $('FieldSave').onclick=()=>download(new Blob([JSON.stringify(receipt,null,2)+'\n'],{type:'application/json'}),'QNX-Field-Host.json');
   $('FieldOpen').onclick=()=>$('FieldFile').click();
   $('FieldFile').onchange=e=>{

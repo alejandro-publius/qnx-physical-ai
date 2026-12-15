@@ -1,0 +1,140 @@
+{
+  "data": {
+    "schema": "hub.field/1",
+    "repo": "VActTechnologies/QNX_Projects",
+    "commit": "31485c4f5e2939fa5c1baa7792ef25aeddae86b5",
+    "patchSha256": "0ec38163a165ec80b1a040a6c4165140743338a9fac8b0e4d23cf5690eb60b01",
+    "patchedLibrarySha256": "bc99d0c6e5101d54e2a43c0e2e887403e0f5f47d5de037bccfce14edc1ae7cf7",
+    "inputs": {
+      "lcd-1602/src/lcd-1602.c": "034d8b4a7383e3f09f67ae57871fcae2c62987cc4ff524036ef328dd2832c1f3",
+      "lcd-1602/src/rpi_i2c.c": "285bb7f32fbe5aaf8d9b6f2866a33319aeb91082c06af0680c336e6280ab10f9",
+      "lcd-1602/src/rpi_i2c.h": "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6",
+      "lcd-1602/src/public/rpi_i2c.h": "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6",
+      "llight_sensor/src/llight_sensor.c": "87a03fd79ed14b2572a3cf3416ee978f7d21af030786bad3cd446f20126e4e4a",
+      "llight_sensor/src/rpi_i2c.c": "285bb7f32fbe5aaf8d9b6f2866a33319aeb91082c06af0680c336e6280ab10f9",
+      "llight_sensor/src/rpi_i2c.h": "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6",
+      "llight_sensor/src/public/rpi_i2c.h": "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6",
+      "tempraturehumidity/src/tempraturehumidity.c": "72b3ecd856a087776fcdb14194bed7896d472d7141693cd0651042a03086b3db",
+      "tempraturehumidity/src/rpi_i2c.c": "285bb7f32fbe5aaf8d9b6f2866a33319aeb91082c06af0680c336e6280ab10f9",
+      "tempraturehumidity/src/rpi_i2c.h": "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6",
+      "tempraturehumidity/src/public/rpi_i2c.h": "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6"
+    },
+    "runs": {
+      "original": {
+        "data": {
+          "schema": "hub.checkout/1",
+          "basis": "6f44572af7e8a84d0230c254952d715eae1efb45b52a42e83905db8e6c2334b2",
+          "files": [
+            "95e3e23c2bc1899fea4591af4faadf0dcf11abb457f75c8adaf7ca51983c69ee",
+            "22871e263765d8847d7bc1f66368c33af70307194deafa1939dce537cc9d65e7",
+            "285bb7f32fbe5aaf8d9b6f2866a33319aeb91082c06af0680c336e6280ab10f9",
+            "26610d6cf927c46b023b4178ef36ebebc8660fab714c66f083d24349709b39ba",
+            "034d8b4a7383e3f09f67ae57871fcae2c62987cc4ff524036ef328dd2832c1f3",
+            "87a03fd79ed14b2572a3cf3416ee978f7d21af030786bad3cd446f20126e4e4a",
+            "fa0dc3e1e26fde7fb9064ffc18151b0bff3c0aa040ee309bed91ec671402ee1a",
+            "8926ce48651e15484aa4ef3a7732becf77a693c4b5903a0f22e8408254eda5c0",
+            "72b3ecd856a087776fcdb14194bed7896d472d7141693cd0651042a03086b3db",
+            "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6",
+            "5e195ba8b1697983630b105468e2b96b1d9611b376b96c2e0de4677b9af3f0eb"
+          ],
+          "kind": "host",
+          "platform": "linux x64",
+          "rows": [
+            "APP 1 1 0 0 0 0 0 73 0 0 0",
+            "APP 1 1 9 0 0 1 16 0 99 99 0",
+            "APP 5 9 0 0 0 0 0 73 0 0 0",
+            "APP 5 9 9 0 0 1 16 0 99 99 0",
+            "APP 6 2 0 0 0 0 0 73 0 0 0",
+            "APP 6 2 9 0 0 1 16 0 99 99 0",
+            "APP 2 7794 0 0 0 0 0 73 0 0 0",
+            "APP 2 7794 9 0 0 1 16 0 99 99 0",
+            "APP 4 2 0 0 0 0 0 73 0 0 0",
+            "APP 4 2 9 0 0 1 16 0 99 99 0",
+            "APP 7 4 0 0 0 0 0 73 0 0 0",
+            "APP 7 4 9 0 0 1 16 0 99 99 0",
+            "APP 8 9 0 0 0 0 0 73 0 0 0",
+            "APP 8 9 9 0 0 1 16 0 99 99 0"
+          ]
+        },
+        "digest": "468558a6e68ed1cc5076559c8e356cc793ff736aaf3e034733ff04dbe6750d79"
+      },
+      "libraryOnly": {
+        "data": {
+          "schema": "hub.checkout/1",
+          "basis": "6f44572af7e8a84d0230c254952d715eae1efb45b52a42e83905db8e6c2334b2",
+          "files": [
+            "95e3e23c2bc1899fea4591af4faadf0dcf11abb457f75c8adaf7ca51983c69ee",
+            "22871e263765d8847d7bc1f66368c33af70307194deafa1939dce537cc9d65e7",
+            "bc99d0c6e5101d54e2a43c0e2e887403e0f5f47d5de037bccfce14edc1ae7cf7",
+            "26610d6cf927c46b023b4178ef36ebebc8660fab714c66f083d24349709b39ba",
+            "034d8b4a7383e3f09f67ae57871fcae2c62987cc4ff524036ef328dd2832c1f3",
+            "87a03fd79ed14b2572a3cf3416ee978f7d21af030786bad3cd446f20126e4e4a",
+            "fa0dc3e1e26fde7fb9064ffc18151b0bff3c0aa040ee309bed91ec671402ee1a",
+            "8926ce48651e15484aa4ef3a7732becf77a693c4b5903a0f22e8408254eda5c0",
+            "72b3ecd856a087776fcdb14194bed7896d472d7141693cd0651042a03086b3db",
+            "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6",
+            "5e195ba8b1697983630b105468e2b96b1d9611b376b96c2e0de4677b9af3f0eb"
+          ],
+          "kind": "host",
+          "platform": "linux x64",
+          "rows": [
+            "APP 1 1 0 0 0 0 0 73 0 0 0",
+            "APP 1 1 9 -4 1 0 0 73 0 0 1",
+            "APP 5 9 0 0 0 0 0 73 0 0 0",
+            "APP 5 9 9 -4 1 0 0 73 0 0 1",
+            "APP 6 2 0 0 0 0 0 73 0 0 0",
+            "APP 6 2 9 -4 1 0 0 73 0 0 1",
+            "APP 2 7794 0 0 0 0 0 73 0 0 0",
+            "APP 2 7794 9 -4 0 0 0 73 0 0 0",
+            "APP 4 2 0 0 0 0 0 73 0 0 0",
+            "APP 4 2 9 -4 0 0 0 73 0 0 0",
+            "APP 7 4 0 0 0 0 0 73 0 0 0",
+            "APP 7 4 9 -4 0 0 0 73 0 0 0",
+            "APP 8 9 0 0 0 0 0 73 0 0 0",
+            "APP 8 9 9 -4 0 0 0 73 0 0 0"
+          ]
+        },
+        "digest": "1390eaf2438ae432993df6f05ca70fa60ce28fbc774777d03d0eabddb454e4c1"
+      },
+      "checked": {
+        "data": {
+          "schema": "hub.checkout/1",
+          "basis": "6f44572af7e8a84d0230c254952d715eae1efb45b52a42e83905db8e6c2334b2",
+          "files": [
+            "95e3e23c2bc1899fea4591af4faadf0dcf11abb457f75c8adaf7ca51983c69ee",
+            "22871e263765d8847d7bc1f66368c33af70307194deafa1939dce537cc9d65e7",
+            "bc99d0c6e5101d54e2a43c0e2e887403e0f5f47d5de037bccfce14edc1ae7cf7",
+            "26610d6cf927c46b023b4178ef36ebebc8660fab714c66f083d24349709b39ba",
+            "16a55a6678c87f98e1426edb63b6f5d6cbba124f95d6eaf93f3f0845b44c8964",
+            "4a3cf434179a20b71f3213b001ffb748ead13da6e55e6ad931c11a00535af5f5",
+            "fa0dc3e1e26fde7fb9064ffc18151b0bff3c0aa040ee309bed91ec671402ee1a",
+            "8926ce48651e15484aa4ef3a7732becf77a693c4b5903a0f22e8408254eda5c0",
+            "3af87b71682416c1d1f012fef4e3c346990a7a7e4caa1e624712d63ac36bbeb3",
+            "d58e077b553f187ba939f71a65037a321a5703500bf91beeaffcef2b04be5cc6",
+            "5e195ba8b1697983630b105468e2b96b1d9611b376b96c2e0de4677b9af3f0eb"
+          ],
+          "kind": "host",
+          "platform": "linux x64",
+          "rows": [
+            "APP 1 1 0 0 0 0 0 73 0 0 0",
+            "APP 1 1 9 -4 1 0 0 73 0 0 1",
+            "APP 5 9 0 0 0 0 0 73 0 0 0",
+            "APP 5 9 9 -4 1 0 0 73 0 0 1",
+            "APP 6 2 0 0 0 0 0 73 0 0 0",
+            "APP 6 2 9 -4 1 0 0 73 0 0 1",
+            "APP 2 7794 0 0 0 0 0 73 0 0 0",
+            "APP 2 7794 9 -4 1 0 0 73 0 0 1",
+            "APP 4 2 0 0 0 0 0 73 0 0 0",
+            "APP 4 2 9 -4 1 0 0 73 0 0 1",
+            "APP 7 4 0 0 0 0 0 73 0 0 0",
+            "APP 7 4 9 -4 1 0 0 73 0 0 1",
+            "APP 8 9 0 0 0 0 0 73 0 0 0",
+            "APP 8 9 9 -4 0 0 0 73 0 0 0"
+          ]
+        },
+        "digest": "9536555cf7e26052cb75e720818ea0f540c177b7654132935546ab5383a54b75"
+      }
+    }
+  },
+  "digest": "9214f47fad5abd1555a40b9e3fbbadd3c48ab18ad018e990efd2437c5f69fde1"
+}

@@ -76,7 +76,7 @@ function applyStage(files,patch,stage){
   }finally{rmSync(cwd,{recursive:true,force:true})}
 }
 
-export async function runField(root){
+export async function fieldSources(root){
   const files=readPinned(resolve(root),'original');
   const plan=await planFieldCopies(model,original,diff,files,sha);
   requireCheck(plan.variants.length===3&&sha(plan.patch)===fieldExperiment.patchSha256&&
@@ -84,7 +84,7 @@ export async function runField(root){
     'The generated six-file proposal changed.');
   const stages={original:files,libraryOnly:applyStage(files,plan.libraryPatch,'libraryOnly'),
     checked:applyStage(files,plan.patch,'checked')};
-  const runs={};
+  const variants={};
   for(const stage of fieldStages){
     const src={...sources},tree=stages[stage];
     src['upstream.c']=tree.get(fieldCallers[0].library);
@@ -93,8 +93,14 @@ export async function runField(root){
       const spec=model.apps.find(a=>a.name===pin.name);
       src[keys[spec.deps[0]]]=tree.get(pin.caller);
     }
-    runs[stage]=host(src,model);
+    variants[stage]=src;
   }
+  return variants;
+}
+
+export async function runField(root){
+  const variants=await fieldSources(root);
+  const runs=Object.fromEntries(fieldStages.map(stage=>[stage,host(variants[stage],model)]));
   const packet=wrap({...fieldExperiment,inputs:fieldInputs,runs});
   await inspectField(packet,model,original,sha);
   return packet;

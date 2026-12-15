@@ -34,7 +34,7 @@ const order = [
   'board-bringup',
 ];
 const views = {
-  home: ['stack', 'Build QNX projects together'],
+  home: ['stack', 'Find and test QNX projects'],
   changes: ['branch', 'Proposed changes'],
   address: ['repo', 'PCA9685 parser'],
   registry: ['grid', 'Marketplace'],
@@ -289,6 +289,12 @@ const guestRerun = {
 };
 const projects = [
   {
+    url: '/select.html#pulse-patch', name: 'Pulse patch review', kind: 'wave', label: 'QNX 8 · 200 QEMU trials · C11 test', host: true, native: true, qemu: true,
+    description: 'A wider counter passes 64 checks. Try the longer test and take the failing request back to C.',
+    keywords: 'pulse delivery IPC stale R41 R553 R1065 ticket guard MsgSendPulse MsgReceivePulse 9 bits counter wrap',
+    aliases: ['pulse patch','pulse guard','stale pulse']
+  },
+  {
     url: '/select.html#sensor', name: 'SHT31 sensor replay', kind: 'sensor', label: 'QNX 8 · QEMU recording · WebAssembly', host: true, native: true, qemu: true,
     description: 'Replay 3 invalid readings from a QNX run and download the regression tests in C.',
     keywords: 'sht3x crc checksum temperature humidity sigrok raspberry pi i2c sensors corruption failure data pr #4 repair regression tests',
@@ -322,10 +328,24 @@ const projects = [
 ];
 // The catalog and keyboard search share one index. NFKC maps I²C to I2C.
 const downstreamReview = {
-  url: '/select.html#field', name: 'Downstream caller test', kind: 'paths', label: 'macOS arm64 · Simulated I²C · 31485c4', host: true,
-  description: 'Compare 18 host results for three callers from VActTechnologies/QNX_Projects before and after a local patch.',
+  url: '/select.html#field', name: 'Downstream caller test', kind: 'paths', label: 'QNX 8 · 3 QEMU boots · Simulated I²C · 31485c4', host: true, native: true, qemu: true,
+  description: 'Check how three VActTechnologies/QNX_Projects programs handle a failed close on QNX, macOS and Linux.',
   keywords: '18 observations six-file host source reuse copied library callers field local folder check'
 };
+const portRetests = [
+  {
+    url:'#port-review/libxml2', name:'libxml2 thread test', host:true, native:true, qemu:true,
+    label:'QNX 8 · QEMU · libxml2 2.15.4',
+    description:'Six runs reported 500 passes each. Check which ones printed diagnostics.',
+    keywords:'runtest catalog threads testThreads stderr qnx-porter'
+  },
+  {
+    url:'#port-review/libjpeg-turbo', name:'libjpeg-turbo retest', host:true, native:true, qemu:true,
+    label:'QNX 8 · QEMU · libjpeg-turbo 3.2.1',
+    description:'Did the new encoders still match the old image? Check eight results across two boots.',
+    keywords:'cjpeg checksum 8-bit 12-bit qnx-porter'
+  }
+];
 const sampleTools = [
   {
     url: '/select.html#play', name: 'LCD Playground', kind: 'wave', host: true, native: true, qemu: true,
@@ -356,7 +376,7 @@ const hardware = {
   keywords: 'raspberry pi hardware components rpi I²C QNX 8 github source', aliases: ['raspberry pi', 'rpi'],
   host: true, native: true, qemu: true
 };
-const projectIndex = [sampleReview, guestRerun, downstreamReview, ...projects, external, hardware, ...sampleTools, ...libraryProjects];
+const projectIndex = [sampleReview, guestRerun, downstreamReview, ...projects, external, hardware, ...sampleTools, ...libraryProjects, ...portRetests];
 function searchProjects(query) {
   const { term, normalize, matches } = searchQuery(query);
   // Keep exact titles unambiguous, and keep the default order when browsing a category.
@@ -415,10 +435,10 @@ function home() {
   const workflows = order.map(pick).filter(Boolean);
   main.innerHTML = `<section class="intro-stage" aria-labelledby="featured-project">
     <div class="home-lead">
-      <h1 id="featured-project">Build QNX projects together</h1>
-      <p>Discover open source projects, fork test workflows and <a href="#port-review/libarchive">compare test results</a>. See why <a href="/trace.html#fifo">a stale pulse gets through</a>, then send back a fix with a test.</p>
+      <h1 id="featured-project">Find and test QNX projects</h1>
+      <p>Fork a workflow, run it on your target and <a href="#port-review/libarchive">compare test results</a>. Send the maintainer a fix with the C test that caught the bug.</p>
       <div class="home-actions">
-        <a class="review-link" href="${sampleReview.url}">${I('branch',17)} Review two PRs</a>
+        <a class="review-link" href="/select.html#pulse-patch">${I('branch',17)} Test a pulse patch</a>
         <a class="solid" href="#registry">Explore projects ${I('arrow',18)}</a>
       </div>
     </div>
@@ -427,10 +447,10 @@ function home() {
         <h2>${I('repo',19)}<a href="${hardware.url}">qnx <span>/</span> <b>${hardware.name}</b></a>
           <code title="Original source revision">${hardwareRevision.slice(0,7)}</code>
         </h2>
-        <p>A patch takes the project from 4 of 7 checks passing to 6 of 7. Would you approve it?</p>
+        <p>Two pull requests change the same I²C library. <a href="${sampleReview.url}">Review both fixes</a> after a service restart.</p>
         <a class="sample-action" href="/challenge.html#35-61">
           ${I('branch',18)}
-          <span><b>Review the patch</b><small>Check which programs still report a failed close.</small></span>
+          <span><b>Review the patch</b><small>Passes rose from 4 to 6. Which test broke?</small></span>
           ${I('arrow',17)}
         </a>
         <a class="sample-action" href="/select.html#sensor">

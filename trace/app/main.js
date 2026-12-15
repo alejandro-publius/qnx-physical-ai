@@ -70,13 +70,13 @@ function home(){
  <a class="box case" href="#station" data-find="platform reconnect qnx guest qemu 8.0 station stale display message IPC native">
  <div>${badge('02 &nbsp; / &nbsp; QNX 8 guest','green')}<h3>A display rolls back</h3><p>A stale message slips through after reconnect. Both versions finish on platform 14.</p><span class="link">Compare two guest runs &nbsp; →</span></div>
  <svg viewBox="0 0 138 93" aria-hidden="true"><rect width="138" height="93" rx="13" fill="#eff9f7"/><path d="M10 25H128 M10 47H128 M10 69H128" stroke="#c9e2e0" stroke-dasharray="3 4"/><path d="M10 74L26 63L42 47L58 29L74 57L90 22L106 22L126 12" fill="none" stroke="#da562a" stroke-width="3"/><path d="M10 74L26 63L42 47L58 29L74 29L90 22L106 22L126 12" fill="none" stroke="#08977d" stroke-width="3"/><circle cx="74" cy="57" r="5" fill="#da562a"/></svg></a>
- <a class="box case" href="#fifo" data-find="slot fifo equal priority generation pulse IPC host QNX counter wrap ticket">
- <div>${badge('03 &nbsp; / &nbsp; QNX 8 guest','green')}<h3>A counter wraps</h3><p>Two processes, two slots. An old pulse fools an eight-bit check. Test another rule on both guest logs.</p><span class="link">Replay the collision &nbsp; →</span></div>
+ <a class="box case" href="#fifo" data-find="slot fifo equal priority generation pulse IPC host QNX counter wrap ticket patch review R1065">
+ <div>${badge('03 &nbsp; / &nbsp; QNX 8 guest','green')}<h3>Would you merge this patch?</h3><p>A wider counter passes all 64 checks. See what happens when the sender keeps going.</p><span class="link">Review the patch &nbsp; →</span></div>
  <svg viewBox="0 0 138 93" aria-hidden="true"><rect width="138" height="93" rx="13" fill="#f0f3ff"/><g fill="none" stroke-width="3" stroke="#4161dc"><rect x="17" y="28" width="28" height="36" rx="6"/><rect x="55" y="28" width="28" height="36" rx="6" opacity=".35"/><rect x="93" y="28" width="28" height="36" rx="6"/><path d="M108 68Q69 96 30 68L32 78M30 68H41"/></g><g text-anchor="middle" fill="#2e4caa" font-size="15"><text x="31" y="52">0</text><text x="69" y="52">1</text><text x="107" y="52">0</text></g></svg></a>
  </div><p id="nothing" hidden>No matches. Try “pulse”, “guest” or “slot”.</p>
  <div class="scope spread"><span>Three offline cases. Guest results are archived. Your files stay in this browser.</span><a href="#audit">Check your own event log →</a></div>`;
  on('start',()=>goCase(1));on('saved',()=>reopen(saved.focus));
- on('search',e=>{const q=e.target.value.toLowerCase().trim();let n=0;for(const box of main.querySelectorAll('[data-find]')){box.hidden=!(box.dataset.find+' '+box.textContent.toLowerCase()).includes(q);if(!box.hidden)n++}$('nothing').hidden=n>0},'input');
+ on('search',e=>{const q=e.target.value.toLowerCase().trim();let n=0;for(const box of main.querySelectorAll('[data-find]')){box.hidden=!(box.dataset.find+' '+box.textContent).toLowerCase().includes(q);if(!box.hidden)n++}$('nothing').hidden=n>0},'input');
 }
 function chart(rows,n,policy){
  const x=k=>55+(k-1)*29.1, y=id=>id*41, s=rows[n-1], key=report.policies[policy][1];
@@ -280,15 +280,15 @@ qcc -Vgcc_ntox86_64 -std=c11 -O2 -DHUB_REQUIRE_QNX priority.c -o pulse</pre>
  on('try',()=>goCase(1));on('early',()=>goCase(1,1));on('kit',kit);
 }
 function fifo(){
- main.innerHTML=crumb('03 &nbsp; / &nbsp; Pulse review')+'<iframe id="frame" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox" title="FIFO pulse investigation"></iframe>';
- $('frame').srcdoc=data.fifo;
+ main.innerHTML=crumb('03 &nbsp; / &nbsp; Pulse review')+'<iframe id="frame" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox" title="Pulse patch review"></iframe>';
+ $('frame').srcdoc=data.fifo.replace('</style>','.top .brand{display:none}.top{display:flex}.top #mode{flex:1;max-width:max-content}</style>');
 }
 function route(){
  const names={home,transport,pulse,evidence,audit,review,learn,station,fifo};
  const incoming=location.hash.slice(1);current=Object.hasOwn(names,incoming)?incoming:'home';
  document.querySelectorAll('header a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(['station','pulse','fifo'].includes(current)?'home':current)));
  if(current!=='review'){pending=null;notice=''}
- names[current]();window.scrollTo(0,0);document.title='QNX Hub · '+(main.querySelector('h1')?.textContent||'Slot reuse');
+ names[current]();window.scrollTo(0,0);document.title='QNX Hub · '+(main.querySelector('h1')?.textContent||'Pulse review');
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('keydown',e=>{

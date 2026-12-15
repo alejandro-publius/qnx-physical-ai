@@ -2,7 +2,16 @@
 
 A receiver holds the pulse for R41 while the sender reuses two request slots. A maintainer proposes widening the counter by one bit. The proposed guard passes all 64 identity checks on the recorded inputs. How long does that fix last?
 
-From the source root on macOS or Linux, use Node.js 22.14+ and a C11 compiler named `cc`. Set `CC` to another compiler executable if needed. No package installation or SDK is required.
+**Until R1065.** We checked all 1,026 gaps from R41 through R1067 in two QNX 8.0.0 x86_64 QEMU guests. The nine-bit rule accepted R41 at R1065 on all 200 trials. The ticket rule rejected R41 and kept the real alert each time.
+
+From the source root, verify the [recordings and build protocol](target/README.md) with Node.js 22.14+. The first command returns 0. The second returns 1 and writes a JUnit file with the failing case on both CPU configurations.
+
+~~~sh
+node tools/pulse-guard/check.mjs --target qnx
+node tools/pulse-guard/check.mjs --target qnx --rule 9 --junit qnx-nine.xml
+~~~
+
+To run a fresh host control on macOS or Linux, use a C11 compiler named `cc`. Set `CC` to another compiler executable if needed. No package installation or SDK is required.
 
 ~~~sh
 node tools/pulse-guard/check.mjs
@@ -15,6 +24,26 @@ node tools/pulse-guard/check.mjs
 | Reserved ticket | 64/64 | 2,052/2,052 | None through R1067 |
 
 R41 starts at generation 1 in slot zero. The same slot comes up every other request. R1065 has generation 513. Its low nine bits also read 1. A ticket works here because the sender reserves ticket 0 for R41 and issues ticket 1 for the next request in that slot. If both are in use, another claim must wait for acknowledgment.
+
+## Send one editable C test
+
+In [the replay](../../trace/examples/fifo/QNX-Hub-Replay.html), choose **Test your C guard → Save pulse-guard.c**. Or generate the same file from the source root. The default starts with the nine-bit patch.
+
+~~~sh
+node tools/pulse-guard/check.mjs --export-c pulse-guard.c
+cc -std=c11 -Wall -Wextra -Werror pulse-guard.c -o pulse-guard
+./pulse-guard > pulse.txt
+~~~
+
+The C file includes the 1,026 different token pairs shared by both extended guest runs. It needs only a C11 compiler. Expect exit 1. Open `pulse.txt` in **Test your C guard**. The first failure is R1065. Drag the slider one step left and the decision changes. Edit only `pulse_accept()`, rebuild and compare.
+
+The browser checks every input and shows what the file reports. To confirm the decisions, inspect the C source first and run this command only with code you trust.
+
+~~~sh
+node tools/pulse-guard/check.mjs --guard ./pulse-guard.c --confirm ./pulse.txt --junit confirmed.xml
+~~~
+
+Hub compiles the same function into a separate sender and observer with live POSIX pipes. It compares all 2,052 decisions with your file before writing JUnit. A mismatch stops the review with exit 2. A reproduced failure exits 1. A reproduced pass exits 0. This checks the host rule. The QNX recordings remain unchanged.
 
 ## Try your own predicate
 
@@ -55,6 +84,7 @@ The default command evaluates all three built-in rules and uses the ticket rule 
 
 - **Recorded QNX inputs.** The [archive verifier](../../trace/examples/fifo/native/verify.mjs) checks the four saved boots. The two bridge recordings contain eight request gaps, two delay settings and two CPU configurations. The checker matches the host tokens and built-in decisions to every recorded pair. Repeated inputs count separately. Custom code executes only on the host.
 - **Fresh host sweep.** The [test](sweep.c) compiles the [original probe](../../trace/examples/fifo/src/bridge.c) unchanged into a new harness. Its sender and observer run as separate processes using POSIX pipes. The observer retains R41 and compares it with every request from R42 through R1067. The [checker](check.mjs) independently predicts the collision points and verifies every row. JUnit includes only these host decisions.
-- **Limits.** The experiment assumes one owner per slot, reliable acknowledgments and a single held pulse. It checks identity. It cannot establish board latency, recovery from a lost acknowledgment or correctness beyond the tested sequence. The additional requests have not been recorded on QNX.
+- **Extended QNX runs.** The [other two boots](target/README.md) use QNX pulses and synchronous messages. The checker verifies 100 trials per boot. With `--target qnx` the XML contains 4,104 unique checks across the two CPU configurations. To inspect a saved browser review, replace `--rule 9` with `--review FILE.json`.
+- **Limits.** The experiment assumes one owner per slot, reliable acknowledgments and a single held pulse. It checks identity. It cannot establish board latency, recovery from a lost acknowledgment or correctness beyond the tested sequence.
 
 [Inspect the QNX experiment](../../docs/pulse-codelab.md) · [Run the regression tests](../../tests/pulse-guard.test.mjs)

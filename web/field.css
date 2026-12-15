@@ -9,7 +9,9 @@
 #ipField :is(td,th){padding:10px;text-align:right;border-bottom:1px solid var(--ip-line);background:none}
 #ipField .ip-field-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ipField thead th{color:var(--ip-copy);font-size:13px;font-weight:540}
-#ipField th:first-child{text-align:left}
+#ipField th:first-child{text-align:left;width:36%}
+#impact #ipFieldTitle{scroll-margin-top:160px}
+#impact #ipFieldTitle:focus-visible{outline:none;text-decoration:underline;text-decoration-color:#83a6fa;text-underline-offset:4px}
 #ipField td:is(.good,.bad){font-weight:750}
 #ipField .bad{color:#932916}
 #ipField .good{color:var(--ip-green)}

@@ -318,6 +318,12 @@ test('public histories keep every observation accessible and link back to the ar
       assert.match(get('panel').textContent,/32 of 32.*44 failed.*33 skipped/);
     } else if (key==='libjpeg-turbo') {
       assert.equal(all('#pv-trace td:last-child a').filter(a=>a.textContent.includes('new input')).length,4);
+      assert.match(get('panel').textContent,/8 of 8 encodes matched/);
+      assert.equal(all('.pv-retest-table tbody tr').length,8);
+    } else {
+      assert.match(get('panel').textContent,/4 of 6 runs wrote to stderr/);
+      assert.deepEqual(all('.pv-retest-table tbody .bad').map(e=>e.textContent),['21','1,641','1,470','1,242']);
+      assert.match(get('panel').textContent,/7\/8 passed → 7\/8 passed \(14 skipped\)/);
     }
     get('expand').click();
     assert.equal(all('#pv-trace tr').length, total);
@@ -406,4 +412,19 @@ test('the CI download is a fixed archive independent of the visitor’s reports'
   assert.equal(expected.includes('PROPRIETARY-test-name'), false);
   for (const name of ['README.md','LICENSE','tools/port-review/gate.mjs','web/port-recheck.mjs','set-63.xml'])
     assert.ok(expected.includes('QNX-Hub-Gate/'+name));
+});
+
+test('the local retest stays apart from the two guest boots and clears on malformed input',async t=>{
+  const {get,all,set,upload}=review(t);
+  set('case','libxml2');
+  const output=['HUB-RETEST 1 HOST - - 0','JPEG cjpeg 8 0 0 255 5449','JPEG cjpeg 12 0 0 255 12402',
+    'JPEG cjpeg-static 8 0 0 255 5449','JPEG cjpeg-static 12 0 0 255 12402',
+    'XML 1 0 1 1 1 0 0 0','XML 2 0 1 1 1 9 2 1','XML 3 0 1 1 1 0 0 0','END',''].join('\n');
+  await upload('retest',file(output));
+  assert.match(get('local').textContent,/Host control.*origin unverified.*1 of 3 runs/);
+  assert.equal(all('.pv-retest-table tbody tr').length,9);
+  await upload('retest',file(output.replace('XML 1','XML 2')));
+  assert.match(get('local').textContent,/Could not verify/);
+  assert.equal(all('.pv-retest-table tbody tr').length,6);
+  assert.doesNotMatch(get('panel').textContent,/PRIVATE-file/);
 });

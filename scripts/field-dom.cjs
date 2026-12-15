@@ -9,6 +9,8 @@ const {createHash}=require('node:crypto');
 const {page,network}=require('./regression-dom.cjs');
 const read=p=>readFileSync(p,'utf8');
 const record=JSON.parse(read('twins/bench/field/host.json'));
+const fieldOutcomes=JSON.parse(read('twins/bench/field/qnx.json'));
+const linux=JSON.parse(read('twins/bench/field/linux.json'));
 const guest=JSON.parse(read('climate/verified/seven-qnx.json'));
 
 async function main(){
@@ -46,10 +48,16 @@ async function main(){
     execFileSync('unzip',['-q','test.zip'],{cwd:temp});
     assert.match(run('review-patch','--recheck'),/^PASS /m);
     assert.match(run('field-bench','verify'),/18 downstream observations/);
+    assert.match(run('field-qnx','verify'),/18\/18 observations match darwin arm64 and linux x64/);
     assert.match(run('review-patch','proposal.patch','--result','returned.json','--base','proposal.patch',
       '--base-result','returned.json','--strict','--brief'),/^PASS /m);
     console.log('PASS one-click sequence from library changes to Mac, QNX, controls and rechecked ZIP');
     $('ShowField').click();assert.equal(p.d.activeElement.id,'ipFieldTitle');
+    assert.match(txt('FieldHost'),/Recorded QNX 8/);
+    assert.match(txt('FieldIntro'),/All 18 outcomes matched/);
+    assert(txt('FieldNumbers').includes(fieldOutcomes.digest));
+    assert.deepEqual(JSON.parse(await p.save('ipFieldSummarySave')),fieldOutcomes);
+    assert.deepEqual(JSON.parse(await p.save('ipFieldLinux')),linux);
     verifyCells('−4','0','73');
     assert.match(txt('FieldControls'),/9 \/ 9/);
     $('FieldNext').click();verifyCells('−4','1','73');
@@ -83,13 +91,15 @@ async function main(){
     assert.deepEqual(JSON.parse(await p.save('ipFieldSave')),record);
     await upload('FieldFile',[new Blob([JSON.stringify(record)])]);
     assert(!$('FieldReset').hidden);assert.match(txt('FieldHost'),/^Imported/);
+    assert($('FieldTarget').hidden);
     stage('checked');
     const bad={...record,digest:'0'.repeat(64)};
-    for(const s of [JSON.stringify(bad),JSON.stringify(guest),'x'.repeat(32769)]){
+    for(const s of [JSON.stringify(bad),JSON.stringify(guest),JSON.stringify(fieldOutcomes),'x'.repeat(32769)]){
       await upload('FieldFile',[new Blob([s])]);
       assert(!$('FieldError').hidden);assert(txt('FieldRaw').includes(record.digest));verifyCells('−4','1','73');
     }
     await $('FieldReset').onclick();
+    assert(!$('FieldTarget').hidden);
     assert($('FieldError').hidden);assert.match(txt('FieldHost'),/^Recorded/);
     assert(txt('RunRows').includes(guest.digest));assert($('FieldRaw').textContent.includes(record.digest));
     $('Kit').click();

@@ -1,14 +1,20 @@
-# QNX Hub — Can a stale pulse look current?
+# Can a stale QNX pulse look current?
 
-Open **QNX-Hub-Replay.html** locally in a browser. No server, account, packages or live target are needed for the guide. This standalone investigation leaves the Hub repository untouched.
+Open **QNX-Hub-Replay.html** locally in a browser. No server, account, packages or live target are needed. Keep the full repository to rebuild the file or run the command-line checks.
+
+## Review the patch
+
+The nine-bit change passes 64 checks. Choose **Test past R553**. At R1065, R41 looks current again. Select **View log** to inspect the recorded decision, then **Try reserved tickets**. Use **Review files** to save the C test or pass the exact case to another reviewer.
+
+The [extended recordings](../../../tools/pulse-guard/target/README.md) contain 100 trials each on one and two virtual CPUs. From this folder, run `node ../../../tools/pulse-guard/check.mjs --target qnx` to verify them offline.
 
 ## Start with the two-process failure
 
-Select **R551**, then **R553**. After 256 reuses of slot zero the eight-bit counter cannot distinguish the new request from R41. Select **Hold ticket until checked**. Both pulses have a different ticket. Select **Add 3 ms** to see a correct but late alert. The browser reads recorded data only.
+Choose **Counter wrap**, then **R551** and **R553**. After 256 reuses of slot zero the eight-bit counter cannot distinguish the new request from R41. Select **Hold ticket**. Each pulse has a different ticket. Select **Add 3 ms** to see a correct but late alert. The browser reads recorded data only.
 
 [Five-minute codelab](../../../docs/pulse-codelab.md) · [Recording format and guest build](native/README.md)
 
-From this folder, verify all four QNX boots offline with Node.js 22.14 or later. The lease command exits 0. The eight-bit rule exits 1. The last command uses a host C11 compiler to check the parser, exported C cases, two-process pipe control and damaged evidence.
+From this folder, verify the four original QNX boots offline with Node.js 22.14 or later. The lease command exits 0. The eight-bit rule exits 1. The last command uses a host C11 compiler to check the parser, exported C cases, two-process pipe control and damaged evidence.
 
 ~~~sh
 node native/verify.mjs

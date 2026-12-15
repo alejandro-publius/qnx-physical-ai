@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node hub.mjs serve",
+    "build:offline": "node scripts/build-offline.mjs",
     "test": "node --test tests/*.test.mjs",
     "check": "node hub.mjs check"
   }

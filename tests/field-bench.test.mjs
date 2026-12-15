@@ -9,11 +9,13 @@ import {inputs,sha} from '../twins/bench/i2c/matrix.mjs';
 import {file,keys} from '../twins/bench/i2c/selection/plan.mjs';
 import {checkoutModel,put,wrap} from '../twins/bench/i2c/checkout/suite.mjs';
 import {fieldCallers} from '../twins/bench/i2c/checkout/copies.mjs';
-import {inspectField,fieldStages} from '../twins/bench/field/judge.mjs';
+import {inspectField,inspectOutcomes,inspectQnxField,fieldStages} from '../twins/bench/field/judge.mjs';
 import {runField} from '../scripts/field-bench.mjs';
 
 const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)));
 const sample=read('twins/bench/field/host.json');
+const linux=read('twins/bench/field/linux.json');
+const qnx=read('twins/bench/field/qnx.json');
 const {sources}=inputs(),model=checkoutModel();
 const original=Object.fromEntries(keys.map(k=>[file(k),sources[k]]));
 const verify=packet=>inspectField(packet,model,original,sha);
@@ -24,6 +26,32 @@ const temp=t=>{
 };
 const script=fileURLToPath(new URL('../scripts/field-bench.mjs',import.meta.url));
 const cli=(...args)=>spawnSync(process.execPath,[script,...args],{encoding:'utf8',timeout:90000});
+
+test('the three guest summaries match both hosts and remain distinct from a full local capture',async()=>{
+  const compare=(out,a=sample,b=linux)=>inspectOutcomes(out,a,b,model,original,sha);
+  const result=await compare(qnx);
+  assert.equal(result.matched,18);
+  assert.equal(qnx.digest,'62c8ee37f8d283dc40647ae9ea75804fa838de42ccdae2e0ff87f0d4fd679cd7');
+  assert.equal(linux.digest,'9214f47fad5abd1555a40b9e3fbbadd3c48ab18ad018e990efd2437c5f69fde1');
+  assert.deepEqual(qnx.data.outcomes.libraryOnly[0].failed,[7794,-4,0,0,0,73]);
+  assert.deepEqual(qnx.data.outcomes.checked[0].failed,[7794,-4,1,0,0,73]);
+  await assert.rejects(compare(qnx,sample,sample));
+  await assert.rejects(compare(sample));
+  await assert.rejects(verify(qnx));
+  await assert.rejects(inspectQnxField(qnx,model,original,sha));
+  await assert.rejects(inspectQnxField(sample,model,original,sha));
+  for(const edit of [
+    d=>d.platform='darwin arm64',d=>d.fixture='f'.repeat(64),d=>d.vcpus=1,
+    d=>d.receipts.push('extra'),d=>d.receipts[1]=d.receipts[0],
+    d=>d.columns.reverse(),d=>d.outcomes.libraryOnly[1].failed[2]=1,
+    d=>d.outcomes.original.shift(),d=>d.outcomes.checked[0].clean[0]=2,
+    d=>d.outcomes.checked[0].serial='extra',d=>d.build='extra'
+  ]){
+    const data=structuredClone(qnx.data);
+    edit(data);
+    await assert.rejects(compare(wrap(data)));
+  }
+});
 
 test('three pinned callers distinguish a successful close, a hidden error and an error propagated to exit',async()=>{
   const result=await verify(sample);

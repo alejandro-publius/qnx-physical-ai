@@ -25,6 +25,12 @@ const hash=body=>"'sha256-"+createHash('sha256').update(body).digest('base64')+"
 const script=file=>get(file).match(/<script>([\s\S]*?)<\/script>/)[1];
 export function buildReview() {
   const selected=selectionData(), custom=contributionKit();
+  // Reuse the replay already packed in the trace. Client-side extraction is
+  // JSON only and the build requires an exact match, including the inline JS.
+  const trace=get('trace/QNX-Hub-Trace.html');
+  const tracePayload=/\nconst data=(.*);\n/;
+  if(JSON.parse(trace.match(tracePayload)[1]).fifo!==get('trace/examples/fifo/QNX-Hub-Replay.html'))
+    throw Error('Rebuild trace/scripts/build.mjs to update the embedded replay.');
   // Store each offline kit once. Keep the uncompressed bytes intact for ZIP ranges.
   const packed=body=>reviewGzip(body).toString('base64');
   const embed=payload=>JSON.stringify(payload).replaceAll('<','\\u003c');
@@ -47,6 +53,8 @@ export function buildReview() {
   const examples={
     manifest:reuseExamples(index,selected.model.impact.original),
     field:JSON.parse(get('twins/bench/field/host.json')),
+    fieldLinux:JSON.parse(get('twins/bench/field/linux.json')),
+    fieldGuest:JSON.parse(get('twins/bench/field/qnx.json')),
     combined:{patch:get('climate/all-seven.patch'),source:'ceb1b903ac660e36f5daf57612f3feafdf961d93f784d1b6819a709e7f5c4bcd',
       packet:JSON.parse(get('climate/verified/seven-qnx.json')),host:JSON.parse(get('climate/verified/seven-host.json'))},
     practice:{patch:returnExamplePatch(),source:'b9f9995b5b297340e0dc75d67dc38101bf66bc81e586f97cb35a93435d1d64d8',
@@ -123,11 +131,13 @@ const frame=el('pulse');
 
 const embeddedTrace=new TextDecoder().decode(traceBytes).replace('</style>',
   'header .brand{display:none} body:has(#trApply) header{display:none} .wrap{width:min(1232px,90%)}</style>');
+const pulsePage=JSON.parse(embeddedTrace.match(${tracePayload})[1]).fifo;
 
 ${get('web/review-nav.mjs')}
 const reviewNav=mountReviewNav();
 function route(){
- const pulse=location.hash==='#pulses';
+ const patch=location.hash==='#pulse-patch';
+ const pulse=patch||location.hash==='#pulses';
  const issue=location.hash==='#queue';
  const saved=!!document.querySelector('meta[name="r-session"]').content;
  const home=document.querySelector('meta[name="hub-home"]').content;
@@ -156,7 +166,7 @@ function route(){
  const field=location.hash==='#samples'||(!location.hash&&!impact&&!sensorView&&!comparing&&!playing&&!testing&&!writing&&!saved&&!location.pathname.endsWith('/select.html'));
  el('samples').hidden=!field;
  el('restart').hidden=!restart;
- const find=!impact&&!sensorView&&!comparing&&!playing&&!testing&&!writing&&!field&&!restart&&!issue&&!['#patch','#pulses','#return'].includes(location.hash);
+ const find=!impact&&!sensorView&&!comparing&&!playing&&!testing&&!writing&&!field&&!restart&&!issue&&!pulse&&!['#patch','#return'].includes(location.hash);
  el('queue').hidden=!issue;
  el('legacy').hidden=impact||sensorView||comparing||playing||testing||pulse||find||issue||restart||field||writing;
  el('finder').hidden=!find;
@@ -164,17 +174,22 @@ function route(){
  const active=impact?(location.hash==='#field'?'#field':'#impact'):
    sensorView?(guards?'#guards':'#sensor'):comparing?'#compare':playing?'#play':
    testing?(location.hash==='#checkouts'?'#checkouts':'#regression'):writing?'#writes':
-   field?'#samples':restart?'#restart':issue?'#queue':find?'#select':pulse?'#pulses':'#patch';
+   field?'#samples':restart?'#restart':issue?'#queue':find?'#select':patch?'#pulse-patch':pulse?'#pulses':'#patch';
  reviewNav(active);
  el('actions').hidden=impact||sensorView||comparing||playing||testing||pulse||find||issue||restart||field||writing;
  el('save-pulse').hidden=!pulse;
- if(pulse&&!frame.srcdoc){
-   frame.srcdoc=embeddedTrace.replace('<script>','<script>'+${JSON.stringify(links)});
+ if(pulse&&frame.dataset.view!==active){
+   frame.dataset.view=active;
+   frame.srcdoc=patch?pulsePage.replace('</style>','.top .brand{display:none} .top{display:flex}.top #mode{flex:1;max-width:max-content}</style>'):
+     embeddedTrace.replace('<script>','<script>'+${JSON.stringify(links)});
  }
  if(location.hash==='#return')el('retain').scrollIntoView({block:'start'});
  else window.scrollTo(0,0);
 }
-el('save-pulse').onclick=()=>download(new Blob([traceBytes],{type:'text/html'}),'QNX-Hub-Trace.html');
+el('save-pulse').onclick=()=>{
+  const patch=frame.dataset.view==='#pulse-patch';
+  download(new Blob([patch?pulsePage:traceBytes],{type:'text/html'}),patch?'QNX-Hub-Replay.html':'QNX-Hub-Trace.html');
+};
 addEventListener('hashchange',route);route();
 ${regressionJS}
 ${impactJS}

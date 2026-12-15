@@ -106,4 +106,4 @@ node capture/run.mjs sweep sweep-01
 | lab/priority.c and capture/sweep | Full C experiment, launcher and serial verifier |
 | app/transport.js and scripts/evidence.mjs | Interactive event mapping and recording checks |
 
-Open [Pulse review](examples/fifo/QNX-Hub-Replay.html) to investigate counter wrap and slot reuse with four additional QNX boot records. The station and FIFO examples are separate investigations. Their results are independent of the priority experiment.
+Open [Pulse review](examples/fifo/QNX-Hub-Replay.html) to check the nine-bit patch against 200 trials on two QNX guests. Four earlier boots cover timing, counter wrap and slot reuse. The [codelab](../docs/pulse-codelab.md) walks through the failure and an editable C test. These observations are separate from the priority experiment above.

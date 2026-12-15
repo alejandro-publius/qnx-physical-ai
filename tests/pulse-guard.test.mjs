@@ -23,7 +23,7 @@ function workspace(t) {
   return {run, read, header};
 }
 
-test('the first nine-bit collision is beyond both QNX recordings and appears in the repair review', t => {
+test('the first nine-bit collision is beyond the short recordings and appears in the host repair review', t => {
   const {run, read} = workspace(t);
   const output = run(['--junit', 'ticket.xml']);
   assert.match(output, /8-bit +60\/64 on recorded inputs · 2050\/2052 on host · first failure at R553.stale/);

@@ -101,4 +101,4 @@ node scripts/review-patch.mjs "$lab/all.patch" --base "$lab/repaired" --strict
 
 Look for **6 → 7** and **1 of 7** affected. Only the PCA9685 input set changed. The edited LCD remains untouched in `$lab/edited`.
 
-These results describe Hub’s pinned builds. [The downstream references](reuse.md) also describe a separate host test of three different callers. For a project of your own, start with `node scripts/check-copies.mjs DIRECTORY` to preview the matches without writing a patch.
+These results describe Hub’s pinned builds. [The downstream references](reuse.md) also describe separate QNX, macOS and Linux tests of three callers. For a project of your own, start with `node scripts/check-copies.mjs DIRECTORY` to preview the matches without writing a patch.

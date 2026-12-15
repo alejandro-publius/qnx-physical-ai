@@ -1,6 +1,6 @@
 # What changed between QNX test runs?
 
-The Good Engineers published these [qnx-porter runs](https://github.com/thegoodengineers/qnx-porter/tree/8e3ba5784faf392b9f3e978c79a5d07512dad7fb) on QNX 8.0.0 x86_64 in QEMU. We compared their archived JUnit reports independently. The results establish neither Hub adoption nor a software regression. The retests below are proposals.
+The Good Engineers published these [qnx-porter runs](https://github.com/thegoodengineers/qnx-porter/tree/8e3ba5784faf392b9f3e978c79a5d07512dad7fb) on QNX 8.0.0 x86_64 in QEMU. Hub compared the archived JUnit reports by name. We then rebuilt the two newer libraries from upstream source and ran focused checks in our own QNX guests. The original results below remain unchanged.
 
 | Library | Earlier JUnit | Later JUnit | Previously passing names absent |
 | --- | --- | --- | ---: |
@@ -8,6 +8,13 @@ The Good Engineers published these [qnx-porter runs](https://github.com/thegoode
 | libjpeg-turbo | [3.0.4 · 590/590](https://github.com/thegoodengineers/qnx-porter/blob/f591d9641dbdbb1348a79612ab26f95053794682/ports/libjpeg-turbo/logs/tests.junit.xml#L2) | [3.2.1 · 662/662](https://github.com/thegoodengineers/qnx-porter/blob/8e3ba5784faf392b9f3e978c79a5d07512dad7fb/ports/libjpeg-turbo/logs/tests.junit.xml#L2) | 8 |
 
 Fractions count passes among executed tests. The later reports also list 14 skips for libxml2 and two for libjpeg-turbo.
+
+## What happened on our two boots
+
+- **libxml2 2.15.4.** The moved thread group ran three times per boot. Each reported 500 tests with no errors and exited 0. Four of the six runs wrote diagnostics to stderr. The two-vCPU runs printed 100, 102 and 78 lines about entities. A Linux control also printed diagnostics.
+- **libjpeg-turbo 3.2.1.** The shared and static encoders reproduced the 8-bit and 12-bit reference checksums for the earlier image on both boots. The comparator rejected a deliberately wrong checksum in every case.
+
+[Check all the counts and build your own retest](retest/README.md). These are independent Hub observations of upstream code. They cannot tell us what happened inside the earlier runs, or whether the project authors use Hub.
 
 ## libxml2 moved a test into a larger program
 

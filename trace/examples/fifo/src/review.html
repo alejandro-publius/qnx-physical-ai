@@ -1,0 +1,57 @@
+<main id="reviewLab" class="wrap">
+ <div class="intro">
+  <div><div class="kicker">QNX 8.0.0 &nbsp; / &nbsp; PULSE DELIVERY</div><h1>Would you merge this patch?</h1></div>
+  <div class="tags"><button class="plain" id="startOver"><span data-icon="reset"></span>Restart</button>
+   <button class="outline" id="reviewFiles"><span data-icon="doc"></span>Review files</button></div>
+ </div>
+ <div class="layout">
+  <section class="lab" aria-label="Compare two requests">
+   <div class="scene" id="pairView">
+    <div class="scene-top">
+     <span class="live"><svg width="29" height="17" viewBox="0 0 29 17" aria-hidden="true"><path d="M0 12H7V4H14V12H21V4H28" fill="none" stroke="#8ce7dc" stroke-width="2"/></svg>MsgSendPulse</span>
+     <button id="inspectPulse">View log <span data-icon="right"></span></button>
+    </div>
+    <div id="logic" aria-hidden="true"></div>
+    <div class="sr" id="pairText"></div>
+    <div id="decisionLine"></div>
+   </div>
+   <div id="track" class="trace">
+    <div class="bridgeHead"><b id="trackName">Active request</b><span id="trackHint"></span>
+     <div id="stepButtons" hidden><button id="stepBack" aria-label="Previous request"><span data-icon="left"></span></button><button id="stepNext" aria-label="Next request"><span data-icon="right"></span></button></div>
+    </div>
+    <div id="earlySteps" role="group" aria-label="Original eight request gaps"></div>
+    <div id="longSteps" hidden>
+     <div class="plot"><svg id="plot" viewBox="0 0 1026 48" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <input type="range" min="1" max="1026" id="scrub" aria-label="Active request in first full trial">
+     </div>
+     <div id="landmarks"><button data-jump="1">R42</button><button data-jump="512">R553</button><button data-jump="1024">R1065</button></div>
+    </div>
+   </div>
+  </section>
+  <section class="guide" id="reviewCard" aria-label="Compare patches">
+   <div class="switch" id="guardPicker" role="group" aria-label="Pulse guard">
+    <button data-guard="8" aria-pressed="false">8 bits</button><button data-guard="9" aria-pressed="true">9 bits</button><button data-guard="lease" aria-pressed="false">Tickets</button>
+   </div>
+   <div id="ruling" role="status" aria-atomic="true">
+    <div class="kicker" id="testRange"></div><h2 id="rulingTitle"></h2><p id="rulingText"></p>
+   </div>
+   <div id="guardCode"></div>
+   <button id="reviewAction" class="primary"></button>
+  </section>
+ </div>
+ <section class="source" id="recordShelf" aria-label="Recordings">
+  <div class="bridgeHead">
+   <h3 id="recordTitle">Original test</h3>
+   <div class="switch" id="recordSwitch" role="group" aria-label="Test length"><button id="shortRun" aria-pressed="true">Original</button><button id="longRun" aria-pressed="false">Extended</button></div>
+  </div>
+  <div id="shortInfo">
+   <p>Two QNX guests tested eight gaps between requests, with and without a 3 ms pause. For each pair, the receiver had to reject the old pulse and keep the current one.</p>
+   <button id="inspectShort" class="plain">Inspect timing <span data-icon="right"></span></button>
+  </div>
+  <div id="trials" hidden>
+   <div id="trialMap"></div>
+   <div class="bridgeHead"><span id="trialInfo"></span><button id="openTrial" class="plain">Inspect trial <span data-icon="right"></span></button></div>
+  </div>
+ </section>
+ <footer><span>Offline replay · QEMU x86-64 · Synthetic workload</span><button class="plain" id="ownRule">Test your C guard <span data-icon="code"></span></button></footer>
+</main>

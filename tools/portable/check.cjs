@@ -47,7 +47,8 @@ async function main(){
   const hash=createHash('sha256').update($('script').textContent).digest('base64');
   assert($('[http-equiv]').content.includes(hash),'hash');
   assert.equal(w.document.body.dataset.screen,'home');
-  assert.equal(text('main h1').trim(),'Build QNX projects together');
+  assert.equal(text('main h1').trim(),'Find and test QNX projects');
+  assert.equal($('.home-lead .review-link').getAttribute('href'),prefix+'#pulse-patch');
   assert.equal(all('main .home-actions .solid').length,1);
   assert.equal(text('main .home-actions .solid').trim(),'Explore projects');
   assert.equal($('main .home-actions .solid').hash,'#registry');

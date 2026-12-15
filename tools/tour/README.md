@@ -11,14 +11,13 @@ npm install --prefix tools/portable --no-save --no-audit --no-fund jsdom@24.1.0 
 export NODE_PATH="$PWD/tools/portable/node_modules"
 ```
 
-Build the standalone Hub from the bundled reviewer and application sources, then add the tour. The second command replaces the generated tour in the repository root.
+Build the offline files from the repository root. This regenerates the pulse replay and trace viewer first. It then refreshes the shared review kit in the challenge and the reviewer, bundles the marketplace and adds the tour.
 
 ```sh
-node tools/portable/build.cjs
-node tools/tour/build.cjs tools/portable/QNX-Hub-Offline.html QNX-Hub-Guided-Tour.html
+npm run build:offline
 ```
 
-The first step also creates a split preview named `tools/portable/QNX-Hub.html`. That version needs `QNX-Hub-Review.html` beside it. The combined offline page and the guided tour each work as a single file.
+The build replaces the generated HTML in the checkout. It also creates a split preview named `tools/portable/QNX-Hub.html`. That version needs `QNX-Hub-Review.html` beside it. The combined offline page and the guided tour each work as a single file.
 
 ## Verify the build
 

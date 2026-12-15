@@ -36,6 +36,7 @@ jobs:
           node scripts/verify-handoff.mjs
           node scripts/verify-handoff.mjs --rising
           node tools/port-review/history.mjs --check
+          node tools/port-review/retest/check.mjs
           reports=tools/guest-proof/junit
           result=0
           node tools/port-review/gate.mjs "$reports/set-35.xml" "$reports/set-61.xml" || result=$?
@@ -57,6 +58,7 @@ jobs:
           node scripts/verify-repeat.mjs
           node scripts/verify-combined.mjs
           node scripts/field-bench.mjs verify
+          node scripts/field-qnx.mjs verify
           node scripts/review-result.mjs --check
           node scripts/review-patch.mjs climate/all-seven.patch --result climate/verified/seven-qnx.json --strict --brief
           status=0
@@ -80,6 +82,7 @@ jobs:
           node twins/bench/i2c/selection/verify.mjs "$RUNNER_TEMP/fresh.json"
           node trace/tests/qnx.mjs
           node trace/examples/fifo/native/verify.mjs
+          node tools/pulse-guard/check.mjs --target qnx
           node trace/examples/fifo/tests/native.mjs
           node scripts/verify-pulse-review.mjs
           node trace/examples/fifo/src/build.mjs
@@ -119,11 +122,19 @@ jobs:
       - name: Install isolated browser test dependencies
         id: browsers
         run: |
-          npm install --prefix "$RUNNER_TEMP/checks" --ignore-scripts --no-audit --no-fund playwright@1.56.1 jsdom@24.1.0
+          npm install --prefix "$RUNNER_TEMP/checks" --ignore-scripts --no-audit --no-fund playwright@1.56.1 jsdom@24.1.0 esbuild@0.25.9 buffer@6.0.3 sha.js@2.4.12 crc-32@1.2.2
           "$RUNNER_TEMP/checks/node_modules/.bin/playwright" install --with-deps chromium webkit
           echo "NODE_PATH=$RUNNER_TEMP/checks/node_modules" >> "$GITHUB_ENV"
           echo "HUB_SCREENS=$RUNNER_TEMP/screens" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/screens"
+      - name: Rebuild the complete offline app and rehearse the tour
+        run: |
+          npm run build:offline
+          git diff --exit-code --stat -- trace QNX-Hub-Challenge.html QNX-Hub-Review.html QNX-Hub-Guided-Tour.html
+          (cd trace && sha256sum --quiet -c SHA256SUMS)
+          node tools/portable/check.cjs --single
+          node tools/portable/review-check.cjs
+          node tools/tour/check.cjs tools/portable/QNX-Hub-Offline.html QNX-Hub-Guided-Tour.html
       - name: Check offline discovery and recheck the exported kits
         run: |
           node --test tools/review-challenge/ui.test.cjs tools/port-review/*.test.cjs
@@ -131,6 +142,7 @@ jobs:
           node scripts/impact-dom.cjs
           node scripts/recheck-dom.cjs
           node scripts/field-dom.cjs
+          node trace/examples/fifo/tests/webkit.cjs
       - name: Test marketplace, live sensor repair and review handoff
         run: node scripts/journey-browser.cjs
       - name: Keep fixture screenshots for a week

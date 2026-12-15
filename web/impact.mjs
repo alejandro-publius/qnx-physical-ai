@@ -16,7 +16,7 @@ function mountImpact(model,samples,sampleKit,motor,motorBytes,examples){
   const label=mask=>({0:'Original',1:'PR #13',32:'PR #3 · I²C only',33:'Both library changes',63:'Both + four caller repairs'}[mask]||'Recorded combination '+mask);
   const status=v=>v===null?'Unknown':v?'Yes':'No';
   let current,token=0,started=false,selected=-1;
-  // Host or source-only checks get a focused view. Returning to the patch
+  // Other reviews get a focused view. Returning to the patch
   // keeps the reviewer’s exact candidate, receipt and selected program.
   const checks={FieldTitle:['Field','field'],CopyTitle:['Copies','copies'],MotorTitle:['Motor','motor']};
   function showCheck(title){
@@ -322,7 +322,8 @@ function mountImpact(model,samples,sampleKit,motor,motorBytes,examples){
     },true);
   };
   const tools=mountPatchTools({model,original,sourcePatch,examples,hash,patchState:()=>current,evaluate,focus,$,set,make});
-  mountField({model,original,packet:examples.field,hash,$,set,make,focus});
+  mountField({model,original,packet:examples.field,linux:examples.fieldLinux,
+    guest:examples.fieldGuest,hash,$,set,make,focus});
   function showMotor(id){
     const revision=motor.variants.find(v=>v.id===id);
     const count=revision.clients.filter(v=>v.fault.exit===1&&v.clean.exit===0).length;

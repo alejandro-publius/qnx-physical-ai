@@ -105,7 +105,12 @@ async function verdict(t,name){
       await t.waitForSelector('#trApply');await verdict(t,'False alert');
       await t.click('#trApply');await verdict(t,'Stale pulse rejected');
       await t.goto(home+'/trace.html#fifo');
-      await t.frameLocator('#frame').getByText('Can a stale pulse look current?').first().waitFor();
+      const review=t.frameLocator('#frame');
+      await review.getByRole('heading',{name:'Would you merge this patch?'}).waitFor();
+      await review.getByRole('button',{name:'Test past R553'}).click();
+      await review.getByText('200 of 200 trials failed',{exact:true}).waitFor();
+      await review.getByRole('button',{name:'Try reserved tickets'}).click();
+      await review.getByText('All 200 trials passed',{exact:true}).waitFor();
       await t.close();
       console.log('PASS Hub server, trace link, script policy, interactive repair and embedded FIFO.');
     }

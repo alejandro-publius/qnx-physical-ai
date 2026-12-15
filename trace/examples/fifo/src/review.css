@@ -1,0 +1,201 @@
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#reviewLab .layout{grid-template-columns:minmax(0,1.94fr) minmax(340px,1fr)}
+#reviewLab .intro{align-items:center}
+#reviewLab .lab{display:flex;flex-direction:column}
+#reviewLab .scene{flex:1;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(120deg,#102642 0%,#101b31 84%)}
+#reviewLab .scene:before{background-size:16px 16px;opacity:.75}
+#pairView .live{font-size:14px;letter-spacing:.015em;color:#d2e7fb}
+#inspectPulse{color:#e1eeff;border:1px solid #ffffff30;background:#ffffff08;font-size:13px;padding-left:14px}
+#inspectPulse:hover{background:#ffffff1c}
+#logic{display:grid;align-items:center;grid-template-columns:23% 1fr 15%;row-gap:17px;margin:11px 5% 22px;line-height:1.15}
+#logic .lHead{color:#a9bfd9;font:12px/1.3 var(--mono);align-self:end}
+#logic .lHead:last-of-type{text-align:right}
+#logic .bitsHead{text-align:center;display:flex;justify-content:space-between;align-items:center;color:#c0cde5}
+#logic .bitsHead:before,#logic .bitsHead:after{content:"";height:5px;border:1px solid #66839e;flex:1;margin-top:4px;border-bottom:0}
+#logic .bitsHead:before{margin-right:9px;border-right:0}
+#logic .bitsHead:after{margin-left:9px;border-left:0}
+#logic .req b{font:650 clamp(27px,2.7vw,39px)/1.13 var(--mono);letter-spacing:-.065em;color:#fff}
+#logic .req small{display:block;font-size:13px;color:#b1c6e2}
+#logic .word{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:center}
+#logic .bit,#logic .token{font:500 clamp(19px,1.9vw,27px)/1 var(--mono);display:grid;place-items:center;height:clamp(38px,4.1vw,54px);border:1px solid #496181;border-radius:6px;background:#1b3350;color:#d2e4fa}
+#logic .bit.on{color:#091d37;background:#a9ccff;border-color:#b6d2ff}
+#logic .bit.out{color:#a2b5ce;border:1px dashed #5f7794;background:repeating-linear-gradient(-45deg,#12243c,#12243c 4px,#213854 4px,#213854 5px)}
+#logic .bit.out.on{color:#ffa889;text-decoration:line-through}
+#logic .alias .bit:not(.out){background:#4d333a;border-color:#915445;color:#ffccae}
+#logic .alias .bit:not(.out).on{background:#ffb790;color:#411a18}
+#logic .alias .bit.out.on{border-color:#ffb288}
+#logic .readout{text-align:right;font:600 clamp(22px,2.45vw,35px)/1 var(--mono);letter-spacing:-.05em;color:#dcecff}
+#logic .alias+.readout{color:#ffb28b}
+#logic .ticketLine{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#logic .token{font:600 16px/1 var(--mono);letter-spacing:-.025em;border-radius:8px;position:relative;border:1px dashed #58708d;color:#92abc9;background:#0c1b3040}
+#logic .token.pinned{color:#142642;background:#b4d1ff;border-style:solid}
+#logic .ticketLine.active .pinned{color:#082f30;background:#81ead2}
+#decisionLine{margin:0 22px 20px}
+#decisionLine .decision{display:flex;justify-content:space-between;gap:4px;padding:13px 17px;background:#0a2d3766}
+#decisionLine .bad{background:#532c2459}
+#decisionLine .decision span,#decisionLine .decision b{display:flex;align-items:center;gap:8px;color:inherit;font-size:15px;font-weight:600}
+#decisionLine .decision span{color:#83f1d7}
+#track{min-height:130px;padding:16px 23px 18px}
+#track .bridgeHead{min-height:30px;gap:12px}
+#trackHint{font-size:13px}
+#earlySteps{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:12px 0 1px}
+#earlySteps button{flex-direction:column;gap:2px;font:600 14px var(--mono);padding:9px 1px;background:#f0f4fa;border:1px solid #e6ebf4;color:#31466a}
+#earlySteps button small{font:12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#087962}
+#earlySteps .alias{background:#fff0e8;border-color:#ffdbc6}
+#earlySteps .alias small{color:#ac321e}
+#earlySteps button:hover{border-color:#7292dc}
+#earlySteps [aria-pressed=true]{outline-offset:2px;border-color:#245ee3;box-shadow:inset 0 0 0 1px #245ee3;background:#e9f1ff}
+#stepButtons{margin-left:auto;display:flex;gap:5px}
+#stepButtons button{border:1px solid var(--line);min-height:29px;padding:4px 7px;border-radius:6px}
+.plot{height:46px;position:relative;border-bottom:1px solid #c4d5ec;margin:4px 7px 0}
+#plot{width:100%;height:100%;position:absolute;left:0;top:0;overflow:visible}
+#scrub{appearance:none;-webkit-appearance:none;width:calc(100% + 16px);height:100%;margin:0;background:transparent;position:absolute;left:-8px;top:0;cursor:ew-resize;touch-action:pan-y}
+#scrub:focus-visible{outline:2px solid #d49929;outline-offset:2px}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:49px;background:linear-gradient(to right,transparent 7px,#125be3 7px 9px,transparent 9px);border-bottom:8px solid #125be3;border-radius:3px}
+#scrub::-moz-range-thumb{width:16px;height:46px;background:linear-gradient(to right,transparent 7px,#125be3 7px 9px,transparent 9px);border:0;border-bottom:8px solid #125be3;border-radius:3px}
+#landmarks{display:grid;grid-template-columns:1fr 1fr 1fr;justify-items:center;margin-top:2px}
+#landmarks button{font:600 13px/1.4 var(--mono);color:#465e7d;padding:1px 2px;min-height:24px}
+#landmarks button:first-child{justify-self:start}
+#landmarks button:last-child{justify-self:end}
+#landmarks [aria-pressed=true]{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+#reviewCard{display:flex;gap:0}
+#guardPicker{display:grid;grid-template-columns:repeat(3,1fr)}
+#guardPicker button{min-height:33px;font-size:14px}
+#ruling{margin:25px 0 16px;flex:1}
+#testRange{color:var(--mute);font-size:12px;letter-spacing:.065em}
+#reviewCard h2{margin:8px 0 12px;font-size:clamp(25px,2.2vw,31px);line-height:1.12;letter-spacing:-.045em}
+#guardCode{font:13px/1.6 var(--mono);background:#f4f7fc;padding:10px 13px;margin:0 0 16px;border-radius:9px;color:#344764;white-space:pre-line;overflow-wrap:anywhere}
+#guardCode .inserted{color:#086451;background:#d5f3e9;padding:1px 4px;border-radius:3px}
+#guardCode .removed{color:#a2432a;background:#ffe7e1;padding:1px 4px;border-radius:3px}
+#reviewAction{min-height:47px;justify-content:space-between;font-size:16px}
+#recordShelf{margin-top:17px;padding:16px 24px 14px}
+#shortInfo{display:flex;align-items:center;gap:20px;margin-top:8px;color:#485a75}
+#shortInfo p{max-width:880px}
+#shortInfo button{margin-left:auto;flex-shrink:0}
+#trialMap{margin:9px 0 5px;display:grid;gap:5px}
+.trialLane{display:grid;grid-template-columns:72px 1fr 112px;gap:13px;align-items:center;font:13px/1.4 var(--mono);color:#455b78}
+.trialLane .tiles{display:grid;grid-template-columns:repeat(100,1fr);gap:2px;cursor:pointer}
+.tiles button{min-height:20px;min-width:0;border-radius:2px;padding:0;background:#188b72}
+.tiles button.err{background:#d45a36}
+.tiles button:hover:not(:disabled),.tiles button[aria-pressed=true]{background:#163870;outline:2px solid #102643;outline-offset:1px;z-index:1}
+.tiles button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.trialLane b{text-align:right;font-weight:600}
+#openTrial{font-size:13px}
+#trialInfo{font:13px/1.5 var(--mono);color:#455b78}
+#reviewStatus{margin:10px 0;font-weight:600}
+#content .panelGrid{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 16px;margin:10px 0}
+#content .panelGrid p{font-size:14px;margin:0}
+#content .panelGrid>div{padding:9px 0}
+#content .panelGrid button{min-width:116px}
+#content .logLine{font:600 16px/1.7 var(--mono);margin:8px 0}
+#content .logLine mark{color:#fff;background:#9a4228;padding:3px;border-radius:3px}
+#content .logLine mark.ok{color:#0d2b34;background:#89e6cb}
+#content .logLine small{font-size:12px;color:#c2d2eb}
+.guardReading{padding:13px 17px;background:#f4f7fc;border:1px solid #dbe4f1;border-radius:10px}
+#hostSeek{width:100%;cursor:pointer;accent-color:var(--blue);margin:8px 0}
+#hostDecisions b{margin-right:16px;display:inline-block}
+#hostScore p,#hostDecisions p{font-size:14px}
+#content .bad{color:#b23d22}
+#content .good{color:#05715d}
+#reviewLab footer{flex-wrap:wrap;gap:6px 12px}
+#ownRule{padding:3px 0}
+@media(min-width:960px) and (max-height:850px){
+ #logic{margin:7px 5% 14px;row-gap:12px}
+ #logic .bit,#logic .token{height:45px}
+ #decisionLine{margin-bottom:17px}#decisionLine .decision{padding:11px 14px}
+ #track{min-height:115px;padding:12px 21px}
+ #reviewCard h2{font-size:26px}
+ #ruling{margin:17px 0 12px}#guardCode{font-size:12.5px;margin-bottom:13px}
+ #recordShelf{margin-top:13px;padding:11px 21px}
+ #shortInfo{margin-top:5px;font-size:14px}
+}
+@media(max-width:1100px){
+ #logic{margin-left:4%;margin-right:4%;grid-template-columns:22% 1fr 15%}
+ #logic .bit{border-radius:5px}#logic .word{gap:3px}
+ #reviewCard{padding:17px}#reviewCard p{font-size:15px}
+ #trackHint{font-size:12px}#earlySteps{gap:4px}#earlySteps button{font-size:13px}
+ .top{gap:13px}#mode button{padding-left:10px;padding-right:10px}
+ #shortInfo{font-size:14px}
+}
+@media(max-width:959px){
+ #reviewLab .layout{grid-template-columns:1fr}
+ #reviewLab{max-width:760px}#reviewCard{display:grid;grid-template-columns:1fr 1fr;gap:15px 21px;padding:19px}
+ #ruling{margin:0;grid-row:span 2}#guardPicker{grid-row:1;grid-column:2}
+ #guardCode{margin:0;grid-column:2;grid-row:2;align-self:start}
+ #reviewAction{grid-column:1/-1}#reviewLab .intro h1{font-size:30px}
+ #reviewLab .intro{margin:18px 0}
+ #track{min-height:106px;padding:12px 17px}#logic{row-gap:13px;margin-top:9px;margin-bottom:17px}
+ .trialLane{grid-template-columns:62px 1fr 90px;font-size:12px;gap:7px}
+ .trialLane .tiles{gap:1px}
+ #reviewCard h2{font-size:24px;margin:5px 0 8px}
+ .top .brand{font-size:19px}.top .brand svg{width:26px}
+ #mode button{font-size:12px}
+}
+@media(max-width:700px){
+ .top{height:auto;display:grid;grid-template-columns:1fr auto;gap:7px;padding:9px 0}
+ .top .brand{font-size:18px;gap:6px}.top .brand svg{display:inline;width:23px;height:26px}
+ .top .grow{display:none}#mode{grid-row:2;grid-column:1/-1;padding:2px}
+ #mode button{flex:1;font-size:12px;white-space:nowrap;padding:4px 2px;min-height:31px}
+ .top #evidence{font-size:12px;min-height:30px;padding:3px 9px}
+ #reviewLab .intro{margin:15px 0 12px;align-items:end;gap:8px}
+ #reviewLab .intro h1{font-size:26px;max-width:none}
+ #reviewLab .intro .tags{gap:3px;justify-content:end;flex-wrap:nowrap}
+ #reviewLab .intro button{font-size:12px;padding:4px 6px}
+ #reviewFiles span,#startOver span{display:none}
+ #reviewLab .intro #startOver{font-size:0;gap:0}
+ #reviewLab .intro #startOver span{display:flex}
+ #logic{grid-template-columns:21% 1fr 13.5%;row-gap:11px;margin:7px 3.7% 15px}
+ #logic .lHead{font-size:10px}#logic .req b{font-size:clamp(16px,4.6vw,27px)}#logic .req small{font-size:11px}#logic .req span{display:none}
+ #logic .readout{font-size:clamp(16px,4.5vw,25px)}
+ #logic .word{gap:2px}#logic .bit,#logic .token{border-radius:4px;font-size:16px;height:clamp(30px,7.8vw,39px)}
+ #logic .token{font-size:13px}#logic .ticketLine{gap:6px}
+ #pairView .live,#inspectPulse{font-size:12px}#inspectPulse{padding:3px 8px;min-height:30px}
+ #decisionLine{margin:0 12px 12px}#decisionLine .decision{padding:9px 10px}
+ #decisionLine .decision span,#decisionLine .decision b{font-size:12px;gap:5px;max-width:none}
+ #decisionLine svg{width:15px}
+ #reviewCard{display:flex;padding:14px 16px;gap:0}
+ #ruling{margin:12px 0}#reviewCard p{font-size:14px}#testRange{font-size:10px}
+ #reviewCard h2{font-size:23px;margin:4px 0 7px}
+ #reviewCard #guardCode{margin:0 0 12px;padding:7px 11px;font-size:12px;align-self:stretch}
+ #reviewAction{min-height:43px;font-size:15px}
+ #guardPicker button{min-height:31px;font-size:13px}
+ #track{padding:9px 12px 12px;min-height:95px}
+ #track .bridgeHead{gap:6px;min-height:23px}#track b{font-size:13px}#trackHint{font-size:11px}
+ #stepButtons{gap:3px}#stepButtons button{min-height:26px;padding:3px}
+ #earlySteps{gap:3px;margin-top:7px}#earlySteps button{font-size:11px;padding:8px 0;border-radius:5px}
+ #earlySteps button small{font-size:10px}
+ #landmarks button{font-size:11px}.plot{height:39px}
+ #scrub::-webkit-slider-thumb{height:41px}
+ #recordShelf{padding:12px 14px;margin-top:13px}#recordTitle{font-size:15px}
+ #shortInfo{display:block;font-size:13px}
+ #recordSwitch button{font-size:12px;min-height:27px;padding:4px 6px}
+ .trialLane{grid-template-columns:auto 1fr auto;gap:4px 9px;font-size:11px}
+ .trialLane .tiles{grid-row:2;grid-column:1/-1;grid-template-columns:repeat(25,1fr);gap:3px}
+ .trialLane .tiles button{min-height:13px}.trialLane b{grid-column:3}
+ #trialInfo{font-size:11px}
+ #reviewLab footer{margin-top:13px}
+ .guardReading .bridgeHead{flex-wrap:wrap}
+ #content .panelGrid{grid-template-columns:1fr;gap:6px}
+ #content .panelGrid>div{padding-bottom:0}#content .logLine{font-size:14px}
+}
+@media(max-width:500px){
+ #reviewLab .intro{align-items:start;position:relative}
+ #reviewLab .intro h1{font-size:clamp(22px,5.72vw,27px);margin-top:14px}
+ #reviewLab .intro .tags{position:absolute;right:0;top:-9px;gap:7px}
+ #reviewLab .intro button{min-height:29px}
+ #logic .bitsHead:before,#logic .bitsHead:after{border-color:transparent}
+ #logic .bitsHead{white-space:nowrap}
+ #stepButtons button{padding:2px}#reviewLab #trackName{font-size:12px}
+ #track .bridgeHead{gap:4px}#shortInfo button{margin-bottom:-4px}
+}
+@media(max-width:370px){
+ #mode button{font-size:11px}.top #evidence{padding-inline:5px}
+ #logic .lHead{font-size:9px}#logic .req b{font-size:15px}
+ #logic .bit{font-size:14px}#logic .word{gap:1px}
+ #decisionLine .decision span,#decisionLine .decision b{font-size:11px;gap:3px}
+ #reviewLab .intro .kicker{font-size:9px;letter-spacing:.04em}
+ #trackHint{font-size:10px}#recordTitle{font-size:13px}
+ #earlySteps button{font-size:10px}#earlySteps button small{font-size:9px}
+ #track .bridgeHead{gap:6px}#reviewLab .kicker{letter-spacing:.04em}
+ #guardCode{font-size:11px}#recordSwitch button{font-size:11px}
+}

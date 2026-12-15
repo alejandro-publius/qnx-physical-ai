@@ -19,9 +19,9 @@ Two of the four repositories contain the same five inputs under `hardware-compon
 
 The three VActTechnologies callers differ from the archived QNX inputs. Hub now recognizes these versions separately. It requires the exact caller, library and two header copies for each directory. A missing header, a new comment or a line-ending change withholds that caller edit. A matched library can still receive the library changes on its own. The sensor node in project-group-151 has its own application logic and receives a library-only proposal.
 
-## Three downstream programs, tested on macOS
+## Three downstream programs on QNX, macOS and Linux
 
-We took the 12 files from VActTechnologies at `31485c4`, verified each against its Git blob and used Hub to propose six edits. The host harness compiled the three complete callers with the relevant I²C functions. It tested the originals, then just the library edits, then the six-file patch. Git applied the patch to temporary copies. The downloaded files were unchanged.
+We took the 12 files from VActTechnologies at `31485c4`, verified each against its Git blob and used Hub to propose six edits. The harness compiled the three complete callers with the relevant I²C functions. It tested the originals, then just the library edits, then the six-file patch. Git applied the patch to temporary copies. The downloaded files were unchanged.
 
 | Failed close | Cleanup result | Program exit | Test reads again |
 | --- | ---: | ---: | --- |
@@ -29,9 +29,9 @@ We took the 12 files from VActTechnologies at `31485c4`, verified each against i
 | Both library changes | −4 | 0 | 73 |
 | Library and caller changes | −4 | 1 | 73 |
 
-All three programs produced the same sequence, and all nine clean closes exited 0. The harness simulated transfers and triggered a real descriptor error on macOS arm64. It did not run the downstream build system or a QNX guest. The separate guest measurements cover the official samples.
+All three programs produced the same sequence, and all nine clean closes exited 0. On QNX OS 8.0.0 x86_64 under QEMU we stopped the virtual I²C resource manager before cleanup. On macOS arm64 and Linux x86_64 the test closed the descriptor early. The harness made the follow-up read. We tested these callers in isolation with simulated transfers.
 
-From the Hub root or an extracted kit, run `node scripts/field-bench.mjs verify` to recalculate the 18 observations from the saved runs. With a C11 compiler, run `node scripts/field-bench.mjs run QNX_Projects fresh.json` on the pinned checkout. Keep the original CRLF endings in the three callers. Hub checks the source bytes before compiling anything. See the [test protocol](../twins/bench/field/protocol.md) and [host result](../twins/bench/field/host.json).
+From the Hub root or an extracted kit, run `node scripts/field-qnx.mjs verify` to compare all 18 observations in the [QNX summary](../twins/bench/field/qnx.json) with the macOS and Linux results. With a C11 compiler, run `node scripts/field-bench.mjs run QNX_Projects fresh.json` on the pinned checkout. Keep the original CRLF endings in the three callers. Hub checks the source bytes before compiling anything. See the [test protocol](../twins/bench/field/protocol.md) and [host result](../twins/bench/field/host.json).
 
 In the offline reviewer choose **View 3 downstream callers** and switch between **Library fixes** and **Library and caller fixes**. The public example menu reconstructs just the three matching library files. Select a complete source folder for the six-file proposal. The offline HTML contains the observations and hashes. The three external caller files remain in their original repository.
 
@@ -47,4 +47,4 @@ From the Hub checkout, run `git hash-object twins/bench/i2c/sources/upstream.c`.
 
 This is a small sample of public source reuse. Each repository appeared in GitHub's `fork:false` search. Direct GitHub forks were excluded. The six paths represent **one distinct library implementation**. A copied tree can share history outside GitHub's fork network.
 
-The isolated host runs demonstrate the behavior of three specific callers. We have no evidence of a deployed failure, adoption by the project authors or an accepted upstream change. The [QNX guest measurements](../twins/bench/i2c/recovery/README.md) apply to the particular sample builds tested in Hub. A matching library alone cannot establish the behavior of another caller.
+The isolated runs demonstrate the behavior of three specific callers. We have no evidence of a deployed failure, adoption by the project authors or an accepted upstream change. The separate [QNX sample measurements](../twins/bench/i2c/recovery/README.md) apply to the particular sample builds tested in Hub. A matching library alone cannot establish the behavior of another caller.

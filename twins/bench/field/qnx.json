@@ -1,0 +1,205 @@
+{
+  "data": {
+    "schema": "hub.field.outcomes/1",
+    "repo": "VActTechnologies/QNX_Projects",
+    "commit": "31485c4f5e2939fa5c1baa7792ef25aeddae86b5",
+    "patchSha256": "0ec38163a165ec80b1a040a6c4165140743338a9fac8b0e4d23cf5690eb60b01",
+    "platform": "QNX 8.0.0 x86_64",
+    "vcpus": 2,
+    "compiler": "qcc -Vgcc_ntox86_64 GCC 12.2.0",
+    "fixture": "6f44572af7e8a84d0230c254952d715eae1efb45b52a42e83905db8e6c2334b2",
+    "receipts": [
+      "ee82018ec0b97df8fb9e1290b87eb791a7f5d7e2be56622b8b90063e4bd58bf8",
+      "216324c6150dff644afbbcc4c4491610a6a8135c5bfad230dfe12dcdc8fd9f41",
+      "3577f3706f09cb1acf1f6d48f2677cd5ed7985b4458885bd9384ad8296ba7b60"
+    ],
+    "columns": [
+      "calls",
+      "cleanup",
+      "exit",
+      "cached",
+      "lock",
+      "next"
+    ],
+    "outcomes": {
+      "original": [
+        {
+          "name": "LCD 1602",
+          "clean": [
+            7794,
+            0,
+            0,
+            0,
+            0,
+            73
+          ],
+          "failed": [
+            7794,
+            0,
+            0,
+            1,
+            16,
+            0
+          ]
+        },
+        {
+          "name": "BH1750 light sensor",
+          "clean": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            73
+          ],
+          "failed": [
+            2,
+            0,
+            0,
+            1,
+            16,
+            0
+          ]
+        },
+        {
+          "name": "SHT3x sensor",
+          "clean": [
+            4,
+            0,
+            0,
+            0,
+            0,
+            73
+          ],
+          "failed": [
+            4,
+            0,
+            0,
+            1,
+            16,
+            0
+          ]
+        }
+      ],
+      "libraryOnly": [
+        {
+          "name": "LCD 1602",
+          "clean": [
+            7794,
+            0,
+            0,
+            0,
+            0,
+            73
+          ],
+          "failed": [
+            7794,
+            -4,
+            0,
+            0,
+            0,
+            73
+          ]
+        },
+        {
+          "name": "BH1750 light sensor",
+          "clean": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            73
+          ],
+          "failed": [
+            2,
+            -4,
+            0,
+            0,
+            0,
+            73
+          ]
+        },
+        {
+          "name": "SHT3x sensor",
+          "clean": [
+            4,
+            0,
+            0,
+            0,
+            0,
+            73
+          ],
+          "failed": [
+            4,
+            -4,
+            0,
+            0,
+            0,
+            73
+          ]
+        }
+      ],
+      "checked": [
+        {
+          "name": "LCD 1602",
+          "clean": [
+            7794,
+            0,
+            0,
+            0,
+            0,
+            73
+          ],
+          "failed": [
+            7794,
+            -4,
+            1,
+            0,
+            0,
+            73
+          ]
+        },
+        {
+          "name": "BH1750 light sensor",
+          "clean": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            73
+          ],
+          "failed": [
+            2,
+            -4,
+            1,
+            0,
+            0,
+            73
+          ]
+        },
+        {
+          "name": "SHT3x sensor",
+          "clean": [
+            4,
+            0,
+            0,
+            0,
+            0,
+            73
+          ],
+          "failed": [
+            4,
+            -4,
+            1,
+            0,
+            0,
+            73
+          ]
+        }
+      ]
+    }
+  },
+  "digest": "62c8ee37f8d283dc40647ae9ea75804fa838de42ccdae2e0ff87f0d4fd679cd7"
+}
