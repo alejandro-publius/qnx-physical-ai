@@ -331,6 +331,12 @@ summary{font-weight:600;color:var(--blue);cursor:pointer}
 #content .logLine mark{color:#fff;background:#9a4228;padding:3px;border-radius:3px}
 #content .logLine mark.ok{color:#0d2b34;background:#89e6cb}
 #content .logLine small{font-size:12px;color:#c2d2eb}
+#content .pickFile{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:12px 0}
+#content .pickFile label{position:relative;margin:0;overflow:hidden;border:1px solid #ced7e5;border-radius:9px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--blue)}
+.pickFile label:hover{background:var(--tint)}
+.pickFile label:focus-within{outline:3px solid #e5a435;outline-offset:2px}
+.pickFile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pickFile span{font:14px var(--mono);color:var(--mute);overflow-wrap:anywhere}
 .guardReading{padding:13px 17px;background:#f4f7fc;border:1px solid #dbe4f1;border-radius:10px}
 #hostSeek{width:100%;cursor:pointer;accent-color:var(--blue);margin:8px 0}
 #hostDecisions b{margin-right:16px;display:inline-block}
@@ -1538,6 +1544,15 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
     };
   }
 
+  // A new build overwrites pulse.txt. Clear the native selection so picking
+  // the same path fires change again, even when its size is unchanged.
+  function takeFile(input) {
+    const file = input.files[0];
+    input.value = '';
+    $(input.getAttribute('aria-describedby')).textContent = file?.name || '';
+    return file;
+  }
+
   function ownRule() {
     stop();
     modal('Test your C guard',`<div class="kicker">HOST TEST / R42–R1067</div>
@@ -1546,7 +1561,7 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
       <pre>cc -std=c11 -Wall -Wextra -Werror pulse-guard.c -o pulse-guard
 ./pulse-guard &gt; pulse.txt</pre>
       <p>Run both commands in the download folder. Exit 1 means a wrong decision. Open the result below even if the test fails.</p>
-      <label>Open pulse.txt <input type="file" id="hostInput" accept=".txt"></label>
+      <div class="pickFile"><label>Open pulse.txt<input type="file" id="hostInput" accept=".txt" aria-describedby="hostName"></label><span id="hostName"></span></div>
       <div role="status" id="hostScore"></div>
       <section class="guardReading" id="hostRows" hidden>
         <div class="bridgeHead"><strong id="hostPair"></strong><button class="plain" id="nextBad">Next failure →</button></div>
@@ -1562,7 +1577,7 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
     const score = $('hostScore'), panel = $('hostRows'), seek = $('hostSeek'), next = $('nextBad');
     let seq = 0;
     $('hostInput').onchange = async e => {
-      const n = ++seq, file = e.target.files[0];
+      const n = ++seq, file = takeFile(e.target);
       score.textContent = '';
       score.className = '';
       panel.hidden = true;
@@ -1627,7 +1642,7 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
       </details>
       <h3>Open an extended review</h3>
       <p>Choose a saved JSON file. It stays in this tab.</p>
-      <input type="file" accept=".json" id="reviewInput" aria-label="Open extended review">
+      <div class="pickFile"><label>Open extended review<input type="file" accept=".json" id="reviewInput" aria-describedby="reviewName"></label><span id="reviewName"></span></div>
       <div role="status" id="reviewStatus"></div><button class="primary" hidden id="reopen">Show this case</button>`);
     $('previewC').textContent = c;
     $('allPairs').onclick = ownRule;
@@ -1638,7 +1653,7 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
       JSON.stringify(PulseSweep.receipt(boots,pick),null,2)+'\n');
     let seq = 0;
     $('reviewInput').onchange = async e => {
-      const token = ++seq, file = e.target.files[0], msg = $('reviewStatus'), open = $('reopen');
+      const token = ++seq, file = takeFile(e.target), msg = $('reviewStatus'), open = $('reopen');
       msg.textContent = ''; open.hidden = true;
       if (!file) return;
       try {

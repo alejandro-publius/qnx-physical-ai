@@ -62,9 +62,17 @@ async function checkPage(browser, width, dir, boots) {
   assert.equal(source,PulseGuard.program(boots,'9'));
   const candidate = await fixture(source);
   assert.equal(candidate.status,1);
-  const send = body=>page.setInputFiles('#hostInput',{name:'pulse.txt',mimeType:'text/plain',buffer:Buffer.from(body)});
+  // The codelab redirects each new run to the same file. A new in-memory
+  // upload would miss browsers suppressing change when the path is reused.
+  const send = body=>{
+    const path = join(dir,'pulse.txt');
+    writeFileSync(path,body);
+    return page.setInputFiles('#hostInput',path);
+  };
   await send(candidate.stdout);
   await page.waitForSelector('#hostRows:visible');
+  await check('hostName','pulse.txt');
+  assert.equal(await page.inputValue('#hostInput'),'');
   await check('hostScore','2,051 of 2,052'); await check('hostPair','R1065');
   await check('hostDecisions','R41 accepted');
   await page.focus('#hostSeek'); await page.keyboard.press('ArrowLeft'); await check('hostPair','R1064');
@@ -84,7 +92,11 @@ async function checkPage(browser, width, dir, boots) {
   const good = await fixture(await download('savePulseC'));
   assert.equal(good.status,0); assert.match(good.stdout,/R41 stale 0 .*R1065 current 1/);
   await press('close'); await page.reload(); await press('reviewFiles');
-  const upload = body => page.setInputFiles('#reviewInput',{name:'review.json',mimeType:'application/json',buffer:Buffer.from(body)});
+  const upload = body=>{
+    const path = join(dir,'review.json');
+    writeFileSync(path,body);
+    return page.setInputFiles('#reviewInput',path);
+  };
   await upload(saved.replace('R1065.stale','R1066.stale'));
   await page.waitForSelector('#reviewStatus.bad'); assert(await page.locator('#reopen').isHidden());
   await upload(saved);

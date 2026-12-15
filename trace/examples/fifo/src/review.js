@@ -296,6 +296,15 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
     };
   }
 
+  // A new build overwrites pulse.txt. Clear the native selection so picking
+  // the same path fires change again, even when its size is unchanged.
+  function takeFile(input) {
+    const file = input.files[0];
+    input.value = '';
+    $(input.getAttribute('aria-describedby')).textContent = file?.name || '';
+    return file;
+  }
+
   function ownRule() {
     stop();
     modal('Test your C guard',`<div class="kicker">HOST TEST / R42–R1067</div>
@@ -304,7 +313,7 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
       <pre>cc -std=c11 -Wall -Wextra -Werror pulse-guard.c -o pulse-guard
 ./pulse-guard &gt; pulse.txt</pre>
       <p>Run both commands in the download folder. Exit 1 means a wrong decision. Open the result below even if the test fails.</p>
-      <label>Open pulse.txt <input type="file" id="hostInput" accept=".txt"></label>
+      <div class="pickFile"><label>Open pulse.txt<input type="file" id="hostInput" accept=".txt" aria-describedby="hostName"></label><span id="hostName"></span></div>
       <div role="status" id="hostScore"></div>
       <section class="guardReading" id="hostRows" hidden>
         <div class="bridgeHead"><strong id="hostPair"></strong><button class="plain" id="nextBad">Next failure →</button></div>
@@ -320,7 +329,7 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
     const score = $('hostScore'), panel = $('hostRows'), seek = $('hostSeek'), next = $('nextBad');
     let seq = 0;
     $('hostInput').onchange = async e => {
-      const n = ++seq, file = e.target.files[0];
+      const n = ++seq, file = takeFile(e.target);
       score.textContent = '';
       score.className = '';
       panel.hidden = true;
@@ -385,7 +394,7 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
       </details>
       <h3>Open an extended review</h3>
       <p>Choose a saved JSON file. It stays in this tab.</p>
-      <input type="file" accept=".json" id="reviewInput" aria-label="Open extended review">
+      <div class="pickFile"><label>Open extended review<input type="file" accept=".json" id="reviewInput" aria-describedby="reviewName"></label><span id="reviewName"></span></div>
       <div role="status" id="reviewStatus"></div><button class="primary" hidden id="reopen">Show this case</button>`);
     $('previewC').textContent = c;
     $('allPairs').onclick = ownRule;
@@ -396,7 +405,7 @@ ${r.raw}</pre><p>This pair comes from the 1 vCPU recording with no added pause. 
       JSON.stringify(PulseSweep.receipt(boots,pick),null,2)+'\n');
     let seq = 0;
     $('reviewInput').onchange = async e => {
-      const token = ++seq, file = e.target.files[0], msg = $('reviewStatus'), open = $('reopen');
+      const token = ++seq, file = takeFile(e.target), msg = $('reviewStatus'), open = $('reopen');
       msg.textContent = ''; open.hidden = true;
       if (!file) return;
       try {
