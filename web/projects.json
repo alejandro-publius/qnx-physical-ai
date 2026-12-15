@@ -1,0 +1,434 @@
+[
+  {
+    "id": "praxis",
+    "name": "Praxis",
+    "label": "Student project · QNX 8",
+    "repository": "n1mk1/ht6",
+    "revision": "fcee551f98b0ceed86b898d4e0170bb998acf432",
+    "industries": [
+      "medical-devices"
+    ],
+    "problems": [
+      "stale"
+    ],
+    "description": "A rehabilitation prototype records a tracing task with a camera and motion sensors. Compare repeated sessions in the project’s source.",
+    "keywords": "rehabilitation tracing motion assessment IMU motor performance",
+    "exercise": "bedside"
+  },
+  {
+    "id": "cockpit",
+    "name": "Mixed-criticality cockpit",
+    "label": "Student project · Raspberry Pi 4",
+    "repository": "mrayan08/qnx-sdv-cockpit",
+    "revision": "2849b809bddf5ba4fb9ca124847cf30c7cb10ea4",
+    "industries": [
+      "automotive"
+    ],
+    "problems": [
+      "stale",
+      "timing"
+    ],
+    "description": "Explore a cockpit project built with QNX Momentics. Follow the separate processes behind the dashboard and infotainment display.",
+    "keywords": "sdv vehicle cockpit hmi",
+    "exercise": "pulse"
+  },
+  {
+    "id": "fleet",
+    "name": "Vanguard Telematics",
+    "label": "Student project · Raspberry Pi 5",
+    "repository": "bencejdanko/VanguardTelematics",
+    "revision": "28aeefaf7c81e5d84950d60bf885a74cc55b0390",
+    "industries": [
+      "commercial-vehicles",
+      "heavy-machinery"
+    ],
+    "problems": [
+      "loss",
+      "repeat"
+    ],
+    "description": "A QNX sensor rig collects vibration, acceleration, pressure and temperature. Review how events move from the device to the fleet dashboard.",
+    "keywords": "vehicle fleet transport telemetry vibration",
+    "exercise": "sqlite"
+  },
+  {
+    "id": "rig",
+    "name": "Community display and sensor samples",
+    "label": "Public source · VActTechnologies",
+    "repository": "VActTechnologies/QNX_Projects",
+    "revision": "31485c4f5e2939fa5c1baa7792ef25aeddae86b5",
+    "industries": [
+      "heavy-machinery",
+      "industrial-automation"
+    ],
+    "problems": [
+      "restart",
+      "loss"
+    ],
+    "description": "Three programs use copies of the same bus library. Compare the LCD, light and temperature callers with the recorded Hub test.",
+    "keywords": "copied library operator panels equipment",
+    "exercise": "downstream"
+  },
+  {
+    "id": "qpp",
+    "name": "QNX POSIX Publish Subscribe",
+    "label": "QNX open source",
+    "repository": "qnx/qnx-posix-publish-subscribe",
+    "revision": "b5ca892f37464bea4ff88db3fdbbb2cc651da6a8",
+    "industries": [
+      "automotive",
+      "industrial-automation",
+      "rail-systems"
+    ],
+    "problems": [
+      "restart",
+      "stale"
+    ],
+    "description": "Read the publisher, subscriber and service code for exchanging state between processes.",
+    "keywords": "state changes data distribution publisher subscriber qpp pps",
+    "exercise": "sign"
+  },
+  {
+    "id": "ros",
+    "name": "ROS 2 for QNX",
+    "label": "QNX Ports · Source",
+    "repository": "qnx-ports/ros2",
+    "revision": "f3be337a0186a7029588282ae452dcca5721e0c3",
+    "industries": [
+      "robotics"
+    ],
+    "problems": [
+      "timing",
+      "target"
+    ],
+    "description": "Inspect the QNX Ports repository and follow the middleware and package dependencies of a ROS 2 workspace.",
+    "keywords": "ros2 node robotics middleware",
+    "exercise": "queue"
+  },
+  {
+    "id": "build-files",
+    "name": "QNX Ports build files",
+    "label": "QNX Ports · Source",
+    "repository": "qnx-ports/build-files",
+    "revision": "445c4026dfc3abe0b2314355bb974073829e0484",
+    "industries": [
+      "defense"
+    ],
+    "problems": [
+      "target"
+    ],
+    "description": "Each port has a directory with its build instructions. Check the recipe for the version you intend to use.",
+    "keywords": "open source portability build systems",
+    "exercise": "xml"
+  },
+  {
+    "id": "score-base",
+    "name": "Eclipse S-CORE base libraries",
+    "label": "Platform library · C++",
+    "repository": "eclipse-score/baselibs",
+    "revision": "26d5c8a3a82a25d4be51b48f48606473d1facdb9",
+    "industries": [
+      "automotive",
+      "commercial-vehicles"
+    ],
+    "problems": [
+      "loss",
+      "timing"
+    ],
+    "description": "Follow the QNX channel wrapper to see how it receives messages and pulses. Compare the two operations separately.",
+    "keywords": "eclipse software defined vehicle channels"
+  },
+  {
+    "id": "qnxcomm",
+    "name": "QNXComm",
+    "label": "Communication example · C++",
+    "repository": "martinhaefner/qnxcomm",
+    "revision": "1e55f30543624b259971f146d7e0a53ca8020119",
+    "industries": [
+      "industrial-automation",
+      "defense"
+    ],
+    "problems": [
+      "timing",
+      "target"
+    ],
+    "description": "Look at clock reads and the mutex in the user-space program. Try the two checks together on your own target.",
+    "keywords": "elapsed time mutual exclusion"
+  },
+  {
+    "id": "qt-screen",
+    "name": "Qt screen events on QNX",
+    "label": "Qt Base · Display input",
+    "repository": "qt/qtbase",
+    "revision": "b8c13af70d8c1275c06e4aeb899aa19f7ac018dc",
+    "industries": [
+      "automotive",
+      "heavy-machinery",
+      "medical-devices",
+      "rail-systems",
+      "industrial-automation"
+    ],
+    "problems": [
+      "timing",
+      "loss"
+    ],
+    "description": "See how Qt sets up pulse notifications and waits for events in its QNX screen thread.",
+    "keywords": "user interface touchscreen event loop qtbase"
+  },
+  {
+    "id": "gpu-voxels",
+    "name": "GPU-Voxels",
+    "label": "Robotics library · C++",
+    "repository": "fzi-forschungszentrum-informatik/gpu-voxels",
+    "revision": "d77afbb557cd400ed4c81504444cd3db612d67e7",
+    "industries": [
+      "robotics",
+      "heavy-machinery"
+    ],
+    "problems": [
+      "timing"
+    ],
+    "description": "Inspect how a periodic thread uses a QNX pulse. The selected check measures notification delivery independently of the graphics workload.",
+    "keywords": "periodic thread robot voxel"
+  },
+  {
+    "id": "ipc-client",
+    "name": "QNX event client",
+    "label": "Learning example · C",
+    "repository": "daileyet/qnx-beginner",
+    "revision": "b2092e2fe8f4f49aa7e5c9961f786d0194cedfc4",
+    "industries": [
+      "industrial-automation",
+      "commercial-vehicles",
+      "defense"
+    ],
+    "problems": [
+      "loss",
+      "target"
+    ],
+    "description": "Trace a small client that prepares a pulse notification and sends a message to its server.",
+    "keywords": "beginner client server notification"
+  },
+  {
+    "id": "cisst",
+    "name": "Johns Hopkins cisst",
+    "label": "Robotics library · C++",
+    "repository": "jhu-cisst/cisst",
+    "revision": "51b0837dfc05ae338d37a02eace4af45fce0e864",
+    "industries": [
+      "medical-devices",
+      "robotics"
+    ],
+    "problems": [
+      "timing"
+    ],
+    "description": "Find pulse setup inside the library’s operating system abstraction. Inspect the same notification mechanism used by robotics software.",
+    "keywords": "jhu thread buddy realtime"
+  },
+  {
+    "id": "qt-media",
+    "name": "Qt multimedia events on QNX",
+    "label": "Qt Multimedia · Media playback",
+    "repository": "qt/qtmultimedia",
+    "revision": "f7747150b0114675f85711809139c74412138bba",
+    "industries": [
+      "automotive",
+      "commercial-vehicles",
+      "rail-systems"
+    ],
+    "problems": [
+      "timing",
+      "loss"
+    ],
+    "description": "Read the QNX event thread that handles media notifications. Examine the timing of its message and pulse operations.",
+    "keywords": "video audio playback passenger information"
+  },
+  {
+    "id": "cariad",
+    "name": "CARIAD dev_essential",
+    "label": "Platform library · Timers",
+    "repository": "cariad-tech/dev_essential",
+    "revision": "99fa01256306f81db2db0a209da3de719e991344",
+    "industries": [
+      "automotive",
+      "commercial-vehicles"
+    ],
+    "problems": [
+      "timing"
+    ],
+    "description": "Look at the recursive mutex and pulse notification in the timer implementation.",
+    "keywords": "vehicle timer thread locking"
+  },
+  {
+    "id": "qnx-restart",
+    "name": "QNX resource manager restart test",
+    "label": "Service recovery · C",
+    "repository": "selenium132/qnx-resmgr-restart-test",
+    "revision": "bdc5346cf55af2bb234e0e9b498e5db041e915a7",
+    "industries": [
+      "industrial-automation",
+      "heavy-machinery",
+      "rail-systems"
+    ],
+    "problems": [
+      "restart",
+      "timing"
+    ],
+    "description": "Inspect the timer service in a restart test. Find the clock, message and pulse calls used in the same C file.",
+    "keywords": "qnxtick service termination reconnection"
+  },
+  {
+    "id": "score-comms",
+    "name": "Eclipse S-CORE communication",
+    "label": "Platform library · C++",
+    "repository": "eclipse-score/communication",
+    "revision": "8243711bec723ee75c36560627cbdbc21557b3f4",
+    "industries": [
+      "automotive",
+      "commercial-vehicles"
+    ],
+    "problems": [
+      "timing",
+      "stale"
+    ],
+    "description": "Follow the QNX dispatch engine from notification setup to the lock around shared state.",
+    "keywords": "eclipse software defined vehicle dispatch"
+  },
+  {
+    "id": "trace-studio",
+    "name": "QNX Trace Studio",
+    "label": "Developer tool · Trace analysis",
+    "repository": "NikhilGogu/qnx-trace-studio",
+    "revision": "b264346baf3b62766f51215a726196035f4233d4",
+    "industries": [
+      "industrial-automation",
+      "defense"
+    ],
+    "problems": [
+      "timing",
+      "target"
+    ],
+    "description": "Inspect how the worker pool receives a message and reads a clock. Check both operations when setting a timing budget.",
+    "keywords": "worker pool scheduling benchmark"
+  },
+  {
+    "id": "pulsekeeper",
+    "name": "Pulsekeeper",
+    "label": "Medical device simulation · C",
+    "repository": "shineyrbl-byte/pulsekeeper",
+    "revision": "5c14442ae085b259f590303b119cdf64d7e4689a",
+    "industries": [
+      "medical-devices"
+    ],
+    "problems": [
+      "timing",
+      "loss"
+    ],
+    "description": "Study the simulated pump process and find its timer, lock and message calls. This example uses no patient data.",
+    "keywords": "infusion simulator clinical monitoring"
+  },
+  {
+    "id": "latency-lab",
+    "name": "QNX real-time latency lab",
+    "label": "Developer tool · Timing",
+    "repository": "MirzaAliAkbar/qnx-realtime-latency-lab",
+    "revision": "d64087e06dae51822524d1900f8c27a55a86e203",
+    "industries": [
+      "industrial-automation",
+      "defense",
+      "robotics"
+    ],
+    "problems": [
+      "timing"
+    ],
+    "description": "Compare message delivery, pulses, clock reads and mutex use in a latency measurement program.",
+    "keywords": "latency experiment jitter contention"
+  },
+  {
+    "id": "pulse-studio",
+    "name": "QNX Pulse Studio",
+    "label": "Developer tool · Sensor events",
+    "repository": "wenizmohamed/qnx-pulse-studio",
+    "revision": "98912ddc08c2abfb454b827c13184610e2fd4ccd",
+    "industries": [
+      "industrial-automation",
+      "heavy-machinery",
+      "robotics"
+    ],
+    "problems": [
+      "timing",
+      "loss"
+    ],
+    "description": "Inspect the sensor broker’s clock reads, messages and pulses. Check what the closest workflow would leave out.",
+    "keywords": "sensor broker notification diagnostics"
+  },
+  {
+    "id": "ros-graph",
+    "name": "ROS 2 graph discovery on QNX",
+    "label": "Robotics middleware · rmw_qnx",
+    "repository": "Marc-Dvci/rmw_qnx",
+    "revision": "d2fccc0c44ea92175ee7a70bbf79e98393799330",
+    "industries": [
+      "robotics",
+      "industrial-automation"
+    ],
+    "problems": [
+      "timing",
+      "stale"
+    ],
+    "description": "The ROS 2 graph daemon replies to messages and opens shared memory. A message-only test would miss one of those operations. Compare it with the second file.",
+    "keywords": "ros2 robotics middleware graph discovery daemon"
+  },
+  {
+    "id": "ghostboard",
+    "name": "GhostBoard",
+    "label": "Virtual devices · QNX",
+    "repository": "Mohit242-bit/ghostboard",
+    "revision": "3cfa716826b7719ee046d9ca1b62d3ad06ef5af6",
+    "industries": [
+      "industrial-automation",
+      "heavy-machinery"
+    ],
+    "problems": [
+      "target",
+      "restart"
+    ],
+    "description": "Explore the receive loop in a project that runs Raspberry Pi hardware examples with virtual devices.",
+    "keywords": "virtual device hardware sample emulation"
+  },
+  {
+    "id": "trimaran",
+    "name": "Trimaran",
+    "label": "Replication proxy · C",
+    "repository": "Anshul-bajaj17/trimaran",
+    "revision": "9e0f0c9e3abe25e23a00773f4f997765b90c4f48",
+    "industries": [
+      "industrial-automation",
+      "commercial-vehicles"
+    ],
+    "problems": [
+      "repeat",
+      "timing"
+    ],
+    "description": "Look at mutex and pulse use in a replication proxy. Identify where a test would need to cover both synchronization and notifications.",
+    "keywords": "replicated server concurrency"
+  },
+  {
+    "id": "tactile",
+    "name": "Tactile",
+    "label": "Multitouch driver · QNX 8",
+    "repository": "LSUDOKO/tactile-qnx",
+    "revision": "60a6f7bb704dabf97d0e14685ad3d9384c164dc8",
+    "industries": [
+      "automotive",
+      "heavy-machinery",
+      "medical-devices",
+      "rail-systems"
+    ],
+    "problems": [
+      "loss",
+      "timing"
+    ],
+    "description": "Find the clock reads and pulse setup in a virtual multitouch driver.",
+    "keywords": "touchscreen virtio input display"
+  }
+]

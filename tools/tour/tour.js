@@ -1,14 +1,7 @@
 document.addEventListener('DOMContentLoaded', function guidedTour() {
   'use strict';
-  // The offline file reloads itself to switch tools. Pass only playback mode
-  // through those links. Ordinary tool and project deep links stay unguided.
-  const query = new URLSearchParams(location.search);
-  const mode = query.get('tour');
-  const tool = query.get('tool');
-  const direct = !location.search && (!location.hash || location.hash === '#home');
-  const intoReview = tool === 'review' && location.hash === '#impact';
-  const intoLibrary = tool === 'workspace' && location.hash === '#home';
-  if (!direct && (!(intoReview || intoLibrary) || !['play','pause'].includes(mode))) return;
+  // Deep links and ordinary offline browsing never start the tour.
+  if (location.search || (location.hash && location.hash!=='#home')) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => document.querySelector(s);
   const delay = n => new Promise(resolve => setTimeout(resolve, n));
@@ -19,16 +12,13 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
   const item = id => view.getElementById(id);
   const events = new AbortController();
   const options = {capture:true, signal:events.signal};
-  let running = !document.hidden && (mode ? mode === 'play' : !reduce);
+  let running = !document.hidden && !reduce;
   let index = -1, busy = false, timer, marked;
   const ended = () => events.signal.aborted;
-  const intro = '.home-actions a[href="#registry"]';
-  const result = '#example-projects a[href="#project/raspberry-pi"]';
-  const review = '.sample-review a[href="?tool=review#impact"]';
-  const home = 'header a.brand[href="?tool=workspace#home"]';
-  const libraries = '.library-jump a[href="#libraries"]';
-  const totals = '#ipTotals';
-  const decision = '#ipDecision';
+  const intro = '#featured-project';
+  const field = '.fields a[href="#industry/industrial-automation"]';
+  const reports = '.field-source a[href*="type=Issues"]';
+  const issue = '#example-projects a[href="#reference/cleanup"]';
 
   // Each step waits for the real page to update. A missing or disabled
   // control always stops the tour. No action invokes a download handler.
@@ -48,70 +38,54 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
     if (ended() || !available(s)) throw Error('Control unavailable');
     $(s).click();
   }
-  function cross(s) {
-    const link = $(s);
-    if (!available(s) || link.target || link.pathname !== location.pathname || link.protocol !== location.protocol || link.host !== location.host) throw Error('Unexpected link');
-    const original = link.getAttribute('href');
-    const newHref = original.replace('#', running ? '&tour=play#' : '&tour=pause#');
-    link.setAttribute('href', newHref);
-    try { link.click(); } finally { link.setAttribute('href', original); }
-  }
-  function picked(key) {
-    return available('#ipNext') && $('#ipCases [data-case="' + key + '"]')?.getAttribute('aria-pressed') === 'true';
-  }
-  async function patch(key) {
-    // Select the named patch in the built-in picker. The primary button
-    // changes into a download on the final result, so never activate it.
-    if (!$('#ipPicker').open) press('#ipPicker > summary');
-    if (!$('#ipPicker').open) throw Error('Picker was closed');
-    press('#ipCases [data-case="' + key + '"]');
-    await waitFor(() => picked(key));
-  }
+  const repair = id => '[data-repair="' + id + '"]';
   const enter = async (from, to) => {
+    const previous = $(from);
     press(from);
-    await waitFor(() => available(to));
+    await waitFor(() => !previous.isConnected && available(to));
   };
+  async function change(id,after) {
+    // These are all in-memory comparisons. There is deliberately no step
+    // for saving a version, opening a file or downloading a kit.
+    if (!['case-0','case-1','one','equal','swap','all','sensor','host','guest','review'].includes(id))
+      throw Error('Unknown comparison');
+    const prior = $('.rp-grid');
+    press(repair(id));
+    await waitFor(() => !prior.isConnected && $('#repair[aria-busy="false"]') && available(after));
+  }
   const steps = [
-    ['Take the tour', 'Follow a Raspberry Pi fix from discovery to a recorded QNX test. Exit at any time to explore.', intro, 6000],
-    ['Explore the marketplace', 'Find sample projects, workflows and library checks in one place.', '#search', 4500,
-      () => enter(intro, '#search')],
-    ['Find Raspberry Pi', 'The search points to the hardware samples and their shared I²C code.', result, 4700,
+    ['What did the program tell its supervisor?', 'QNX Hub helps embedded developers find a project, reproduce a failure and return a fix with a test. Start with a factory display.', intro, 7600],
+    ['Start with your industry', 'A factory engineer needs a display that reports a lost device connection. Open Industrial automation.', field, 5100, async () => {}],
+    ['Find the reported problem', 'These links lead to public software issues and proposed changes. A service can stop while a display program is using it.', reports, 6200,
+      () => enter(field,reports)],
+    ['Check the proposal', 'Pull request 13 makes the library return an error when a connection fails to close. Will the display program pass that error on?', issue, 7000,
+      () => enter(reports,issue)],
+    ['Inspect the project', 'Two proposed changes affect the same library. The test uses the actual sample code on QNX 8 in a virtual machine. The bus is simulated.', '.rp-scope', 7800,
       async () => {
-        const input = $('#search');
-        input.value = 'Raspberry Pi';
-        input.dispatchEvent(new Event('input', {bubbles:true}));
-        await waitFor(() => available(result));
+        await enter(issue,'.related-test');
+        await enter('.related-test','#repair[aria-busy="false"] .rp-trace');
       }],
-    ['Open the hardware samples', 'Seven C programs share one library. What happens if the I²C service stops during cleanup?', review, 5900,
-      () => enter(result, review)],
-    ['Inspect pull request #13', 'Three programs report the error. All seven keep the lock, so the test skips the next read.', totals, 6800],
-    ['Combine both library fixes', 'The probe reads 73 after all seven programs. Four programs still hide the cleanup error.', totals, 6000,
-      () => patch(33)],
-    ['Fix the four callers', 'All seven now report the error. The probe still reads 73. Only one of the 64 patch combinations passed both checks for every program.', totals, 7200,
-      () => patch(63)],
-    ['Change the sensor code', 'The SHT3x source changed. The archive still covers six builds. The seventh needs a new QNX run.', decision, 6200,
-      () => patch('sensor')],
-    ['Compare the Mac test', 'All seven passed on the Mac. The changed sensor still needs a result from QNX.', decision, 5500,
-      () => enter('#ipMac', '#ipMac[aria-pressed="true"]')],
-    ['Check the QNX guest', 'A separate QNX 8 run in x86_64 QEMU passed all seven programs and matched four controls using simulated I²C.', decision, 7100,
-      () => enter('#ipQnx', '#ipQnx[aria-pressed="true"]')],
-    ['Share a reproducible test', 'The test kit includes the patch, results and file hashes. Exit here to download it yourself.', '#ipRunExport', 6500,
+    ['First, close normally', 'The device service stays up. The library returns zero and the display program exits successfully. That is the result we need to preserve.', '.rp-trace', 6600,
+      () => change('case-0','.rp-trace')],
+    ['Stop the service before close', 'QNX rejects the old handle. The library returns an error, but the program exits zero. A separate test reads 73 from the replacement service.', '.rp-trace', 8500,
+      () => change('case-1',repair('one'))],
+    ['Fix the display program', 'Line 66 now checks the result. The supervisor sees exit 1 on failure. Three other programs still ignore the same error.', '.rp-source', 7200,
+      () => change('one',repair('equal'))],
+    ['Would you accept six passes?', 'The display, temperature sensor and controller have been fixed. The light sensor still misses the error.', '.rp-comparison', 6400,
+      () => change('equal',repair('swap'))],
+    ['The total hid a regression', 'This version also passes six. It fixed the light sensor and lost the display repair. The two versions need different changes.', '.rp-comparison', 7400,
+      () => change('swap',repair('all'))],
+    ['Keep both repairs', 'All seven programs now report the error and still close normally when the service stays up. The test can also read again.', '.rp-total', 6600,
+      () => change('all',repair('sensor'))],
+    ['A developer edits the sensor', 'The changed program passes on a Mac. Its old QNX result no longer applies. The other six builds still match.', '#rp-sensor', 7200,
       async () => {
-        if (!$('#ipRunPanel').open) press('#ipRunPanel > summary');
-        await waitFor(() => $('#ipRunPanel').open && available('#ipRunExport'));
+        await change('sensor',repair('host'));
+        await change('host',repair('guest'));
       }],
-    ['Explore libraries', 'Compare the available QNX packages with the versions developers actually tested.', libraries, 4700],
-    ['Check the tested versions', 'The package list and the test results cover different QNX releases. Open the results to see the exact target.', '.port-compare', 6000,
-      () => enter(libraries, '#port-batch-open')],
-    ['Four libraries, twelve cases', 'All 12 cases matched the Mac recordings on QNX 8.0.0 in x86_64 QEMU. Exit to inspect the results.', '#batch-status', 0,
-      async () => {
-        await enter('#port-batch-open', '#dialog[open] #batch-status');
-        const dialog = $('#dialog');
-        host.setAttribute('data-modal', '');
-        dialog.append(host);
-        dialog.addEventListener('close', () => exit(false), {once:true, signal:events.signal});
-        await waitFor(() => document.querySelectorAll('#batch-rows tr[data-state="matched"]').length === 5);
-      }]
+    ['Check the matching QNX run', 'A separate QNX guest tested these exact files. All seven programs passed, and the four control cases gave the expected results.', '#rp-sensor', 7000,
+      () => change('guest',repair('review'))],
+    ['Hand the fix to the next developer', 'Exit the tour to download the kit. A maintainer can open it in another copy of Hub, check the patch and decide whether to keep it. No change has been saved.', '#rp-return', 0,
+      () => change('review',repair('accept'))]
   ];
   view.innerHTML = `<style>
     :host{all:initial;display:block;height:var(--reserve,135px);flex:none}
@@ -137,8 +111,6 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
     #exit{border-color:transparent;background:none;padding-inline:7px;color:#ebf1ff}
     #exit:hover{text-decoration:underline;text-underline-offset:4px}
     [aria-disabled=true]{opacity:.7;cursor:wait}
-    :host([data-modal]){position:sticky;bottom:0;height:auto;z-index:8}
-    :host([data-modal]) section{position:static;border-radius:0;box-shadow:none}
     @media(max-width:740px){
       .content{display:grid;gap:11px;padding:13px 16px}
       section{inset-inline:8px;bottom:max(8px,env(safe-area-inset-bottom))}
@@ -176,10 +148,6 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
   style.textContent = '[data-hub-tour-mark]{outline:3px solid #2759e2!important;outline-offset:4px;border-radius:6px}';
   function position() {
     if (!host.isConnected || !marked?.isConnected) return;
-    if (host.hasAttribute('data-modal')) {
-      marked.scrollIntoView({block:'center',behavior:'instant'});
-      return;
-    }
     const dock = panel.getBoundingClientRect();
     host.style.setProperty('--reserve', Math.ceil(dock.height + 40) + 'px');
     const target = marked.getBoundingClientRect();
@@ -198,8 +166,8 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
     host.remove();
     style.remove();
     if (focus) {
-      const target = $('#dialog[open] #batch-target') || (marked?.isConnected && marked.matches('button,a,input') ? marked : null) ||
-        $('#ipNext:not(:disabled)') || $('#port-batch-open') || $('main');
+      const target = marked?.isConnected && marked.matches('button,a,input') ? marked :
+        $(repair('kit')) || $(repair('one')) || $('.review-link') || $('main');
       target?.focus();
     }
   }
@@ -253,11 +221,6 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
         location.assign(file.href);
         return;
       }
-      if (index === 3 || index === 10) {
-        cross(index === 3 ? review : home);
-        timer = setTimeout(halt, 10000);
-        return;
-      }
       await steps[index+1][4]();
       show(index+1, focus);
     } catch { halt(); }
@@ -296,20 +259,12 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
   }, options);
   window.addEventListener('resize', position, options);
   async function start() {
-    // Allow the review to finish its clean snapshot for standalone exports.
-    if (intoReview) await waitFor(() => picked(1) && available(home));
-    else await waitFor(() => available(intoLibrary ? libraries : intro));
+    await waitFor(() => available(intro) && available(field));
     if (ended()) return;
     document.head.append(style);
     document.body.append(host);
     observer?.observe(panel);
-    // Keep a subsequent reload or a copied tool link independent of the tour.
-    if (mode) {
-      const clean = new URL(location.href);
-      clean.searchParams.delete('tour');
-      try { history.replaceState(history.state, '', clean.href); } catch { /* A file URL may restrict history edits. */ }
-    }
-    show(intoReview ? 4 : intoLibrary ? 11 : 0, mode === 'pause' ? 'next' : 'toggle');
+    show(0);
   }
   start().catch(halt);
 }, {once:true});

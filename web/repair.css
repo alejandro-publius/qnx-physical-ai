@@ -1,0 +1,135 @@
+/* The project is also the review surface. Keep it legible in the offline file. */
+.repair-project { max-width:1120px; margin:21px auto 64px }
+.repair-project h1 { font-size:clamp(28px,3vw,38px); margin:13px 0 6px }
+.repair-project .rp-lede { max-width:85ch; color:#30445b; font-size:17px; line-height:1.47; margin:6px 0 0 }
+.repair-project .source-revision { font-size:13px; color:var(--hub-muted); margin-top:8px }
+#repair { --good:#097050; --bad:#b42c24; --miss:#855600; margin-top:11px; font-variant-numeric:tabular-nums }
+#repair .good, .rp-result { color:var(--good,#097050) }
+#repair .bad { color:var(--bad) }
+#repair .missing { color:var(--miss) }
+#repair button { white-space:normal; font-size:14px; min-height:36px; gap:7px; letter-spacing:-.012em }
+#repair button.rp-primary { font-weight:610; color:white; background:#214be9; border-color:#214be9; min-height:40px }
+#repair button.rp-primary:hover { background:#1239bf }
+#repair button.rp-plain { background:transparent; color:var(--hub-blue); border-color:transparent; padding-inline:5px }
+#repair button.rp-plain:hover { text-decoration:underline; text-underline-offset:3px }
+#repair h3 { font-size:17px; font-weight:635; letter-spacing:-.025em; line-height:1.24 }
+#repair p { font-size:15px; margin:7px 0 10px; line-height:1.48 }
+.rp-head,.rp-scope,.rp-history,.rp-controls,.rp-actions,.rp-controls label,.rp-read,.rp-missing {display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+.rp-head,.rp-controls { justify-content:space-between }
+.rp-head { margin-bottom:10px }
+#repair .rp-head button { padding:7px 12px; font-size:13px }
+.rp-side { min-width:0 }
+.rp-scope { color:#4e6076; font-size:13px; gap:7px 13px }
+.rp-scope span { display:inline-flex; gap:6px; align-items:center }
+.rp-scope span+span { border-left:1px solid #bdcbe0; padding-left:13px }
+.rp-scope span:first-child { color:#174894; font-weight:570 }
+#rp-note:not(:empty),.rp-history { padding:11px 15px; border-radius:6px; color:#194675; background:#ebf3ff; font-size:14px; margin-bottom:12px; overflow-wrap:anywhere }
+.rp-history { background:white; border:1px solid var(--hub-edge) }
+.rp-history b { margin-right:4px }
+.rp-history [aria-pressed=true] { background:#ebf3ff; border-color:#7da7ed }
+.rp-grid { display:grid; grid-template-columns:minmax(0,1.72fr) minmax(342px,1fr); gap:18px; align-items:start }
+.rp-lab,.rp-programs { padding:21px; border-radius:10px; border:1px solid #d1dced; background:white; min-width:0 }
+.rp-lab h2 { font-size:23px; font-weight:635; letter-spacing:-.036em; margin-top:15px }
+.rp-controls { gap:8px 10px }
+.rp-controls label { flex-wrap:nowrap; color:var(--hub-muted); font-size:13px; font-weight:530; max-width:100% }
+.rp-controls select { width:210px; min-height:35px; border-color:var(--hub-edge); font-size:13px; padding:6px 8px; color:var(--ink); font-weight:550; max-width:100%; background:white }
+.rp-controls [role=group] { display:flex; padding:3px; background:#eef2f8; border-radius:7px }
+#repair .rp-controls button { min-height:28px; font-size:13px; padding:4px 10px; background:transparent; color:var(--hub-muted); border:0; box-shadow:none; border-radius:5px }
+#repair .rp-controls [aria-pressed=true] { color:#153ad4; background:white; box-shadow:0 1px 4px #1929581c; font-weight:610 }
+#repair .rp-summary { margin:3px 0 15px; max-width:65ch }
+.rp-trace { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px }
+.rp-trace>svg { color:#7991af }
+.rp-node,.rp-missing { background:#f3f6fb; padding:12px 13px; border-radius:7px; min-width:0 }
+.rp-node { display:grid; gap:3px }
+.rp-node.bad { background:#fff1ef }
+.rp-node.good { background:#eaf8f1 }
+.rp-node span { font-size:13px; font-weight:545 }
+.rp-node strong { font:650 23px/1.35 var(--hub-code); letter-spacing:-.035em }
+.rp-node small,.rp-missing small { font-size:13px; line-height:1.25; display:block }
+.rp-read { font-size:14px; color:var(--good); gap:4px; margin:12px 0 16px; display:block }
+.rp-read svg, .rp-source svg, .rp-pair svg { vertical-align:middle }
+.rp-source { background:#f7f9fc; border:1px solid #dfe6f0; border-radius:7px; overflow:hidden }
+.rp-source a { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; font-size:12px; overflow-wrap:anywhere }
+.rp-source>div { display:flex; padding:6px 14px; gap:6px; font:14px/1.5 var(--hub-code); background:#eef2f7 }
+.rp-source div.was { color:#8f2e20; background:#fff1ef }
+.rp-source div.now { color:#0b5c41; background:#e6f7ef }
+.rp-source span { color:#52637a; flex:0 0 46px; user-select:none }
+.rp-source code { min-width:0 }
+.rp-source code,.rp-proof code,.rp-proof dd,.rp-lab pre { font-family:var(--hub-code); overflow-wrap:anywhere; white-space:pre-wrap }
+.rp-actions:not(:empty) { margin-top:15px }
+.rp-proof { margin-top:16px; border-top:1px solid var(--hub-edge); padding-top:13px }
+.rp-lab summary { cursor:pointer; color:#425879; font-size:14px; font-weight:550 }
+.rp-lab summary:hover { color:var(--hub-blue) }
+.rp-observations { font-size:13px; margin-top:10px }
+.rp-observations code,.rp-return code { display:block; margin-top:4px; margin-bottom:8px; font-size:13px }
+#repair .rp-observations p { font-size:13px }
+.rp-observations dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 12px }
+.rp-observations dd { margin:0; font-size:12px }
+.rp-lab pre { max-height:280px; overflow:auto; padding:13px; border-radius:7px; background:#f8fafe; border:1px solid var(--hub-edge); color:var(--ink); font-size:12px }
+.rp-programs { padding:21px 16px 16px }
+.rp-programs h3,.rp-programs .rp-total,.rp-programs .rp-hint { padding:0 7px }
+.rp-total { margin-top:5px; margin-bottom:15px; color:var(--hub-muted); font-size:14px }
+.rp-total b { color:var(--ink) }
+.rp-labels, #repair .rp-programs button { display:grid; grid-template-columns:minmax(0,1fr) 34px 96px; text-align:left; width:100%; gap:5px; padding:8px 7px }
+.rp-labels { font-size:12px; font-weight:525; color:var(--hub-muted) }
+#repair .rp-programs button { border-radius:5px; border:1px solid transparent; min-height:39px; background:white; color:#1e304b; box-shadow:none; font-weight:500 }
+#repair .rp-programs button:hover { background:#f5f8fb }
+#repair .rp-programs button[aria-pressed=true] { background:#ecf3ff; color:#143c9d; border-color:#d4e2fb; font-weight:610 }
+.rp-programs button small { font-size:13px; font-weight:595 }
+.rp-programs button code,.rp-labels span:nth-child(2) { text-align:center }
+.rp-programs button small,.rp-labels span:last-child { text-align:right }
+.rp-programs .rp-hint { font-size:13px; color:var(--hub-muted); margin-top:11px; line-height:1.42 }
+#repair .rp-explain { margin:14px 4px 8px; font-size:14px }
+.rp-pair { margin-left:4px; font-size:14px }
+.rp-return,.rp-rerun { background:#f2f7ff; padding:15px 16px; border-radius:7px; margin:15px 0 }
+#repair .rp-return p,#repair .rp-rerun p { font-size:14px }
+.rp-verdicts { display:flex; align-items:baseline; gap:14px 32px; flex-wrap:wrap; margin-top:12px }
+.rp-verdicts b { display:block; font-size:17px }
+.rp-verdicts span { font-size:13px }
+.rp-more { display:grid; grid-template-columns:1fr 1fr; gap:0 30px; margin-top:8px }
+.rp-more section { min-width:0 }
+.rp-more h2 { font-size:20px }
+.rp-more p { font-size:15px }
+@media(max-width:1040px) {
+  .rp-grid { grid-template-columns:minmax(0,1fr) 320px; gap:12px }
+  .rp-lab,.rp-programs { padding:15px }
+  .rp-trace { gap:4px }
+  .rp-node { padding:10px 8px }
+}
+@media(max-width:880px) {
+  .rp-grid,.rp-more { grid-template-columns:minmax(0,1fr) }
+  .rp-programs { max-width:none }
+  #repair .rp-programs button { min-height:43px }
+  .rp-scope span:last-child { border:0; padding:0 }
+}
+@media(max-width:560px) {
+  .repair-project { margin:18px auto 28px }
+  .repair-project .rp-lede { font-size:15px }
+  .repair-project .source-revision { font-size:12px; display:flex }
+  .repair-project .source-revision span { display:none }
+  .repair-project .source-revision:before { content:"QNX sample source"; font-weight:560; color:var(--hub-blue) }
+  .source-revision svg { flex-shrink:0 }
+  .rp-head { gap:12px }
+  .rp-node { padding:10px 6px }
+  .rp-node span,.rp-node small { font-size:12px }
+  .rp-node strong { font-size:19px }
+  .rp-trace { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:5px }
+  .rp-trace>svg { display:none }
+  .rp-lab,.rp-programs { padding:13px }
+  .rp-controls label,.rp-controls [role=group] { width:100% }
+  .rp-controls select, .rp-controls button { flex:1; min-width:0 }
+  #repair .rp-controls button { min-height:34px; padding-inline:5px }
+  .rp-source>div { font-size:13px; padding:7px 8px }
+  .rp-source span { flex-basis:32px }
+  .rp-labels,#repair .rp-programs button { grid-template-columns:minmax(0,1fr) 28px 84px }
+  .rp-lab h2 { margin-top:15px }
+  .rp-lab pre { font-size:11px }
+  .rp-return,.rp-rerun { padding:12px }
+  #repair .rp-actions button { min-height:42px }
+  .rp-verdicts { gap:12px }
+}
+@media(max-width:360px) {
+  .rp-labels,#repair .rp-programs button { grid-template-columns:minmax(0,1fr) 22px 71px; gap:2px; font-size:13px; padding-inline:3px }
+  .rp-node span,.rp-node small { font-size:11px }
+  .rp-node strong { font-size:17px }
+}

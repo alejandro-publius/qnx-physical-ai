@@ -30,12 +30,14 @@ node tools/portable/review-check.cjs
 node tools/tour/check.cjs tools/portable/QNX-Hub-Offline.html QNX-Hub-Guided-Tour.html
 ```
 
-## Explore the recording
+## Try the display repair
 
-Open the tour HTML in a current browser. Its 14 stops take about 77 seconds plus loading time. **Pause** lets you advance with **Next**. **Play** resumes. **Exit tour** or Escape leaves the current screen open, and interacting directly with Hub hands control back to you. The last step offers **Replay**. Reduced motion starts the tour paused. Moving to another tab pauses a running tour.
+Open the tour HTML in a current browser. The 14 steps take about 91 seconds plus loading time. **Pause** lets you advance with **Next**. **Play** resumes. **Exit tour** or Escape leaves the current screen open, and interacting directly with Hub hands control back to you. The last step offers **Replay**. Reduced motion starts the tour paused. Moving to another tab pauses a running tour.
 
-The tour follows the marketplace search, the Raspberry Pi project, the I²C patch review, a sensor change and the library comparison. It uses the app’s built-in QNX and Mac recordings. It never selects a file, downloads a kit, starts a guest or runs the C tests.
+The tour begins with Industrial automation, opens a public proposal and follows one display through a service failure, the corrected line of C and a second change to a temperature sensor. It compares the saved Mac and QNX runs. The last stop leaves a maintainer looking at the proposed repair. All choices are reversible. No files are selected, downloaded or saved during playback.
+
+Choose **Exit tour** at the end, then **Download repair kit**. Open a fresh copy of Hub and follow the [maintainer exercise](../../docs/repair-codelab.md) to check the kit. A decision in the offline app lasts until you reload the page. Start `node hub.mjs serve` to save releases in a checkout.
 
 The builder checks the original bootstrap against its declared SHA-256 hash. The separate tour file includes one additional script and authorizes only its exact hash in the outer policy. Both embedded documents, their scripts, inner policies and notices remain intact. No server or separate script file is needed when viewing it.
 
-The rehearsal compares the generated document with the original, verifies the hashes and checks both playback modes against the actual app. It accelerates delays and follows the same-file links by reopening the local document, since jsdom does not load new pages or execute module scripts automatically. It checks DOM behavior and evidence, without testing browser layout or CSP enforcement.
+The rehearsal compares the generated document with the original, verifies the hashes and checks both playback modes against the actual app. It accelerates the delays in jsdom and checks the controls, evidence and ordinary deep links. Run `node scripts/repair-browser.cjs` with Playwright 1.56.1, Chromium and WebKit installed to exchange two versions between the offline and server apps in separate browser contexts.

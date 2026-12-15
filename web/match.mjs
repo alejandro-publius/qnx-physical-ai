@@ -148,6 +148,10 @@ export function matchSources(files, recipes) {
     });
   }
 
+  return {files:files.length,hits,matches:rankProbes(new Set(found.keys()),recipes)};
+}
+
+export function rankProbes(found,recipes) {
   // Sørensen–Dice similarity balances coverage and extra steps. Repetition
   // never changes the score, and 100 means exactly the same set of steps.
   const matches = [];
@@ -159,7 +163,7 @@ export function matchSources(files, recipes) {
   }
   matches.sort((a, b) => b.score - a.score || b.steps.length - a.steps.length ||
     (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return { files: files.length, hits, matches };
+  return matches;
 }
 
 // Order shared with the QNX probe recordings. Each bit selects one probe.

@@ -177,6 +177,11 @@ async function main(){
   const {ports}=await load('web/port-catalog.mjs');
   for (const {id} of ports) data['/api/ports/'+id]=portKit(id);
   const assets={'/api/replay/kit':releaseKit().toString('base64'),'/api/patch/kit':patchKit().toString('base64')};
+  const {repairLibrary}=await load('lib/repairs.mjs');
+  const {emptyHead}=await load('web/repair-model.mjs');
+  const {selectionData}=await load('lib/selection.mjs');
+  data['/api/repairs']={library:repairLibrary(),head:emptyHead(),releases:[],portable:true};
+  assets['/api/repairs/kit']=selectionData().kit.toString('base64');
   const core=await offlineCore();
   const trace=(await load('lib/trace.mjs')).tracePage();
   const challenge=(await load('tools/review-challenge/page.mjs')).challengePage();

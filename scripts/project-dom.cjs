@@ -110,11 +110,19 @@ async function main() {
       const url = new URL(id, parent?.identifier || origin);
       if (!source.has(url.href)) {
         const response = await api(url);
-        assert.match(response.headers.get('content-type'), /javascript/);
-        source.set(
-          url.href,
-          new vm.SourceTextModule(await response.text(), { identifier: url.href, context })
-        );
+        if (url.pathname.endsWith('.json')) {
+          assert.match(response.headers.get('content-type'), /application\/json/);
+          const data = await response.json();
+          source.set(url.href, new vm.SyntheticModule(['default'], function () {
+            this.setExport('default', data);
+          }, { identifier: url.href, context }));
+        } else {
+          assert.match(response.headers.get('content-type'), /javascript/);
+          source.set(
+            url.href,
+            new vm.SourceTextModule(await response.text(), { identifier: url.href, context })
+          );
+        }
       }
       return source.get(url.href);
     };

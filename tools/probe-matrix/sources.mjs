@@ -30,6 +30,7 @@ export function scan(pin, bytes) {
   const recipe = composeMatch(result);
   assert.deepEqual(recipe.steps,pin.steps,'API families changed in '+pin.project);
   const hits = pin.steps.map(id=>result.hits.find(h=>h.step===id));
+  assert.deepEqual(hits.map(({api,line})=>({api,line})),pin.examples,'Source references changed for '+pin.project);
   return {recipe, hits, top:result.matches[0]};
 }
 

@@ -8,6 +8,16 @@
     "steps": [
       "ipc",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "MsgReceive",
+        "line": 30
+      },
+      {
+        "api": "MsgReceivePulse",
+        "line": 60
+      }
     ]
   },
   {
@@ -19,6 +29,16 @@
     "steps": [
       "clock",
       "mutex"
+    ],
+    "examples": [
+      {
+        "api": "clock_gettime",
+        "line": 116
+      },
+      {
+        "api": "std::mutex",
+        "line": 27
+      }
     ]
   },
   {
@@ -30,6 +50,16 @@
     "steps": [
       "ipc",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "MsgReceive",
+        "line": 79
+      },
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 50
+      }
     ]
   },
   {
@@ -40,6 +70,12 @@
     "sha256": "5e51cad41f3a2e83fae3c140656fd2ded78abe0c37e52c659aba69fe42f8e1f5",
     "steps": [
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 67
+      }
     ]
   },
   {
@@ -51,6 +87,16 @@
     "steps": [
       "ipc",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "MsgSend",
+        "line": 82
+      },
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 79
+      }
     ]
   },
   {
@@ -61,6 +107,12 @@
     "sha256": "038e308c6e1d40f299c87fd209a3e123a540a6752f11bc8d874bf83388d46603",
     "steps": [
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 361
+      }
     ]
   },
   {
@@ -72,6 +124,16 @@
     "steps": [
       "ipc",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "MsgReceive",
+        "line": 62
+      },
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 41
+      }
     ]
   },
   {
@@ -83,6 +145,16 @@
     "steps": [
       "mutex",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "std::recursive_mutex",
+        "line": 67
+      },
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 79
+      }
     ]
   },
   {
@@ -95,6 +167,20 @@
       "clock",
       "ipc",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "clock_gettime",
+        "line": 34
+      },
+      {
+        "api": "MsgReceive",
+        "line": 82
+      },
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 64
+      }
     ]
   },
   {
@@ -106,6 +192,16 @@
     "steps": [
       "mutex",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "std::lock_guard",
+        "line": 571
+      },
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 351
+      }
     ]
   },
   {
@@ -117,6 +213,16 @@
     "steps": [
       "clock",
       "ipc"
+    ],
+    "examples": [
+      {
+        "api": "ClockCycles",
+        "line": 46
+      },
+      {
+        "api": "MsgReceive",
+        "line": 45
+      }
     ]
   },
   {
@@ -130,6 +236,24 @@
       "mutex",
       "ipc",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "ClockCycles",
+        "line": 81
+      },
+      {
+        "api": "PTHREAD_MUTEX_INITIALIZER",
+        "line": 76
+      },
+      {
+        "api": "MsgReceive",
+        "line": 174
+      },
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 159
+      }
     ]
   },
   {
@@ -143,6 +267,24 @@
       "mutex",
       "ipc",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "ClockCycles",
+        "line": 147
+      },
+      {
+        "api": "pthread_mutex_lock",
+        "line": 183
+      },
+      {
+        "api": "MsgReceive",
+        "line": 197
+      },
+      {
+        "api": "MsgSendPulse",
+        "line": 202
+      }
     ]
   },
   {
@@ -155,6 +297,20 @@
       "clock",
       "ipc",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "ClockCycles",
+        "line": 152
+      },
+      {
+        "api": "MsgReceive",
+        "line": 143
+      },
+      {
+        "api": "MsgSendPulse",
+        "line": 190
+      }
     ]
   },
   {
@@ -166,6 +322,16 @@
     "steps": [
       "shm",
       "ipc"
+    ],
+    "examples": [
+      {
+        "api": "shm_open",
+        "line": 207
+      },
+      {
+        "api": "MsgReply",
+        "line": 416
+      }
     ]
   },
   {
@@ -178,6 +344,20 @@
       "clock",
       "shm",
       "ipc"
+    ],
+    "examples": [
+      {
+        "api": "ClockCycles",
+        "line": 87
+      },
+      {
+        "api": "mmap",
+        "line": 302
+      },
+      {
+        "api": "MsgReceive",
+        "line": 162
+      }
     ]
   },
   {
@@ -188,6 +368,12 @@
     "sha256": "9d1842fc79f64f5fc2cf9273834ae9f65c6db3c41383a4660e64f458da8f4fe6",
     "steps": [
       "ipc"
+    ],
+    "examples": [
+      {
+        "api": "MsgReceive",
+        "line": 30
+      }
     ]
   },
   {
@@ -199,6 +385,16 @@
     "steps": [
       "mutex",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "PTHREAD_MUTEX_INITIALIZER",
+        "line": 114
+      },
+      {
+        "api": "MsgSendPulse",
+        "line": 226
+      }
     ]
   },
   {
@@ -210,6 +406,16 @@
     "steps": [
       "clock",
       "pulse"
+    ],
+    "examples": [
+      {
+        "api": "ClockCycles",
+        "line": 219
+      },
+      {
+        "api": "SIGEV_PULSE_INIT",
+        "line": 329
+      }
     ]
   }
 ]

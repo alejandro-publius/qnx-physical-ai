@@ -1,12 +1,14 @@
 # QNX Hub developer guide
 
-[Review a QNX patch](docs/quickstart.md) · [Test the next revision](docs/keep-the-test.md) · [Share a tested workflow](docs/share-a-workflow.md)
+[Browse by industry](docs/industries.md) · [Return a tested repair](docs/repair-codelab.md) · [Test the next revision](docs/keep-the-test.md) · [Share a workflow](docs/share-a-workflow.md) · [Architecture](docs/architecture.md)
 
 Use Marketplace to find a workflow, run it on your host or a QNX target, and share a proposed change with its test report. QNX Hub keeps releases and reviews in your Git checkout. You decide which files to share.
 
 ## Start QNX Hub
 
-Use macOS or Linux with Node.js 22.14 or later, Bash, and a C11 compiler named `cc`. The app uses only built-in Node.js modules.
+For the interactive offline app, extract the ZIP and open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) in a current browser. Choose **Exit tour** to explore. Offline decisions stay in the open tab. Download a repair or listing to keep it across reloads.
+
+For a persistent local checkout use macOS or Linux with Node.js 22.14 or later. The app uses only built-in Node.js modules. Install Git, Bash and a C11 compiler named `cc` to build and run fresh host tests.
 
 ```sh
 # Run from the extracted folder containing hub.mjs

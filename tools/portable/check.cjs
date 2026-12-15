@@ -48,7 +48,9 @@ async function main(){
   assert($('[http-equiv]').content.includes(hash),'hash');
   assert.equal(w.document.body.dataset.screen,'home');
   assert.equal(text('main h1').trim(),'Find and test QNX projects');
-  assert.equal($('.home-lead .review-link').getAttribute('href'),prefix+'#pulse-patch');
+  assert.equal($('.home-lead .review-link').getAttribute('href'),'#project/raspberry-pi');
+  assert.equal($('.home-tools a').getAttribute('href'),prefix+'#pulse-patch');
+  assert.equal(all('.fields nav a').length,8);
   assert.equal(all('main .home-actions .solid').length,1);
   assert.equal(text('main .home-actions .solid').trim(),'Explore projects');
   assert.equal($('main .home-actions .solid').hash,'#registry');
@@ -114,8 +116,13 @@ async function main(){
     change('#port-arch','aarch64','change');
     assert.match(text('#port-verify'),/qnx-aarch64/);
     if(id==='zlib'){
-      await tap('[data-case="corrupt_tail"]');assert.equal(text('.stream-verdict'),'0 bytes released');
-      await tap('[data-case="valid"]');assert.equal(text('.stream-verdict'),'18 bytes released');
+      for(const [sample,expected] of [['corrupt_tail','0 bytes released'],['valid','18 bytes released']]){
+        await tap('[data-case="'+sample+'"]');
+        // DecompressionStream completes asynchronously. Wait for its result
+        // even when other browser suites are running on the same host.
+        for(let n=0;n<150 && text('.stream-verdict')==='Checking batch…';n++)await wait(10);
+        assert.equal(text('.stream-verdict'),expected);
+      }
     }
   }
   console.log('PASS 4 exact C kits, dependency discovery, target controls and damaged/complete deflate');

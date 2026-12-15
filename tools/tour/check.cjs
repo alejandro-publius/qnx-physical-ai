@@ -28,7 +28,7 @@ async function until(fn,label) {
 async function open(suffix='', reduced=false, fast=false) {
   const vc = new VirtualConsole();
   vc.on('jsdomError',e=>errors.push(e)).on('error',e=>errors.push(e));
-  let dest, mounted;
+  let mounted;
   const dom = new JSDOM(html,{url:url+suffix, runScripts:'dangerously', pretendToBeVisual:true, virtualConsole:vc, beforeParse(w) {
     Object.assign(w,{Response,DecompressionStream,Blob,TextDecoder,TextEncoder,structuredClone,scrollTo(){},scrollBy(){},fetch(u){network.push(u);throw Error('Network')}});
     Object.defineProperty(w,'crypto',{value:webcrypto});
@@ -52,15 +52,14 @@ async function open(suffix='', reduced=false, fast=false) {
     w.document.addEventListener('click',e=>{
       const target=e.target;
       if(target.id==='hub-tour')return;
-      if(target.matches('input[type=file],a[download],#ipKit,#ipRunExport,#batch-download'))downloads.push(target.id);
+      if(target.matches('input[type=file],a[download],#ipKit,#ipRunExport,#batch-download,[data-repair="accept"],[data-repair="kit"],[data-repair="open"]'))downloads.push(target.id);
       if(target.matches('button,summary,a'))actions.push(target.id||target.getAttribute('href')||target.dataset.case||target.textContent);
       const a=target.closest('a[href]');
       if(!a)return;
       const href=a.getAttribute('href');
       if(href.startsWith('#'))return;
       e.preventDefault();
-      if(!/^\?tool=(review|workspace)&tour=(play|pause)#(impact|home)$/.test(href))network.push(href);
-      dest=href;
+      network.push(href);
     },true);
   }});
   const w=dom.window,d=w.document,$=s=>d.querySelector(s),ui=id=>$('#hub-tour')?.shadowRoot?.getElementById(id);
@@ -89,27 +88,26 @@ async function open(suffix='', reduced=false, fast=false) {
     console.log(n, ui('heading').textContent);
     switch(n) {
       case 1:assert.equal(d.body.dataset.screen,'home');break;
-      case 2:assert.equal($('#search').value,'');break;
-      case 3:assert.equal($('#search').value,'Raspberry Pi');assert.equal(mark.hash,'#project/raspberry-pi');break;
-      case 4:assert.match($('main h1').textContent,/Raspberry Pi/);break;
-      case 5:case 6:case 7:
-        assert.equal($('#ipSelection').textContent,['Pull request #13','Both library fixes','Library and caller fixes'][n-5]);
-        assert.deepEqual([...$('#ipTotals').children].slice(1).map(el=>parseInt(el.textContent,10)),[[3,0,0],[3,7,3],[7,7,7]][n-5]);
-        break;
-      case 8:assert.equal($('#ipSelection').textContent,'Sensor patch');assert.match(mark.textContent,/6\/7 builds match/);break;
-      case 9:assert.match(mark.textContent,/7\/7 passed on host.*QNX check pending/);break;
-      case 10:assert.match(mark.textContent,/7\/7 passed.*4 controls matched/);break;
-      case 11:assert($('#ipRunPanel').open);assert.equal(mark.textContent,'Download test kit');assert.match($('#ipRunVerdict').textContent,/QNX guest/);break;
-      case 12:assert.equal(mark.hash,'#libraries');break;
-      case 13:assert.equal($('#port-rows').children.length,4);break;
+      case 2:assert.equal(mark.hash,'#industry/industrial-automation');break;
+      case 3:assert.equal($('#industry').value,'industrial-automation');assert.match(mark.textContent,/reports/);break;
+      case 4:assert.equal(mark.hash,'#reference/cleanup');assert.match(mark.textContent,/PR #13/);break;
+      case 5:assert.match($('main h1').textContent,/Raspberry Pi/);assert.match(mark.textContent,/QNX 8.*QEMU.*Simulated/);break;
+      case 6:assert.match(mark.textContent,/Closed.*Success/s);break;
+      case 7:assert.match(mark.textContent,/EBADF.*−4.*False success/s);assert.match($('.rp-total').textContent,/3 of 7/);break;
+      case 8:assert.match(mark.textContent,/66.*return 1/s);assert.match($('.rp-total').textContent,/4 of 7/);break;
+      case 9:assert.match(mark.textContent,/6 of 7.*Light sensor.*Missed error/s);break;
+      case 10:assert.match(mark.textContent,/6 of 7.*LCD display.*Lost pass.*Regained/s);break;
+      case 11:assert.match(mark.textContent,/7 of 7/);break;
+      case 12:assert.match(mark.textContent,/6\/7.*7\/7.*macOS.*Needed/s);assert(!$('[data-repair="kit"]'));break;
+      case 13:assert.match(mark.textContent,/7\/7.*Four LCD controls/s);break;
       case 14:
-        assert($('#dialog[open] #hub-tour'));
-        assert.match(mark.textContent,/Recorded QNX 8\.0\.0.*QEMU.*4 of 4 libraries matched.*12 cases/);
+        assert.match(mark.textContent,/Download repair kit/);
+        assert($('[data-repair="accept"]') && !$('.rp-history'));
         assert.equal(ui('next').textContent,'Replay');
         assert(ui('toggle').hidden);
     }
   }
-  return {w,d,$,ui,screen,close:()=>w.close(),nav:async()=>{await until(()=>!!dest, 'navigation');return dest}};
+  return {w,d,$,ui,screen,close:()=>w.close()};
 }
 async function journey(auto) {
   const start=screens.length;
@@ -135,21 +133,14 @@ async function journey(auto) {
       }
       if(n===14)break;
       if(!auto){ p.ui('next').focus(); p.ui('next').click(); }
-      if(n===4||n===11){
-        const target=await p.nav();
-        assert.equal(target,'?tool='+(n===4?'review':'workspace')+'&tour='+(auto?'play':'pause')+(n===4?'#impact':'#home'));
-        // The reviewer inflates the LCD recording in the background. Keep
-        // its document alive until the controls are ready, even on a busy host.
-        if(n===11)await until(()=>typeof p.$('#wNext')?.onclick==='function','LCD controls before teardown');
-        p.close();
-        p=await open(target,false,true);
-      }
+      assert.equal(p.w.location.search,'');
     }
     p.ui('exit').click();
     assert(!p.$('#hub-tour')&&!p.$('[data-hub-tour-mark]'));
-    assert(p.$('#dialog[open]'));
-    p.$('#batch-example').click();
-    assert.match(p.$('#batch-status').textContent,/Bundled Mac results/);
+    assert.equal(p.d.activeElement.dataset.repair,'kit');
+    p.$('[data-repair="cancel"]').click();
+    await until(()=>p.$('[data-repair="review"]'),'review restored after exit');
+    assert(!p.$('.rp-history'));
     assert.equal(screens.length-start,14);
   } finally{p.close()}
 }
@@ -175,8 +166,17 @@ async function main() {
   const deep=await open('?tool=workspace#home');
   await until(()=>deep.d.body.dataset.screen==='home','unguided home');
   assert(!deep.$('#hub-tour'));
-  assert(deep.$('.home-lead a[href="#port-review/libarchive"]'));
+  assert(deep.$('.home-tools a[href="#port-review/libarchive"]'));
   assert.equal(deep.$('.featured-sample .sample-action').getAttribute('href'),'?tool=challenge#35-61');
+  deep.w.location.hash='libraries';
+  await until(()=>deep.$('#port-rows button') || deep.$('#port-batch-open'),'library workspace');
+  assert.equal(deep.$('#port-rows').children.length,4);
+  deep.$('#port-batch-open').click();
+  await until(()=>deep.d.querySelectorAll('#batch-rows tr[data-state="matched"]').length===5,'four library check');
+  assert.match(deep.$('#batch-status').textContent,/Recorded QNX 8\.0\.0.*QEMU.*4 of 4 libraries matched.*12 cases/);
+  deep.$('#batch-example').click();
+  assert.match(deep.$('#batch-status').textContent,/Bundled Mac results/);
+  deep.$('#dialog').close();
   deep.w.location.hash='port-review/libarchive';
   await until(()=>deep.$('#pv-trace tr'), 'published utility runs');
   assert.equal(deep.d.querySelectorAll('#pv-trace tr').length,2);
@@ -201,6 +201,6 @@ async function main() {
   assert.deepEqual(network,[]);
   assert.deepEqual(downloads,[]);
   assert.deepEqual(errors,[]);
-  console.log('PASS 14 manual and 14 automatic steps, keyboard focus, pause, reduced motion, background pause, Escape, direct links, dialog controls after exit, unchanged original app and CSP hashes. Zero downloads or external requests.');
+  console.log('PASS 14 manual and 14 automatic steps, keyboard focus, pause, reduced motion, background pause, Escape, direct links, one display repair and separate library checks, unchanged original app and CSP hashes. Zero downloads or external requests.');
 }
 main().catch(e=>{console.error(e.stack?.slice(0,1200));console.error(actions);process.exit(1)});

@@ -48,8 +48,14 @@ async function main(){
       const url=new URL(id,parent?.identifier||origin);
       if(!source.has(url.href)){
         const response=await api(url);
-        assert.match(response.headers.get('content-type'),/javascript/);
-        source.set(url.href,new vm.SourceTextModule(await response.text(),{identifier:url.href,context}));
+        if(url.pathname.endsWith('.json')){
+          assert.match(response.headers.get('content-type'),/application\/json/);
+          const data=await response.json();
+          source.set(url.href,new vm.SyntheticModule(['default'],function(){this.setExport('default',data);},{identifier:url.href,context}));
+        }else{
+          assert.match(response.headers.get('content-type'),/javascript/);
+          source.set(url.href,new vm.SourceTextModule(await response.text(),{identifier:url.href,context}));
+        }
       }
       return source.get(url.href);
     };
@@ -58,10 +64,13 @@ async function main(){
     const [primary,explore] = all('.home-lead .home-actions a');
     assert.equal(all('.home-lead .home-actions > *').length,2);
     assert.equal($('main h1').textContent,'Find and test QNX projects');
-    assert.match($('.home-lead p').textContent,/fork a workflow.*compare test results.*maintainer.*C test/i);
-    assert.equal(primary.textContent.trim(),'Test a pulse patch');
-    assert.equal(primary.href,origin+'/select.html#pulse-patch');
-    const replay=await api(primary.href);
+    assert.match($('.home-lead p').textContent,/version ran on QNX 8.*reproduce a failure.*maintainer.*test/i);
+    assert.equal(primary.textContent.trim(),'Try a repair');
+    assert.equal(primary.hash,'#project/raspberry-pi');
+    const pulse=$('.home-tools a');
+    assert.equal(pulse.textContent,'Test a pulse patch');
+    assert.equal(pulse.href,origin+'/select.html#pulse-patch');
+    const replay=await api(pulse.href);
     assert.equal(replay.status,200);
     assert.equal(await replay.text(),fs.readFileSync('QNX-Hub-Review.html','utf8'));
     const both=$('.featured-sample a[href="/select.html#impact"]');
@@ -76,7 +85,7 @@ async function main(){
     assert(overview);
     assert.equal($('.featured-list a[href*="#sensor"]').pathname,'/select.html');
     assert.equal($('.featured-sample .sample-action').getAttribute('href'),'/challenge.html#35-61');
-    assert.equal($('.home-lead p a').hash,'#port-review/libarchive');
+    assert.equal($('.home-tools a:last-child').hash,'#port-review/libarchive');
     assert.equal($('.lcd-link').getAttribute('href'),'/select.html#play');
     assert.deepEqual(all('.featured-list a[href^="#workflow/"]').map(a=>a.hash),
       ['#workflow/posix-baseline/1.0.0','#workflow/mailbox-pair/1.0.0']);
@@ -97,11 +106,50 @@ async function main(){
       w.location.hash=hash;
       await new Promise(done=>w.addEventListener('hashchange',done,{once:true}));
     };
+    const industryLinks=all('.fields nav a');
+    const {industries, references} = await import('../web/directory.mjs');
+    assert.deepEqual(industryLinks.map(a=>a.hash),industries.map(f=>f.url));
+    for(const [i,f] of industries.entries()){
+      await navigate(industryLinks[i].hash);
+      assert.equal($('#industry').value,f.id);
+      assert.equal($('.field-focus p').textContent,f.question);
+      assert.equal($('.field-focus a').href,$('#example-projects a').href);
+      assert($('.field-focus a[href="'+f.source+'"]'));
+      assert($('#categories [data-id="Projects"] span').textContent>0);
+      assert($('#categories [data-id="Tests"] span').textContent>0);
+      const reports=Number($('#categories [data-id="Issues"] span').textContent);
+      assert(reports>0,f.name);
+      await navigate($('.field-source a').hash);
+      assert.equal(all('#example-projects a').length,reports);
+      assert.equal($('#quick-kind').value,'Issues');
+      assert(all('#example-projects a').every(a=>a.textContent.includes('Dec 15, 2026')));
+      assert.equal($('.directory-note a').href,$('#example-projects a').href);
+    }
+    for(const r of references){
+      await navigate(r.url);
+      assert.equal($('.source-action').href,r.source);
+      assert.equal($('.source-page h1').textContent,r.name);
+      assert.equal(all('.file-case').length,r.files?.length||0);
+      if(r.topics){
+        assert($('.source-byline').textContent.includes(r.author));
+        assert.equal(all('.related-test').length,0);
+      } else if(r.related) {
+        assert($('.related-test').getAttribute('href') && !$('.related-test').getAttribute('href').includes('undefined'),r.id);
+      }
+    }
+    await navigate('#topics');
+    const topicLinks=all('.resource-index nav a');
+    assert.equal(topicLinks.length,8);
+    for(const a of topicLinks){
+      await navigate(a.hash);
+      assert.equal($('#listing-title #count').textContent, a.querySelector('span').textContent.split(' ')[0]);
+      assert.equal($('#topic').value,a.hash.split('topic=')[1]);
+    }
     await navigate(overview.hash);
     assert.equal(doc.body.dataset.screen,'registry');
     assert.equal($('.sample-project h1').textContent,'Raspberry Pi hardware samples');
     assert.match($('.source-revision').href,/github\.com\/qnx\/Raspberry-Pi-Hardware-Component-Samples\/tree\/4d3db29[a-f0-9]{33}$/);
-    assert.equal(all('.sample-project a[target="_blank"][rel="noopener noreferrer"]').length,3);
+    assert.equal(all('.sample-project .rp-more a[target="_blank"][rel="noopener noreferrer"]').length,3);
     assert($('.sample-project a[href="/select.html#play"]'));
     assert($('.sample-project a[href="/select.html#sensor"]'));
     assert.equal($('.sample-project a[href$="/pull/13"]').textContent,'PR #13 by alejandro-publius');
@@ -142,10 +190,47 @@ async function main(){
     const links=()=>all('#example-projects a').map(a=>a.href);
     assert.equal($('#search').placeholder,'Search Marketplace');
     assert($('.market-summary [data-act="reset"]').hidden);
-    assert.equal($('#listing-title').textContent,'30 results');
+    assert.equal($('#listing-title').textContent,(35+references.length)+' results');
+    assert.equal(new Set(links()).size,26+references.length);
     assert.equal(links()[0],origin+'/#project/raspberry-pi');
     assert.equal($('#example-projects a small').textContent,'Upstream project · qnx/Raspberry-Pi-Hardware-Component-Samples · 4d3db29');
     assert($('#categories a[href="#libraries"]'));
+    change('industry','medical-devices','change');
+    assert.equal(w.location.hash,'#industry/medical-devices');
+    assert.equal(links()[0],origin+'/release.html#monitor');
+    change('problem','stale','change');
+    assert(links().includes(origin+'/release.html#monitor'));
+    assert(!links().includes(origin+'/select.html#field'));
+    change('compat','qemu','change');
+    assert(!links().includes(origin+'/release.html#monitor'));
+    assert(links().includes(origin+'/select.html#pulse-patch'));
+    assert.equal(w.location.hash,'#industry/medical-devices?problem=stale&target=qemu');
+    $('[data-act="reset"]').click();
+    assert.equal(w.location.hash,'#registry');
+    change('quick-kind','Issues','change');
+    for(const [status,count] of [['open',5],['closed',2],['pull',3]]){
+      change('report',status,'change');
+      assert.equal(links().length,count);
+      assert.equal(w.location.hash,'#registry?type=Issues&report='+status);
+    }
+    change('quick-kind','All','change');
+    assert(!$('#report'));
+    for(const [query,reference] of [['medical','praxis'],['fleet','fleet'],['defence','build-files'],
+      ['railway','medha'],['robotics','ros'],['cockpit','cockpit'],['machinery','rig'],['factory','cleanup']]){
+      change('search',query);assert(links().includes(origin+'/#reference/'+reference),query);
+    }
+    for(const field of industries){
+      change('search',field.name+' open issues');
+      assert(links().length,field.name);
+      for(const link of links()){
+        const record=references.find(x=>x.url===new URL(link).hash);
+        assert.equal(record.state,'open');
+        assert(record.source.includes('/issues/'));
+      }
+    }
+    change('search','medical device projects');
+    assert(links().includes(origin+'/#reference/praxis'));
+    assert(!links().includes(origin+'/#reference/medha'));
     change('search','sqlite');
     assert.deepEqual(links(),[origin+'/#project/sqlite']);
     assert.match($('#example-projects a small').textContent,/Library .*QNX 8\.0\.0 .*x86_64 QEMU .*Host test/);
@@ -423,7 +508,11 @@ async function main(){
     for(const target of ['all','native','qemu']){
       change('compat',target,'change');
       for(const q of ['I²C patch review','I2C seven-sample PR #13','PR13','PR#3','Review two PRs','Mohit242-bit','alejandro-publius','rpi_i2c.c','896 Git','smbus_cleanup']){
-        change('search',q);assert.deepEqual(links(),[review.href],q);
+        change('search',q);
+        const related = { PR13:['cleanup'], 'PR#3':['lock'], 'alejandro-publius':['cleanup'],
+          'Mohit242-bit':['ghostboard','lock','checksum','read-error','echo','motor'] };
+        const upstream = target==='all' ? related[q] || [] : [];
+        assert.deepEqual(links(),[review.href,...upstream.map(id=>origin+'/#reference/'+id)],q);
       }
       for(const q of ['combined','sensor restart','QNX run latest','7/7 x86_64','14 observations']){
         change('search',q);assert.deepEqual(links(),[rerun.href],q);
@@ -440,7 +529,9 @@ async function main(){
     for(const target of ['all','host','native','qemu']){
       change('compat',target,'change');
       for(const q of ['VActTechnologies','18 observations','31485c4']){
-        change('search',q);assert.deepEqual(links(),[origin+'/select.html#field']);
+        change('search',q);
+        assert.deepEqual(links(),[origin+'/select.html#field',
+          ...(['VActTechnologies','31485c4'].includes(q) && target==='all' ? [origin+'/#reference/rig'] : [])]);
       }
       for (const [q,destination] of [['R1065','/select.html#pulse-patch'],['pulse patch','/select.html#pulse-patch'],
           ['libxml2','/#port-review/libxml2'],['libjpeg-turbo','/#port-review/libjpeg-turbo']]) {
@@ -452,9 +543,9 @@ async function main(){
     change('compat','all','change');
     for(const q of ['sht31','CRC','Humidity','sigrok','sht3x']){
       change('search',q);
-      assert.equal(all('#example-projects a').length,1);
-      assert.equal($('#example-projects a').hash,'#sensor');
-      assert.equal($('#count').textContent,'1');
+      const secondary = {CRC:'/#reference/checksum',Humidity:'/#reference/checksum',sigrok:'/release.html#light'};
+      assert.deepEqual(links(),[origin+'/select.html#sensor',...(secondary[q]?[origin+secondary[q]]:[])],q);
+      assert.equal($('#count').textContent, String(links().length));
     }
     change('compat','native','change');assert.equal($('#example-projects a').hash,'#sensor');
     assert.match($('#example-projects a').textContent,/QNX 8 · QEMU/);

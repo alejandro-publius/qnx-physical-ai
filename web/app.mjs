@@ -1,3 +1,9 @@
+import { directory, industries, problems, fitsWorkflow, industryIntent, industryReports } from './directory.mjs';
+import { explore, filters, spotlight, reference, directorySuggestions, topicsPage, reportTypes, reportNote } from './directory-view.mjs';
+import { subjects } from './qnx-resources.mjs';
+import { mountRepair } from './repair-view.mjs';
+import { contributions } from './listing-view.mjs';
+import { bindChecks } from './source-checks.mjs';
 import { portReview } from './port-review.mjs';
 import { openBatch } from './port-batch.mjs';
 import { libraryUI, libraryProjects } from './ports.mjs';
@@ -69,6 +75,7 @@ let catalog,
   currentTarget,
   match = null,
   timer;
+let industry, problem, topic, report;
 let q = '',
   filter = 'All',
   compat = 'all',
@@ -140,7 +147,7 @@ async function request(path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new Error((await res.json()).error);
-  return path === 'zip' || path === 'genome/zip' ? res.blob() : res.json();
+  return path === 'zip' || path === 'genome/zip' || path==='repairs/kit' ? res.blob() : res.json();
 }
 const exchange = community({main, dlg, modal, h, I, btn, ns, stepList, request, refresh, jsonFile, download,
   chooseFile, readJSON, notify, go, getLocal, put, state: () => ({ catalog, runs, saved }), bundleView,
@@ -189,20 +196,44 @@ const libraries = libraryUI({
   openResults: () => openBatch({ dlg, modal, h, chooseFile, request, download, fail }).catch(fail),
 });
 const searchWorkflows = query => query.workflows(catalog, exchange.boots, order);
-const showPage = mountNavigation('workspace', { bedside: 'bedside' in views, searchProjects, searchWorkflows });
+const showPage = mountNavigation('workspace', { bedside: 'bedside' in views,
+  searchProjects: query=>[...directorySuggestions(searchQuery(query)),...searchProjects(query)], searchWorkflows });
 function render() {
   lab.leave();
   ++compileId;
   dlg.close();
   const fragment = location.hash.slice(1);
-  const [page, slug, version, extra] = fragment.split('/');
+  const [path, options] = fragment.split('?');
+  const [page, slug, version, extra] = path.split('/');
+  const entry = page === 'reference' && projectIndex.find(item=>item.source && item.id===slug);
+  const field = page === 'industry' && industries.find(item=>item.id===slug);
+  const browsing = page === 'registry' || field;
   const hardwarePage = '#' + fragment === hardware.url;
   const library = libraryProjects.find(p => p.url === '#' + fragment);
-  const project = page === 'workflow' || page === 'people' || hardwarePage || library || fragment === 'libraries' || page === 'port-review';
-  current = project ? 'registry' : Object.hasOwn(views, fragment) ? fragment : 'home';
+  const project = fragment === 'topics' || page === 'workflow' || page === 'people' || hardwarePage || library || fragment === 'libraries' || page === 'port-review';
+  current = project || entry || browsing ? 'registry' : Object.hasOwn(views, fragment) ? fragment : 'home';
   showPage(current);
   document.title = views[current][1] + ' · QNX Hub';
-  if (library) libraries.project(slug);
+  if (browsing) {
+    const params = new URLSearchParams(options);
+    industry = field || undefined;
+    problem = problems.find(x=>x.id===params.get('problem'));
+    const type = params.get('type');
+    filter = catalogFilters.includes(type) ? type : 'All';
+    topic = filter==='Guides' ? subjects.find(s=>s.id===params.get('topic')) : undefined;
+    report = filter==='Issues' ? reportTypes.find(s=>s.id===params.get('report')) : undefined;
+    compat = ['native','qemu','host','browser'].includes(params.get('target')) ? params.get('target') : 'all';
+    q = params.get('q') || '';
+    onlySaved = !projectFilters.includes(filter) && params.has('saved');
+    registry();
+  } else if (fragment==='topics') {
+    document.title='Technologies and tutorials · QNX Hub';
+    main.innerHTML=topicsPage();
+  } else if (entry) {
+    document.title = entry.name + ' · QNX Hub';
+    main.innerHTML = reference(entry,projectIndex,h,catalog.recipes);
+    if(entry.files?.length)bindChecks(main.querySelector('.source-page'),entry,{h,chooseFile,modal,timings});
+  } else if (library) libraries.project(slug);
   else if (fragment === 'libraries') libraries.directory();
   else if (page === 'port-review') portReview({main,h,download,sourceKey:slug});
   else if (hardwarePage) sampleProject();
@@ -378,17 +409,38 @@ const hardware = {
   keywords: 'raspberry pi hardware components rpi I²C QNX 8 github source', aliases: ['raspberry pi', 'rpi'],
   host: true, native: true, qemu: true
 };
-const projectIndex = [sampleReview, guestRerun, downstreamReview, ...projects, external, hardware, ...sampleTools, ...libraryProjects, ...portRetests];
+const projectIndex = directory([sampleReview, guestRerun, downstreamReview, ...projects, external, hardware, ...sampleTools, ...libraryProjects, ...portRetests]);
+const listings = contributions({index:projectIndex,modal,dlg,h,chooseFile,readJSON,jsonFile,go});
 function searchProjects(query) {
   const { term, normalize, matches } = searchQuery(query);
   // Keep exact titles unambiguous, and keep the default order when browsing a category.
   const exact = projectIndex.filter(p => normalize(p.name) === term);
   if (exact.length) return exact;
-  const rank = p => !term ? Number(p === hardware) : p.aliases?.includes(term) ? 2
+  const rank = p => !term ? Number(p.url === hardware.url) : p.aliases?.includes(term) ? 2
     : term !== 'i2c' && normalize(p.name).includes(term) ? 1 : 0;
-  return projectIndex.filter(p => matches([p.name, p.description, p.keywords, p.label,
-    p.qemu ? 'x86_64 QEMU' : '', p.host ? 'host' : '', p.native ? 'native' : '']))
-    .sort((a, b) => rank(b) - rank(a));
+  const fields = p => [p.name, p.description, p.keywords, p.label,
+    p.qemu ? 'x86_64 QEMU' : '', p.host ? 'host' : '', p.native ? 'native' : '', p.browser ? 'browser' : '', p.type];
+  const intent=industryIntent(term);
+  if(intent) {
+    const {field,type,report}=intent;
+    const filter=reportTypes.find(t=>t.id===report);
+    return projectIndex.filter(p=>p.fields.includes(field) && (!type || p.type===type) && (!filter || filter.match(p)))
+      .sort((a,b)=>rank(b)-rank(a));
+  }
+  // Treat API and source names as searchable tokens. A search for "patch"
+  // should not return an unrelated file just because it contains "dispatch".
+  const words=term.split(/\s+/).filter(word=>/^[a-z]+$/.test(word));
+  function relevant(p,values) {
+    if(!matches(values))return false;
+    if(!p.revision || !words.length)return true;
+    const text=values.join(' ');
+    const parts=normalize(text+' '+text.replace(/([a-z])([A-Z])/g,'$1 $2')).split(/[^a-z0-9]+/);
+    return words.every(word=>parts.some(part=>part.startsWith(word)));
+  }
+  const direct = projectIndex.filter(p => relevant(p,fields(p)));
+  const results = !term || direct.length ? direct :
+    projectIndex.filter(p => relevant(p,[...fields(p), p.terms]));
+  return results.sort((a, b) => rank(b) - rank(a));
 }
 const illustrations = new Map();
 function projectCards(entries) {
@@ -402,6 +454,7 @@ function projectCards(entries) {
   }).join('');
 }
 function clearFilters() {
+  industry = problem = topic = report = undefined;
   q = '';
   filter = 'All';
   onlySaved = false;
@@ -438,21 +491,22 @@ function home() {
   main.innerHTML = `<section class="intro-stage" aria-labelledby="featured-project">
     <div class="home-lead">
       <h1 id="featured-project">Find and test QNX projects</h1>
-      <p>Fork a workflow or <button type="button" data-act="match" class="home-match">find tests for your code</button>. <a href="#port-review/libarchive">Compare test results</a> and send the maintainer a fix with a failing C test.</p>
+      <p>See which version ran on QNX 8, reproduce a failure and send the maintainer a fix with a test they can repeat.</p>
       <div class="home-actions">
-        <a class="review-link" href="/select.html#pulse-patch">${I('branch',17)} Test a pulse patch</a>
+        <a class="review-link" href="#project/raspberry-pi">${I('play',17)} Try a repair</a>
         <a class="solid" href="#registry">Explore projects ${I('arrow',18)}</a>
       </div>
+      <button type="button" data-act="match" class="home-match">${I('match',16)}Find tests for your code</button>
     </div>
     <ul class="featured-list featured-sample" aria-label="Featured project">
       <li>
         <h2>${I('repo',19)}<a href="${hardware.url}">qnx <span>/</span> <b>${hardware.name}</b></a>
           <code title="Original source revision">${hardwareRevision.slice(0,7)}</code>
         </h2>
-        <p>Two pull requests change the same I²C library. <a href="${sampleReview.url}">Review both fixes</a> after a service restart.</p>
+        <p>The device service stopped. Why did the display program report success? <a href="${sampleReview.url}">Review both fixes</a> in the shared library.</p>
         <a class="sample-action" href="/challenge.html#35-61">
           ${I('branch',18)}
-          <span><b>Review the patch</b><small>Passes rose from 4 to 6. Which test broke?</small></span>
+          <span><b>Find the regression</b><small>The light sensor works. What happened to the display?</small></span>
           ${I('arrow',17)}
         </a>
         <a class="sample-action" href="/select.html#sensor">
@@ -460,10 +514,11 @@ function home() {
           <span><b>Replay sensor failure</b><small>Find out why three failed reads look like success.</small></span>
           ${I('arrow',17)}
         </a>
-        <div class="sample-scope">Hub recording · QNX 8 · x86_64 QEMU · Simulated I²C</div>
+        <div class="sample-scope">${catalog.sampleRelease?'Local v'+catalog.sampleRelease.count+' · ':''}Hub recording · QNX 8 · x86_64 QEMU · Simulated I²C</div>
       </li>
     </ul>
   </section>
+  ${explore()}
   <div class="platform-section">
     <div class="community-land">
       <section aria-labelledby="platform-title">
@@ -487,6 +542,7 @@ function home() {
     </div>
     <details class="more-projects">
       <summary>More examples and workflows</summary>
+      <div class="home-tools"><a href="/select.html#pulse-patch">Test a pulse patch</a> · <a href="#port-review/libarchive">Compare test results</a></div>
       <div class="portals">${projectCards(related)}</div>
       <nav class="home-actions" aria-label="Samples, tests, and workflows">
         <div>
@@ -519,13 +575,21 @@ function home() {
 function sampleProject() {
   const upstream = 'https://github.com/' + hardwareRepository;
   document.title = hardware.name + ' · QNX Hub';
-  main.innerHTML = `<article class="sample-project">
+  main.innerHTML = `<article class="sample-project repair-project">
     <div class="e-trail"><a href="#registry">Marketplace</a> <span>/</span> Upstream project</div>
     <h1>${hardware.name}</h1>
-    <p>These C examples show how QNX programs communicate with sensors and displays over I²C. Try them with simulated devices before connecting a board.</p>
+    <p class="rp-lede">The I²C service stopped. Did the display program tell its supervisor?</p>
     <a class="source-revision" href="${upstream}/tree/${hardwareRevision}" target="_blank" rel="noopener noreferrer">
-      ${I('repo',17)} <span>${hardwareRepository}</span> <code>${hardwareRevision.slice(0,7)}</code> ${I('external',15)}
+      ${I('repo',17)} <span>${hardwareRepository}</span> <code>${hardwareRevision.slice(0,7)}</code> <span>Apache-2.0</span> ${I('external',15)}
     </a>
+    <div id="repair" aria-busy="true"><p>Checking the saved QNX observations…</p></div>
+    <div class="rp-more">
+    <section>
+      <h2>How this test works</h2>
+      <p>A QNX resource manager handles requests for a simulated I²C bus. The service returns byte 42. When it stops, the program’s old handle becomes invalid. A replacement returns 73.</p>
+      <p>The test harness makes that second read after the program returns. It checks recovery independently of the exit code. This test says nothing about physical bus timing.</p>
+      <p><a href="#registry?type=Issues&q=Raspberry+Pi">See the upstream issues and proposals</a> · <a href="https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/tree/${hardwareRevision}" target="_blank" rel="noopener noreferrer">Apache 2.0 source</a></p>
+    </section>
     <section>
       <h2>Run an example</h2>
       <p>Use the <a href="/select.html#play">LCD Playground</a> to interrupt a write to a two-line display. The sample runs in your browser with WebAssembly.</p>
@@ -543,10 +607,17 @@ function sampleProject() {
     </section>
     <section>
       <h2>Contribute a fix</h2>
+      <p>Choose <b>Download repair kit</b> after checking the four callers. Another developer can choose <b>Open repair kit</b> here, review it and decide whether to keep it locally. Hub never publishes to the upstream repository.</p>
       <p>In the I²C patch review, choose <b>Open Git patch</b> from the patch menu. Hub compares your changes with recorded builds and shows which programs need a new QNX run.</p>
       <p>Choose <b>Export</b> → <b>Download review</b> to get a report with the source revision, target and test results. Send it with your patch to the maintainer.</p>
     </section>
+    </div>
   </article>`;
+  const root=$('#repair');
+  mountRepair(root,{request,download,chooseFile,h,onRelease:head=>{catalog.sampleRelease=head;}}).catch(error=>{
+    root.ariaBusy='false';
+    root.textContent='Cannot verify this project. '+error.message;
+  });
 }
 function contribute() {
   const example = pick('posix-baseline') ?? catalog.recipes[0];
@@ -556,6 +627,8 @@ function contribute() {
        ${I('arrow',16)}</button>`;
   modal('Contribute to QNX Hub', `<p>Changes stay on your computer until you share them.</p>
     <div class="contribute-options">
+      ${choice('list-project','repo','List a project','Choose the industry, problem and exact source revision.')}
+      ${choice('open-listing','fileup','Open project listing','Review a JSON file from another developer.')}
       ${example ? choice('fork', 'branch', 'Fork ' + example.name,
         example.author + ' · v' + example.version + ' · Edit a copy of this workflow.', example.id) : ''}
       ${choice('new','plus','New workflow','Choose the checks to include in your workflow.')}
@@ -566,23 +639,47 @@ function contribute() {
       <p>Fork a workflow, edit the checks, and select <b>Propose changes</b>. Download the proposal to share it with the maintainer.</p></div>`);
 }
 let layout = getLocal('catalog-layout', 'list') === 'grid' ? 'grid' : 'list';
-const catalogFilters = ['All', 'Projects', 'Workflows', 'I²C', ...categories];
-const projectFilters = ['Projects', 'I²C'];
+const projectFilters = ['Projects', 'Issues', 'Tests', 'Guides', 'I²C'];
+const catalogFilters = ['All', 'Projects', 'Issues', 'Tests', 'Guides', 'Workflows', 'I²C', ...categories];
+function syncFilters() {
+  const params = new URLSearchParams();
+  if (problem) params.set('problem',problem.id);
+  if (filter !== 'All') params.set('type',filter);
+  if (topic) params.set('topic',topic.id);
+  if (report) params.set('report',report.id);
+  if (compat !== 'all') params.set('target',compat);
+  if (q) params.set('q',q);
+  if (onlySaved) params.set('saved','1');
+  const hash = (industry?.url ?? '#registry') + (params.size ? '?' + params : '');
+  // Replacing the current entry lets Back return to the same filtered list.
+  if (location.hash !== hash) {
+    try { history.replaceState(history.state,'',hash); } catch { /* file URLs can restrict history */ }
+  }
+}
 function registry() {
+  document.title = (industry?.name || 'Marketplace') + ' · QNX Hub';
   const resetting = document.activeElement?.matches('[data-act="reset"]');
   main.innerHTML = `<section class="catalog" aria-labelledby="marketplace-title">
     <div class="market-heading">
-      <h1 id="marketplace-title">Marketplace</h1>
+      <h1 id="marketplace-title">${industry ? `<a href="#registry">Marketplace</a> <span>/</span> ${industry.name}` : 'Marketplace'}</h1>
       ${btn('contribute', 'Contribute', 'branch')}
     </div>
+    ${filters(industry,problem,filter,topic,report)}
     <div class="market-search" role="search" aria-label="Projects">
       <label class="search">${I('search', 17)}
         <input id="search" autocomplete="off" type="search" value="${h(q)}" placeholder="Search Marketplace"
           aria-label="Search Marketplace by project, author, or version" aria-keyshortcuts="/">
         <kbd aria-hidden="true">/</kbd>
       </label>
+      <label class="target mobile-kind">${I('grid',16)}
+        <select id="quick-kind" aria-label="Show results by type">
+          ${catalogFilters.map(c=>`<option value="${c}" ${!onlySaved && c===filter?'selected':''}>${c==='All'?'All results':c==='Issues'?'Issues & PRs':c}</option>`).join('')}
+          <option value="saved" ${onlySaved?'selected':''}>Saved</option>
+          <option value="topics">Technologies</option>
+          <option value="libraries">Check libraries</option>
+        </select>${I('down', 15)}</label>
       <label class="target">${I('filter', 16)}<select id="compat" aria-label="Filter by target">
-        ${Object.entries({ all: 'All targets', host: 'Host', native: 'Native QNX', qemu: 'x86_64 QEMU' })
+        ${Object.entries({ all: 'All targets', host: 'Host', native: 'Native QNX', qemu: 'x86_64 QEMU', browser:'Browser replay' })
           .map(([id, label]) => `<option value="${id}" ${id === compat ? 'selected' : ''}>${label}</option>`)
           .join('')}
       </select>${I('down', 15)}</label>
@@ -591,12 +688,14 @@ function registry() {
       <div id="categories">
         <h2 id="category-title">Browse</h2>
         <div role="group" aria-labelledby="category-title">
-          ${catalogFilters.map(c => `<button type="button" data-act="category" data-id="${c}">${c}<span></span></button>`).join('')}
+          ${catalogFilters.map(c => `<button type="button" data-act="category" data-id="${c}">${c==='Issues'?'Issues & PRs':c}<span></span></button>`).join('')}
         </div>
+        <a class="port-category" href="#topics">${I('book',16)} Technologies</a>
         <a class="port-category" href="#libraries">${I('repo',16)} Check libraries</a>
         ${btn('only-saved', 'Saved', 'save')}
       </div>
       <div class="market-results">
+        <div id="field-focus"></div>
         <div class="market-summary">
           <h2 id="listing-title" aria-live="polite" aria-atomic="true"><span id="count"></span> <span id="result-noun"></span></h2>
           ${btn('reset', 'Clear filters', '', 'plain')}
@@ -623,6 +722,33 @@ function registry() {
     put('catalog-layout', layout);
   };
   applyLayout();
+  $('#quick-kind').onchange = e => {
+    const choice = e.target.value;
+    if (choice==='topics' || choice==='libraries') return go(choice);
+    onlySaved = choice==='saved';
+    filter = onlySaved ? 'All' : choice;
+    report = topic = undefined;
+    registry();
+    $('#quick-kind').focus({preventScroll:true});
+  };
+  $('#industry').onchange = e => {
+    industry = industries.find(item=>item.id===e.target.value);
+    syncFilters();
+    registry();
+    $('#industry').focus({preventScroll:true});
+  };
+  $('#problem').onchange = e => {
+    problem = problems.find(item=>item.id===e.target.value);
+    showCards();
+  };
+  if ($('#topic')) $('#topic').onchange = e => {
+    topic = subjects.find(item=>item.id===e.target.value);
+    showCards();
+  };
+  if ($('#report')) $('#report').onchange = e => {
+    report = reportTypes.find(item=>item.id===e.target.value);
+    showCards();
+  };
   $('#search').oninput = (e) => {
     q = e.target.value;
     showCards();
@@ -660,11 +786,20 @@ function showCards() {
   const terms = searchQuery(q);
   const query = terms.term;
   // Counts describe the result of choosing each filter for this search and target.
-  const projectsFor = value => searchProjects(value).filter(p => compat === 'all' || p[compat]);
+  syncFilters();
+  const preferred = industry && filter==='Issues' ? [industryReports[industry.id][0]] : industry?.start ?? [];
+  const rank = x => preferred.includes(x.id) ? preferred.indexOf(x.id) : preferred.length;
+  const projectsFor = value => searchProjects(value).filter(p =>
+    (!industry || p.fields.includes(industry)) && (!problem || p.issues.includes(problem)) &&
+    (compat === 'all' || p[compat]));
   const projects = projectsFor(query);
+  if (industry && !query) projects.sort((a,b)=>rank(a)-rank(b));
   const i2c = projectsFor('I²C ' + query);
+  $('#field-focus').innerHTML = filter==='Issues' ?
+    reportNote(industry,projects.filter(p=>!report || report.match(p))) :
+    !query && !problem && compat === 'all' && filter === 'All' && !onlySaved ? spotlight(industry,projectIndex) : '';
   const workflows = searchWorkflows(terms)
-    .filter(({ r }) => !onlySaved || saved.has(r.id))
+    .filter(({ r }) => (!onlySaved || saved.has(r.id)) && fitsWorkflow(r,industry,problem))
     .filter(({ native: requiresQnx, boots }) => {
       if (compat === 'host') return !requiresQnx;
       if (compat === 'qemu') return boots.length > 0;
@@ -672,7 +807,9 @@ function showCards() {
       return compat === 'all' || compat === 'native';
     });
   const projectsForFilter = key => key === 'I²C' ? i2c
-    : key === 'Projects' || (key === 'All' && !onlySaved) ? projects : [];
+    : key === 'All' && !onlySaved ? projects : projects.filter(p => p.type===key &&
+      (key!=='Guides' || !topic || p.topics?.includes(topic.name)) &&
+      (key!=='Issues' || !report || report.match(p)));
   const workflowsForFilter = key => key === 'All' || key === 'Workflows' ? workflows
     : workflows.filter(({ r }) => r.category === key);
   for (const button of main.querySelectorAll('#categories [data-act="category"]')) {
@@ -681,6 +818,7 @@ function showCards() {
     button.querySelector('span').textContent = projectsForFilter(key).length + workflowsForFilter(key).length;
   }
   $('#categories [data-act="only-saved"]').setAttribute('aria-pressed', String(onlySaved));
+  $('#quick-kind').value = onlySaved?'saved':filter;
   const examples = projectsForFilter(filter);
   const list = workflowsForFilter(filter);
   // Keep the keyboard order identical to the visual order when a query names a workflow.
@@ -691,19 +829,23 @@ function showCards() {
   $('#result-noun').textContent = total === 1 ? 'result' : 'results';
   $('#market-view').hidden = total < 2;
   $('.market-items').classList.toggle('single', total < 2);
-  $('.market-summary [data-act="reset"]').hidden = !query && filter === 'All' && !onlySaved && compat === 'all';
+  $('.market-summary [data-act="reset"]').hidden = !query && !industry && !problem && filter === 'All' && !onlySaved && compat === 'all';
   $('#cards').hidden = !list.length && !!examples.length;
   const noSaved = onlySaved && !saved.size;
   $('#cards').innerHTML = list.map(workflowResult).join('') || (total ? '' :
     `<div class="market-empty"><h3>${noSaved ? 'You haven’t saved any workflows yet' : onlySaved ? 'No saved workflows match your search' : 'No results found'}</h3>
-       <p>${noSaved ? 'Open a workflow and select Save to find it here.' : 'Try a different search or clear your filters.'}</p>
+       <p>${noSaved ? 'Open a workflow and select Save to find it here.' : compat!=='all' ?
+         'Target filters show Hub tests and workflows. Select All targets to include outside projects, issues and guides.' :
+         'Try a different search or clear your filters.'}</p>
      </div>`);
   $('#example-projects').hidden = !examples.length;
-  $('#example-projects').innerHTML = examples.map(({ url, name, description, label, library }) =>
+  $('#example-projects').innerHTML = examples.map(({ url, name, description, label, library, state, source, preview }) =>
     `<a class="market-item" href="${h(url)}" aria-label="${h(name)}">
-      ${I('repo', 18)}<h3>${h(name)}</h3>
+      ${I(state?'info':source?'book':'repo', 18)}<h3>${h(name)}</h3>
       <p>${h(description)}</p>
-      <small>${library ? 'Library test' : url === hardware.url ? 'Upstream project' : 'Hub example'} · ${h(label)}</small>
+      ${url===hardware.url && catalog.sampleRelease ? `<small class="rp-result">Local v${catalog.sampleRelease.count} · ${catalog.sampleRelease.sources.at(-1).slice(0,12)} · QNX 8 x86_64</small>`:''}
+      ${url===hardware.url && catalog.sampleError ? `<small>${h(catalog.sampleError)}</small>`:''}
+      <small>${preview?'This tab only':library ? 'Library test' : url === hardware.url ? 'Upstream project' : source ? (state?'Upstream':'Reference') : 'Hub test'} · ${h(label)}</small>
     </a>`).join('');
 }
 function stepList(r, showMetric = false) {
@@ -1160,6 +1302,10 @@ async function action(el) {
       return go('changes');
     case 'contribute':
       return contribute();
+    case 'list-project':
+      return listings.create(industry,problem);
+    case 'open-listing':
+      return listings.open();
     case 'new':
       dlg.close();
       draft = newDraft();
@@ -1175,15 +1321,23 @@ async function action(el) {
       if ($('#cards')) showCards();
       else exchange.updateSave(el);
       return;
-    case 'category':
+    case 'category': {
+      const changingControls = ['Guides','Issues'].some(id=>id===filter || id===el.dataset.id);
       filter = el.dataset.id;
       if (projectFilters.includes(filter)) onlySaved = false;
-      showCards();
+      if (changingControls) {
+        report = topic = undefined;
+        registry();
+        $('#categories [data-id="'+filter+'"]').focus({preventScroll:true});
+      } else showCards();
       return;
+    }
     case 'only-saved':
       if (projectFilters.includes(filter)) filter = 'All';
       onlySaved = !onlySaved;
-      showCards();
+      report = topic = undefined;
+      registry();
+      $('#categories [data-act="only-saved"]').focus({preventScroll:true});
       return;
     case 'reset':
       clearFilters();

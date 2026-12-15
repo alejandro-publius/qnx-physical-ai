@@ -1,0 +1,118 @@
+// QNX's public catalogue on 2026-12-15. Titles, bylines, levels, platforms
+// and topics come from https://qnx.github.io/codelabs/codelabs-list.js.
+// The notes and industry links are Hub's. No lesson content is bundled.
+const lessons = [
+  ["contribution", "qnx-oss-self-hosted-contribution-guidelines", "Contributing Self-Hosted Open-Source Packages to QNX OSS", "Shweta Mazumder", "beginner",
+    ["Contributing","Porting & Open Source"], [], "defense industrial-automation", "target",
+    "Trace a port from the upstream source to an APKBUILD review and a package in the QNX catalogue."],
+  ["mender", "mender-installation-and-setup-rpi5", "Mender Client installation and setup on Raspberry Pi 5", "Vratislav Podzimek", "beginner",
+    ["OTA","Getting Started"], ["Raspberry Pi 5"], "commercial-vehicles heavy-machinery industrial-automation", "target",
+    "Install the Mender 5.2.0 update client on QNX Developer Desktop and check its setup."],
+  ["gemini", "gemini-cli-qnx", "Use Gemini CLI on QNX Developer Desktop", "Deep Chordia", "beginner",
+    ["AI & ML"], ["QNX Developer Desktop"], "", "target",
+    "Set up the Gemini command line on QNX Developer Desktop."],
+  ["camera-python", "mediapipe-camera-python", "Run MediaPipe face detection from a QNX camera with Python", "Elliott Mazzuca", "intermediate",
+    ["AI & ML","Camera & Sensors"], ["Raspberry Pi 5"], "robotics medical-devices", "loss timing",
+    "Read a camera stream from Python and run a MediaPipe model on a Pi."],
+  ["mobilenet", "mobilenet-tflite-qnx", "Run MobileNet Inference on QNX with TensorFlow Lite", "Cris Sinnott", "intermediate",
+    ["AI & ML"], ["Raspberry Pi 5"], "automotive industrial-automation robotics medical-devices", "timing target",
+    "Run MobileNet models on the target and compare throughput with TensorFlow Lite."],
+  ["agent-skills", "qnx-agent-skills", "Set up the QNX agent-skills repository", "Elliott Mazzuca", "intermediate",
+    ["AI & ML"], [], "", "target",
+    "Set up the QNX agent skills for native package work on a self-hosted QNX machine."],
+  ["cross-compile", "apk-based-cross-compile", "Cross-compile for QNX Using Open Source Packages", "Aaron Bassett", "intermediate",
+    ["Porting & Open Source"], ["QNX Developer Desktop"], "defense rail-systems industrial-automation", "target",
+    "Use the QNX package catalogue to resolve dependencies in a cross-compilation environment."],
+  ["cameras", "configure-multiple-camera-sources-on-RPI5", "Configure multiple camera sources on Raspberry Pi 5", "Terence Ang", "beginner",
+    ["Camera & Sensors"], ["Raspberry Pi 5"], "robotics heavy-machinery commercial-vehicles medical-devices", "loss",
+    "Configure multiple camera inputs and check the selected source on a Raspberry Pi."],
+  ["mediapipe", "mediapipe-camera-sample", "MediaPipe Camera Sample", "Ethan Leir", "advanced",
+    ["AI & ML","Camera & Sensors"], ["Raspberry Pi 5"], "robotics industrial-automation", "loss timing",
+    "Follow a camera frame through capture and MediaPipe processing on the target."],
+  ["llama", "running-llama-cpp-qnx", "Running llama.cpp on QNX 8.0 with Vulkan GPU Acceleration", "Elliott Mazzuca", "intermediate",
+    ["AI & ML","Graphics & Games"], ["QEMU"], "", "target",
+    "Run a local model with Vulkan acceleration on QNX 8.0."],
+  ["alpine", "porting-alpine-package-qnx", "Porting an Alpine Linux Package to QNX 8.0", "Elliott Mazzuca", "intermediate",
+    ["Porting & Open Source"], [], "defense industrial-automation", "target",
+    "Adapt the build recipe for an Alpine Linux package using GTK 4 as the example."],
+  ["claude", "claude-code", "Use Claude Code on QNX Developer Desktop", "QNX Developer Relations", "beginner",
+    ["AI & ML"], ["QNX Developer Desktop"], "", "target",
+    "Set up Claude Code in QNX Developer Desktop."],
+  ["licence", "get-non-commercial-qnx-license", "Get a Free Non-Commercial QNX 8.0 License", "Anna Likozar", "beginner",
+    ["Getting Started"], [], "", "target",
+    "Find out how to get started with QNX 8.0 for non-commercial development."],
+  ["ubuntu", "setup-qsti-qemu-on-ubuntu", "Running the Quick Start Target Image (QSTI) on QEMU using Ubuntu", "Anna Likozar", "beginner",
+    ["Getting Started"], ["QEMU","Ubuntu"], "", "target",
+    "Boot the QNX Quick Start Target Image in a virtual machine on Ubuntu."],
+  ["wsl", "qsti-qemu-on-wsl", "Running the Quick Start Target Image (QSTI) on QEMU using Windows Subsystem for Linux (WSL)", "Anthony Sabbagh", "beginner",
+    ["Getting Started"], ["QEMU","Windows (WSL)"], "", "target",
+    "Start a QNX 8 virtual machine from a Windows host using WSL."],
+  ["maelstrom", "build-maelstrom-on-qnx", "Building Maelstrom on QNX", "Roberto Speranza", "intermediate",
+    ["Graphics & Games","Porting & Open Source"], ["QNX Developer Desktop"], "", "target",
+    "Build an existing game on QNX Developer Desktop and check the port."],
+  ["epiphany", "epiphany-standalone-qnx", "Building Standalone Epiphany Browser on QNX 8.0", "Elliott Mazzuca", "intermediate",
+    ["Porting & Open Source"], ["QEMU"], "automotive rail-systems", "target",
+    "Build the Epiphany browser for QNX and try it on a virtual target."],
+  ["godot", "godot-codelab", "Running Pong with Godot on QNX", "Yun Lee", "beginner",
+    ["Graphics & Games"], [], "", "target",
+    "Try the graphics stack with a small Godot project."],
+  ["nvme", "rpi5-using-nvme-ssd", "Using NVMe SSD on Raspberry Pi 5 using QNX", "Karol Frackiewicz", "beginner",
+    ["Storage & Hardware"], ["Raspberry Pi 5"], "commercial-vehicles heavy-machinery", "target",
+    "Use an NVMe solid-state drive for storage on the Pi."],
+  ["write-lab", "codelab-to-create-codelab", "Create Your Own Codelab and Contribute to QNX", "Shweta Mazumder", "beginner",
+    ["Contributing"], [], "", "",
+    "Use the QNX Markdown template, preview a lesson and prepare a contribution."],
+];
+export const tutorials = lessons.map(([id, slug, name, author, level, topics, platforms, sectors, tags, description]) => ({
+  id, name, author, level, topics, platforms, sectors:sectors.split(' '), tags:tags.split(' '),
+  source:'https://qnx.github.io/codelabs/' + slug + '/index.html', description, kind:'Guides',
+  label:['QNX codelab', level, ...platforms].join(' · '),
+  keywords:[author, ...topics, ...platforms].join(' '),
+}));
+export const subjects = [...new Set(tutorials.flatMap(t=>t.topics))].sort().map(name=>({
+  name, id:name.toLowerCase().replace(/ & /g,'-').replaceAll(' ','-'),
+  count:tutorials.filter(t=>t.topics.includes(name)).length,
+}));
+
+// Technologies, products and solutions in https://qnx.software/en/header.plain.html.
+// Keep these links separate from the Hub test index and its target claims.
+export const technologies = [
+  ['OS and virtualization', [
+    ['Operating system and RTOS', 'products-and-solutions/qnx-os-and-os-for-safety'],
+    ['Software Development Platform', 'products-and-solutions/qnx-software-development-platform'],
+    ['Virtualization', 'products-and-solutions/qnx-hypervisor-and-hypervisor-for-safety'],
+    ['Containerization', 'products-and-solutions/qnx-containers'],
+    ['Toolchain', 'technologies/os-and-virtualization/toolchain'],
+  ]],
+  ['Middleware', [
+    ['Graphics and multimedia', 'technologies/middleware/graphics-and-multimedia'],
+    ['Connectivity', 'technologies/middleware/connectivity'],
+    ['Sensor fusion', 'products-and-solutions/adas'],
+  ]],
+  ['Software-defined audio', [
+    ['Audio and acoustics', 'technologies/software-defined-audio/audio-and-acoustics'],
+    ['QNX Sound', 'products-and-solutions/qnx-sound'],
+  ]],
+  ['Cloud enablement', [
+    ['Virtual targets', 'technologies/cloud-enablement/virtual-targets'],
+    ['QNX Accelerate', 'products-and-solutions/qnx-accelerate'],
+    ['QNX Launchpad', 'products-and-solutions/qnx-launchpad'],
+  ]],
+  ['Safety certification', [
+    ['Certified operating system', 'products-and-solutions/qnx-os-and-os-for-safety'],
+    ['Certified hypervisor', 'products-and-solutions/qnx-hypervisor-and-hypervisor-for-safety'],
+    ['Certified tools', 'technologies/safety-certified/certified-tools'],
+    ['Certified add-ons', 'technologies/safety-certified/certified-add-ons'],
+    ['QNX Connect', 'products-and-solutions/qnx-connect'],
+  ]],
+  ['Physical AI', [
+    ['Physical AI', 'technologies/physical-ai'],
+  ]],
+  ['Platforms', [
+    ['Digital cockpit', 'products-and-solutions/qnx-cabin'],
+    ['Vehicle platform', 'products-and-solutions/foundational-vehicle-software-platform'],
+    ['Embedded devices', 'products-and-solutions/qnx-general-embedded-development-platform'],
+  ]],
+].map(([name,links])=>({name,links:links.map(([title,path])=>({
+  title, url:'https://qnx.software/en/software/'+path,
+}))}));

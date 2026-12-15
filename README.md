@@ -1,12 +1,56 @@
 # QNX Hub
 
-QNX Hub is a local marketplace for QNX 8 projects and their tests. Fork a workflow, check a patch on the host or a QNX target, and send the maintainer a failing C test they can run offline.
+**Find a QNX project in your industry. Reproduce a failure. Send the maintainer a fix with a test they can repeat.**
 
-**[Download the source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip)** · [Pulse codelab](docs/pulse-codelab.md) · [Developer guide](HUB-GUIDE.md) · [Contribute](CONTRIBUTING.md)
+QNX Hub is a local marketplace for people building software for QNX 8. Browse projects, issues and test workflows in a browser. Each recorded result names the code and target it covers. You can open the same repair in another copy of Hub and check it before accepting it.
 
-## Would you merge a patch that passed all 64 checks?
+**[Download the source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip)** · [Try the repair codelab](docs/repair-codelab.md) · [Browse industries](docs/industries.md) · [Build and run](HUB-GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-A receiver holds an alert from request 41. By the time it checks the alert, request 553 has taken the same slot. Both counters read 1. A one-line patch gives the counter an extra bit. All 64 checks pass.
+[![QNX Hub shows eight industries, from automotive to robotics, alongside projects, issues and tutorials.](docs/industry-directory.png)](docs/industries.md)
+
+## A display loses its connection. Why does the program report success?
+
+Imagine you’re adapting QNX’s display example for a factory panel. On QNX, the service that handles a device can stop while your program keeps running. A replacement service comes up. Your test can read from it. The old connection still failed to close, and the display program just told its supervisor everything went fine.
+
+**Try it in about 90 seconds.** Extract the ZIP and open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) in a current browser. It runs offline without a board, account or SDK. Choose **Play** if it starts paused. To drive the comparison yourself, choose **Exit tour** on the first screen and **Try a repair**.
+
+1. Compare **Normal close** and **Service stopped**. The LCD exits with code 0 in both cases. On failure the library returns −4. [Lines 66 and 67](twins/bench/i2c/sources/program2.c#L66-L67) throw that result away.
+2. Choose **Fix the display program**. The failure now produces exit 1. A normal close still produces exit 0. Three other programs ignore the same error.
+3. Choose **Fix the other 3 programs**, then **Download repair kit**. A maintainer can choose **Open repair kit** in a fresh copy of Hub and review the complete patch before adding a local version.
+
+[![The library returns an error, the LCD exits successfully, and the test harness reads 73 from the replacement service. Four programs miss the error.](docs/service-restart.png)](docs/repair-codelab.md)
+
+The test ran on **QNX OS 8.0.0 in x86-64 QEMU** with a simulated I²C bus. The browser checks recorded results against the selected source. The harness makes the follow-up read. The display program’s exit answers a different question. [Inspect the guest observations](twins/bench/i2c/recovery/apps.txt) or [build a fresh QNX run](twins/bench/i2c/checkout/README.md#run-a-new-qnx-comparison).
+
+The [QNX samples](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/tree/4d3db29046f3a732508f976bcb94970326838aba) are Apache-2.0. The comparison uses the I²C portion of [Mohit242-bit’s PR #3](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3) and [alejandro-publius’s PR #13](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13). Hub adds the caller repairs and tests the combinations locally. [Source credits](twins/bench/i2c/checkout/NOTICE.md) · [Where the code was copied](docs/reuse.md) · [Sensor follow-up](climate/NOTICE.md)
+
+## Run the marketplace
+
+On macOS or Linux, use Node.js 22.14 or newer. Run the following from the extracted folder. The server uses built-in Node.js modules.
+
+~~~sh
+node hub.mjs serve
+~~~
+
+Open the local address it prints. Saving a repair there adds a file under `sample-releases/`. In the single-file offline app, changes stay in that tab until reload. Neither version sends a change upstream.
+
+| What you need | Where to start |
+|---|---|
+| A project, an issue or a tutorial | Choose an [industry](docs/industries.md) or search for `rail open issues`, `medical device projects` or `robotics PRs`. Choose **Technologies and tutorials** for the QNX product and codelab directories. |
+| Tests for code you inherited | Search for `ros2graphd.cpp`. Follow the message and shared memory calls to source. **Compare my copy** shows which tests a local edit adds or removes. |
+| A repeatable review | Run `node scripts/repair-roundtrip.mjs`. Three temporary copies check the display repair, reject a host-only result and accept the sensor revision with a matching QNX recording. |
+| A way to contribute | In **Marketplace**, choose **Contribute**. [List a project, fork a workflow or review a release](CONTRIBUTING.md). |
+| A fresh build | [Build the offline app](tools/tour/README.md), [install a workflow](HUB-GUIDE.md) or [review a Git patch](docs/patch-ci.md). |
+
+## What counts as a pass?
+
+Hub checks each program in both conditions. Two different patches can each pass six programs and disagree about the LCD. The [seven-program challenge](QNX-Hub-Challenge.html) shows which pass was lost. You can also [compare your own JUnit reports](tools/port-review/README.md#check-your-own-project) by test name.
+
+Now change the sensor program. Six saved builds still match. A Mac run passes all seven, but the changed program needs a separate QNX result. The [repair codelab](docs/repair-codelab.md) walks through that decision. The [build audit](docs/impact-trial.md) checks every proposed reuse against a fresh host build.
+
+## Can a delayed alert reach the wrong request?
+
+A receiver holds an alert from request 41. By the time it checks the alert, request 553 has taken the same slot. Both counters read 1. Giving the counter an extra bit fixes this pair. How long before the same mistake returns?
 
 [![QNX Hub displays R41 and R1065 with the same nine-bit value. Both QNX guests reproduced the false alert in every trial.](docs/pulse-review.png)](docs/pulse-codelab.md)
 
@@ -22,7 +66,7 @@ The longer test ran 100 times on each of two QNX 8.0.0 x86_64 QEMU guests. **The
 
 ## Which tests fit your code?
 
-Open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) from the ZIP. Choose **Exit tour** on the first screen, **find tests for your code**, then **Try mailbox.c**. Or choose a C or C++ file. Hub reads it in your browser.
+Open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) from the ZIP. Choose **Exit tour** on the first screen, **Find tests for your code**, then **Try mailbox.c**. Or choose a C or C++ file. Hub reads it in your browser.
 
 [![The matcher suggests message and pulse tests for mailbox.c. Two message runs missed the example limit.](docs/probe-timing.png)](tools/probe-matrix/README.md)
 
@@ -35,6 +79,8 @@ The timings come from Hub’s probes. Your application never runs in this step. 
 From the extracted root on macOS or Linux, use Node.js 22.14+ and Git. These commands read the saved results offline.
 
 ~~~sh
+node hub.mjs check
+node scripts/repair-roundtrip.mjs
 node tools/pulse-guard/check.mjs --target qnx
 node tools/probe-matrix/target/verify.mjs
 node scripts/field-qnx.mjs verify
@@ -51,13 +97,6 @@ The [pulse probe](tools/pulse-guard/sweep.c) uses [two processes](trace/examples
 
 The browser replays recorded decisions. The pulse and timing recordings include full console logs. The downstream and library retests include summaries and reproduction steps. We tested external code ourselves. We have no independent adoption or physical hardware measurements.
 
-## Run the marketplace
+The [developer guide](HUB-GUIDE.md) lists platform requirements. Fresh host tests need Git, Bash and a C11 compiler named `cc`. The [reproduction notes](EXPERIMENTS.md) distinguish target measurements, host trials and simulations.
 
-Run `node hub.mjs serve` and open the local address it prints. Host tests need Bash and a C11 compiler named `cc`. The app uses built-in Node.js modules.
-
-- **Find a project.** Search for `R1065`, `VActTechnologies` or `libxml2`. Or open [the guided tour](QNX-Hub-Guided-Tour.html) from disk to follow two pull requests through a service restart.
-- **Review a patch.** In the [seven-program challenge](QNX-Hub-Challenge.html), passes rise from four to six. Find the program that stopped reporting errors. [Check the guest logs](EXPERIMENTS.md#when-the-total-goes-up).
-- **Bring your own results.** [Compare JUnit reports](tools/port-review/README.md#check-your-own-project) by test name. Add a third run to check that the repair preserved the earlier passes.
-- **Send a change back.** Run `node scripts/community-roundtrip.mjs --walk` to [fork, test and accept a workflow](docs/share-a-workflow.md) across three local Git checkouts.
-
-[Check a Git patch](docs/patch-ci.md) · [Find copied drivers](docs/copy-codelab.md) · [Sensor codelab](docs/sensor-codelab.md) · [Rebuild the offline app](tools/tour/README.md) · [Experiments](EXPERIMENTS.md) · [License](LICENSE) · [Credits](climate/NOTICE.md)
+[Share a workflow](docs/share-a-workflow.md) · [Find copied drivers](docs/copy-codelab.md) · [Sensor codelab](docs/sensor-codelab.md) · [Source map](docs/architecture.md) · [License](LICENSE) · [Credits](climate/NOTICE.md)

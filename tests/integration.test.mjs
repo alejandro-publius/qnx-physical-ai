@@ -107,6 +107,22 @@ async function session(client) {
   return { page, headers, api, json };
 }
 
+test('a broken sample history blocks new sample releases and leaves the other projects available', async t=>{
+  const options=workspace(t);
+  const client=await testHub(t,hubServer(options));
+  const {json}=await session(client);
+  const releases=join(options.dir,'sample-releases');
+  mkdirSync(releases);
+  writeJSON(join(releases,'raspberry-pi-0002.json'),{});
+  const catalog=await json('catalog');
+  assert.match(catalog.sampleError,/could not be verified/);
+  assert.ok(Array.isArray(catalog.recipes));
+  assert.equal(catalog.sampleRelease,undefined);
+  assert.match((await json('repairs',undefined,400)).error,/missing revision/);
+  assert.match((await json('repairs/accept',{kind:'sensor',digest:'invalid'},400)).error,/missing revision/);
+  assert.deepEqual(readdirSync(releases),['raspberry-pi-0002.json']);
+});
+
 test('HTTP sessions reject foreign hosts, origins, request sites and stale keys before writes', async (t) => {
   const client = await isolatedHub(t);
   const { port } = client;

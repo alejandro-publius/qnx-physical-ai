@@ -18,6 +18,14 @@ const usage = `QNX Hub • workflow registry for QNX 8.0
   node hub.mjs suggest <file.c> [more files]   Emit a custom JSON recipe for all detected families
   node hub.mjs doctor                          Inspect local prerequisites
   node hub.mjs check                           Check releases, guest evidence and changes
+  node hub.mjs propose-repair <patch> <new.json> [qnx.json]
+                                               Prepare a seven-program repair for another checkout
+                                               Use --callers or --sensor in place of <patch> for examples
+  node hub.mjs inspect-repair <repair.json> [trusted-qnx.json]
+                                               Check a repair against the local version
+  node hub.mjs accept-repair <repair.json> [trusted-qnx.json]
+                                               Append a reviewed repair in this checkout
+  node hub.mjs repairs                         List accepted sample repairs
   node hub.mjs inspect-change <change.json>     Verify a proposed change without writing it
   node hub.mjs accept-change <change.json>      Accept a release in this checkout
   node hub.mjs review <review.json>            Add a version-specific review to this checkout
@@ -75,7 +83,43 @@ async function main() {
     case 'accept-change':
       expect(1);
       return output(await exchange(hub).accept(load(a)));
+    case 'propose-repair':
+    case 'inspect-repair':
+    case 'accept-repair':
+    case 'repairs': {
+      const {repairStore,repairLibrary,repairLimit}=await import('./lib/repairs.mjs');
+      const {propose,proposalFor}=await import('./web/repair-model.mjs');
+      const store = repairStore(hub);
+      const describe = ({data,digest})=>({
+        project:data.project, revision:data.revision, target:data.target, source:data.source,
+        parent:data.parent, digest, checkedPrograms:data.observations.length,
+        evidence:data.record ? 'QNX rerun' : 'QNX archive',
+      });
+      if(command==='repairs'){
+        expect(0);
+        return output((await store.read()).releases.map(describe));
+      }
+      if(command==='propose-repair'){
+        expect(2,3);
+        const library=repairLibrary(),{head}=await store.read(library);
+        const example=['--callers','--sensor'].includes(a);
+        if(example && c)throw Error('The example already selects its evidence.');
+        const result=example ? await proposalFor(library,head,a.slice(2)) :
+          await propose(library,head,readSmall(a,262144),c ? load(c) : null);
+        const text=JSON.stringify(result,null,2)+'\n';
+        if(Buffer.byteLength(text)>repairLimit)throw Error('Repair exceeds 512 KiB.');
+        writeFileSync(b,text,{flag:'wx',mode:0o600});
+        return output({...describe(result),written:b});
+      }
+      expect(1,2);
+      const repair=JSON.parse(readSmall(a,repairLimit));
+      const save=command==='accept-repair';
+      const verified=await store.inspect(repair,b ? load(b) : null,save);
+      return output({...describe(verified),accepted:save});
+    }
     case 'check': {
+      const head=await hub.sampleHead();
+      if(head)console.log(head.count+' local sample repairs verified against pinned inputs and QNX evidence.');
       const audit = await exchange(hub).list();
       const proof = await campaign(hub);
       console.log(proof.entries.length + ' guest reports matched the saved serial logs. ' +

@@ -95,6 +95,7 @@ jobs:
         run: |
           node scripts/handoff.mjs
           node scripts/community-roundtrip.mjs
+          node scripts/repair-roundtrip.mjs
       - name: Compare the public sample with both guest recordings
         run: node runtime/address/study.mjs
       - name: Compile every supported recipe and target
@@ -147,7 +148,9 @@ jobs:
           node trace/examples/fifo/tests/webkit.cjs
           node tools/probe-matrix/browser.cjs
       - name: Test marketplace, live sensor repair and review handoff
-        run: node scripts/journey-browser.cjs
+        run: |
+          node scripts/journey-browser.cjs
+          node scripts/repair-browser.cjs
       - name: Keep fixture screenshots for a week
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
