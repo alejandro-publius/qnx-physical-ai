@@ -8,7 +8,9 @@ The directory follows the eight industries in [QNX’s navigation](https://qnx.s
 
 ## Pick a starting point
 
-Search in either order. `Rail open issues` and `open issues in rail` find the same reports. Once you pick an industry, type `open issues` in Marketplace to stay in that field. Try `workflows for robotics` or `QNX projects for medical devices` with **Ctrl+K** to switch fields.
+Choose an industry and follow its **open issues** count to see unresolved reports. **Related reports** also includes closed issues and proposed changes. Search in either order. `Rail open issues` and `open issues in rail` find the same reports. Once you pick an industry, type `open issues` in Marketplace to stay in that field. Try `workflows for robotics` or `QNX projects for medical devices` with **Ctrl+K** to switch fields.
+
+With a keyboard, use **Skip to industries** on the home page and **Skip to results** on the next page. In the Marketplace search field, press **Enter** to focus the first match. Press **Enter** again to open it.
 
 | Industry | Question to try | Example source | Related upstream discussion |
 |---|---|---|---|

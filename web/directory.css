@@ -1,4 +1,6 @@
 /* The directory, source notes and filters share the marketplace typography. */
+.directory-jump { position:fixed; top:12px; left:12px; z-index:200; color:var(--hub-blue) }
+.directory-jump:not(:focus) { clip-path:inset(50%); pointer-events:none }
 .fields { border-top:1px solid var(--hub-edge); padding:26px 0 32px }
 .field-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px }
 .field-heading h2,.source-page h2 { font-weight:640; font-size:clamp(20px,2vw,24px); letter-spacing:-.04em }

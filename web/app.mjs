@@ -487,11 +487,17 @@ function featuredWorkflow(r) {
     ${forkButton(r)}
   </li>`;
 }
+function jumpTo(item) {
+  item.focus({preventScroll:true});
+  item.scrollIntoView?.({block:'center',behavior:'instant'});
+}
+
 function home() {
   clearFilters();
   const related = projects.filter(p => ['/select.html#queue', '/release.html', '#genome'].includes(p.url));
   const workflows = order.map(pick).filter(Boolean);
-  main.innerHTML = `<section class="intro-stage" aria-labelledby="featured-project">
+  main.innerHTML = `<button type="button" class="directory-jump" id="jump-industries">Skip to industries</button>
+  <section class="intro-stage" aria-labelledby="featured-project">
     <div class="home-lead">
       <h1 id="featured-project">Find and test QNX projects</h1>
       <p>See which version ran on QNX 8, reproduce a failure and send the maintainer a fix with a test they can repeat.</p>
@@ -574,6 +580,7 @@ function home() {
       </nav>
     </details>
   </div>`;
+  $('#jump-industries').onclick = () => jumpTo($('.fields nav a'));
 }
 function sampleProject() {
   const upstream = 'https://github.com/' + hardwareRepository;
@@ -663,6 +670,7 @@ function registry() {
   document.title = (industry?.name || 'Marketplace') + ' · QNX Hub';
   const resetting = document.activeElement?.matches('[data-act="reset"]');
   main.innerHTML = `<section class="catalog" aria-labelledby="marketplace-title">
+    <button type="button" class="directory-jump" id="jump-results">Skip to results</button>
     <div class="market-heading">
       <h1 id="marketplace-title">${industry ? `<a href="#registry">Marketplace</a> <span>/</span> ${industry.name}` : 'Marketplace'}</h1>
       ${btn('contribute', 'Contribute', 'branch')}
@@ -700,7 +708,7 @@ function registry() {
       <div class="market-results">
         <div id="field-focus"></div>
         <div class="market-summary">
-          <h2 id="listing-title" aria-live="polite" aria-atomic="true"><span id="count"></span> <span id="result-noun"></span></h2>
+          <h2 id="listing-title" tabindex="-1" aria-live="polite" aria-atomic="true"><span id="count"></span> <span id="result-noun"></span></h2>
           ${btn('reset', 'Clear filters', '', 'plain')}
           <button type="button" id="market-view" class="icon-btn"></button>
         </div>
@@ -711,6 +719,15 @@ function registry() {
       </div>
     </div>
   </section>`;
+  // Filters replace the links. Resolve the first visible result at activation time.
+  const jumpToResults = () => jumpTo($('#field-focus a') || $('.market-items a') || $('#listing-title'));
+  $('#jump-results').onclick = jumpToResults;
+  $('#search').onkeydown = event => {
+    if (event.key==='Enter' && !event.isComposing) {
+      event.preventDefault();
+      jumpToResults();
+    }
+  };
   const view = $('#market-view');
   const applyLayout = () => {
     const grid = layout === 'grid';

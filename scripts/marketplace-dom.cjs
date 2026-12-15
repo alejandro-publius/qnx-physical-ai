@@ -109,6 +109,8 @@ async function main(){
     const industryLinks=all('.fields nav a');
     const {industries, references} = await import('../web/directory.mjs');
     assert.deepEqual(industryLinks.map(a=>a.hash),industries.map(f=>f.url));
+    $('#jump-industries').click();
+    assert.equal(doc.activeElement,industryLinks[0]);
     for(const [i,f] of industries.entries()){
       await navigate(industryLinks[i].hash);
       assert.equal($('#industry').value,f.id);
@@ -119,11 +121,24 @@ async function main(){
       assert($('#categories [data-id="Tests"] span').textContent>0);
       const reports=Number($('#categories [data-id="Issues"] span').textContent);
       assert(reports>0,f.name);
+      $('#jump-results').click();
+      assert.equal(doc.activeElement,$('.field-focus a'));
+      const openLink=$('.field-source a[href$="report=open"]');
+      assert.equal(openLink.hash,f.url+'?type=Issues&report=open');
+      const openLabel=openLink.textContent.trim();
       await navigate($('.field-source a').hash);
       assert.equal(all('#example-projects a').length,reports);
       assert.equal($('#quick-kind').value,'Issues');
       assert(all('#example-projects a').every(a=>a.textContent.includes('Dec 15, 2026')));
       assert.equal($('.directory-note a').href,$('#example-projects a').href);
+      $('#jump-results').click();
+      assert.equal(doc.activeElement,$('.directory-note a'));
+      await navigate(openLink.hash);
+      const open=all('#example-projects a');
+      assert(open.length>0 && open.length<=reports,f.name);
+      assert.equal(openLabel,open.length+' open issue'+(open.length===1?'':'s'));
+      assert.equal($('#report').value,'open');
+      assert(open.every(a=>references.find(r=>r.url===a.hash).source.includes('/issues/')));
     }
     for(const r of references){
       await navigate(r.url);
@@ -222,6 +237,14 @@ async function main(){
     }
     change('quick-kind','All','change');
     assert(!$('#report'));
+    const focusMatch=()=>{
+      $('#search').focus();
+      $('#search').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    };
+    change('search','no-such-project-0123456');
+    focusMatch();
+    assert.equal(doc.activeElement,$('#listing-title'));
+    assert.equal($('#count').textContent,'0');
     for(const [query,reference] of [['medical','praxis'],['fleet','fleet'],['defence','build-files'],
       ['railway','medha'],['robotics','ros'],['cockpit','cockpit'],['machinery','rig'],['factory','cleanup']]){
       change('search',query);assert(links().includes(origin+'/#reference/'+reference),query);
@@ -242,6 +265,8 @@ async function main(){
       assert.equal(links().length,0);
       const workflows=all('#cards article').map(a=>a.dataset.id);
       assert(workflows.length,field.name);
+      focusMatch();
+      assert.equal(doc.activeElement,$('#cards a'));
       change('search','');
       change('industry',field.id,'change');
       assert.deepEqual(all('#cards article').map(a=>a.dataset.id),workflows);
@@ -254,6 +279,11 @@ async function main(){
     assert(!links().includes(origin+'/#reference/medha'));
     change('search','sqlite');
     assert.deepEqual(links(),[origin+'/#project/sqlite']);
+    $('#search').focus();
+    $('#search').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true}));
+    assert.equal(doc.activeElement,$('#search'));
+    focusMatch();
+    assert.equal(doc.activeElement,$('#example-projects a'));
     assert.match($('#example-projects a small').textContent,/Library .*QNX 8\.0\.0 .*x86_64 QEMU .*Host test/);
     for(const target of ['qemu','native','host']){
       change('compat',target,'change');

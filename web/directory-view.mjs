@@ -37,8 +37,9 @@ export function filters(field, problem, type, topic, report) {
     ${type==='Issues'?select('report','Show','All reports',reportTypes,report):''}</div>`;
 }
 
+const isOpenIssue = x=>x.state==='open' && x.source.includes('/issues/');
 export const reportTypes = [
-  {id:'open',name:'Open issues',match:x=>x.state==='open' && x.source.includes('/issues/')},
+  {id:'open',name:'Open issues',match:isOpenIssue},
   {id:'closed',name:'Closed issues',match:x=>x.state==='closed' && x.source.includes('/issues/')},
   {id:'pull',name:'Pull requests',match:x=>x.state && x.source.includes('/pull/')},
 ];
@@ -62,11 +63,13 @@ export function topicsPage() {
 export function spotlight(field, index) {
   if (!field) return '';
   const item = index.find(x=>x.id===field.start[0]);
-  const count = index.filter(x=>x.state && x.fields.includes(field)).length;
+  const reports = index.filter(x=>x.state && x.fields.includes(field));
+  const open = reports.filter(isOpenIssue).length;
   return `<section class="field-focus" aria-label="Suggested starting point">
     ${mark(field.id)}<div><p>${field.question}</p>
     <a href="${item.url}">${item.name} ${icon('arrow',14)}</a></div>
-    <div class="field-source"><a href="${field.url}?type=Issues">${count} related reports ${icon('arrow',13)}</a>
+    <div class="field-source"><a href="${field.url}?type=Issues">${reports.length} related report${reports.length===1?'':'s'} ${icon('arrow',13)}</a>
+      ${open?`<a href="${field.url}?type=Issues&report=open">${open} open issue${open===1?'':'s'} ${icon('arrow',13)}</a>`:''}
       <a href="${field.source}" target="_blank" rel="noopener noreferrer">QNX overview ${icon('external',13)}</a></div>
   </section>`;
 }
