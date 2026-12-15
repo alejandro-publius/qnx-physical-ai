@@ -5,11 +5,13 @@ import {fileURLToPath} from 'node:url';
 import {readFileSync} from 'node:fs';
 import {comparisons,readCopy,reproduce,repeatComparison} from '../lib/reproduce.mjs';
 import {editorLink,extensionZip} from '../lib/companion.mjs';
-import {checkReturn,devices,monitorFrames,editorIndex,editorMatch,openFolder,
-  changedPaths,verifyPair,lcd,lib,beds,snapshot,reproductionKit} from '../web/project-model.mjs';
+import {checkReturn,devices,callerImpact,monitorFrames,editorIndex,editorMatch,openFolder,
+  changedPaths,verifyPair,lcd,lib,beds,snapshot,reproductionKit,mapNote,readMapNote,compareMap} from '../web/project-model.mjs';
 import {indexes,packageFacts} from '../scripts/package-index.mjs';
 import index from '../web/package-index.json' with {type:'json'};
 import {packages,packageComparison,packageNote,findPackages} from '../web/packages.mjs';
+import {sourceGraph,dependentFiles} from '../web/source-graph.mjs';
+import {inspectPublicFile,pins} from '../tools/probe-matrix/sources.mjs';
 
 const sha=v=>createHash('sha256').update(v).digest('hex');
 const data=await comparisons();
@@ -60,6 +62,19 @@ test('two QNX recordings distinguish a caller exit from the replacement bus read
   await assert.rejects(()=>verifyPair(edited),/sources no longer match/);
 });
 
+test('the library fixes restore the next read, four callers still return false success',async()=>{
+  const rows=callerImpact(display,lib,1);
+  assert.equal(rows.filter(x=>x.affected).length,7);
+  assert.deepEqual(rows.filter(x=>!x.outcomes[1].pass).map(x=>x.id),[2,4,7,8]);
+  assert.ok(rows.every(x=>x.outcomes[1].cleanup===-4 && x.outcomes[1].next===73));
+  assert.deepEqual(rows.find(x=>x.path===lcd).outcomes.map(d=>d.exit),[0,0,1]);
+  assert.deepEqual(callerImpact(display,lcd,0).filter(x=>x.affected).map(x=>x.id),[2]);
+  assert.ok(callerImpact(display,lcd,0).every(x=>x.outcomes.every(d=>d.exit===0 && d.pass)));
+  const edited=structuredClone(display);
+  edited.libraryOnly.rows.pop();
+  await assert.rejects(()=>verifyPair(edited),/Incomplete/);
+});
+
 for(const project of [phila,display]){
   test(project.id+' builds both host versions with pinned inputs and checks the raw output',async()=>{
     const result=await reproduce(project.id);
@@ -98,6 +113,16 @@ test('server comparison accepts only preset IDs and a deliberate fetch flag',asy
   await assert.rejects(()=>reproduce('display',{upstream:true,folder:path}),/supported project/);
 });
 
+test('public source inspection accepts only catalogued pins and rejects altered bytes before returning text',async()=>{
+  let calls=0;
+  const read=async pin=>{calls++;assert.equal(pin,pins[0]);return Buffer.from('modified');};
+  for(const body of [null,{url:'https://example.org'},{sha256:'00'},{sha256:pins[0].sha256,path:'other.c'}])
+    await assert.rejects(()=>inspectPublicFile(body,read),/public source index/);
+  assert.equal(calls,0);
+  await assert.rejects(()=>inspectPublicFile({sha256:pins[0].sha256},read),/fetch and verify/);
+  assert.equal(calls,1);
+});
+
 test('custom code stays source-only and its line numbers exclude comments',async()=>{
   const files=directory({'x.c':'// MsgSend()\nvoid f(void) { MsgSendPulse(c, 0, 0, 0); }\n',
     '.git/test.c':'MsgSend();','ignored/README':'x'});
@@ -110,6 +135,50 @@ test('custom code stays source-only and its line numbers exclude comments',async
   await assert.rejects(()=>openFolder(directory({'x.c':'\0'}),data),/UTF-8/);
   await assert.rejects(()=>openFolder(directory({'x.c':'x'.repeat(1048577)}),data),/1 MiB/);
   await assert.rejects(()=>openFolder(directory(Object.fromEntries(Array.from({length:101},(_,i)=>[i+'.c','']))),data),/100 files/);
+});
+
+test('source only map follows includes, tolerates cycles and skips ambiguous headers',async()=>{
+  const graph=sourceGraph({
+    'src/main.c':'#include "client.h"\n#include <ambiguous.h>\n// dispatch_block();\nint send(void){return devctl(fd,req,data,size,0);}',
+    'include/client.h':'#include "bus.h"\n#include <curl/curl.h>\n#if 0\n#include "blocked.h"\n#endif',
+    'include/bus.h':'#include "client.h"\n#include "../src/ambiguous.h"',
+    'src/ambiguous.h':'','inc/ambiguous.h':'','blocked.h':'',
+    'other.h':'/* #include "client.h" */\nconst char *q = "resmgr_attach()";'
+  });
+  assert.deepEqual(graph.get('src/main.c').calls,[{api:'devctl',step:'device',line:4}]);
+  assert.deepEqual(graph.get('other.h').calls,[]);
+  assert.deepEqual(graph.get('src/main.c').headers,[{path:'include/client.h',line:1,exact:false}]);
+  assert.equal(graph.get('src/main.c').omitted,1);
+  assert.equal(graph.get('include/client.h').libraries[0].packageName,'libcurl');
+  assert.equal(graph.get('include/client.h').headers.length,1);
+  assert.equal(graph.get('include/bus.h').headers[1].exact,true);
+  const after=sourceGraph({'next.c':'#include "bus.h"','include/bus.h':''});
+  assert.deepEqual(dependentFiles([graph,after],['include/bus.h']),['include/client.h','next.c','src/main.c']);
+  const {project}=await openFolder(directory({'sample.c':'int run(){dispatch_handler(ctp); return 0;}'}),data);
+  assert.equal(project.cases[0].scan.hits.length,0,'source map cannot grant a probe match');
+  assert.equal(project.cases[0].graph.get('sample.c').calls[0].step,'service');
+});
+
+test('a shared map opens one line only for an identical set of files and carries no code',async()=>{
+  const files={'src/main.c':'#include "panel.h"\nint read_panel(){ return unique_value; }','src/panel.h':'#define unique_value 75'};
+  const load=async input=>(await openFolder(directory(input),data)).project.cases[0];
+  const note=mapNote(await load(files),'src/main.c',2);
+  assert.ok(!JSON.stringify(note).includes('unique_value'));
+  const handoff=readMapNote(JSON.parse(JSON.stringify(note)));
+  assert.equal(handoff.upstream,null);
+  const same=await load(Object.fromEntries(Object.entries(files).reverse()));
+  assert.equal(compareMap(same,handoff.note).exact,true);
+  const other=await load({'src/main.c':files['src/main.c']+' ','panel.h':'// moved'});
+  assert.deepEqual(compareMap(other,note),{exact:false,changed:['src/main.c'],missing:['src/panel.h'],added:['panel.h']});
+  assert.throws(()=>compareMap(same,{...note,line:10}),/outside/);
+  for(const bad of [null,{...note,url:'https://example.org/'},{...note,line:0},{...note,path:'main.c'},
+    {...note,files:[...note.files,...note.files]},{...note,path:'../x.c',files:[['../x.c',sha('')]]}])
+    assert.throws(()=>readMapNote(bad),/source map/);
+  const pin=pins[0];
+  const publicNote={...note,path:pin.path,files:[[pin.path,pin.sha256]]};
+  assert.equal(readMapNote(publicNote).upstream.name,pin.project);
+  assert.equal(readMapNote({...publicNote,files:[[pin.path,sha('other')]]}).upstream,null);
+  assert.equal(readMapNote({...publicNote,files:[...publicNote.files,...note.files]}).upstream,null);
 });
 
 test('editor focus matches full relative path and source, tolerates shared files, refuses dirty buffers',async()=>{

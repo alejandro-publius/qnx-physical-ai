@@ -38,6 +38,7 @@ function rerun(id,archive) {
   }else{
     for(const side of ['before','after'])run(['checkout/check.mjs','test',side,side+'.json'],side==='before'?1:0);
     run(['checkout/check.mjs','compare','before.json','after.json']);
+    assert.match(run(['scripts/review-patch.mjs','library-only.patch','--brief']),/7\/7 recover.*3\/7 pass both/);
   }
 }
 async function exercise(browser,url,width,full=false) {
@@ -46,6 +47,9 @@ async function exercise(browser,url,width,full=false) {
   const label=engine+' '+width+' '+(offline?'offline':'server');
   const page=await browser.newPage({acceptDownloads:true,viewport:{width,height:width<500?844:850},reducedMotion:'reduce'});
   page.setDefaultTimeout(14000);
+  // The offline build boots all of its embedded tools from one file. Allow
+  // a cold engine its normal navigation budget. Controls still have 14 s.
+  page.setDefaultNavigationTimeout(30000);
   const inspect=p=>{
     p.on('pageerror',e=>errors.push(label+' '+e.message.slice(0,170)));
     p.on('console',m=>{if(m.type()==='error')errors.push(label+' '+m.text().slice(0,160));});
@@ -109,11 +113,14 @@ async function exercise(browser,url,width,full=false) {
     await page.goto(url+'#home');
     await $('.pm-home').click();
     await see(/False success.*66/);
+    await text('.pm-related',/Line 66 ignores the cleanup result/);
+    assert.match(await $('.pm-related a').getAttribute('href'),/Raspberry-Pi-Hardware-Component-Samples\/pull\/13$/);
     assert.equal(await $('.pm-node[aria-pressed=true] strong').innerText(),'LCD display');
     await layout('lcd');
     await click('step-0');await see(/Normal close/);
     await click('step-1');
     await click('side-1');await see(/Error reported/);
+    await text('.pm-related',/Line 66 checks cleanup/);
     await text('.pm-pair',/Read 73/);
     await click('undo');await see(/False success/);
     await $('.pm-node.n1').click();await see(/BH1750.c:93/);
@@ -122,6 +129,19 @@ async function exercise(browser,url,width,full=false) {
     assert.equal(await $('.pm-diagram').getAttribute('data-active'),'1');
     await click('follow');
     assert.equal(await $('.pm-diagram').getAttribute('data-active'),'2');
+    await click('impact');
+    assert.equal(await $('.pm-callers button.uses').count(),7);
+    await text('.pm-callers',/4 programs still report success/);
+    assert.deepEqual(await $('.pm-callers button').nth(3).locator('b').allTextContents(),['0','0','1']);
+    await layout('callers');
+    await click('step-0');
+    assert.equal(await $('.pm-callers b.bad').count(),0);
+    await click('step-1');
+    await $('.pm-callers button').nth(5).click();
+    await text('.pm-node.n0',/SHT3x/);
+    await text('.pm-filepath',/142/);
+    await click('impact');assert.equal(await $('.pm-callers button.uses').count(),1);
+    await $('.pm-callers button').nth(3).click();await see(/lcd-1602.c:66/);
     await click('min');assert.equal(await $('.pm-panel-body').isVisible(),false);
     await click('min');
     if(full){
@@ -143,8 +163,9 @@ async function exercise(browser,url,width,full=false) {
         await close();
         assert.equal((await send(false)).status,200);
         await text('.pm-editor-focus',/lcd-1602.c.*66/);
-        await send(true);await text('.pm-editor-focus',/File changed/);
-        await send(false);await see(/lcd-1602.c:66/);
+        await send(true);await text('.pm-editor-focus',/File changed.*Retest LCD display/);
+        assert.equal(await $('.pm-related').isVisible(),false);
+        await send(false);await text('.pm-editor-focus',/VS Code.*66/);
         await click('pair');await click('stop-pair');
         await text('.pm-status',/disconnected/);
       } else await close();
@@ -180,6 +201,7 @@ async function exercise(browser,url,width,full=false) {
     }
     await $('.pm-selector a[href="#reproduce/phila"]').click();
     await see(/Alarm cleared/);
+    await text('.pm-related',/Compare revisions/);
     await layout('monitor');
     await click('step-1');await see(/Alarm on/);
     await click('step-2');await see(/Alarm cleared/);
@@ -203,6 +225,45 @@ async function exercise(browser,url,width,full=false) {
       await click('undo');await text('.pm-local',/MsgSendPulse/);
       await text('.pm-proof summary',/1 changed/);
       await layout('folder');
+      await page.goto(url+'#reference/praxis');
+      await $('.pm-open-source').click();
+      await text('.pm-title',/Praxis/);
+      assert.match(await $('.pm-proof a').first().getAttribute('href'),/n1mk1\/ht6\/archive\/[0-9a-f]{40}\.zip/);
+      writeFileSync(join(a,'sender.c'),'#include "panel.h"\n#include <zlib.h>\nint f(){ return devctl(fd,x,b,n,0); }');
+      writeFileSync(join(a,'panel.h'),'#define LEVEL 42');
+      cpSync(join(a,'sender.c'),join(b,'sender.c'));
+      writeFileSync(join(b,'panel.h'),'#define LEVEL 43');
+      const picker=page.waitForEvent('filechooser');
+      await $('.pm-proof [data-map=folder]').click();await (await picker).setFiles(a);
+      await text('.pm-local',/devctl/);
+      await text('.pm-proof a',/zlib/);
+      await click('navigate');await text('.pm-local',/Included by/);
+      await click('navigate');await text('.pm-filepath',/sender\.c\s*Line 1/);
+      await openFolder(b,'compare');
+      await text('.pm-proof summary',/1 changed file · 1 possible dependent/);
+      await $('.pm-proof button[data-path="panel.h"]').click();
+      await text('.pm-source',/LEVEL 43/);
+      await click('save-map');
+      const map=await download(btn('export-map'));
+      const note=JSON.parse(read(map));
+      assert.deepEqual(Object.keys(note).sort(),['files','line','path','schema']);
+      assert.equal(note.path,'panel.h');
+      assert.ok(!read(map).includes('LEVEL'));
+      await click('undo');await text('.pm-source',/LEVEL 42/);
+      const openNote=async()=>{
+        const chooser=page.waitForEvent('filechooser');
+        await click('read-map');
+        await (await chooser).setFiles(map);
+        await text('#dialog',/Open a shared location/);
+      };
+      await openNote();await click('check-map');
+      await text('#dialog',/Different contents.*panel.h/s);await close();
+      await click('list');await $('#listing-form').waitFor();await close();
+      await layout('dependencies');
+      await page.goto(url+'#reproduce/display');
+      await click('show-sources');await openNote();await openFolder(b,'map-folder');
+      await text('.pm-status',/All 2 file fingerprints match.*panel.h/);
+      await text('.pm-source',/LEVEL 43/);
     }
     await page.goto(url+'#packages');
     await text('.pkg-details',/8.23.0-r0/);

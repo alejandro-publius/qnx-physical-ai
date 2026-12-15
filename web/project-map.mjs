@@ -1,15 +1,17 @@
 import {icon as I} from './icons.mjs';
 import {mapWindow,editorSession} from './map-window.mjs';
+import {dependentFiles} from './source-graph.mjs';
+import {digest} from './repair-model.mjs';
 import {lcd,light,lib,beds,score,sensor,operation,baseName,versions,label,changedPaths,
-  monitorFrames,devices,verifyPair,checkReturn,openFolder,inspectFiles,editorIndex,editorMatch,
-  snapshot,reproductionKit} from './project-model.mjs';
+  monitorFrames,devices,callerImpact,verifyPair,checkReturn,openFolder,editorIndex,editorMatch,
+  snapshot,reproductionKit,mapNote,readMapNote,compareMap} from './project-model.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const link=(to,name)=>`<a href="${esc(to)}" target="_blank" rel="noopener noreferrer">${esc(name)} ${I('external',13)}</a>`;
 const git=p=>'https://github.com/'+p.repo;
 const btn=(act,name,icon='',cls='',more='')=>`<button type="button" class="${cls}" data-map="${act}" ${more}>${icon?I(icon,16):''}${name}</button>`;
-const iconButton=(act,name,icon,extra='')=>btn(act,'',icon,'pm-icon',`title="${name}" aria-label="${name}" ${extra}`);
 const smallName=path=>path===light?'BH1750.c':baseName(path);
+const shortDevice={1:'10K pot',2:'LCD display',4:'Light sensor',5:'GG board',6:'LED control',7:'SHT3x',8:'PCA9685'};
 const diagramIcons={
   screen:'M3 4h18v13H3zM12 17v4m-5 0h10',
   sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
@@ -50,31 +52,66 @@ function stateFor(p,side,mode,index,selected) {
       ],selected:0};
   }
   if(p.id==='display') {
-    const all=devices(p,side,index),a=all.find(x=>x.id===2),b=all.find(x=>x.id===4);
-    const current=selected===light?b:a;
+    const all=devices(p,side,index),lcdApp=all.find(x=>x.id===2),lightApp=all.find(x=>x.id===4);
+    const affected=all.filter(x=>x.inputs.includes(selected));
+    const current=affected.length===1?affected[0]:lcdApp;
+    const a=current.id===4?lcdApp:current,b=lightApp;
     const verdict=index?(current.exit?'Error reported':'False success'):'Normal close';
     const note=index?(current.exit?'The program reported the error. The test read 73 from the replacement.':
       'The service stopped. The program still reported success. The test skipped the next read.'):
       'The service stayed up. Both programs exited normally. The test read 73 from the replacement.';
-    return {raw:current.raw,pass:current.pass,verdict,note,all,
+    const shared=affected.length===all.length;
+    const highlight=shared?lib:affected.length===1?current.path:selected;
+    return {raw:current.raw,pass:current.pass,verdict,note,all,affected,highlight,
       time:index?'Failure':'Control',labels:['Normal close','Stop service'],condition:'I²C service',
       nodes:[
-        ['LCD display','Exit '+a.exit,lcd,'screen',a.pass?'ok':'bad'],
+        [shortDevice[a.id],'Exit '+a.exit,a.path,a.id===2?'screen':'chip',a.pass?'ok':'bad'],
         ['Light sensor','Exit '+b.exit,light,'sun',b.pass?'ok':'bad'],
         ['I²C library','Returns '+String(current.cleanup).replace('-','−'),lib,'chip',index&&!current.cleanup?'bad':''],
         ['QNX service',index?'Stopped':'Running','application.c','stack',index?'warn':'ok']
       ]};
   }
-  const c=p.cases[side],single=inspectFiles({[selected]:c.files[selected]}).hits;
-  return {single,note:single.length?'Select an operation to see its source line.':'No supported calls found in this file.',
-    verdict:'Source only',pass:null};
+  const entry=p.cases[side].graph.get(selected);
+  const count=entry.usedBy.length;
+  const note=count?`${count} file${count===1?' includes':'s include'} this header. Select one to see its include line.`:
+    entry.calls.length?'Select an operation to see its source line.':
+    entry.headers.length?'Choose a header to follow its dependencies.':
+    entry.libraries.length?'Select a library header to see the source line.':
+    'No recognized calls or local headers for this file. Try another source tab.';
+  return {entry,note,verdict:'Source only',pass:null};
+}
+
+function callers(project,path,fault) {
+  const rows=callerImpact(project,path,fault);
+  const missed=rows.filter(r=>!r.outcomes[1].pass).length;
+  const affected=rows.filter(r=>r.affected).length;
+  const summary=fault?`${missed} programs still report success with both library fixes.`:
+    'With the service running, all seven programs should exit 0.';
+  return `<div class="pm-callers">
+    <div class="pm-call-head"><span>${affected?'Uses file · '+affected:'Test harness'}</span><span>Before</span><span>Library</span><span>After</span></div>
+    ${rows.map(r=>`<button type="button" data-map="caller" data-path="${esc(r.path)}"
+      aria-label="${esc(r.name)}. Exit codes before ${r.outcomes[0].exit}, library only ${r.outcomes[1].exit}, after ${r.outcomes[2].exit}. Open source."
+      class="${r.affected?'uses':''}" title="${esc(r.path)}"><span>${shortDevice[r.id]}</span>
+      ${r.outcomes.map(d=>`<b class="${d.pass?'ok':'bad'}">${d.exit}</b>`).join('')}</button>`).join('')}
+    <p>0 = success · 1 = error. ${summary}</p></div>`;
 }
 
 function diagram(state,focus) {
   if(!state.nodes) {
-    return `<div class="pm-local"><span>${I('file',19)} ${esc(baseName(focus))}</span>
-      ${state.single.length?'<i aria-hidden="true">↓</i>':'<p>No matching operation in this file.</p>'}
-      <div>${state.single.map(hit=>btn('line-'+hit.line,esc(hit.api)+' · '+hit.line,hit.step)).join('')}</div></div>`;
+    const {calls,libraries,headers,usedBy,omitted}=state.entry;
+    const source=(hit,up=false)=>btn('navigate',esc(baseName(hit.path)), 'file','',
+      `data-path="${esc(hit.path)}" data-line="${up?hit.line:1}" title="${esc(hit.path)}"`);
+    const group=(name,items)=>items.length?`<small>${name}</small><div>${items.join('')}</div>`:'';
+    return `<div class="pm-local">
+      ${group('Included by',usedBy.map(hit=>source(hit,true)))}
+      ${usedBy.length?'<i aria-hidden="true">↓</i>':''}
+      <span title="${esc(focus)}">${I('file',19)} ${esc(baseName(focus))}</span>
+      ${headers.length+calls.length+libraries.length?'<i aria-hidden="true">↓</i>':''}
+      ${group('Local includes',headers.map(hit=>source(hit)))}
+      ${group('Library headers',libraries.map(hit=>btn('line-'+hit.line,esc(hit.name)+' · '+hit.line,'repo')))}
+      ${group('Calls · first occurrence',calls.map(hit=>btn('line-'+hit.line,esc(hit.api)+' · '+hit.line,operation[hit.step]?hit.step:'chip')))}
+      ${omitted?'<small>Skipped ambiguous header names</small>':''}
+      ${!calls.length&&!headers.length&&!libraries.length&&!usedBy.length?'<p>No matching operation in this file.</p>':''}</div>`;
   }
   const node=([name,value,path,icon,tone],i)=>`<button type="button" class="pm-node n${i} ${tone}" data-map="file" data-path="${path}"
     aria-pressed="${path===focus}" title="${path}">${symbol(icon,26)}<span><strong>${name}</strong><small>${esc(value)}</small></span></button>`;
@@ -89,8 +126,15 @@ function sourceLine(p,side,path,mode,step) {
   const c=p.cases[side],source=c.files[path]??p.driver;
   const lines=source.split('\n');
   const find=(s,start=0)=>Math.max(0,lines.findIndex((l,i)=>i>=start && l.includes(s)));
+  if(p.id==='local'){
+    const entry=c.graph.get(path);
+    return entry.calls[0]?.line||entry.libraries[0]?.line||entry.headers[0]?.line||1;
+  }
   if(path===lcd || path===light)return find('smbus_cleanup(BUS)')+1;
   if(path===lib)return find(side?'return status;':'return I2C_SUCCESS;',find('int smbus_cleanup('))+1;
+  if(path.endsWith('/pca9685.c'))return find('smbus_cleanup(driver->i2c_bus)')+1;
+  if(path.endsWith('/pca9685.h'))return find(side?'destroy_checked(':'pwm_driver_pca9685_destroy(')+1;
+  if(path.endsWith('/pca9685-servo-controller.c'))return find('pwm_driver_pca9685_destroy',130)+1;
   if(path==='application.c')return find('if (stop_first) finish')+1;
   if(path===beds) {
     if(step===0)return find('bed->complete = true;')+1;
@@ -102,7 +146,26 @@ function sourceLine(p,side,path,mode,step) {
   if(path===score)return find('if (spo2 <= 91)')+1;
   if(path===sensor)return find('case SENSOR_PULSE_OX: return 1000;')+1;
   if(path==='probe.c')return find(mode?'report(name, 4000':'report(name, 2000')+1;
-  return (c.scan?.hits.find(hit=>hit.path===path)?.line) || find('smbus_cleanup(')+1;
+  return find('smbus_cleanup(')+1;
+}
+
+function relatedSource(p,side,path,line,mode,index) {
+  const row=(why,url,text)=>`<div class="pm-related"><span>${esc(why)}</span>${link(url,text)}</div>`;
+  if(p.id==='local'){
+    const ref=p.cases[side].verified.find(x=>x.path===path)?.pin;
+    return ref?row(ref.revision.slice(0,10),'https://github.com/'+ref.project+'/blob/'+ref.revision+'/'+ref.path+'#L'+line,'View on GitHub'):'';
+  }
+  if(p.id==='phila'){
+    if(path!==beds || index===0 || index===1 || index===4 || (mode && index===2))return '';
+    return row(side?'The last low reading still counts.':'The lost reading clears the alarm.',
+      git(p)+'/compare/'+p.cases[0].ref+'...'+p.cases[1].ref,'Compare revisions');
+  }
+  if(!index)return '';
+  const at=sourceLine(p,side,path,mode,index);
+  if(path===lib)return row(side?'Cleanup returns the error.':'Cleanup hides the error.',git(p)+'/pull/13','Library PR #13');
+  if(path===lcd || path===light || path.endsWith('/temp-humidity-sht3x.c'))
+    return row('Line '+at+(side?' checks cleanup.':' ignores the cleanup result.'),git(p)+'/pull/13','Library PR #13');
+  return '';
 }
 
 // Keep the code view fast on large projects. Tokenize plain text only after
@@ -124,7 +187,7 @@ function editor(project,side,path,line) {
   const available=Object.keys(current.files);
   const tabs=project.id==='phila'?[beds,sensor,score]:project.id==='display'?[lcd,light,lib]:available.slice(0,3);
   if(project.driver)available.push(driver);
-  if(!tabs.includes(path))tabs[2]=path;
+  if(!tabs.includes(path))tabs[project.id==='display'?0:2]=path;
   const lines=(current.files[path]??project.driver).split('\n');
   const at=Math.min(Math.max(line,1),lines.length);
   const start=Math.max(0,Math.min(at-7,lines.length-12));
@@ -147,8 +210,19 @@ function proof(project,side,state,mode,index) {
   const c=project.cases[side],medical=project.id==='phila';
   if(project.id==='local') {
     const changes=changedPaths(project);
-    return `<h2>${esc(c.name)}</h2><p>${Object.keys(c.files).length} files inspected in this tab. Arrows show calls found in the source. A match suggests a test. It cannot tell us what ran on the device.</p>
-      ${project.cases.length>1?`<details><summary>${changes.length} changed files</summary>${changes.map(p=>`<p>${esc(p)} · ${!Object.hasOwn(project.cases[1].files,p)?'Removed':!Object.hasOwn(project.cases[0].files,p)?'Added':'Modified'}</p>`).join('')}</details>`:''}
+    const near=dependentFiles(project.cases.map(c=>c.graph),changes);
+    const changedPath=path=>btn('changed',esc(path),'file','',`data-path="${esc(path)}"`);
+    const libraries=new Map([...c.graph.values()].flatMap(entry=>entry.libraries).map(lib=>[lib.id,lib]));
+    const total=Object.keys(c.files).length;
+    return `<h2>${esc(c.name)}</h2><p>Hub inspected ${total} source file${total===1?'':'s'} in this tab. Arrows follow literal includes, with a unique path suffix as a fallback. The build may resolve headers differently. The code has not run.</p>
+      ${c.verified.map(({path,pin})=>`<p>${esc(path)} matches the bytes in ${link('https://github.com/'+pin.project+'/blob/'+pin.revision+'/'+pin.path,pin.project+' · '+pin.revision.slice(0,8))}. This match covers one file.</p>`).join('')}
+      ${libraries.size?`<p>Look up packages for the headers in this folder · ${[...libraries.values()].map(lib=>`<a href="#packages?name=${lib.packageName}">${esc(lib.name)}</a>`).join(' · ')}</p>`:''}
+      ${project.cases.length>1?`<details open><summary>${changes.length} changed file${changes.length===1?'':'s'} · ${near.length} possible dependent${near.length===1?'':'s'}</summary>
+        ${changes.map(path=>`<p>${changedPath(path)} ${!Object.hasOwn(project.cases[1].files,path)?'Removed':!Object.hasOwn(project.cases[0].files,path)?'Added':'Modified'}</p>`).join('')}
+        ${near.length?`<p>Unchanged files that include a changed header, directly or indirectly, in either version</p>${near.map(changedPath).join('')}`:''}</details>`:''}
+      <details><summary>Source fingerprints</summary>
+        ${project.cases.map((s,i)=>`<p>${project.cases.length>1?versions[i]:'This folder'} · SHA-256 <code>${s.source}</code></p>`).join('')}
+        <p>Computed from the sorted relative paths and file contents. Compare the same folder with another copy of Hub.</p></details>
       <div class="pm-links">${btn('tests','Find tests for these files','match')} ${btn('junit','Compare JUnit reports','branch')}</div>`;
   }
   const first=project.cases[0],last=project.cases[1];
@@ -177,7 +251,10 @@ function proof(project,side,state,mode,index) {
       <strong>${esc(x.verdict)}</strong>
       <small>${esc(outcome(x))}</small>
       </section>`).join('')}</div>
+    ${medical?'':`<p class="pm-between">${btn('impact','Compare all 7 programs','branch')} The two library fixes let the test reach the replacement, but four programs still ignore the error. <a href="#project/raspberry-pi">Inspect the fixes separately →</a></p>`}
     <details><summary>Run details and raw output</summary>${audit}
+      ${medical?'':`<p>Library column · PR #3 and PR #13 together, before the four caller repairs. Input SHA-256 <code>${project.libraryOnly.source}</code></p>
+        <pre>${esc(project.libraryOnly.rows.join('\n'))}</pre>`}
       <p>Input SHA-256 <code>${c.source}</code></p><p>Test SHA-256 <code>${project.basis}</code></p>
       <p>Run both versions in a clean directory with <code>node scripts/reproduce.mjs ${project.id} --fetch</code> from Hub’s source checkout.</p>
     </details>
@@ -203,7 +280,7 @@ function sourceMenu(p,data){
     <div><a href="#packages">Search QNX packages ${I('arrow',14)}</a><a href="#libraries">Try library tests ${I('arrow',14)}</a><a href="#registry?type=Issues">Find an issue ${I('arrow',14)}</a></div>
     </section></div>
     <p>Other C and C++ folders get a source map and suggested tests. Files stay on this computer. Hub never runs a project’s own build scripts.</p>
-    ${btn('folder','Open folder','folder','blue')}`;
+    <div class="pm-links">${btn('folder','Open folder','folder','blue')}${btn('read-map','Open shared map','fileup')}</div>`;
 }
 
 const mapHead=`<div class="pm-map-head">
@@ -213,30 +290,38 @@ const mapHead=`<div class="pm-map-head">
   ${btn('min',symbol('minus',20),'','pm-icon','aria-label="Minimize or expand map" title="Minimize or expand" aria-expanded="true"')}
 </div>`;
 
-export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,notify,showTests,showReports}) {
+export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,notify,showTests,showReports,listProject,listing}) {
   let p,side=0,original=0,mode=0,index=0,path='',line=1,focus='',table;
   let note='',run='',sourceInfo='',follow=true,playing=false,closed=false,busy=false,paired='',lastFocus;
-  let timer,windowState,generation=0,lookup,comparison=false;
+  let editorNote='',unmatched=false;
+  let timer,windowState,generation=0,lookup,comparison=false,impact=false;
+  let sharedMap,folderNote,exportNote;
   const $=s=>root.querySelector(s);
   const off=()=>{playing=false;clearTimeout(timer);};
   const fail=e=>{if(!closed){note=e.message;status();}};
-  const editorPair=editorSession(request,onFocus,e=>{paired='';lastFocus=null;fail(e);render();});
+  const editorPair=editorSession(request,onFocus,e=>{clearEditor();fail(e);render();});
   const stepCount=()=>p.id==='phila'?5:2;
   const active=()=>p.cases[side];
   const files=()=>Object.keys(active().files);
   const local=()=>p.id==='local';
   const relative=()=>p.id==='display'?'QNX 8.0 · QEMU replay':local()?'Local source':'Linux · C replay';
-  const focusFirst=()=>local()?active().scan.hits[0]?.path||files()[0]:p.id==='display'?lcd:beds;
-  const state=()=>stateFor(p,side,mode,index,path);
+  const focusFirst=()=>local()?active().scan.hits[0]?.path||
+    files().find(f=>active().graph.get(f).calls.length)||files().find(f=>active().graph.get(f).headers.length)||files()[0]:
+    p.id==='display'?lcd:beds;
+  const state=()=>stateFor(p,side,mode,index,focus||path);
   const show=msg=>{note=msg;status();};
   const panel=document.createElement('section');
   panel.className='pm-panel';panel.setAttribute('aria-label','Floating project map');
   panel.innerHTML=mapHead+'<div class="pm-panel-body"></div>';
   const body=panel.lastElementChild;
   const controls=()=>body.querySelector('.pm-editor-focus');
+  function clearEditor(){
+    paired='';lastFocus=null;editorNote='';unmatched=false;
+    panel.classList.remove('pm-unmatched');
+  }
   function status(){
     const out=$('.pm-status');
-    if(out)out.textContent=[sourceInfo,note,run].filter(Boolean).join(' · ');
+    if(out)out.textContent=[sourceInfo,editorNote,note,run].filter(Boolean).join(' · ');
   }
   function select(next,at) {
     path=next;
@@ -248,8 +333,8 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     side=next;
     const missing=!Object.hasOwn(active().files,path) && !(p.driver && path===(p.id==='display'?'application.c':'probe.c'));
     select(missing?focusFirst():path);
-    if(missing)focus=path;
-    if(!paired)note='';
+    if(missing || (local() && !Object.hasOwn(active().files,focus)))focus=path;
+    note='';
     render();
   }
 
@@ -257,27 +342,41 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     if(closed || !p || !paired)return;
     lastFocus=state;
     const match=editorMatch(table,state.focus,side);
-    if(!state.connected)note='Waiting for VS Code…';
-    else if(!follow)note='VS Code connected · follow paused';
-    else if(match.message)note=match.message;
+    unmatched=!!(follow && state.connected && match.changed);
+    panel.classList.toggle('pm-unmatched',unmatched);
+    if(!state.connected)editorNote='Waiting for VS Code…';
+    else if(!follow)editorNote='VS Code connected · follow paused';
+    else if(match.changed) {
+      const clients=p.id==='display'?callerImpact(p,match.path,index).filter(c=>c.affected):[];
+      const detail=clients.length>1?'Retest all '+clients.length+' programs.':
+        clients.length?'Retest '+shortDevice[clients[0].id]+'.':local()?'Reopen the folder to refresh the map.':'Replay shows the saved version.';
+      editorNote=match.message+' '+detail;
+      if(Object.hasOwn(active().files,match.path) && path!==match.path){
+        select(match.path);render();
+      }
+    }
+    else if(match.message)editorNote=match.message;
     else {
       const changed=side!==match.side || path!==match.path || line!==match.line;
       side=match.side;
       select(match.path,match.line);
-      note='VS Code · '+baseName(path)+' · line '+line;
+      editorNote='VS Code · '+baseName(path)+' · line '+line;
       if(changed)render();
     }
-    if(controls())controls().textContent=note;
+    if(controls())controls().textContent=editorNote;
     status();
   }
 
   function render() {
     if(!p || closed)return;
+    $('.pm-layout').hidden=false;
+    $('.pm-bar-actions').hidden=false;
     const s=state(),medical=p.id==='phila',source=active();
     const owner=local()?source.name:medical?'Ebenworks Systems / Phila':'QNX / Raspberry Pi samples';
+    const locationLabel=paired && !local()?(medical?source.ref.slice(0,8):side?'Hub patch':'QNX sample'):smallName(path)+':'+line;
     const question=local()?'Which parts of QNX does this code use?':medical?
       'Does the alarm stay on when the sensor comes off?':'The device service stopped. Why did the display report success?';
-    const lede=local()?'Choose a source file to inspect its calls. Open a second folder to compare revisions.':
+    const lede=local()?'Follow local includes and QNX calls. Open a second folder to see what changed.':
       medical?'A low oxygen reading triggers an alarm. Switch versions as the simulated probe disconnects.':
       'The display and light sensor share an I²C library. Trace a failed close back to each program.';
     $('.pm-kicker').textContent=owner;
@@ -297,17 +396,19 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
       <button data-map="follow" role="switch" aria-checked="${follow}">${I('match',16)} Follow editor <i></i></button>
       <span>${relative()}</span></div>
       <div class="pm-version">${versionControls(p,side,original)}</div>
-      ${diagram(s,focus)}
+      ${impact?callers(p,focus,index):diagram(s,s.highlight||focus)}
       ${local()?'':`<div class="pm-steps">
         ${btn('play',playing?symbol('pause',16):I('play',15),'','pm-play',`aria-label="${playing?'Pause replay':'Play replay'}"`)}
-        ${s.labels.map((n,i)=>btn('step-'+i,n,'','',`aria-pressed="${index===i}"`)).join('')}</div>`}
+        ${s.labels.map((n,i)=>btn('step-'+i,n,'','',`aria-pressed="${index===i}"`)).join('')}
+        ${medical?'':btn('impact',impact?'Show map':'All 7 programs','','',`aria-pressed="${impact}"`)}</div>`}
       <div class="pm-footer ${s.pass===null?'':s.pass?'ok':'bad'}" aria-live="polite">${I(s.pass===null?'file':s.pass?'check':'info',17)}
-        <strong>${esc(s.verdict)}</strong><span>${esc((s.time?s.time+' · ':'')+smallName(path)+':'+line)}</span></div>
-      <div class="pm-editor-focus" ${paired?'':'hidden'}>${paired?esc(note):''}</div>`;
+        <strong>${esc(s.verdict)}</strong><span>${esc((s.time?s.time+' · ':'')+locationLabel)}</span></div>
+      ${impact || focus!==path?'':relatedSource(p,side,path,line,mode,index)}
+      <div class="pm-editor-focus" role="status" ${paired?'':'hidden'}>${paired?esc(editorNote):''}</div>`;
     if(activeControl)Array.from(body.querySelectorAll('[data-map]')).find(x=>x.dataset.map===activeControl && x.dataset.path===activePath)?.focus({preventScroll:true});
     $('.pm-toolbar').innerHTML=`<div class="pm-scenario">${medical?`<label>Test <select data-map-input="mode" aria-label="Failure mode"><option value="0">Probe disconnects</option><option value="1" ${mode?'selected':''}>Probe goes silent</option></select></label>`:
       local()?btn('compare','Open second folder','folder'):'<span>Separate runs · simulated I²C bus</span>'}</div>
-      <div>${local()?btn('tests','Find tests','match','blue'):
+      <div>${local()?btn('tests','Find tests','match','blue')+btn('save-map','Save map','download')+btn('read-map','Open shared map','fileup')+btn('list','List a project','repo'):
         btn('run',busy?'Testing both versions…':lookup.portable?'Reproduce locally':'Run both versions','play','blue',busy?'disabled':'')+
         btn('share','Share test','download')+btn('copy','Save copy','save')}</div>`;
     $('.pm-notice').textContent=local()?'Local analysis · source only':medical?
@@ -326,19 +427,18 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     if(project.id!=='local')await verifyPair(project);
     const paths=await editorIndex(project);
     if(closed || n!==generation)return;
-    p=project;table=paths;
+    p=project;table=paths;impact=false;
     sourceInfo=summary;run=note='';side=original=num;mode=0;index=p.id==='phila'?2:p.id==='display'?1:0;
     follow=true;select(focusFirst());render();
     document.title=label(p.id)+' · Project map · QNX Hub';
     if(paired && lastFocus)onFocus(lastFocus);
   }
-  async function readFolder(list) {
+  async function readFolder(list,reference) {
     const n=generation;
     show('Checking source files…');
-    const m=await openFolder(list,lookup);
+    const m=await openFolder(list,lookup,{forceSource:comparison || !!reference});
     if(closed || n!==generation)return;
     if(comparison && local()){
-      if(m.project.id!=='local')throw Error('This is a recognised sample. Open it with Open folder to view its recorded comparison.');
       await load({id:'local',cases:[p.cases[0],m.project.cases[0]]},0,'Two local snapshots · source only');
       chooseSide(1);
     } else {
@@ -346,6 +446,65 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
       history.replaceState(null,'','#reproduce/'+m.project.id);
       await load(m.project,m.side,matched?m.count+' test inputs match '+versions[m.side]+'. Other files are outside this test.':
         'No exact recording for this folder. Showing source only.');
+      if(reference && !closed && p===m.project)checkMap(reference);
+    }
+  }
+  function checkMap(reference) {
+    const {exact,added,changed,missing}=compareMap(active(),reference);
+    if(exact){
+      off();focus=reference.path;select(focus,reference.line);
+      show((reference.files.length===1?'The file fingerprint matches.':'All '+reference.files.length+' file fingerprints match.')+
+        ' Opened '+focus+' at line '+line+'. Source only.');
+      render();$('.pm-layout').scrollIntoView?.({block:'nearest'});return;
+    }
+    const list=(title,items,open=true)=>items.length?`<h3>${title}</h3>
+      ${items.map(item=>`<p>${open?btn('file',esc(item),'file','',`data-path="${esc(item)}"`):esc(item)}</p>`).join('')}`:'';
+    show('The shared map differs. The marked line was left unopened.');
+    menu('These files differ from the shared map',
+      '<p>Check the root folder and revision. Hub only jumps to a shared line if the entire set matches.</p>'+
+      list('Different contents',changed)+list('Missing here',missing,false)+list('Only in this copy',added));
+  }
+  function readShared(){
+    const n=generation;
+    return chooseFile('.json',async ([file])=>{
+      if(file.size>700*1024)throw Error('Choose a source map under 700 KiB.');
+      const parsed=readMapNote(JSON.parse(await file.text()));
+      if(closed || n!==generation)return;
+      sharedMap=parsed;
+      const {note:ref,upstream}=parsed;
+      menu('Open a shared location',`<p><b>${esc(ref.path)}</b> · Line ${ref.line}</p>
+        <p>Check ${ref.files.length} file fingerprint${ref.files.length===1?'':'s'} against your own copy before jumping to this line. The JSON contains no source or test results.</p>
+        ${upstream?`<p>Matches the files Hub knows from ${esc(upstream.name)} at ${upstream.revision.slice(0,10)}.</p>`:''}
+        <div class="pm-links">${p && local()?btn('check-map','Check current files','check','blue'):''}
+        ${btn('map-folder','Choose a folder','folder')}
+        ${upstream && !lookup.portable?btn('fetch-map','Fetch matching files from GitHub','repo'):''}</div>`);
+    });
+  }
+  async function inspectListing(projectListing=listing,reference){
+    if(!projectListing?.files?.length || lookup.portable || busy)return;
+    const n=generation;
+    const button=$('[data-map="fetch-source"]');
+    busy=true;if(button)button.disabled=true;
+    show('Checking public source against the saved Git and SHA-256 hashes…');
+    try {
+      const files=[];
+      for(const pin of projectListing.files) {
+        const result=await request('comparisons/source',{sha256:pin.sha256});
+        if(closed || n!==generation)return;
+        if(result.sha256!==pin.sha256 || await digest(result.text)!==pin.sha256)
+          throw Error('The downloaded file differs from the saved input.');
+        const data=new TextEncoder().encode(result.text);
+        files.push({name:baseName(pin.path),webkitRelativePath:pin.project.split('/')[1]+'/'+pin.path,
+          size:data.byteLength,arrayBuffer:async()=>data.buffer});
+      }
+      const {project}=await openFolder(files,lookup,{forceSource:true});
+      if(closed || n!==generation)return;
+      if(reference)history.replaceState(null,'','#reproduce/local');
+      await load(project,0,'Checked '+files.length+' public file'+(files.length===1?'':'s')+' at '+projectListing.revision.slice(0,10)+'. Source inspection only.');
+      if(reference && !closed && p===project)checkMap(reference);
+    } finally {
+      if(button)button.disabled=false;
+      if(n===generation)busy=false;
     }
   }
   function play(){
@@ -373,7 +532,7 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     if(!lookup.portable && !paired) {
       paired=await editorPair.start();
       if(!paired || closed)return;
-      follow=true;render();
+      follow=true;editorNote='Waiting for VS Code…';render();
     }
     menu('Follow VS Code',`<p>${lookup.portable?'Start <code>node hub.mjs serve</code> in the Hub source folder and open the address it prints. Pairing requires the local server.':'Use a trusted local project in desktop VS Code. Open the same root folder in both apps.'}</p>
       <ol><li>${btn('extension','Download extension','download')} Choose <b>Extensions → … → Install from VSIX</b> in VS Code.</li>
@@ -427,6 +586,24 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     if(act==='play' && !playing)return play();
     off();
     if(act==='play')return render();
+    if(act==='impact') {
+      impact=panel.contains(el)?!impact:true;
+      render();
+      if(!panel.classList.contains('pm-detached') && !panel.classList.contains('pm-floating'))
+        panel.scrollIntoView?.({block:'nearest'});
+      return;
+    }
+    if(act==='caller') {
+      impact=false;focus=el.dataset.path;select(focus);render();return;
+    }
+    if(act==='navigate') {
+      focus=el.dataset.path;select(focus,+el.dataset.line);render();return;
+    }
+    if(act==='changed') {
+      const next=el.dataset.path;
+      if(!Object.hasOwn(active().files,next))side=1-side;
+      focus=next;select(next);render();$('.pm-layout').scrollIntoView?.({block:'nearest'});return;
+    }
     if(act.startsWith('side-'))return chooseSide(+act.slice(5));
     if(act==='undo'){
       chooseSide(original);
@@ -437,7 +614,7 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
       index=+act.slice(5);select(path);render();return;
     }
     if(act==='file' || act==='up' || act==='down' || act.startsWith('line-')){
-      const target=el.dataset.path||path;
+      const target=el.dataset.path||(act.startsWith('line-')?focus:path);
       if(act==='file' && el.closest('.pm-node'))focus=target;
       const length=(active().files[target]??p.driver).split('\n').length;
       select(target,act==='up'?Math.max(1,line-10):act==='down'?Math.min(length,line+10):
@@ -445,13 +622,32 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
       render();return;
     }
     if(act==='show-sources')return menu('Open an existing project',sourceMenu(p,lookup));
+    if(act==='fetch-source')return inspectListing();
+    if(act==='some-files') {
+      comparison=false;
+      return chooseFile('.c,.h,.cc,.cpp,.hpp,.cxx,.hxx',readFolder,true);
+    }
     if(act.startsWith('switch-')){
       const next=act.slice(7);
       if(location.hash==='#reproduce/'+next)return load(lookup[next]);
       location.hash='#reproduce/'+next;return;
     }
-    if(act==='folder' || act==='compare'){
+    if(act==='read-map')return readShared();
+    if(act==='check-map')return checkMap(sharedMap.note);
+    if(act==='fetch-map')return inspectListing(sharedMap.upstream,sharedMap.note);
+    if(act==='save-map'){
+      const ref=exportNote=mapNote(active(),path,line);
+      return menu('Share this source location',`<p><b>${esc(path)}</b> · Line ${ref.line}</p>
+        <p>The JSON includes relative file names, SHA-256 fingerprints and the selected line. It leaves out file contents, test results and editor pairing details. File names may reveal private information.</p>
+        <p>The next developer can choose <b>Get source → Open shared map</b> and check a copy of the same files.</p>
+        ${btn('export-map','Download map JSON','download','blue')}`);
+    }
+    if(act==='export-map'){
+      return download('qnx-hub-map.json',new Blob([JSON.stringify(exportNote,null,2)+'\n'],{type:'application/json'}));
+    }
+    if(act==='folder' || act==='compare' || act==='map-folder'){
       comparison=act==='compare';
+      folderNote=act==='map-folder'?sharedMap.note:undefined;
       const input=$('.pm-folder');input.value='';input.click();return;
     }
     if(act==='run'){
@@ -485,9 +681,10 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
       return;
     }
     if(act==='stop-pair'){
-      editorPair.stop();paired='';lastFocus=null;note='VS Code disconnected.';render();return;
+      editorPair.stop();clearEditor();note='VS Code disconnected.';render();return;
     }
     if(act==='tests')return showTests(active().files);
+    if(act==='list')return listProject();
     if(act==='junit')return showReports();
   }
   const clicked=event=>{
@@ -522,7 +719,7 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
     root.onchange=e=>{
       const target=e.target;
       if(target.classList.contains('pm-folder')){
-        if(target.files.length)readFolder([...target.files]).catch(fail);
+        if(target.files.length)readFolder([...target.files],folderNote).catch(fail);
         return;
       }
       off();
@@ -531,8 +728,27 @@ export function mountProjectMap(root,id,{request,download,chooseFile,modal,dlg,n
       render();
       root.querySelector('[data-map-input="'+target.dataset.mapInput+'"]')?.focus({preventScroll:true});
     };
-    await load(id==='display'?lookup.display:lookup.phila);
-    if(id==='local')show('Local folders stay in the original tab. Choose Open folder to inspect yours.');
+    if(id==='local') {
+      $('.pm-layout').hidden=true;
+      $('.pm-bar-actions').hidden=true;
+      $('.pm-selector').innerHTML='<a href="#registry">Marketplace</a><a href="#reproduce/display">Try LCD display</a><a href="#reproduce/phila">Bedside monitor</a>';
+      $('.pm-kicker').textContent=listing?'From the marketplace':'Local source';
+      $('.pm-title').textContent=listing?listing.name:'Open a C or C++ project';
+      document.title=$('.pm-title').textContent+' · Project map · QNX Hub';
+      $('.pm-lede').textContent='Choose an extracted folder to follow includes and QNX calls in the map. For large projects, select the component you want to inspect.';
+      const source=listing?.source.split('/tree/')[0];
+      $('.pm-proof').innerHTML=`${listing?`<p>${link(source+'/archive/'+listing.revision+'.zip','Get source ZIP · '+listing.revision.slice(0,10))} · ${link(listing.source,'Check the project and license')}</p>`:''}
+        ${listing?.files?.length?`<section class="pm-upstream">
+          <h2>Files used to suggest tests</h2>
+          ${listing.files.map(pin=>`<p>${link(source+'/blob/'+listing.revision+'/'+pin.path,pin.path)}</p>`).join('')}
+          ${lookup.portable?'<p>Open the downloaded files below or start the local Hub server to fetch them directly.</p>':
+            `<p>Read just these files from GitHub into this tab. Hub verifies each Git object and SHA-256 before showing the code. No project scripts run.</p>
+            ${btn('fetch-source','Fetch and map from GitHub','repo','blue')}`}
+        </section>`:''}
+        <div class="pm-links">${btn('folder','Open folder','folder','blue')}${btn('some-files','Choose source files','file')}${btn('read-map','Open shared map','fileup')}</div>
+        <p>Up to 100 C or C++ files, 1 MiB per file and 4 MiB in total. Individual file selections use names only. Select a folder for full relative paths and VS Code pairing.</p>
+        <p>Files stay in this tab. Only exact matches to a supported test can open a recording. A project listing alone supplies no results.</p>`;
+    } else await load(id==='display'?lookup.display:lookup.phila);
   }
   init().catch(e=>{if(!closed)root.textContent='Could not open the project map. '+e.message;});
   return ()=>{closed=true;++generation;off();editorPair.stop();windowState?.dispose();};

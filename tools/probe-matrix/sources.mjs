@@ -1,10 +1,11 @@
-// Only --fetch requests public files. Do not upload, execute or store any
+// Only --fetch or an explicit map request reads public files. Do not upload, execute or store any
 // project text. Verify both the Git object and a separate SHA-256 before use.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import * as http from 'node:http';
 import {listRecipes} from '../../lib/registry.mjs';
 import {compileBundle} from '../../lib/engine.mjs';
 import {matchSources, composeMatch, probeOrder, recipeForProbes} from '../../web/match.mjs';
@@ -34,11 +35,38 @@ export function scan(pin, bytes) {
   return {recipe, hits, top:result.matches[0]};
 }
 
+let proxyReady=false;
 async function fetchSource(pin) {
+  if(!proxyReady && process.env.HTTPS_PROXY){
+    http.setGlobalProxyFromEnv?.();
+    proxyReady=true;
+  }
   const res = await fetch(publicPath(pin),{redirect:'error',signal:AbortSignal.timeout(20000)})
     .catch(()=>{ throw Error('Could not download '+pin.project+'. Check GitHub access or use --local ROOT.'); });
   if (!res.ok) throw Error('HTTP '+res.status+' for '+pin.project);
-  return Buffer.from(await res.arrayBuffer());
+  const chunks=[];
+  let size=0;
+  for await(const bytes of res.body) {
+    size+=bytes.byteLength;
+    if(size>1024*1024)throw Error('Unexpected source size for '+pin.project);
+    chunks.push(bytes);
+  }
+  return Buffer.concat(chunks);
+}
+
+// The client can select an existing public pin only. It cannot supply
+// a URL, a filename, source text or executable instructions.
+export async function inspectPublicFile(request,read=fetchSource) {
+  const pin=request && Object.keys(request).join()==='sha256' &&
+    pins.find(p=>p.sha256===request.sha256);
+  if(!pin)throw Error('Choose a file from the public source index.');
+  try {
+    const bytes=await read(pin);
+    scan(pin,bytes);
+    return {sha256:pin.sha256,text:bytes.toString('utf8')};
+  } catch {
+    throw Error('Could not fetch and verify '+pin.project+' at '+pin.revision.slice(0,10)+'. Open a local copy instead.');
+  }
 }
 
 export async function checkSources(read, print = console.log) {

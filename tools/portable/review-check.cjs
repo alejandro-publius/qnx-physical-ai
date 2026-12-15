@@ -11,7 +11,17 @@ const code=original.querySelector('script').textContent;
 const policy=d=>d.querySelector('meta[http-equiv=Content-Security-Policy]').content;
 const csp=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
 const hash=script=>"'sha256-"+createHash('sha256').update(script).digest('base64')+"'";
-assert(csp.includes(hash(html.match(/<script>([\s\S]*)<\/script>/)[1])));
+const loader=html.match(/<script>([\s\S]*)<\/script>/)[1];
+assert(csp.includes(hash(loader)));
+for(const slot of ['review','workspace']){
+  const encoded=html.split('id="packed-'+slot+'">')[1].split('</div>')[0];
+  const compressed=Buffer.from(encoded,'base64');
+  assert(loader.includes(createHash('sha256').update(compressed).digest('base64')));
+  const originalBytes=require('node:zlib').gunzipSync(compressed).toString();
+  if(slot==='review')assert(originalBytes===source.replaceAll('\r\n','\n'),'altered review');
+  const selected=originalBytes.match(/<script(?: type="module")?>([\s\S]*?)<\/script>/)[1];
+  assert(csp.includes(hash(selected)),'missing script digest for '+slot);
+}
 assert(!csp.includes("'unsafe-eval'"));
 assert(!csp.match(/script-src[^;]*'unsafe-inline'/));
 for(const h of policy(original).match(/'sha256-[^']+'/g))assert(csp.includes(h));

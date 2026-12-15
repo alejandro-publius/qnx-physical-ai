@@ -267,7 +267,8 @@ async function main(){
   new (require('node:vm').Script)(body);
   return result;
   }
-  const combined=require('./integrate.cjs')(packageView(true));
+  const {reviewGzip}=await load('scripts/review-gzip.mjs');
+  const combined=require('./integrate.cjs')(packageView(true),reviewGzip);
   fs.writeFileSync(path.join(__dirname,'QNX-Hub-Offline.html'),combined);
   console.log('QNX-Hub-Offline.html',Buffer.byteLength(combined),'bytes');
   const result=packageView(false);

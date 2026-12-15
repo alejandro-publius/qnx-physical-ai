@@ -16,7 +16,9 @@ Imagine you’re adapting QNX’s display example for a factory panel. On QNX, t
 
 **Try it in about two minutes.** Extract the ZIP and open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) in a current browser. It runs offline without a board, account or SDK. Choose **Play** if it starts paused. For the interactive version choose **Exit tour → Open the floating project map**. Compare **Before**, **After** and **Revert** at the same failure.
 
-To separate the library changes from the caller fixes, choose **Review and send the patch**. This starts with both library changes already applied.
+Select **I²C library → All 7 programs**. Read across the LCD row. The original program reports success. Fixing the library alone leaves that answer unchanged. Only the last version tells its supervisor the close failed. Switch to **Normal close** to check that all seven programs still succeed when the service stays up.
+
+Choose **Review and send the patch** to try the repairs one at a time. This starts with both library changes already applied.
 
 1. Compare **Normal close** and **Service stopped**. The LCD exits with code 0 in both cases. On failure the library returns −4. [Lines 66 and 67](twins/bench/i2c/sources/program2.c#L66-L67) throw that result away.
 2. Choose **Fix the display program**. The failure now produces exit 1. A normal close still produces exit 0. Three other programs ignore the same error.
@@ -44,6 +46,7 @@ Open the local address it prints. Saving a repair there adds a file under `sampl
 | An example outside the display project | Choose **Bedside monitor**. Reproduce [Ebenworks Systems’ alarm fix](docs/project-map.md#try-another-teams-alarm-code) against two versions of Phila’s portable C code. The readings are synthetic. This is a host test with no clinical use. |
 | Package versions for your CPU | Choose **Workspace → QNX packages**. Search 2,417 names across QNX 8.0.3 and 8.0.5 on x86-64 and Arm64. [Check the indexes](docs/project-map.md#check-package-availability-before-you-build) before sharing a result. |
 | A project, an issue or a tutorial | Choose an [industry](docs/industries.md) or search for `rail open issues`, `medical device projects` or `robotics PRs`. Choose **Technologies and tutorials** for the QNX product and codelab directories. |
+| A file to review with a teammate | Find **ROS 2 graph** and choose **Map this project**. On the local server, fetch the two pinned files. Choose a call and **Save map**. A teammate can [open that line](docs/project-map.md#give-a-teammate-the-same-view) after checking a copy of the source. |
 | Tests for code you inherited | Search for `ros2graphd.cpp`. Follow the message and shared memory calls to source. **Compare my copy** shows which tests a local edit adds or removes. |
 | A repeatable review | Run `node scripts/repair-roundtrip.mjs`. Three temporary copies check the display repair, reject a host-only result and accept the sensor revision with a matching QNX recording. |
 | A way to contribute | In **Marketplace**, choose **Contribute**. [List a project, fork a workflow or review a release](CONTRIBUTING.md). |

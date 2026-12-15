@@ -238,12 +238,15 @@ function render() {
     showPackages({main,h,I,download,options});
   } else if (page==='reproduce') {
     main.innerHTML='<article class="project-map"><p>Checking source and test records…</p></article>';
-    leaveMap=mountProjectMap($('.project-map'),slug,{request,download,chooseFile,modal,dlg,notify,
+    const from=new URLSearchParams(options).get('project');
+    const listing=projectIndex.find(item=>item.id===from && item.revision && item.source?.startsWith('https://github.com/'));
+    leaveMap=mountProjectMap($('.project-map'),slug,{request,download,chooseFile,modal,dlg,notify,listing,
       showTests(files){
         const data=Object.entries(files).map(([path,text])=>({path,text}));
         matchView({...matchSources(data,catalog.recipes),libraries:matchPorts(data)});
       },
-      showReports(){go('port-review/mine');}
+      showReports(){go('port-review/mine');},
+      listProject(){listings.create(industry,problem);}
     });
   } else if (fragment==='topics') {
     document.title='Technologies and tutorials · QNX Hub';

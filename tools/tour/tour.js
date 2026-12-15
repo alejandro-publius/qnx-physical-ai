@@ -57,10 +57,12 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
     ['You inherited a factory display', 'The device service stopped. The display program told its supervisor everything was fine. QNX Hub lets you trace that mistake and give the next engineer a test for it.', intro, 8500],
     ['Follow the display code', 'This map can float beside VS Code and follow the file you open. The values come from QNX 8 runs with a simulated bus. Exit 0 means success, even here with the service stopped.', '.pm-panel', 8400,
       () => enter('.pm-home','.pm-node.n0')],
-    ['One library, two callers', 'Open the I²C library. The display and the light sensor both use it. It returned zero when the service failed to close the connection.', '.pm-diagram', 6400,
+    ['Follow the shared library', 'Both programs use the same I²C library. It returned zero when the service failed to close the connection. What else depends on this file?', '.pm-diagram', 6400,
       async () => press('.pm-node.n2')],
-    ['What changes after the fix?', 'At the same failure, the library now returns −4. Both programs exit 1, so the supervisor can react. How do we know which part of the fix mattered?', '.pm-panel', 7600,
-      async () => press('[data-map="side-1"]')],
+    ['Seven programs depend on it', 'Read across the LCD row. With just the library fixed, the display still reports success. Four programs need their own fix to report the error.', '.pm-callers', 7800,
+      async () => press('.pm-steps [data-map="impact"]')],
+    ['What changes after the fix?', 'The library now returns −4. The display and the light sensor both exit 1, so the supervisor can react. Let’s find the line that made the difference.', '.pm-panel', 7600,
+      async () => { press('.pm-steps [data-map="impact"]'); press('[data-map="side-1"]'); }],
     ['Find the original report', 'Start in Industrial automation to trace the failure back to a proposed change in QNX’s sample code.', field, 5100,
       async () => { location.hash='home'; await waitFor(()=>available(field)); }],
     ['Find the reported problem', 'These links lead to public software issues and proposed changes. A service can stop while a display program is using it.', reports, 6200,
@@ -152,13 +154,29 @@ document.addEventListener('DOMContentLoaded', function guidedTour() {
   </section>`;
   const panel = view.querySelector('section');
   const style = document.createElement('style');
-  style.textContent = '[data-hub-tour-mark]{outline:3px solid #2759e2!important;outline-offset:4px;border-radius:6px}';
+  style.textContent = `[data-hub-tour-mark]{outline:3px solid #2759e2!important;outline-offset:4px;border-radius:6px}
+    @media(min-width:861px) and (max-height:780px){
+      .project-map .pm-intro p,.project-map .pm-kicker{display:none}
+      .project-map .pm-intro{margin:6px 0 9px}
+      .project-map .pm-intro h1{font-size:21px}
+    }`;
   function position() {
     if (!host.isConnected || !marked?.isConnected) return;
     const dock = panel.getBoundingClientRect();
     host.style.setProperty('--reserve', Math.ceil(dock.height + 40) + 'px');
-    const target = marked.getBoundingClientRect();
-    const top = 83, bottom = dock.top - 24;
+    let target = marked.getBoundingClientRect();
+    const mast = $('header.mast')?.getBoundingClientRect();
+    const top = Math.max(12,(mast?.bottom || 68)+11), bottom = dock.top - 15;
+    // Keep the question and the entire map together when both fit. The
+    // marker can move inside the map without shifting the surrounding page.
+    const map = marked.closest('.pm-panel');
+    if (map) {
+      const full = map.getBoundingClientRect();
+      const title = $('.pm-title').getBoundingClientRect();
+      if (full.bottom-title.top <= bottom-top)
+        target = {top:title.top,bottom:full.bottom,height:full.bottom-title.top};
+      else if (full.height <= bottom-top) target = full;
+    }
     if (target.top < top || target.bottom > bottom) {
       const y = top + Math.max(0, (bottom - top - target.height) * .48);
       window.scrollBy({top:target.top - y,behavior:'instant'});

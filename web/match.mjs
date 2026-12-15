@@ -70,7 +70,7 @@ function looksDeclared(previous) {
 }
 
 // Lexical hints only. No preprocessor evaluation, includes, or symbol resolution.
-function scan(source, record) {
+export function scan(source, record, extraCalls) {
   const code = source.replace(/\r\n?/g, "\n").replace(trivia, blank)
     .replace(/^[^\S\n]*#(?:\\\n|[^\n])*/gm, blank);
   let line = 1;
@@ -103,7 +103,7 @@ function scan(source, record) {
         mapping = undefined;
       }
     }
-    const step = calls.get(api);
+    const step = calls.get(api) || extraCalls?.get(api);
     if (step && !looksDeclared(previous)) candidate = { step, api, line };
     if (locks.has(api) && previous !== "using") record({ step: "mutex", api, line });
     previous = api;

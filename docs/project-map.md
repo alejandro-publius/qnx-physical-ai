@@ -7,13 +7,14 @@ You open a display program you didn’t write. What happens when the service beh
 Open [the guided tour](../QNX-Hub-Guided-Tour.html) from an extracted copy of this repository. Choose **Exit tour → Open the floating project map**. With a local server running, you can [open the display directly](http://127.0.0.1:4173/#reproduce/display).
 
 1. Choose **Normal close**. The LCD program and light sensor both exit 0. Choose **Stop service**. The original programs *still* exit 0. A supervisor reading that exit code sees success.
-2. Select **I²C library**. The original cleanup function hides the close error. Select **After**. The library returns −4. Select **LCD display**. The new check at line 66 reports failure to the supervisor with exit 1.
-3. Leave **After** selected and choose **Normal close** again. Both programs still succeed. **Revert** returns to the version you opened. It never writes to your checkout.
-4. Choose **Review and send the patch** to [separate the two library changes from the caller fixes](repair-codelab.md). A second engineer can import a repair, check what it covers and decide whether to keep a local version.
+2. Select **I²C library → All 7 programs**. Look at the LCD row. **Before** shows exit 0. With both changes in **Library** the display still exits 0. Under **After** it exits 1. The light sensor, temperature sensor and servo controller have the same problem.
+3. Select the **LCD display** row. Choose **After**. The library now returns −4. Line 66 checks the result and reports failure to the supervisor with exit 1.
+4. Leave **After** selected and choose **Normal close** again. All seven programs still succeed. **Revert** returns to the version you opened. It never writes to your checkout.
+5. Choose **Review and send the patch** to [separate the two library changes from the caller fixes](repair-codelab.md). A second engineer can import a repair, check what it covers and decide whether to keep a local version.
 
 **Before** here is [QNX’s unmodified sample](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/tree/4d3db29046f3a732508f976bcb94970326838aba). **After** includes the I²C changes in [Mohit242-bit’s PR #3](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/3) and [alejandro-publius’s PR #13](https://github.com/qnx/Raspberry-Pi-Hardware-Component-Samples/pull/13) plus checks in four programs. This is a local proposal. The repair workbench starts partway through, with the two library changes already selected. There, the library reports −4 and the test can read 73 from the replacement, but the LCD program still exits 0.
 
-The map shows two of seven programs tested separately on QNX OS 8.0.0 in x86-64 QEMU. The guest runs a real QNX resource manager with a simulated I²C bus. The test harness performs the next read. There is no physical board result. See [the comparison and QNX rerun guide](../twins/bench/i2c/checkout/README.md) and [source credits](../twins/bench/i2c/checkout/NOTICE.md).
+Each of the seven programs ran separately on QNX OS 8.0.0 in x86-64 QEMU. The guest runs a real QNX resource manager with a simulated I²C bus. The test harness performs the next read. There is no physical board result. See [the comparison and QNX rerun guide](../twins/bench/i2c/checkout/README.md) and [source credits](../twins/bench/i2c/checkout/NOTICE.md).
 
 ## Use a floating window
 
@@ -26,7 +27,7 @@ node hub.mjs serve
 1. Open the printed address. Choose **Open the floating project map → Save copy**. Extract the ZIP and open its root folder in a trusted local VS Code window. You can also use the complete upstream checkout at the revision above.
 2. Choose **Connect VS Code → Download extension**. In VS Code, use **Extensions → … → Install from VSIX**. Choose the downloaded file. Open `lcd-1602/c/src/lcd-1602.c` in that folder.
 3. In the command palette run **QNX Hub: Follow Active File**. Paste the temporary code from Hub. Choose **Pop out project map** in the map’s top bar. Chrome and Edge with Document Picture-in-Picture can keep it above the editor. Other browsers may open a regular window. You can also drag the panel inside Hub or use the arrow keys on its title bar. Escape docks it.
-4. Switch from the LCD file at line 66 to `light-sensor-bh-1750/c/src/light-sensor-bh-1750.c` at line 93. Open `common/rpi_i2c/rpi_i2c.c` at line 291. The highlight follows the editor. Change a line without saving and watch the match disappear. Restore the text or reopen an updated folder to inspect the new version.
+4. Switch from the LCD file at line 66 to `light-sensor-bh-1750/c/src/light-sensor-bh-1750.c` at line 93. Open `common/rpi_i2c/rpi_i2c.c` at line 291. The highlight follows the editor. Change a line without saving. All seven programs use this file, so the map flags all seven for a retest. Undo the edit in VS Code. Edit the LCD instead and only that program needs a retest. This check covers the active file. Reopen the folder in Hub to inspect all saved changes.
 5. Turn off **Follow editor** to keep a component selected. Click the **QNX Hub** status bar item in VS Code to stop sharing. Use **Disconnect VS Code** in Hub to revoke the code.
 
 The [extension](../tools/companion/README.md) sends SHA-256 fingerprints of the active relative path and text, a line number and the unsaved flag to the loopback server. A fingerprint can identify known text. It never sends file contents or debugger values. A debugger step is visible when VS Code moves the selection. The map follows a file, while the selected test supplies the recorded device state. A matching active file alone cannot establish what binary is on your board.
@@ -47,6 +48,15 @@ A match means both versions reproduced the expected observations, including the 
 **Open folder** reads C and C++ files locally. For a known comparison Hub checks the exact set of inputs used for that test. Other files in the folder have no test coverage from that match. For a different project, choose up to 100 UTF-8 files, each up to 1 MiB and up to 4 MiB combined. **Open second folder** compares two snapshots. **Find tests** suggests probes for messaging, pulses, clocks, shared memory, pipes and locks. **Compare JUnit reports** works with your own recorded runs. Hub never runs a selected project’s build scripts.
 
 **Save copy** exports the selected input files and their license. **Share test** includes both versions and the test driver. Extract it and read `START-HERE.md`. No editor state, pairing code or additional source from your folder is included. Hub does not post anything upstream.
+
+## Give a teammate the same view
+
+1. In the [ROS 2 listing](http://127.0.0.1:4173/#reference/ros-graph), choose **Map this project → Fetch and map from GitHub**. The server checks two source files against a fixed commit. The 25 GitHub listings offer pinned project ZIP links. For 18 of them, the map can also fetch specific [reviewed files](../tools/probe-matrix/sources.json) on request.
+2. Choose an operation in `ros2graphd.cpp`. Hub shows the corresponding line. **Find tests** suggests checks for the clock, shared memory and messaging. Those probes exercise the operations. They cannot establish that a complete ROS 2 system works.
+3. Choose **Save map → Download map JSON**. Inspect it before sharing. It includes relative filenames, content hashes and the selected location. The source, test outputs and pairing code stay on your computer. A filename or a hash can still identify a project.
+4. In a new Hub window, open the display, then choose **Get source → Open shared map**. Choose the JSON. Hub offers to fetch matching public files when it recognizes every path and hash from a single pinned project. Alternatively, choose your own folder. Only an exact file set opens the marked line. Extra files, missing paths and changed contents appear separately.
+
+For a private project, begin with **Open folder** on either map. Select a header, follow an **Included by** link and share that source location. Use **Open second folder** to see which files changed and which others include a changed header, directly or indirectly. The source map reads literal includes. It checks paths relative to the current file for quoted includes and then looks for a unique matching path suffix. Ambiguous names are skipped. Compiler flags, generated headers and conditional builds can produce a different dependency graph.
 
 ## Try another team’s alarm code
 

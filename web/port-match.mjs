@@ -25,7 +25,7 @@ const blank = value => value.replace(/[^\n]+/g, " ");
 // Keep simple quoted header names. Hide comments and multiline literals while
 // retaining physical line numbers, including C++ raw strings and spliced // lines.
 const sourceTrivia = /\/\/(?:\\\n|[^\n])*|\/\*[\s\S]*?(?:\*\/|$)|R"([^\s()\\]{0,16})\([\s\S]*?(?:\)\1"|$)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?/g;
-function scanSource(text, record) {
+export function scanSource(text, record, include) {
   const clean = text.replace(sourceTrivia, value =>
     value.startsWith('"') && !value.includes("\n") ? value : blank(value));
   // Skip obvious disabled blocks. Keep both branches of unknown conditions.
@@ -49,6 +49,7 @@ function scanSource(text, record) {
       const match = /^(?:<([^>]+)>|"([^"]+)")\s*$/.exec(rest);
       if (match) {
         const token = match[1] || match[2];
+        include?.(token,i+1,!!match[2]);
         const name = token.split(/[\\/]/).pop();
         const curl = /(?:^|[\\/])curl[\\/](?:easy|multi|urlapi)\.h$/.test(token);
         record(curl ? "curl" : headers.get(name), i + 1, token);

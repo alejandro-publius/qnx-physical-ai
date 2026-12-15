@@ -24,6 +24,10 @@ flowchart LR
 
 The [project map](project-map.md) has two independent inputs. The [local extension](../tools/companion/extension.cjs) tells the [loopback service](../lib/companion.mjs) which file and line are active. The [comparison model](../web/project-model.mjs) derives the device state from the selected source set and observation rows. The [window](../web/map-window.mjs) moves the same controls and diagram between the page and a separate desktop window. Moving the cursor never creates a run.
 
+For the display, the map uses three recorded source sets to distinguish the upstream version, the library changes alone and the full repair. The recorded dependency list for each program determines which clients use the active file. These lists describe the seven known builds.
+
+Other C and C++ projects use a [source graph](../web/source-graph.mjs) built in memory from lexical matches. The browser walks reverse include edges in both snapshots to suggest possible dependencies. A shared map carries relative paths, SHA-256 hashes and a selected line. The receiving tab checks the file set and builds its own graph. The optional [public reader](../tools/probe-matrix/sources.mjs) resolves a single known hash to a fixed file and revision, checks both the Git object and the SHA-256, and returns the file for inspection. Folder imports run entirely in the browser.
+
 The [reproduction runner](../lib/reproduce.mjs) knows two explicit tests. Its optional fetch reads only fixed files at named Git commits and compares each byte before compilation. Both host builds use temporary folders. Host reports are bound to the test, both input sets and both raw outputs. Agreement can reproduce a failure. Only the separate guest review path can supply a matching QNX result.
 
 The [package index reader](../scripts/package-index.mjs) records per-CPU archive checksums, versions, origins, license fields and clean recipe revisions. The resulting [metadata](../web/package-index.json) is separate from the test registry. A package listing never grants a test result.

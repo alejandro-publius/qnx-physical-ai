@@ -30,6 +30,10 @@ async function open(suffix=''){
   const go=async hash=>{w.location.hash=hash;await wait(30)};
   const change=(s,value,event='input')=>{const el=$(s);assert(el,s);el.value=value;el.dispatchEvent(new w.Event(event,{bubbles:true}))};
   const tap=async s=>{const el=$(s);assert(el,s);el.click();await wait(20)};
+  for(let tries=0;doc.body.hasAttribute('data-hub-boot');tries++){
+    if(tries>=400 || doc.body.firstChild?.nodeType===3)throw Error('Offline document failed to load');
+    await wait(20);
+  }
   await wait(60);
   const text=s=>$(s)?.textContent.trim();
   console.log(suffix||'home',text('h1'),text('[data-act="env"]')||text('#status')||'',text('#feedback')||'',all('a[href^="/"]').length,'unmapped links');

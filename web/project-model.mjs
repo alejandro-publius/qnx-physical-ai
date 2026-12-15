@@ -1,7 +1,10 @@
 import {digest} from './repair-model.mjs';
 import {matchSources, SOURCE_LIMITS} from './match.mjs';
+import {sourceGraph} from './source-graph.mjs';
+import pins from '../tools/probe-matrix/sources.json' with {type:'json'};
 import {appendFiles} from './append.mjs';
 import {inspectRow} from '../twins/bench/i2c/checkout/judge.mjs';
+import {applySampleDiff} from '../twins/bench/i2c/checkout/diff.mjs';
 
 export const lcd='lcd-1602/c/src/lcd-1602.c';
 export const light='light-sensor-bh-1750/c/src/light-sensor-bh-1750.c';
@@ -42,11 +45,26 @@ export function monitorFrames(rows,silent=false) {
 }
 
 export function devices(project,side,fault) {
-  return project.apps.map((app,i)=>({...app,...inspectRow(project.cases[side].rows[2*i+Number(fault)],app,Number(fault))}));
+  const snapshot=side==='library'?project.libraryOnly:project.cases[side];
+  if(snapshot.rows.length!==project.apps.length*2)throw Error('Incomplete program comparison.');
+  const paths=Object.keys(project.cases[0].files);
+  return project.apps.map((app,i)=>({...app,path:paths[app.deps[0]],inputs:app.deps.map(j=>paths[j]),
+    ...inspectRow(snapshot.rows[2*i+Number(fault)],app,Number(fault))}));
+}
+
+export function callerImpact(project,path,fault) {
+  const [original,library,patched]=[0,'library',1].map(side=>devices(project,side,fault));
+  return original.map((client,i)=>({
+    id:client.id,name:client.name,path:client.path,affected:client.inputs.includes(path),
+    outcomes:[client,library[i],patched[i]],
+  }));
 }
 
 export async function verifyPair(project) {
-  for(const c of project.cases) {
+  const cases=[...project.cases];
+  if(project.id==='display')cases.push({...project.libraryOnly,
+    files:applySampleDiff(project.cases[0].files,project.libraryOnly.patch)});
+  for(const c of cases) {
     const inputs=await Promise.all(Object.entries(c.files).map(async ([path,text])=>[path,await digest(text)]));
     if(c.source!==await digest(JSON.stringify(inputs)))throw Error('The project sources no longer match this comparison.');
     if(project.id==='phila') {
@@ -54,7 +72,7 @@ export async function verifyPair(project) {
       for(const silent of [false,true])monitorFrames(c.rows,silent);
     }
   }
-  if(project.id==='display')for(const side of [0,1])for(const fault of [0,1])devices(project,side,fault);
+  if(project.id==='display')for(const side of [0,'library',1])for(const fault of [0,1])devices(project,side,fault);
 }
 
 export function checkReturn(project,run) {
@@ -79,7 +97,7 @@ function relativePath(f) {
     throw Error('Invalid project path.');
   return path.join('/');
 }
-export async function openFolder(files,data) {
+export async function openFolder(files,data,{forceSource=false}={}) {
   const index=new Map();
   for(const file of files) {
     const p=relativePath(file);
@@ -95,7 +113,7 @@ export async function openFolder(files,data) {
     return text;
   };
   const known=[];
-  for(const project of [data.phila,data.display]) {
+  for(const project of forceSource?[]:[data.phila,data.display]) {
     const paths=Object.keys(project.cases[0].files);
     if(!paths.every(p=>index.has(p)))continue;
     const contents=await Promise.all(paths.map(read));
@@ -110,10 +128,65 @@ export async function openFolder(files,data) {
   const sources=Object.create(null);
   for(const p of [...index.keys()].sort())sources[p]=await read(p);
   const scan=inspectFiles(sources);
+  const graph=sourceGraph(sources);
+  const verified=[],hashes=[];
+  for(const path of Object.keys(sources)) {
+    const hash=await digest(sources[path]);
+    hashes.push([path,hash]);
+    for(const pin of pins)if(baseName(pin.path)===baseName(path) && hash===pin.sha256)verified.push({path,pin});
+  }
   const name=files[0]?.webkitRelativePath?.split('/')[0] || 'Selected files';
   const source=await digest(JSON.stringify(Object.entries(sources)));
-  return {project:{id:'local',cases:[{name,source,files:sources,scan}]},side:0,count:index.size};
+  return {project:{id:'local',cases:[{name,source,files:sources,scan,graph,verified,hashes}]},side:0,count:index.size};
 }
+
+// A handoff carries a location and file fingerprints only. All graph edges,
+// source excerpts and probe suggestions come from the recipient's own files.
+const mapSchema='qnx-hub.source-map/1';
+export function mapNote(snapshot,path,line) {
+  const text=snapshot.files[path];
+  if(typeof text!=='string' || !snapshot.hashes)throw Error('Select a file on a source map.');
+  return {schema:mapSchema,files:snapshot.hashes,path,line:Math.min(line,text.split('\n').length)};
+}
+
+export function readMapNote(note) {
+  const invalid=()=>{throw Error('Choose a source map saved by QNX Hub.');};
+  if(note?.schema!==mapSchema || Object.keys(note).sort().join()!=='files,line,path,schema' ||
+    !Number.isSafeInteger(note.line) || note.line<1 || note.line>SOURCE_LIMITS.fileBytes+1 ||
+    !Array.isArray(note.files) || !note.files.length || note.files.length>SOURCE_LIMITS.files)invalid();
+  const seen=new Set(),matches=[];
+  for(const item of note.files) {
+    if(!Array.isArray(item) || item.length!==2)invalid();
+    const [path,hash]=item;
+    if(typeof path!=='string'||path.length>SOURCE_LIMITS.pathLength||seen.has(path)||
+       path.split('/').some(s=>!s || s==='.' || s==='..' || /[\\\0-\x1f\x7f]/.test(s))||
+       typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash))invalid();
+    seen.add(path);
+    const pin=pins.find(p=>p.path===path && p.sha256===hash);
+    if(pin)matches.push(pin);
+  }
+  if(!seen.has(note.path))invalid();
+  const first=matches[0];
+  // No URL, command, repository name or revision is taken from the input.
+  const upstream=matches.length===seen.size && matches.every(pin=>
+    pin.project===first.project && pin.revision===first.revision)?
+    {name:first.project,revision:first.revision,files:matches}:null;
+  return {note,upstream};
+}
+
+export function compareMap(snapshot,note) {
+  const local=new Map(snapshot.hashes),changed=[],missing=[];
+  for(const [path,hash] of note.files) {
+    if(!local.has(path))missing.push(path);
+    else if(local.get(path)!==hash)changed.push(path);
+    local.delete(path);
+  }
+  const added=[...local.keys()];
+  const exact=!added.length && !missing.length && !changed.length;
+  if(exact && note.line>snapshot.files[note.path].split('\n').length)throw Error('The marked line is outside this source file.');
+  return {exact,changed,missing,added};
+}
+
 export function inspectFiles(files,recipes=[]) {
   return matchSources(Object.entries(files).map(([path,text])=>({path,text})),recipes);
 }
@@ -122,7 +195,7 @@ export async function editorIndex(project) {
   for(const [side,c] of project.cases.entries())for(const [path,text] of Object.entries(c.files)){
     const key=await digest(path);
     if(!table.has(key))table.set(key,{path,hashes:[]});
-    table.get(key).hashes[side]=await digest(text);
+    table.get(key).hashes[side]=c.hashes?.find(([name])=>path===name)?.[1] ?? await digest(text);
   }
   return table;
 }
@@ -132,7 +205,7 @@ export function editorMatch(table,focus,side) {
   const entry=table.get(focus.path);
   if(!entry)return {message:'Outside the mapped files. Showing the last selection.'};
   const match=entry.hashes[side]===focus.source?side:entry.hashes.indexOf(focus.source);
-  if(match<0 || focus.dirty)return {message:'File changed · no matching run. Showing the saved source.'};
+  if(match<0 || focus.dirty)return {path:entry.path,changed:true,message:'File changed · no matching run.'};
   return {path:entry.path,side:match,line:focus.line};
 }
 
@@ -172,13 +245,15 @@ export function reproductionKit(project,kit,base=emptyZip) {
   } else {
     for(const [i,c] of project.cases.entries())for(const [path,text] of Object.entries(c.files))
       entries.push([(i?'after/':'before/')+path,text]);
-    entries.push(['hub.patch',project.cases[1].patch],['START-HERE.md',[
+    entries.push(['hub.patch',project.cases[1].patch],['library-only.patch',project.libraryOnly.patch],['START-HERE.md',[
       '# Does a display report a failed close?', '',
       'Use Node 22.14+, Git and cc on macOS or Linux. Run these separately.',
       '    node checkout/check.mjs test before before.json',
       '    node checkout/check.mjs test after after.json',
       '    node checkout/check.mjs compare before.json after.json',
       'The first command exits 1 on purpose. The second should pass all seven. The checks run on your host.',
+      'To isolate the two library fixes, run node scripts/review-patch.mjs library-only.patch --brief',
+      'That comparison uses saved QNX runs. Three programs pass. Four still hide the error.',
       'See checkout/README.md for a fresh QNX 8 guest build and checkout/NOTICE.md for credits.',
       'The QNX service is real and the bus is simulated. Compare the LCD exit and the separate follow-up read.',
       'https://github.com/'+project.repo+'/tree/'+project.cases[0].ref

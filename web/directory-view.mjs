@@ -105,6 +105,7 @@ export function reference(entry, index, escape, recipes=[]) {
     ${handle?`<div class="source-owner">${escape(handle)}${entry.revision?' · '+escape(entry.revision.slice(0,10)):''}</div>`:''}
     <p>${escape(entry.description)}</p>
     <a class="source-action" href="${escape(entry.source)}" target="_blank" rel="noopener noreferrer">${link} ${icon('external',16)}</a>
+    ${entry.revision && handle?`<a class="pm-open-source" href="#reproduce/local?project=${escape(entry.id)}">${icon('stack',16)} Map this project</a>`:''}
     ${entry.revision?'<p class="source-license">Check the licence at this revision before reusing code.</p>':''}
     ${sourceChecks(entry,escape,recipes)}
     ${item ? `<section><h2>${direct?'Check the recorded result':'Try a related test'}</h2>
