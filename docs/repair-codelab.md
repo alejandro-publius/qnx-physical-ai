@@ -8,7 +8,7 @@ By the end you’ll have a repair kit that another developer can open, check and
 
 ## 1. Find the project
 
-Download the [source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip), extract it and open **QNX-Hub-Guided-Tour.html** in a recent browser. Choose **Exit tour**. The exercise runs offline. You need no account, board or SDK. The links to GitHub and QNX documentation are optional.
+Download the [source ZIP](https://github.com/alejandro-publius/qnx-physical-ai/archive/refs/heads/main.zip), extract it and open **QNX-Hub-Guided-Tour.html** in a recent browser. Choose **Exit tour** and click the **QNX Hub** logo to return home. The exercise runs offline. You need no account, board or SDK. The links to GitHub and QNX documentation are optional.
 
 1. Choose **Industrial automation**. Follow **related reports**.
 2. Open **A failed close looks successful**. The report points to a proposed change in QNX’s Raspberry Pi samples. Follow **Raspberry Pi hardware samples** under **Check the recorded result**.
@@ -59,7 +59,7 @@ Choose **Keep both repairs**. All seven programs now pass both conditions. Choos
 
 ## 4. Change roles
 
-Open a fresh copy of **QNX-Hub-Guided-Tour.html** in another window. Exit the tour. Choose **Try a repair** → **Open repair kit**. Select the ZIP you just downloaded.
+Open a fresh copy of **QNX-Hub-Guided-Tour.html** in another window. Exit the tour and click the **QNX Hub** logo. Choose **Try a repair** → **Open repair kit**. Select the ZIP you just downloaded.
 
 Hub reconstructs the two supported example kits from this copy’s own data. It compares the bytes without extracting or executing the incoming ZIP. Inspect **Read the complete patch**. Choose **Keep v1 in this tab**. Try opening the same kit again. The second acceptance is blocked because the version has already changed.
 

@@ -4,7 +4,7 @@ You open a display program you didn’t write. What happens when the service beh
 
 ## Try the display
 
-Open [the guided tour](../QNX-Hub-Guided-Tour.html) from an extracted copy of this repository. Choose **Exit tour → Open the floating project map**. With a local server running, you can [open the display directly](http://127.0.0.1:4173/#reproduce/display).
+Open [the guided tour](../QNX-Hub-Guided-Tour.html) from an extracted copy of this repository. Choose **Exit tour**, click the **QNX Hub** logo to return home and choose **Open the floating project map**. With a local server running, you can [open the display directly](http://127.0.0.1:4173/#reproduce/display).
 
 1. Choose **Normal close**. The LCD program and light sensor both exit 0. Choose **Stop service**. The original programs *still* exit 0. A supervisor reading that exit code sees success.
 2. Select **I²C library → All 7 programs**. Look at the LCD row. **Before** shows exit 0. With both changes in **Library** the display still exits 0. Under **After** it exits 1. The light sensor, temperature sensor and servo controller have the same problem.
@@ -24,7 +24,7 @@ Start the local app from the source folder with Node.js 22.14 or newer on macOS 
 node hub.mjs serve
 ~~~
 
-1. Open the printed address. Choose **Open the floating project map → Save copy**. Extract the ZIP and open its root folder in a trusted local VS Code window. You can also use the complete upstream checkout at the revision above.
+1. Open the printed address. Choose **Open the floating project map → Save copy**. Extract the ZIP and open its root folder in a trusted local window of desktop VS Code 1.95 or newer. You can also use the complete upstream checkout at the revision above.
 2. Choose **Connect VS Code → Download extension**. In VS Code, use **Extensions → … → Install from VSIX**. Choose the downloaded file. Open `lcd-1602/c/src/lcd-1602.c` in that folder.
 3. In the command palette run **QNX Hub: Follow Active File**. Paste the temporary code from Hub. Choose **Pop out project map** in the map’s top bar. Chrome and Edge with Document Picture-in-Picture can keep it above the editor. Other browsers may open a regular window. You can also drag the panel inside Hub or use the arrow keys on its title bar. Escape docks it.
 4. Switch from the LCD file at line 66 to `light-sensor-bh-1750/c/src/light-sensor-bh-1750.c` at line 93. Open `common/rpi_i2c/rpi_i2c.c` at line 291. The highlight follows the editor. Change a line without saving. All seven programs use this file, so the map flags all seven for a retest. Undo the edit in VS Code. Edit the LCD instead and only that program needs a retest. This check covers the active file. Reopen the folder in Hub to inspect all saved changes.

@@ -12,9 +12,9 @@ QNX Hub pairs a local marketplace for QNX 8 projects with a floating map that fo
 
 ## Two-minute tour
 
-Extract the ZIP and open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) in your browser. Choose **Play** if it starts paused. The tour works offline without an account, board or SDK.
+The tour runs offline in a browser without an account, board or SDK. Open [QNX-Hub-Guided-Tour.html](QNX-Hub-Guided-Tour.html) on GitHub, choose **Download raw file** and open the saved file. If you already extracted the source ZIP, open the same file at the top level. Choose **Play** if it starts paused.
 
-To try the failure yourself, choose **Exit tour → Open the floating project map**.
+To try the failure yourself, choose **Exit tour**, click the **QNX Hub** logo to return home, then choose **Open the floating project map**.
 
 1. Select **Stop service**. The LCD program exits with code `0`. To the supervisor watching that program, shutdown looks normal.
 2. Choose **I²C library → All 7 programs**. Follow the LCD row across the three versions. Fixing the shared library still leaves four programs hiding the error.
@@ -40,13 +40,13 @@ With both library fixes, the test harness reads `73` from the replacement servic
 
 These runs used **QNX OS 8.0.0 in x86-64 QEMU**, a [QNX resource manager](twins/bench/i2c/selection/bus.c#L26-L65) and a simulated I²C bus.
 
-[Library patch](twins/bench/i2c/recovery/pair.patch) · [Three direct callers](twins/bench/i2c/clients.patch) · [Servo controller wrapper](twins/bench/i2c/wrapper.patch) · [Repeat the QNX test](twins/bench/i2c/checkout/README.md#run-a-new-qnx-comparison)
+[Library patch](twins/bench/i2c/recovery/pair.patch) · [Three direct callers](twins/bench/i2c/clients.patch) · [Servo controller wrapper](twins/bench/i2c/wrapper.patch) · [Repeat the QNX test](#build-and-run-on-qnx-8)
 
 ### Give the repair to a maintainer
 
 Choose **Review and send the patch**. The workbench starts with both library fixes applied. Choose **Fix the display program → Fix the other 3 programs → Download repair kit**.
 
-In a second browser tab, open the tour, choose **Exit tour → Try a repair → Open repair kit** and select the ZIP. Review the patch and choose **Keep v1 in this tab**.
+In a second browser tab, open the tour and choose **Exit tour**. Click the **QNX Hub** logo, choose **Try a repair → Open repair kit** and select the ZIP. Review the patch and choose **Keep v1 in this tab**.
 
 Choose **Try the next sensor edit → Compare the host result**. All seven programs pass on a laptop. Only six still match their recorded QNX builds. Choose **Check the QNX rerun** to see the separate run that covers the edited sensor.
 
@@ -84,7 +84,7 @@ The [browser](web/project-model.mjs) compares each program’s inputs with the r
 
 ## Run the marketplace
 
-From the extracted folder on macOS or Linux, use **Node.js 22.14 or newer**. The server uses built-in Node.js modules.
+For the live editor link and browser-based C builds, start the local server. Run this command from the extracted source folder with **Node.js 22.14 or newer** on macOS or Linux.
 
 ```sh
 node hub.mjs serve
@@ -93,6 +93,8 @@ node hub.mjs serve
 Open the address printed in the terminal. The local marketplace stores accepted repairs in `sample-releases/`. The offline tour keeps them in the tab until reload. Neither sends patches upstream.
 
 ### Float the map over VS Code
+
+Use desktop VS Code 1.95 or newer with a local folder. Start from the server address printed above.
 
 1. Choose **Open the floating project map → Save copy**. Extract the sample and open its root folder in a trusted local VS Code window.
 2. In Hub, choose **Connect VS Code → Download extension**. In VS Code, use **Extensions → … → Install from VSIX** and open `lcd-1602/c/src/lcd-1602.c`.
@@ -165,7 +167,16 @@ node tools/port-review/retest/check.mjs
 
 </details>
 
-For new target measurements, use QNX SDP 8.0 and follow the [display](twins/bench/i2c/checkout/README.md#run-a-new-qnx-comparison) or [pulse](tools/pulse-guard/target/README.md#make-a-new-recording) instructions. The [experiment notes](EXPERIMENTS.md) identify the target and inputs for each run. We ran the external examples ourselves. Physical hardware performance and independent adoption remain unverified.
+### Build and run on QNX 8
+
+We compiled the C tests with **QNX SDP 8.0** using `qcc -Vgcc_ntox86_64` (GCC 12.2.0). The tests ran on **QNX OS 8.0.0 in x86-64 QEMU**. Hub runs on the development computer.
+
+| Fresh run | Target | What to check |
+| --- | --- | --- |
+| [Build the display test](twins/bench/i2c/checkout/README.md#run-a-new-qnx-comparison) | 2 vCPUs, simulated I²C bus | Compare the LCD exit code with the harness read after the resource manager stops. |
+| [Build the pulse test](tools/pulse-guard/target/README.md#make-a-new-recording) | 1 and 2 vCPUs, QEMU 8.2 | Inspect request 1065 in each console log. The nine-bit rule accepts both alerts. The ticket rule keeps only the current one. |
+
+Both guides require an activated SDK. For the display test, first [prepare the two sample folders](twins/bench/i2c/checkout/README.md#try-a-review-in-two-directories). The [experiment notes](EXPERIMENTS.md) identify the inputs for each run. We ran the external examples ourselves. Physical hardware performance and independent adoption remain unverified.
 
 ## Contributing and licenses
 
